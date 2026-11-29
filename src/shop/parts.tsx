@@ -172,12 +172,14 @@ export function ProductCard({ product, showNew = true, compact = false }: { prod
   const currency = useShop((s) => s.config.currency);
   const word = useShop((s) => s.cardStock[String(product.id)]);
   const tint = useShop((s) => s.cardTint[String(product.id)] ?? null);
+  const picture = useShop((s) => s.cardPicture[String(product.id)] ?? null);
   const icon = useShop((s) => s.base?.categories.find((c) => String(c.id) === String(product.categoryId))?.icon ?? null);
   const fresh = showNew && isNew(product);
   return (
     <ShopLink to={{ view: "product", slug: product.slug }} className={`nl-card ${compact ? "nl-card--compact" : ""}`}>
       <span className="nl-card-pic">
-        <Picture icon={icon} tint={tint} />
+        {/* The card's name says what it is: its photo is decoration, so it is not read twice. */}
+        <Picture url={picture?.url ?? null} icon={icon} tint={tint} />
         {fresh && <span className="nl-tag">{t("shop.card.new")}</span>}
       </span>
       <span className="nl-card-body">

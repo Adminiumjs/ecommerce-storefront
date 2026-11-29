@@ -14,6 +14,7 @@ import { CategoryIcon, LockIcon, ShopLink, useDialog } from "./parts.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
 import { basketPieces, go, goView, loadShop, onShopNavigate, NONE, openDrawer, useShop, type ShopView } from "./store.ts";
 import { Mono } from "./words.tsx";
+import { applyTheme, LanguagePicker, savedTheme, ThemePicker } from "./Preferences.tsx";
 import { BasketDrawer, BasketScreen } from "./screens/Basket.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
 import { ProductScreen } from "./screens/Product.tsx";
@@ -409,6 +410,10 @@ function Footer() {
               )}
             </span>
           )}
+          <span className="nl-footer-prefs">
+            <LanguagePicker />
+            <ThemePicker />
+          </span>
         </div>
       </div>
     </footer>
@@ -428,6 +433,8 @@ export default function ShopApp() {
   const loading = useShop((s) => s.loading);
 
   useEffect(() => {
+    // The theme the shopper chose on an earlier visit, before anything is drawn in the device's.
+    applyTheme(savedTheme());
     const url = attachShopUrl(openFromAddress);
     useShop.setState({ place: url.current(), view: url.current().view });
     onShopNavigate((next) => url.push(next));

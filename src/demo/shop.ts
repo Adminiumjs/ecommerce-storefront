@@ -24,6 +24,7 @@ import {
   type OrderKind,
   type PayMethod,
   type PayState,
+  type Picture,
   type Placed,
   type Posting,
   type Product,
@@ -198,6 +199,11 @@ export class DemoShop implements ShopPort {
 
   variantsOf(productIds: readonly Id[]): Promise<Variant[]> {
     return answer(() => this.publicVariants().filter((v) => productIds.some((id) => same(id, v["product_id"]))).map((v) => variantOf(copy(v))));
+  }
+
+  /** The demo's products have no photos: every card keeps its tinted stand-in. */
+  picturesOf(_productIds: readonly Id[]): Promise<Picture[]> {
+    return answer(() => []);
   }
 
   coloursOf(productIds: readonly Id[]): Promise<OptionValue[]> {

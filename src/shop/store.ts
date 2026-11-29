@@ -108,6 +108,8 @@ export interface ShopState {
   cardStock: Record<string, CardStock>;
   /** Each card's tint: its product's first colour, as the shop typed it. */
   cardTint: Record<string, string>;
+  /** Each card's photo: its product's first picture, when the shop has one. */
+  cardPicture: Record<string, { url: string; alt: string | null }>;
   filterSheet: boolean;
   /** The cheapest and dearest prices on sale, for the "Price up to" slider: Adminium's, read once. */
   priceBounds: { min: number; max: number } | null;
@@ -184,6 +186,7 @@ function initial(): Omit<ShopState, "port"> {
     list: { state: "idle", key: "", products: [], next: null, count: null },
     cardStock: {},
     cardTint: {},
+    cardPicture: {},
     filterSheet: false,
     priceBounds: null,
     product: { slug: null, state: "idle", product: null, detail: null, reviews: null, goes: [] },
@@ -383,12 +386,30 @@ async function loadCardTints(products: readonly Product[]): Promise<void> {
   }
 }
 
+/** Each card's photo: the first picture of its product. A product with none keeps its tinted stand-in. */
+async function loadCardPictures(products: readonly Product[]): Promise<void> {
+  const port = get().port;
+  if (port === null || products.length === 0) return;
+  try {
+    const pictures = await port.picturesOf(products.map((p) => p.id));
+    const next = { ...get().cardPicture };
+    for (const p of products) {
+      const first = pictures.find((x) => String(x.productId) === String(p.id) && x.url !== null);
+      if (first?.url) next[String(p.id)] = { url: first.url, alt: first.alt };
+    }
+    set({ cardPicture: next });
+  } catch {
+    // no pictures: the cards keep their stand-ins
+  }
+}
+
 /** The stock words of a page of cards: their variants, then Inventory's words for them. */
 async function loadCardStock(products: readonly Product[]): Promise<void> {
   const port = get().port;
   if (port === null || products.length === 0) return;
   try {
     void loadCardTints(products);
+    void loadCardPictures(products);
     const variants = await port.variantsOf(products.map((p) => p.id));
     const words = await port.stock(variants.map((v) => v.id));
     const next = { ...get().cardStock };

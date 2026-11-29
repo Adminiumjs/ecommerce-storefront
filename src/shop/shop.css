@@ -639,8 +639,6 @@
 .nl-hero-text { padding: clamp(26px, 4vw, 52px); display: flex; flex-direction: column; justify-content: center; gap: 18px; }
 .nl-hero-title { margin: 0; font-size: clamp(32px, 4.6vw, 50px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
 .nl-hero-sub { margin: 0; font-size: clamp(15px, 1.7vw, 17px); color: var(--fg-muted); line-height: 1.55; max-inline-size: 440px; }
-.nl-hero-pic--logo { background: var(--surface); padding: clamp(20px, 4vw, 44px); }
-.nl-hero-pic--logo img { max-inline-size: 100%; max-block-size: 300px; object-fit: contain; }
 .nl-hero-pic {
   min-block-size: 260px;
   display: flex;
@@ -649,6 +647,9 @@
   color: color-mix(in srgb, #fff 80%, transparent);
   background: linear-gradient(158deg, #7fa7b8 0%, #2f5d50 100%);
 }
+/* A shop's own logo stands on the hero's plain surface, not on the demo's landscape gradient (after the rule above, so it wins). */
+.nl-hero-pic--logo { background: var(--surface); padding: clamp(20px, 4vw, 44px); }
+.nl-hero-pic--logo img { max-inline-size: 100%; max-block-size: 300px; object-fit: contain; }
 .nl-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(228px, 100%), 1fr)); gap: clamp(12px, 1.6vw, 18px); }
 .nl-cat {
   position: relative;
@@ -1081,5 +1082,19 @@
 }
 .nl-footer-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: var(--fg); }
 .nl-footer-mail { text-decoration: underline !important; }
+.nl-footer-prefs { margin-inline-start: auto; display: inline-flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.nl-pref { display: inline-flex; align-items: center; gap: 6px; }
+.nl-pref-label { color: var(--fg-subtle); }
+.nl-pref-select {
+  min-block-size: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+}
+.nl-pref-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .nl-unconnected { max-inline-size: 560px; margin: 80px auto; padding: 0 16px; font-family: system-ui, sans-serif; }

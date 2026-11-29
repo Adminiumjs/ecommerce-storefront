@@ -365,6 +365,8 @@ export interface ShopPort {
   variantsOf(productIds: readonly Id[]): Promise<Variant[]>;
   /** The colours of several products at once: what a card is tinted by. */
   coloursOf(productIds: readonly Id[]): Promise<OptionValue[]>;
+  /** The pictures of several products at once, in their order: a card shows its product's first. */
+  picturesOf(productIds: readonly Id[]): Promise<Picture[]>;
   /** Inventory's words for each variant asked, by its id. */
   stock(variantIds: readonly Id[]): Promise<Record<string, StockWord>>;
   /** A product's published reviews and totals; null while reviews are off. */

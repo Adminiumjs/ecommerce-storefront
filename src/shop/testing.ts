@@ -16,6 +16,7 @@ import {
   ShopError,
   type Id,
   type OptionValue,
+  type Picture,
   type OrderBody,
   type OrderKind,
   type PayMethod,
@@ -175,6 +176,8 @@ export interface FakePort extends ShopPort {
   offer: PayOffer;
   /** Whether the shopper is signed in (WELCOME10, a bank transfer). */
   signedIn: boolean;
+  /** Photos the products have (the sample has none): what picturesOf answers. */
+  pictures: Picture[];
   /** Refuse the next quote or place with this refusal. */
   refuseNext: (refused: Partial<Refused> & { code: string }) => void;
   /** Set how many of a SKU are left (Inventory's figure). */
@@ -343,6 +346,7 @@ export function fakePort(): FakePort {
     calls,
     offer: { online: true, test: false },
     signedIn: false,
+    pictures: [],
     starts: [],
     payState: "none",
     restocks: [],
@@ -381,6 +385,7 @@ export function fakePort(): FakePort {
     variantsByIds: (ids) => answer(() => world.variants.filter((v) => ids.map(String).includes(String(v.id))).map(({ available: _a, ...v }) => v)),
     variantsOf: (ids) => answer(() => world.variants.filter((v) => ids.map(String).includes(String(v.productId))).map(({ available: _a, ...v }) => v)),
     coloursOf: (ids) => answer(() => world.options.filter((o) => o.kind === "colour" && ids.map(String).includes(String(o.productId)))),
+    picturesOf: (ids) => answer(() => port.pictures.filter((p) => ids.map(String).includes(String(p.productId)))),
     stock: (ids) => answer(() => Object.fromEntries(world.variants.filter((v) => ids.map(String).includes(String(v.id))).map((v) => [String(v.id), word(v)]))),
     reviews: (productId) =>
       answer((): Reviews => {

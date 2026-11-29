@@ -475,3 +475,66 @@ describe("the shop's own face", () => {
     expect($(".nl-footer-brand img")?.getAttribute("src")).toBe(LOGO);
   });
 });
+
+// ── A card shows its product's first photo ──────────────────────────────────
+describe("a product card's picture", () => {
+  const PHOTO = "data:image/jpeg;base64,/9j/4AAQ";
+
+  it("shows the product's first photo, and keeps the tinted stand-in for a product without one", async () => {
+    const [withPhoto, without] = port.world.products.filter((p) => p.featured);
+    port.pictures = [
+      { id: 1, productId: withPhoto!.id, colourId: null, url: PHOTO, alt: "the front" },
+      { id: 2, productId: withPhoto!.id, colourId: null, url: "data:image/jpeg;base64,second", alt: "the back" },
+    ];
+    await mount("/");
+    const card = (slug: string) => $$("a.nl-card").find((a) => (a.getAttribute("href") ?? "").endsWith("/p/" + slug)) ?? null;
+    expect(card(withPhoto!.slug)?.querySelector("img")?.getAttribute("src")).toBe(PHOTO);
+    expect(card(without!.slug)).not.toBeNull();
+    expect(card(without!.slug)?.querySelector("img")).toBeNull();
+  });
+});
+
+// ── The shopper's language and theme, in the footer ─────────────────────────
+describe("the footer's language and theme menus", () => {
+  const select = (label: string) => $$<HTMLLabelElement>(".nl-pref").find((l) => words(l.querySelector(".nl-pref-label")) === label)?.querySelector("select") ?? null;
+  const choose = async (el: HTMLSelectElement, value: string) => {
+    await act(async () => {
+      el.value = value;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await settle();
+  };
+
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("switches the shop's language, and the page's lang with it", async () => {
+    await mount("/");
+    const language = select("Language")!;
+    expect(language.value).toBe("en-US");
+    expect([...language.options].map((o) => o.textContent)).toContain("Deutsch");
+    await choose(language, "de-DE");
+    expect(document.documentElement.getAttribute("lang")).toBe("de-DE");
+    expect(select("Sprache")?.value).toBe("de-DE");
+    expect(localStorage.getItem("northline-locale")).toBe("de-DE");
+  });
+
+  it("draws the shop light or dark as chosen, remembers it, and leaves it to the device again", async () => {
+    await mount("/");
+    const theme = select("Appearance")!;
+    expect(theme.value).toBe("system");
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+    await choose(theme, "dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(localStorage.getItem("northline-theme")).toBe("dark");
+    await choose(theme, "system");
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+    expect(localStorage.getItem("northline-theme")).toBeNull();
+  });
+
+  it("opens in the theme chosen on an earlier visit", async () => {
+    localStorage.setItem("northline-theme", "light");
+    await mount("/");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(select("Appearance")?.value).toBe("light");
+  });
+});

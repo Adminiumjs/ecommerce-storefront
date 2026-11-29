@@ -494,16 +494,7 @@ export class AdminiumShop implements ShopPort {
       return {
         variants: variants.map(variantOf),
         options: options.map(optionOf).sort(byPosition),
-        pictures: pictures
-          .map((row) => ({ row, position: num(row["position"]) ?? 0 }))
-          .sort((a, b) => a.position - b.position)
-          .map(({ row }): Picture => ({
-            id: row["id"] as Id,
-            productId: row["product_id"] as Id,
-            colourId: id(row["colour_id"]),
-            url: pictureUrl(this.served.baseUrl, config, this.refs.pictures, String(row["id"]), "picture", row["picture"]),
-            alt: text(row["alt"]),
-          })),
+        pictures: this.picturesFrom(pictures, config),
       };
     });
   }
@@ -527,6 +518,31 @@ export class AdminiumShop implements ShopPort {
         out.push(...(await this.all(this.refs.variants, { where: { column: "product_id", op: "in", value: unique.slice(i, i + 50) } })).map(variantOf));
       }
       return out;
+    });
+  }
+
+  /** Picture rows as the shop shows them: in their order, each with the address it loads from. */
+  private picturesFrom(rows: Row[], config: PublicConfig): Picture[] {
+    return rows
+      .map((row) => ({ row, position: num(row["position"]) ?? 0 }))
+      .sort((a, b) => a.position - b.position)
+      .map(({ row }): Picture => ({
+        id: row["id"] as Id,
+        productId: row["product_id"] as Id,
+        colourId: id(row["colour_id"]),
+        url: pictureUrl(this.served.baseUrl, config, this.refs.pictures, String(row["id"]), "picture", row["picture"]),
+        alt: text(row["alt"]),
+      }));
+  }
+
+  picturesOf(productIds: readonly Id[]): Promise<Picture[]> {
+    return answer(async () => {
+      const rows: Row[] = [];
+      const unique = [...new Set(productIds.map(String))];
+      for (let i = 0; i < unique.length; i += 50) {
+        rows.push(...(await this.all(this.refs.pictures, { where: { column: "product_id", op: "in", value: unique.slice(i, i + 50) } })));
+      }
+      return rows.length === 0 ? [] : this.picturesFrom(rows, await this.clientConfig());
     });
   }
 
