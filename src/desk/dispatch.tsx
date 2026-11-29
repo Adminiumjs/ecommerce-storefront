@@ -23,6 +23,15 @@ import { DHL, linesOf, serviceOf } from "./facts.ts";
 import { activeCarrier, hasCarrier, useShippingAccess } from "./shipping.tsx";
 import { dayIn } from "./time.ts";
 import { num, text, type Row } from "./wire.ts";
+import { countryCode, hasStates } from "../address.ts";
+
+/** The shop's own country, as its settings keep it: "US" for a shop that never said. (OS-EU) */
+export function homeCountry(settings: Row | null): string {
+  return countryCode(settings?.["home_country"]) || "US";
+}
+
+/** A state for a carrier, only where the country has them: a region that is a whole country ("DE") is no state. */
+const stateOf = (country: string, code: string | null) => (code === null || !hasStates(country) ? {} : { region: code });
 
 /** The shop's own address, as its settings keep it: where a parcel goes from. */
 export function shopAddress(settings: Row | null): OutboundOrder["origin"] {
@@ -31,8 +40,8 @@ export function shopAddress(settings: Row | null): OutboundOrder["origin"] {
     lines: [text(settings?.["address_line1"]), text(settings?.["address_line2"])].filter((l): l is string => l !== null),
     city: text(settings?.["city"]) ?? "",
     postcode: text(settings?.["zip"]) ?? "",
-    country: "US",
-    ...(text(settings?.["state_code"]) === null ? {} : { region: text(settings?.["state_code"])! }),
+    country: homeCountry(settings),
+    ...stateOf(homeCountry(settings), text(settings?.["state_code"])),
   } as OutboundOrder["origin"];
 }
 
@@ -45,6 +54,7 @@ export function outboundOrder(data: DeskData, order: Row, currency: string): Out
   const service = serviceOf(data, order);
   const promiseLabel = text(service?.["label"]) ?? text(order["service_label"]);
   const maxDays = num(service?.["transit_max"]);
+  const country = countryCode(order["ship_country"]) || homeCountry(data.settings);
   return {
     ref: text(order["number"]) ?? String(order.id),
     source: { table: "orders", id: String(order.id) },
@@ -69,8 +79,8 @@ export function outboundOrder(data: DeskData, order: Row, currency: string): Out
             lines: [line1, text(order["address_line2"])].filter((l): l is string => l !== null),
             city: text(order["city"]) ?? "",
             postcode: text(order["zip"]) ?? "",
-            country: text(order["ship_country"]) ?? "US",
-            ...(text(order["state_code"]) === null ? {} : { region: text(order["state_code"])! }),
+            country,
+            ...stateOf(country, text(order["state_code"])),
           } as OutboundOrder["origin"],
         }),
     ...(promised === null ? {} : { promisedFor: promised.slice(0, 10) }),
