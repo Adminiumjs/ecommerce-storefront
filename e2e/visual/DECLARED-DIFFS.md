@@ -61,3 +61,15 @@ A band after the footer (on the checkout, after the page, as it has no footer):
 
 **States moved:** every full-page state (the band is at the foot of every
 page), and every overlay whose viewport reaches the page's foot.
+
+## The Linux baselines made again (both steps together)
+
+Made in the PC's Playwright image (`offload-runner:pw1.62.1`, on
+`mcr.microsoft.com/playwright:v1.62.1-noble`) with `--update-snapshots=changed`,
+then the whole run again against them: 176 passed, axe included.
+
+- **Moved, 166 of 176:** every state but the ten below.
+- **Unchanged, 10:** the menu sheet (light 390 en, dark 390 en, light 390 ar),
+  the sign-in sheet at 1280 (light, dark), the size guide at 1280 (light, dark)
+  and in Arabic (light 390), the paying state at 1280 (light, dark): viewport
+  overlays whose visible text sizes and radii were already on the scale.
