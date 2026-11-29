@@ -55,12 +55,17 @@ export function HomeScreen() {
   const { t, locale } = useI18n();
   const home = useShop((s) => s.home);
   const categories = useShop((s) => s.base?.categories ?? NONE);
+  const settings = useShop((s) => s.base?.settings ?? null);
+  // The shop's own words from Settings; with none, its name alone. Never another shop's heading.
+  const title = settings?.homeTitle ?? settings?.name ?? "";
+  const sub = settings?.homeSub ?? null;
+  const logo = settings?.logoUrl ?? null;
   return (
     <main id="main" className="nl-page nl-fade">
       <section className="nl-hero">
         <div className="nl-hero-text">
-          <h1 className="nl-hero-title">{t("shop.home.title")}</h1>
-          <p className="nl-hero-sub">{t("shop.home.sub")}</p>
+          <h1 className="nl-hero-title">{title}</h1>
+          {sub !== null && <p className="nl-hero-sub">{sub}</p>}
           <div>
             <ShopLink to={{ view: "shop" }} className="nl-btn nl-btn--accent nl-btn--lg">
               {t("shop.nav.all")}
@@ -68,9 +73,11 @@ export function HomeScreen() {
             </ShopLink>
           </div>
         </div>
-        <div className="nl-hero-pic" aria-hidden="true">
-          <CategoryIcon name="mountain" size={96} />
-        </div>
+        {logo !== null && (
+          <div className="nl-hero-pic nl-hero-pic--logo" aria-hidden="true">
+            <img src={logo} alt="" />
+          </div>
+        )}
       </section>
 
       {home.fresh.length > 0 && (

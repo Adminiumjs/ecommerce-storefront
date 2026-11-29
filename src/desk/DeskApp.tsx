@@ -10,7 +10,7 @@
  * refuses anyway.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ClipboardList, LayoutGrid, LogOut, Menu, Mountain, PackageCheck, ReceiptText, Search, Settings, Shirt, Star, Undo2, Users, X, Lock } from "lucide-react";
+import { ClipboardList, LayoutGrid, LogOut, Menu, PackageCheck, ReceiptText, Search, Settings, Shirt, Star, Store, Undo2, Users, X, Lock } from "lucide-react";
 
 import { useData, useEnv } from "./env.tsx";
 import { isOwner, returnsIn, reviewsIn, search, toPack } from "./facts.ts";
@@ -144,7 +144,7 @@ function Shell() {
           }}
         >
           <span className="dk-brand-mark" aria-hidden="true">
-            <Mountain size={18} />
+            <Store size={18} />
           </span>
           <span className="dk-brand-words">
             <span className="dk-brand-name">{text(data.settings?.["shop_name"]) ?? t("brand.name")}</span>

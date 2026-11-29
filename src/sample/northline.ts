@@ -336,6 +336,9 @@ const SETTINGS: Row = {
   about: SHOP.pages.about.join("\n\n"),
   privacy: SHOP.pages.privacy.join("\n\n"),
   terms: SHOP.pages.terms.join("\n\n"),
+  // The demo shop's own home page words, as its owner would type them in Settings.
+  home_title: "Gear for wet trails and long days",
+  home_sub: "Shells, packs and camp kit, sent from our shop in Portland, Oregon.",
 };
 
 /**

@@ -159,6 +159,10 @@ export interface ShopSettings {
   privacy: string | null;
   terms: string | null;
   reviewLink: string | null;
+  /** The shop's logo as a picture address the shop can load; null without one. */
+  logoUrl: string | null;
+  homeTitle: string | null;
+  homeSub: string | null;
 }
 
 /** What every page reads once: the shop's settings and the rows it ships and prices by. */

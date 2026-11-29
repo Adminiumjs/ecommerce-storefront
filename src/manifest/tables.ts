@@ -280,6 +280,11 @@ export const TABLES: Table[] = [
       text("promise_2", 80, "Promise 2", opt),
       text("promise_3", 80, "Promise 3", opt),
       text("about", 1000, "About us", opt),
+      // The shop's own face: its logo in the header and on the home page, and the home page's heading and line.
+      // Empty, the header shows the shop's name and the home page its name alone: never another shop's words.
+      picture("logo", "Logo"),
+      text("home_title", 120, "Home page heading", opt),
+      text("home_sub", 300, "Home page line", opt),
       { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
       { ref: "terms", type: "text", nullable: true, label: l("Terms") },
       // The shop's own page on a review site, offered to every customer who wrote a review.

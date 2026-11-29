@@ -3,7 +3,7 @@
  * drawer, the toasts and the one live region, and the screen the address
  * names. Each screen is drawn by its own module under `screens/`.
  */
-import { CircleCheck, Info, Menu, Mountain, Search, ShoppingBasket, User, X } from "lucide-react";
+import { CircleCheck, Info, Menu, Search, ShoppingBasket, Store, User, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "./shop.css";
@@ -190,12 +190,28 @@ function initials(name: string): string {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
 }
 
+/**
+ * The shop's mark: its own logo when Settings has one, else a plain shop sign. Never a demo's
+ * mark, so a shop that set nothing still looks like itself and nobody else.
+ */
+function BrandMark({ size }: { size: "md" | "xs" }) {
+  const logo = useShop((s) => s.base?.settings.logoUrl ?? null);
+  if (logo !== null) return <img src={logo} alt="" className={size === "xs" ? "nl-brand-logo nl-brand-logo--xs" : "nl-brand-logo"} />;
+  return (
+    <span className={size === "xs" ? "nl-brand-mark nl-brand-mark--xs" : "nl-brand-mark"}>
+      <Store size={size === "xs" ? 13 : 18} aria-hidden="true" />
+    </span>
+  );
+}
+
 function Header({ checkout }: { checkout: boolean }) {
   const { t, locale } = useI18n();
   const view = useShop((s) => s.view);
   const place = useShop((s) => s.place);
   const categories = useShop((s) => s.base?.categories ?? NONE);
   const customer = useShop((s) => s.customer);
+  const shopName = useShop((s) => s.base?.settings.name ?? "");
+  const hasLogo = useShop((s) => (s.base?.settings.logoUrl ?? null) !== null);
   const pieces = useShop((s) => basketPieces(s));
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
@@ -222,10 +238,9 @@ function Header({ checkout }: { checkout: boolean }) {
             </button>
           )}
           <ShopLink to={{ view: "home" }} className="nl-brand">
-            <span className="nl-brand-mark">
-              <Mountain size={18} aria-hidden="true" />
-            </span>
-            <span className="nl-brand-name">{t("brand.name")}</span>
+            <BrandMark size="md" />
+            {/* A logo carries the name already: the name is then read, not shown twice. */}
+            <span className={hasLogo ? "nl-sr" : "nl-brand-name"}>{shopName}</span>
           </ShopLink>
           {checkout ? (
             <CheckoutHeaderTools />
@@ -366,8 +381,8 @@ function Footer() {
             </ShopLink>
           ))}
         </nav>
-        <nav aria-label={settings?.name || t("brand.name")} className="nl-footer-col">
-          <h2 className="nl-eyebrow">{settings?.name || t("brand.name")}</h2>
+        <nav aria-label={settings?.name || t("shop.footer.shop")} className="nl-footer-col">
+          <h2 className="nl-eyebrow">{settings?.name || t("shop.footer.shop")}</h2>
           {FOOTER_NL.map(([view, key]) => (
             <ShopLink key={view} to={{ view }} className="nl-footer-link">
               {t(key)}
@@ -378,10 +393,8 @@ function Footer() {
       <div className="nl-footer-base">
         <div className="nl-footer-base-row">
           <span className="nl-footer-brand">
-            <span className="nl-brand-mark nl-brand-mark--xs">
-              <Mountain size={13} aria-hidden="true" />
-            </span>
-            {settings?.name || t("brand.name")}
+            <BrandMark size="xs" />
+            {settings?.name ?? ""}
           </span>
           {settings !== null && (
             <span>
@@ -428,7 +441,7 @@ export default function ShopApp() {
   // The tab's title is the shop's own name.
   const name = useShop((s) => s.base?.settings.name ?? "");
   useEffect(() => {
-    document.title = name || "Northline";
+    if (name !== "") document.title = name;
   }, [name]);
 
   // A new screen starts at its top.

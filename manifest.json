@@ -999,6 +999,66 @@
             "nullable": true
           },
           {
+            "ref": "logo",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "semantic": "image",
+            "label": {
+              "en-US": "Logo",
+              "de-DE": "Logo",
+              "fr-FR": "Logo",
+              "da-DK": "Logo",
+              "cs-CZ": "Logo",
+              "ar-EG": "الشعار",
+              "zh-CN": "标志",
+              "zh-TW": "標誌"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "maxBytes": 5242880
+              },
+              "personal": false
+            }
+          },
+          {
+            "ref": "home_title",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Home page heading",
+              "de-DE": "Überschrift der Startseite",
+              "fr-FR": "Titre de la page d’accueil",
+              "da-DK": "Overskrift på forsiden",
+              "cs-CZ": "Nadpis úvodní stránky",
+              "ar-EG": "عنوان الصفحة الرئيسية",
+              "zh-CN": "首页标题",
+              "zh-TW": "首頁標題"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "home_sub",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Home page line",
+              "de-DE": "Zeile unter der Überschrift der Startseite",
+              "fr-FR": "Ligne sous le titre de la page d’accueil",
+              "da-DK": "Linje under forsidens overskrift",
+              "cs-CZ": "Řádek pod nadpisem úvodní stránky",
+              "ar-EG": "السطر تحت عنوان الصفحة الرئيسية",
+              "zh-CN": "首页标题下的文字",
+              "zh-TW": "首頁標題下的文字"
+            },
+            "nullable": true
+          },
+          {
             "ref": "privacy",
             "type": "text",
             "nullable": true,
@@ -12517,6 +12577,23 @@
               "id": "s6",
               "fields": [
                 {
+                  "column": "logo",
+                  "control": "image"
+                },
+                {
+                  "column": "home_title"
+                },
+                {
+                  "column": "home_sub",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            },
+            {
+              "id": "s7",
+              "fields": [
+                {
                   "column": "promise_1"
                 },
                 {
@@ -14329,7 +14406,13 @@
         "about",
         "privacy",
         "terms",
-        "review_link"
+        "review_link",
+        "logo",
+        "home_title",
+        "home_sub"
+      ],
+      "pictures": [
+        "logo"
       ]
     },
     {

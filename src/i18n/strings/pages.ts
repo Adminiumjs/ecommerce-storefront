@@ -13,7 +13,7 @@
 const en = {
   // ── the newsletter box (S17) ──
   "pages.news.title": "News from {shop}",
-  "pages.news.sub": "New gear and trail notes, now and then.",
+  "pages.news.sub": "News and new pieces from the shop, now and then.",
   "pages.news.byCode": "We’ll e-mail you a code to confirm the address is yours.",
   "pages.news.email": "E-mail",
   "pages.news.tick": "Send me {shop} news now and then",
@@ -102,7 +102,7 @@ type Words = Record<keyof typeof en, string>;
 
 const de: Words = {
   "pages.news.title": "Neues von {shop}",
-  "pages.news.sub": "Neue Ausrüstung und Tourennotizen, ab und zu.",
+  "pages.news.sub": "Neuigkeiten und neue Artikel aus dem Shop, ab und zu.",
   "pages.news.byCode": "Wir schicken Ihnen einen Code, um zu bestätigen, dass die Adresse Ihre ist.",
   "pages.news.email": "E-Mail",
   "pages.news.tick": "Senden Sie mir ab und zu Neuigkeiten von {shop}",
@@ -181,7 +181,7 @@ const de: Words = {
 
 const fr: Words = {
   "pages.news.title": "Les nouvelles de {shop}",
-  "pages.news.sub": "Du nouveau matériel et des notes de sentier, de temps en temps.",
+  "pages.news.sub": "Des nouvelles et des nouveautés de la boutique, de temps en temps.",
   "pages.news.byCode": "Nous vous envoyons un code pour confirmer que l’adresse est bien la vôtre.",
   "pages.news.email": "Adresse e-mail",
   "pages.news.tick": "Envoyez-moi les nouvelles de {shop} de temps en temps",
@@ -260,7 +260,7 @@ const fr: Words = {
 
 const da: Words = {
   "pages.news.title": "Nyt fra {shop}",
-  "pages.news.sub": "Nyt udstyr og turnoter, nu og da.",
+  "pages.news.sub": "Nyheder og nye varer fra butikken, nu og da.",
   "pages.news.byCode": "Vi sender dig en kode, så du kan bekræfte, at adressen er din.",
   "pages.news.email": "E-mailadresse",
   "pages.news.tick": "Send mig nyt fra {shop} nu og da",
@@ -339,7 +339,7 @@ const da: Words = {
 
 const cs: Words = {
   "pages.news.title": "Novinky od {shop}",
-  "pages.news.sub": "Nové vybavení a poznámky z treků, čas od času.",
+  "pages.news.sub": "Novinky a nové zboží z obchodu, čas od času.",
   "pages.news.byCode": "Pošleme vám kód, kterým potvrdíte, že adresa je vaše.",
   "pages.news.email": "E-mailová adresa",
   "pages.news.tick": "Posílejte mi čas od času novinky od {shop}",
@@ -418,7 +418,7 @@ const cs: Words = {
 
 const ar: Words = {
   "pages.news.title": "أخبار {shop}",
-  "pages.news.sub": "معدات جديدة وملاحظات من المسارات، بين حين وآخر.",
+  "pages.news.sub": "أخبار ومنتجات جديدة من المتجر، بين حين وآخر.",
   "pages.news.byCode": "سنرسل إليك رمزًا لتأكيد أن العنوان عنوانك.",
   "pages.news.email": "البريد الإلكتروني",
   "pages.news.tick": "أرسلوا لي أخبار {shop} بين حين وآخر",
@@ -499,7 +499,7 @@ const ar: Words = {
 
 const zhCN: Words = {
   "pages.news.title": "来自 {shop} 的消息",
-  "pages.news.sub": "新装备和徒步笔记，不定期发送。",
+  "pages.news.sub": "店铺动态和新品，不定期发送。",
   "pages.news.byCode": "我们会给你发送一个验证码，确认这是你的邮箱地址。",
   "pages.news.email": "电子邮件",
   "pages.news.tick": "不定期给我发送 {shop} 的消息",
@@ -578,7 +578,7 @@ const zhCN: Words = {
 
 const zhTW: Words = {
   "pages.news.title": "來自 {shop} 的消息",
-  "pages.news.sub": "新裝備與步道筆記，不定期寄送。",
+  "pages.news.sub": "店舖動態與新品，不定期寄送。",
   "pages.news.byCode": "我們會寄給你一組驗證碼，確認這是你的電子郵件地址。",
   "pages.news.email": "電子郵件",
   "pages.news.tick": "不定期寄給我 {shop} 的消息",

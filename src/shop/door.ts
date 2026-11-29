@@ -212,6 +212,9 @@ export function settingsOf(row: Row): ShopSettings {
     privacy: text(row["privacy"]),
     terms: text(row["terms"]),
     reviewLink: text(row["review_link"]),
+    logoUrl: null,
+    homeTitle: text(row["home_title"]),
+    homeSub: text(row["home_sub"]),
   };
 }
 
@@ -428,7 +431,14 @@ export class AdminiumShop implements ShopPort {
       const [settings, categories, regions, zones, services, offers, closures, giftAmounts, sizeGuides, options] = await Promise.all(
         [r.settings, r.categories, r.regions, r.zones, r.services, r.offers, r.closures, r.giftAmounts, r.sizeGuides, r.options].map((ref) => this.all(ref)),
       );
-      return baseFrom({ settings: settings!, categories: categories!, regions: regions!, zones: zones!, services: services!, offers: offers!, closures: closures!, giftAmounts: giftAmounts!, sizeGuides: sizeGuides!, options: options! });
+      const base = baseFrom({ settings: settings!, categories: categories!, regions: regions!, zones: zones!, services: services!, offers: offers!, closures: closures!, giftAmounts: giftAmounts!, sizeGuides: sizeGuides!, options: options! });
+      // The logo is served like a product's picture: its address needs the shop's config, so it is set here, not in settingsOf.
+      const row = settings![0];
+      if (row !== undefined && text(row["logo"]) !== null) {
+        const config = await this.clientConfig();
+        base.settings.logoUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
+      }
+      return base;
     });
   }
 

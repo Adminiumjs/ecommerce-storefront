@@ -239,6 +239,8 @@
 }
 .nl-brand-mark--xs { inline-size: 22px; block-size: 22px; border-radius: 7px; box-shadow: none; }
 .nl-brand-name { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+.nl-brand-logo { block-size: 40px; inline-size: auto; max-inline-size: 160px; object-fit: contain; display: block; }
+.nl-brand-logo--xs { block-size: 22px; max-inline-size: 90px; }
 .nl-nav { display: flex; align-items: center; gap: 2px; margin-inline-start: 6px; }
 .nl-nav-item {
   display: inline-flex;
@@ -637,6 +639,8 @@
 .nl-hero-text { padding: clamp(26px, 4vw, 52px); display: flex; flex-direction: column; justify-content: center; gap: 18px; }
 .nl-hero-title { margin: 0; font-size: clamp(32px, 4.6vw, 50px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
 .nl-hero-sub { margin: 0; font-size: clamp(15px, 1.7vw, 17px); color: var(--fg-muted); line-height: 1.55; max-inline-size: 440px; }
+.nl-hero-pic--logo { background: var(--surface); padding: clamp(20px, 4vw, 44px); }
+.nl-hero-pic--logo img { max-inline-size: 100%; max-block-size: 300px; object-fit: contain; }
 .nl-hero-pic {
   min-block-size: 260px;
   display: flex;

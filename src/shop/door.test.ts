@@ -163,3 +163,13 @@ describe("the shop's add-ons", () => {
     expect(read.query.toString()).not.toContain("H8WD3RTM7Q2K");
   });
 });
+
+describe("settingsOf: the shop's own face", () => {
+  it("reads the home heading and line, empty as null, and leaves the logo's address to base()", async () => {
+    const { settingsOf } = await import("./door.ts");
+    const s = settingsOf({ shop_name: "Kiln Street", home_title: "Mugs made to order", home_sub: "", logo: "file_x" });
+    expect(s.homeTitle).toBe("Mugs made to order");
+    expect(s.homeSub).toBeNull();
+    expect(s.logoUrl).toBeNull();
+  });
+});

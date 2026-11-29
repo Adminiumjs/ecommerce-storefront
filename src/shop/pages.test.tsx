@@ -328,7 +328,7 @@ describe("the newsletter box", () => {
   it("starts unticked and says what the tick means", async () => {
     await mount("/");
     expect(words($("#nl-news-h"))).toBe("News from Northline");
-    expect(box()?.textContent).toContain("New gear and trail notes, now and then.");
+    expect(box()?.textContent).toContain("News and new pieces from the shop, now and then.");
     const tick = $<HTMLInputElement>("#nl-news-tick")!;
     expect(tick.checked).toBe(false);
     expect(words(tick.closest("label"))).toBe("Send me Northline news now and then");
@@ -433,5 +433,45 @@ describe("in Arabic", () => {
     expect(words($("h1"))).not.toBe("Shipping & returns");
     expect($$(".nl-ship-table tbody th").map(words)).toEqual(["Standard", "Express", "Overnight"]);
     expect($$(".nl-ship-table thead th")[0]?.textContent).toBe("الخدمة");
+  });
+});
+
+// ── The shop's own face: its name, logo and home words from Settings ─────────
+describe("the shop's own face", () => {
+  const LOGO = "data:image/png;base64,iVBORw0KGgo=";
+
+  it("shows its own name in the header, the footer and the tab, never the demo's", async () => {
+    Object.assign(port.world.base.settings, { name: "Kiln Street", homeTitle: null, homeSub: null, logoUrl: null });
+    await mount("/");
+    expect(words($(".nl-brand"))).toBe("Kiln Street");
+    expect(words($(".nl-footer-brand"))).toBe("Kiln Street");
+    expect(document.title).toBe("Kiln Street");
+    expect(document.body.textContent).not.toContain("Northline");
+  });
+
+  it("heads the home page with its name alone when Settings has no heading, and no line under it", async () => {
+    Object.assign(port.world.base.settings, { name: "Kiln Street", homeTitle: null, homeSub: null, logoUrl: null });
+    await mount("/");
+    expect(words($(".nl-hero-title"))).toBe("Kiln Street");
+    expect($(".nl-hero-sub")).toBeNull();
+    expect($(".nl-hero-pic")).toBeNull();
+    expect(main()).not.toContain("Portland");
+  });
+
+  it("uses the heading and the line the owner typed", async () => {
+    Object.assign(port.world.base.settings, { name: "Kiln Street", homeTitle: "Mugs made to order", homeSub: "Thrown, glazed and sent from our studio.", logoUrl: null });
+    await mount("/");
+    expect(words($(".nl-hero-title"))).toBe("Mugs made to order");
+    expect(words($(".nl-hero-sub"))).toBe("Thrown, glazed and sent from our studio.");
+  });
+
+  it("puts the logo in the header and on the home page, the name still read in the header", async () => {
+    Object.assign(port.world.base.settings, { name: "Kiln Street", homeTitle: null, homeSub: null, logoUrl: LOGO });
+    await mount("/");
+    const header = $(".nl-brand")!;
+    expect(header.querySelector("img")?.getAttribute("src")).toBe(LOGO);
+    expect(header.querySelector(".nl-sr")?.textContent).toBe("Kiln Street");
+    expect($(".nl-hero-pic img")?.getAttribute("src")).toBe(LOGO);
+    expect($(".nl-footer-brand img")?.getAttribute("src")).toBe(LOGO);
   });
 });
