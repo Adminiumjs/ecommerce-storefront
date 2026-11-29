@@ -301,7 +301,7 @@ const WITHDRAW = {
   select: ["id", "number", "scope", "received_at"],
   writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
   requires: ["name", "order_ref", "scope", "email"],
-  anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 6, perKeyHour: 120, plainText: ["name", "order_ref", { column: "which", max: 200 }] },
+  anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 6, perKeyHour: 120, plainText: ["name"] },
   clientKey: "client_key",
 };
 

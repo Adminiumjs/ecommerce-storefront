@@ -229,7 +229,8 @@ export function WithdrawScreen() {
       focusNext.current = "wd-h";
       announce(t("legal.wd.done"));
     } catch (error) {
-      const tooMany = isShopError(error) && (error.refused.status === 429 || error.refused.retryAfter !== null);
+      // The rate limit (429), or the caps per address and per IP (`PUBLIC_LIMIT_REACHED`): both are "too many tries".
+      const tooMany = isShopError(error) && (error.refused.status === 429 || error.refused.retryAfter !== null || error.refused.code === "PUBLIC_LIMIT_REACHED");
       setRefusal(tooMany ? "tooMany" : "failed");
       announce(t(tooMany ? "legal.wd.tooMany" : "pages.failed"));
     } finally {

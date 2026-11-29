@@ -16003,12 +16003,7 @@
         "perIpHour": 6,
         "perKeyHour": 120,
         "plainText": [
-          "name",
-          "order_ref",
-          {
-            "column": "which",
-            "max": 200
-          }
+          "name"
         ]
       },
       "clientKey": "client_key"

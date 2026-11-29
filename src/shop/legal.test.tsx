@@ -296,6 +296,23 @@ describe("cancel a contract", () => {
     expect(words($("h1"))).toBe("Received");
   });
 
+  it("the caps per address and per IP read as too many tries too", async () => {
+    await mount("/withdraw");
+    await stepOne();
+    port.refuseWithdrawal = { code: "PUBLIC_LIMIT_REACHED", status: 409, column: null, child: null, index: null, reason: null, changed: null, retryAfter: null, params: {} };
+    await click(byText("button", "Confirm the cancellation"));
+    expect(words($(".nl-legal-card [role='alert']"))).toBe("Too many tries from here. Wait a few minutes, then send it again.");
+  });
+
+  it("anything else: try again, still on step 2", async () => {
+    await mount("/withdraw");
+    await stepOne();
+    port.refuseWithdrawal = { code: "PUBLIC_WRITE_REFUSED", status: 400, column: "email", child: null, index: null, reason: null, changed: null, retryAfter: null, params: {} };
+    await click(byText("button", "Confirm the cancellation"));
+    expect(words($(".nl-legal-card [role='alert']"))).toBe("That didn’t go through. Try again.");
+    expect(words($("h1"))).toBe("Check it and send it");
+  });
+
   it("in German the two buttons are the law's: 'Vertrag widerrufen', then 'Widerruf bestätigen'", async () => {
     euOn();
     await mount("/withdraw", "de-DE");
