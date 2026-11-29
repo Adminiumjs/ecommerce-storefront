@@ -9,6 +9,19 @@
 import type { Translation } from "./labels.ts";
 
 export const WORDS: Record<string, Translation> = {
+  // OS-EU: the shop's country, VAT in prices, an account abroad.
+  "Shop's country": { "de-DE": "Land des Shops", "fr-FR": "Pays de la boutique", "da-DK": "Butikkens land", "cs-CZ": "Země obchodu", "ar-EG": "بلد المتجر", "zh-CN": "店铺所在国家/地区", "zh-TW": "商店所在國家/地區" },
+  "Country": { "de-DE": "Land", "fr-FR": "Pays", "da-DK": "Land", "cs-CZ": "Země", "ar-EG": "البلد", "zh-CN": "国家/地区", "zh-TW": "國家/地區" },
+  "Tax": { "de-DE": "Steuer", "fr-FR": "Taxe", "da-DK": "Skat", "cs-CZ": "Daň", "ar-EG": "الضريبة", "zh-CN": "税", "zh-TW": "稅" },
+  "Sales tax added at checkout": { "de-DE": "Umsatzsteuer wird an der Kasse aufgeschlagen", "fr-FR": "Taxe de vente ajoutée au paiement", "da-DK": "Salgsskat lægges til ved betaling", "cs-CZ": "Daň z prodeje se připočte v pokladně", "ar-EG": "تُضاف ضريبة المبيعات عند الدفع", "zh-CN": "结账时加收销售税", "zh-TW": "結帳時加收銷售稅" },
+  "Prices include VAT": { "de-DE": "Preise inkl. MwSt.", "fr-FR": "Prix TVA incluse", "da-DK": "Priserne er inkl. moms", "cs-CZ": "Ceny včetně DPH", "ar-EG": "الأسعار شاملة ضريبة القيمة المضافة", "zh-CN": "价格含增值税", "zh-TW": "價格含加值稅" },
+  "VAT in prices (%)": { "de-DE": "MwSt. in den Preisen (%)", "fr-FR": "TVA incluse dans les prix (%)", "da-DK": "Moms i priserne (%)", "cs-CZ": "DPH v cenách (%)", "ar-EG": "ضريبة القيمة المضافة في الأسعار (%)", "zh-CN": "价格所含增值税（%）", "zh-TW": "價格所含加值稅（%）" },
+  "VAT included": { "de-DE": "Enthaltene MwSt.", "fr-FR": "TVA incluse", "da-DK": "Moms inkluderet", "cs-CZ": "Obsažená DPH", "ar-EG": "ضريبة القيمة المضافة المشمولة", "zh-CN": "所含增值税", "zh-TW": "所含加值稅" },
+  "Sales tax added (%)": { "de-DE": "Aufgeschlagene Umsatzsteuer (%)", "fr-FR": "Taxe de vente ajoutée (%)", "da-DK": "Tillagt salgsskat (%)", "cs-CZ": "Připočtená daň z prodeje (%)", "ar-EG": "ضريبة المبيعات المضافة (%)", "zh-CN": "加收的销售税（%）", "zh-TW": "加收的銷售稅（%）" },
+  "IBAN": { "de-DE": "IBAN", "fr-FR": "IBAN", "da-DK": "IBAN", "cs-CZ": "IBAN", "ar-EG": "رقم IBAN", "zh-CN": "IBAN", "zh-TW": "IBAN" },
+  "BIC": { "de-DE": "BIC", "fr-FR": "BIC", "da-DK": "BIC", "cs-CZ": "BIC", "ar-EG": "رمز BIC", "zh-CN": "BIC", "zh-TW": "BIC" },
+  "Routing and account number": { "de-DE": "Routing- und Kontonummer", "fr-FR": "Numéro de routage et de compte", "da-DK": "Routing- og kontonummer", "cs-CZ": "Směrovací číslo a číslo účtu", "ar-EG": "رقم التوجيه ورقم الحساب", "zh-CN": "路由号和账号", "zh-TW": "路由號碼和帳號" },
+  "IBAN and BIC": { "de-DE": "IBAN und BIC", "fr-FR": "IBAN et BIC", "da-DK": "IBAN og BIC", "cs-CZ": "IBAN a BIC", "ar-EG": "IBAN وBIC", "zh-CN": "IBAN 和 BIC", "zh-TW": "IBAN 和 BIC" },
   "Ship to country": { "de-DE": "Lieferland", "fr-FR": "Pays de livraison", "da-DK": "Leveringsland", "cs-CZ": "Země doručení", "ar-EG": "بلد التوصيل", "zh-CN": "收货国家/地区", "zh-TW": "收件國家/地區" },
   "New number told": { "de-DE": "Neue Nummer mitgeteilt", "fr-FR": "Nouveau numéro communiqué", "da-DK": "Nyt nummer meddelt", "cs-CZ": "Nové číslo oznámeno", "ar-EG": "تم إبلاغ الرقم الجديد", "zh-CN": "已告知新单号", "zh-TW": "已告知新號碼" },
   "Your parcel has a new tracking number": { "de-DE": "Dein Paket hat eine neue Sendungsnummer", "fr-FR": "Votre colis a un nouveau numéro de suivi", "da-DK": "Din pakke har et nyt sporingsnummer", "cs-CZ": "Vaše zásilka má nové sledovací číslo", "ar-EG": "لطردك رقم تتبع جديد", "zh-CN": "您的包裹有新的运单号", "zh-TW": "您的包裹有新的追蹤號碼" },

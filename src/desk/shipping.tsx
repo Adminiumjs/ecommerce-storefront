@@ -15,7 +15,8 @@ import { Ban, MapPin, PackageCheck, Send, Truck, Undo2 } from "lucide-react";
 
 import type { EngineAccess, EngineBooking, EngineCarrier } from "../add-ons/vendor/host/engine-carrier.ts";
 import type { NeedsAttentionListProps, OpenParcelsRefreshProps } from "../add-ons/vendor/shipping-kit/index.ts";
-import { useT, type MessageKey } from "../i18n/index.tsx";
+import { useI18n, useT, type MessageKey } from "../i18n/index.tsx";
+import { countryCode, countryName } from "../address.ts";
 import type { ShipFromValues, ShippingStatus } from "./door.ts";
 import { useData, useEnv, useRun } from "./env.tsx";
 import { DHL, isOwner, orderMoves, status } from "./facts.ts";
@@ -286,9 +287,11 @@ const FIELDS: { key: Exclude<keyof ShipFromValues, "lines" | "country"> | "line1
   { key: "email", label: "desk.set.email", mono: true },
 ];
 
-/** Ship from: the shop's own address until the owner saves one. Always the US here (Q17). */
+/** Ship from: the shop's own address until the owner saves one, in the shop's own country (OS-EU; the US before, Q17). */
 export function ShipFromCard({ settings }: { settings: Row }) {
   const t = useT();
+  const { locale } = useI18n();
+  const home = countryCode(settings["home_country"]) || "US";
   const { door } = useEnv();
   const { busy, run } = useRun();
   const [state, setState] = useState<{ kind: "loading" } | { kind: "denied" } | { kind: "ready"; status: ShippingStatus }>({ kind: "loading" });
@@ -348,7 +351,7 @@ export function ShipFromCard({ settings }: { settings: Row }) {
           )}
         </div>
       ))}
-      <div className="dk-muted">{t("desk.shipFrom.usOnly")}</div>
+      <div className="dk-muted">{home === "US" ? t("desk.shipFrom.usOnly") : t("desk.shipFrom.shipsFrom", { country: countryName(home, locale) })}</div>
       <div className="dk-muted">
         {t("desk.shipFrom.carrier")}: <span className="dk-strong">{carrier?.name ?? t("desk.shipFrom.noCarrier")}</span>
       </div>
@@ -359,7 +362,7 @@ export function ShipFromCard({ settings }: { settings: Row }) {
         onClick={() =>
           void run(async () => {
             const lines = [value("line1"), value("line2")].map((l) => l.trim()).filter((l) => l !== "");
-            const next = await door.saveShipFrom!({ name: value("name").trim(), lines, city: value("city").trim(), region: value("region").trim(), postcode: value("postcode").trim(), country: "US", phone: value("phone").trim(), email: value("email").trim() });
+            const next = await door.saveShipFrom!({ name: value("name").trim(), lines, city: value("city").trim(), region: value("region").trim(), postcode: value("postcode").trim(), country: home, phone: value("phone").trim(), email: value("email").trim() });
             setState({ kind: "ready", status: next });
             setDraft({});
             return t("desk.shipFrom.saved");

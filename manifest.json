@@ -648,6 +648,97 @@
             }
           },
           {
+            "ref": "home_country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Shop's country",
+              "de-DE": "Land des Shops",
+              "fr-FR": "Pays de la boutique",
+              "da-DK": "Butikkens land",
+              "cs-CZ": "Země obchodu",
+              "ar-EG": "بلد المتجر",
+              "zh-CN": "店铺所在国家/地区",
+              "zh-TW": "商店所在國家/地區"
+            },
+            "default": "US",
+            "rules": {
+              "personal": false,
+              "validation": {
+                "minLength": 2,
+                "maxLength": 2
+              }
+            }
+          },
+          {
+            "ref": "tax_mode",
+            "type": "enum",
+            "enum": [
+              "added",
+              "included"
+            ],
+            "label": {
+              "en-US": "Tax",
+              "de-DE": "Steuer",
+              "fr-FR": "Taxe",
+              "da-DK": "Skat",
+              "cs-CZ": "Daň",
+              "ar-EG": "الضريبة",
+              "zh-CN": "税",
+              "zh-TW": "稅"
+            },
+            "default": "added",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "added": {
+                    "en-US": "Sales tax added at checkout",
+                    "de-DE": "Umsatzsteuer wird an der Kasse aufgeschlagen",
+                    "fr-FR": "Taxe de vente ajoutée au paiement",
+                    "da-DK": "Salgsskat lægges til ved betaling",
+                    "cs-CZ": "Daň z prodeje se připočte v pokladně",
+                    "ar-EG": "تُضاف ضريبة المبيعات عند الدفع",
+                    "zh-CN": "结账时加收销售税",
+                    "zh-TW": "結帳時加收銷售稅"
+                  },
+                  "included": {
+                    "en-US": "Prices include VAT",
+                    "de-DE": "Preise inkl. MwSt.",
+                    "fr-FR": "Prix TVA incluse",
+                    "da-DK": "Priserne er inkl. moms",
+                    "cs-CZ": "Ceny včetně DPH",
+                    "ar-EG": "الأسعار شاملة ضريبة القيمة المضافة",
+                    "zh-CN": "价格含增值税",
+                    "zh-TW": "價格含加值稅"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "vat_rate",
+            "type": "decimal",
+            "scale": 3,
+            "default": 0,
+            "label": {
+              "en-US": "VAT in prices (%)",
+              "de-DE": "MwSt. in den Preisen (%)",
+              "fr-FR": "TVA incluse dans les prix (%)",
+              "da-DK": "Moms i priserne (%)",
+              "cs-CZ": "DPH v cenách (%)",
+              "ar-EG": "ضريبة القيمة المضافة في الأسعار (%)",
+              "zh-CN": "价格所含增值税（%）",
+              "zh-TW": "價格所含加值稅（%）"
+            },
+            "rules": {
+              "personal": false,
+              "validation": {
+                "min": 0,
+                "max": 30
+              }
+            }
+          },
+          {
             "ref": "ref_prefix",
             "type": "text",
             "maxLength": 8,
@@ -831,6 +922,96 @@
             }
           },
           {
+            "ref": "transfer_iban",
+            "type": "text",
+            "maxLength": 34,
+            "label": {
+              "en-US": "IBAN",
+              "de-DE": "IBAN",
+              "fr-FR": "IBAN",
+              "da-DK": "IBAN",
+              "cs-CZ": "IBAN",
+              "ar-EG": "رقم IBAN",
+              "zh-CN": "IBAN",
+              "zh-TW": "IBAN"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "transfer_bic",
+            "type": "text",
+            "maxLength": 11,
+            "label": {
+              "en-US": "BIC",
+              "de-DE": "BIC",
+              "fr-FR": "BIC",
+              "da-DK": "BIC",
+              "cs-CZ": "BIC",
+              "ar-EG": "رمز BIC",
+              "zh-CN": "BIC",
+              "zh-TW": "BIC"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "transfer_us",
+            "type": "text",
+            "maxLength": 60,
+            "nullable": true,
+            "label": {
+              "en-US": "Routing and account number",
+              "de-DE": "Routing- und Kontonummer",
+              "fr-FR": "Numéro de routage et de compte",
+              "da-DK": "Routing- og kontonummer",
+              "cs-CZ": "Směrovací číslo a číslo účtu",
+              "ar-EG": "رقم التوجيه ورقم الحساب",
+              "zh-CN": "路由号和账号",
+              "zh-TW": "路由號碼和帳號"
+            },
+            "rules": {
+              "formula": {
+                "join": [
+                  "transfer_routing",
+                  "\n",
+                  "transfer_account"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "transfer_eu",
+            "type": "text",
+            "maxLength": 60,
+            "nullable": true,
+            "label": {
+              "en-US": "IBAN and BIC",
+              "de-DE": "IBAN und BIC",
+              "fr-FR": "IBAN et BIC",
+              "da-DK": "IBAN og BIC",
+              "cs-CZ": "IBAN a BIC",
+              "ar-EG": "IBAN وBIC",
+              "zh-CN": "IBAN 和 BIC",
+              "zh-TW": "IBAN 和 BIC"
+            },
+            "rules": {
+              "formula": {
+                "join": [
+                  "IBAN ",
+                  "transfer_iban",
+                  "\n",
+                  "BIC ",
+                  "transfer_bic"
+                ]
+              }
+            }
+          },
+          {
             "ref": "transfer_details",
             "type": "text",
             "maxLength": 400,
@@ -852,9 +1033,9 @@
                   "\n",
                   "transfer_bank",
                   "\n",
-                  "transfer_routing",
+                  "transfer_us",
                   "\n",
-                  "transfer_account"
+                  "transfer_eu"
                 ]
               }
             }
@@ -2882,6 +3063,36 @@
             }
           },
           {
+            "ref": "country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Country",
+              "de-DE": "Land",
+              "fr-FR": "Pays",
+              "da-DK": "Land",
+              "cs-CZ": "Země",
+              "ar-EG": "البلد",
+              "zh-CN": "国家/地区",
+              "zh-TW": "國家/地區"
+            },
+            "nullable": true,
+            "default": "US",
+            "rules": {
+              "personal": false,
+              "validation": {
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "home_country"
+                }
+              }
+            }
+          },
+          {
             "ref": "zone_id",
             "type": "fk",
             "references": "zones",
@@ -4460,9 +4671,21 @@
               "zh-CN": "收货国家/地区",
               "zh-TW": "收件國家/地區"
             },
+            "nullable": true,
             "default": "US",
             "rules": {
-              "personal": false
+              "personal": false,
+              "copy": {
+                "via": "region_id",
+                "from": "country",
+                "mode": "always"
+              },
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "home_country"
+                }
+              }
             }
           },
           {
@@ -4557,6 +4780,118 @@
                 "via": "region_id",
                 "from": "tax_rate",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "tax_mode",
+            "type": "enum",
+            "enum": [
+              "added",
+              "included"
+            ],
+            "label": {
+              "en-US": "Tax",
+              "de-DE": "Steuer",
+              "fr-FR": "Taxe",
+              "da-DK": "Skat",
+              "cs-CZ": "Daň",
+              "ar-EG": "الضريبة",
+              "zh-CN": "税",
+              "zh-TW": "稅"
+            },
+            "nullable": true,
+            "default": "added",
+            "rules": {
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "tax_mode"
+                }
+              },
+              "enumLabels": {
+                "labels": {
+                  "added": {
+                    "en-US": "Sales tax added at checkout",
+                    "de-DE": "Umsatzsteuer wird an der Kasse aufgeschlagen",
+                    "fr-FR": "Taxe de vente ajoutée au paiement",
+                    "da-DK": "Salgsskat lægges til ved betaling",
+                    "cs-CZ": "Daň z prodeje se připočte v pokladně",
+                    "ar-EG": "تُضاف ضريبة المبيعات عند الدفع",
+                    "zh-CN": "结账时加收销售税",
+                    "zh-TW": "結帳時加收銷售稅"
+                  },
+                  "included": {
+                    "en-US": "Prices include VAT",
+                    "de-DE": "Preise inkl. MwSt.",
+                    "fr-FR": "Prix TVA incluse",
+                    "da-DK": "Priserne er inkl. moms",
+                    "cs-CZ": "Ceny včetně DPH",
+                    "ar-EG": "الأسعار شاملة ضريبة القيمة المضافة",
+                    "zh-CN": "价格含增值税",
+                    "zh-TW": "價格含加值稅"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "vat_rate",
+            "type": "decimal",
+            "scale": 3,
+            "nullable": true,
+            "label": {
+              "en-US": "VAT in prices (%)",
+              "de-DE": "MwSt. in den Preisen (%)",
+              "fr-FR": "TVA incluse dans les prix (%)",
+              "da-DK": "Moms i priserne (%)",
+              "cs-CZ": "DPH v cenách (%)",
+              "ar-EG": "ضريبة القيمة المضافة في الأسعار (%)",
+              "zh-CN": "价格所含增值税（%）",
+              "zh-TW": "價格所含加值稅（%）"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "vat_rate"
+                }
+              }
+            }
+          },
+          {
+            "ref": "added_rate",
+            "type": "decimal",
+            "scale": 3,
+            "nullable": true,
+            "label": {
+              "en-US": "Sales tax added (%)",
+              "de-DE": "Aufgeschlagene Umsatzsteuer (%)",
+              "fr-FR": "Taxe de vente ajoutée (%)",
+              "da-DK": "Tillagt salgsskat (%)",
+              "cs-CZ": "Připočtená daň z prodeje (%)",
+              "ar-EG": "ضريبة المبيعات المضافة (%)",
+              "zh-CN": "加收的销售税（%）",
+              "zh-TW": "加收的銷售稅（%）"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  0,
+                  {
+                    "coalesce": [
+                      "tax_rate",
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -4962,29 +5297,111 @@
             },
             "rules": {
               "formula": {
-                "round": [
+                "if": [
                   {
-                    "div": [
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  0,
+                  {
+                    "round": [
                       {
-                        "mul": [
+                        "div": [
                           {
-                            "coalesce": [
-                              "net",
-                              0
+                            "mul": [
+                              {
+                                "coalesce": [
+                                  "net",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "tax_rate",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          100
+                        ]
+                      },
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "vat",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "VAT included",
+              "de-DE": "Enthaltene MwSt.",
+              "fr-FR": "TVA incluse",
+              "da-DK": "Moms inkluderet",
+              "cs-CZ": "Obsažená DPH",
+              "ar-EG": "ضريبة القيمة المضافة المشمولة",
+              "zh-CN": "所含增值税",
+              "zh-TW": "所含加值稅"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  {
+                    "round": [
+                      {
+                        "div": [
+                          {
+                            "mul": [
+                              {
+                                "add": [
+                                  {
+                                    "coalesce": [
+                                      "net",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "coalesce": [
+                                      "shipping",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              "vat_rate"
                             ]
                           },
                           {
-                            "coalesce": [
-                              "tax_rate",
-                              0
+                            "add": [
+                              100,
+                              "vat_rate"
                             ]
                           }
                         ]
                       },
-                      100
+                      2
                     ]
                   },
-                  2
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
                 ]
               }
             }
@@ -6649,7 +7066,7 @@
             "rules": {
               "copy": {
                 "via": "order_id",
-                "from": "tax_rate",
+                "from": "added_rate",
                 "mode": "always"
               }
             }
@@ -11566,6 +11983,9 @@
                   "column": "zip"
                 },
                 {
+                  "column": "ship_country"
+                },
+                {
                   "column": "offer_id",
                   "control": "reference"
                 }
@@ -11623,6 +12043,10 @@
                 },
                 {
                   "column": "tax",
+                  "control": "currency"
+                },
+                {
+                  "column": "vat",
                   "control": "currency"
                 },
                 {
@@ -12561,11 +12985,27 @@
                 },
                 {
                   "column": "zip"
+                },
+                {
+                  "column": "home_country"
                 }
               ]
             },
             {
               "id": "s3",
+              "fields": [
+                {
+                  "column": "tax_mode",
+                  "control": "select"
+                },
+                {
+                  "column": "vat_rate",
+                  "control": "number"
+                }
+              ]
+            },
+            {
+              "id": "s4",
               "fields": [
                 {
                   "column": "ref_prefix"
@@ -12589,7 +13029,7 @@
               ]
             },
             {
-              "id": "s4",
+              "id": "s5",
               "fields": [
                 {
                   "column": "transfer_on",
@@ -12608,13 +13048,19 @@
                   "column": "transfer_account"
                 },
                 {
+                  "column": "transfer_iban"
+                },
+                {
+                  "column": "transfer_bic"
+                },
+                {
                   "column": "transfer_days",
                   "control": "stepper"
                 }
               ]
             },
             {
-              "id": "s5",
+              "id": "s6",
               "fields": [
                 {
                   "column": "return_days",
@@ -12627,7 +13073,7 @@
               ]
             },
             {
-              "id": "s6",
+              "id": "s7",
               "fields": [
                 {
                   "column": "logo",
@@ -12644,7 +13090,7 @@
               ]
             },
             {
-              "id": "s7",
+              "id": "s8",
               "fields": [
                 {
                   "column": "announcement_on",
@@ -12661,7 +13107,7 @@
               ]
             },
             {
-              "id": "s8",
+              "id": "s9",
               "fields": [
                 {
                   "column": "promise_1"
@@ -12855,6 +13301,9 @@
                 },
                 {
                   "column": "code"
+                },
+                {
+                  "column": "country"
                 },
                 {
                   "column": "zone_id",
@@ -13587,6 +14036,7 @@
             "city",
             "state_code",
             "zip",
+            "home_country",
             "phone",
             "return_days"
           ]
@@ -13794,9 +14244,12 @@
         "zip",
         "region_id",
         "state_code",
+        "ship_country",
         "offer_id",
         "service_id",
         "tax_rate",
+        "tax_mode",
+        "vat_rate",
         "free_from",
         "goods",
         "discount",
@@ -13804,6 +14257,7 @@
         "shipping",
         "before_tax",
         "tax",
+        "vat",
         "gifts",
         "total",
         "paid",
@@ -14381,7 +14835,8 @@
         "code",
         "name",
         "zone_id",
-        "tax_rate"
+        "tax_rate",
+        "country"
       ],
       "filters": [
         {
@@ -14482,7 +14937,10 @@
         "home_sub",
         "announcement_on",
         "announcement_text",
-        "announcement_link"
+        "announcement_link",
+        "home_country",
+        "tax_mode",
+        "vat_rate"
       ],
       "pictures": [
         "logo"
@@ -14503,9 +14961,12 @@
         "pay_method",
         "region_id",
         "state_code",
+        "ship_country",
         "offer_id",
         "service_id",
         "tax_rate",
+        "tax_mode",
+        "vat_rate",
         "free_from",
         "goods",
         "discount",
@@ -14513,6 +14974,7 @@
         "shipping",
         "before_tax",
         "tax",
+        "vat",
         "gifts",
         "total",
         "paid",
@@ -14717,9 +15179,12 @@
         "pay_method",
         "region_id",
         "state_code",
+        "ship_country",
         "offer_id",
         "service_id",
         "tax_rate",
+        "tax_mode",
+        "vat_rate",
         "free_from",
         "goods",
         "discount",
@@ -14727,6 +15192,7 @@
         "shipping",
         "before_tax",
         "tax",
+        "vat",
         "gifts",
         "total",
         "paid",
@@ -14881,9 +15347,12 @@
         "pay_method",
         "region_id",
         "state_code",
+        "ship_country",
         "offer_id",
         "service_id",
         "tax_rate",
+        "tax_mode",
+        "vat_rate",
         "free_from",
         "goods",
         "discount",
@@ -14891,6 +15360,7 @@
         "shipping",
         "before_tax",
         "tax",
+        "vat",
         "gifts",
         "total",
         "paid",
@@ -15090,9 +15560,12 @@
         "pay_method",
         "region_id",
         "state_code",
+        "ship_country",
         "offer_id",
         "service_id",
         "tax_rate",
+        "tax_mode",
+        "vat_rate",
         "free_from",
         "goods",
         "discount",
@@ -15100,6 +15573,7 @@
         "shipping",
         "before_tax",
         "tax",
+        "vat",
         "gifts",
         "total",
         "paid",
@@ -15339,9 +15813,12 @@
         "zip",
         "region_id",
         "state_code",
+        "ship_country",
         "offer_id",
         "service_id",
         "tax_rate",
+        "tax_mode",
+        "vat_rate",
         "free_from",
         "goods",
         "discount",
@@ -15349,6 +15826,7 @@
         "shipping",
         "before_tax",
         "tax",
+        "vat",
         "gifts",
         "total",
         "paid",
@@ -16557,6 +17035,8 @@
         "order.state_code",
         "order.tax",
         "order.total",
+        "order.vat",
+        "order.vat_rate.percent",
         "practice.city",
         "practice.email",
         "practice.return_days",
@@ -16694,7 +17174,33 @@
                     "label": "Total",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Goods",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Shipping · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Total",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Incl. VAT {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -16855,7 +17361,33 @@
                     "label": "Gesamt",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Warenwert",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Versand · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Gesamt",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "inkl. MwSt. {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -17016,7 +17548,33 @@
                     "label": "Montant total",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Articles",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Livraison · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Montant total",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Dont TVA {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -17177,7 +17735,33 @@
                     "label": "I alt",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Varer",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Fragt · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "I alt",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Heraf moms {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -17338,7 +17922,33 @@
                     "label": "Celkem",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Zboží",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Doprava · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Celkem",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Včetně DPH {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -17499,7 +18109,33 @@
                     "label": "الإجمالي",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "قيمة المنتجات",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "الشحن · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "الإجمالي",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "شاملة ضريبة القيمة المضافة {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -17660,7 +18296,33 @@
                     "label": "合计",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "商品",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "运费 · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "合计",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "含增值税 {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -17821,7 +18483,33 @@
                     "label": "合計",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "商品",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "運費 · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "合計",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "含加值稅 {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -17880,11 +18568,15 @@
         "order.tax",
         "order.total",
         "order.transfer_by",
+        "order.vat",
+        "order.vat_rate.percent",
         "practice.city",
         "practice.email",
         "practice.state_code",
         "practice.transfer_account",
         "practice.transfer_bank",
+        "practice.transfer_bic",
+        "practice.transfer_iban",
         "practice.transfer_name",
         "practice.transfer_routing",
         "practice.zip",
@@ -17950,7 +18642,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Bank transfer"
+                "kicker": "Bank transfer",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Account name",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Bank",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Reference",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Amount",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Bank transfer",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -18042,7 +18769,33 @@
                     "label": "To pay",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Goods",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Shipping · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "To pay",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Incl. VAT {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -18133,7 +18886,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Banküberweisung"
+                "kicker": "Banküberweisung",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Kontoinhaber",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Kreditinstitut",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Verwendungszweck",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Betrag",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Banküberweisung",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -18225,7 +19013,33 @@
                     "label": "Zu zahlen",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Warenwert",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Versand · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Zu zahlen",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "inkl. MwSt. {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -18316,7 +19130,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Virement bancaire"
+                "kicker": "Virement bancaire",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Titulaire du compte",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Banque",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Référence",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Montant",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Virement bancaire",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -18408,7 +19257,33 @@
                     "label": "À payer",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Articles",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Livraison · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "À payer",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Dont TVA {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -18499,7 +19374,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Bankoverførsel"
+                "kicker": "Bankoverførsel",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Kontohaver",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Pengeinstitut",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Betalingsreference",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Beløb",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Bankoverførsel",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -18591,7 +19501,33 @@
                     "label": "At betale",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Varer",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Fragt · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "At betale",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Heraf moms {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -18682,7 +19618,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Bankovní převod"
+                "kicker": "Bankovní převod",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Majitel účtu",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Banka",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Reference platby",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Částka",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Bankovní převod",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -18774,7 +19745,33 @@
                     "label": "K úhradě",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Zboží",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Doprava · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "K úhradě",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Včetně DPH {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -18865,7 +19862,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "تحويل بنكي"
+                "kicker": "تحويل بنكي",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "اسم صاحب الحساب",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "البنك",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "المرجع",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "المبلغ",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "تحويل بنكي",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -18957,7 +19989,33 @@
                     "label": "المطلوب دفعه",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "قيمة المنتجات",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "الشحن · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "المطلوب دفعه",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "شاملة ضريبة القيمة المضافة {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -19048,7 +20106,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "银行转账"
+                "kicker": "银行转账",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "账户名",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "银行",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "附言",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "金额",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "银行转账",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -19140,7 +20233,33 @@
                     "label": "应付",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "商品",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "运费 · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "应付",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "含增值税 {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -19231,7 +20350,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "銀行轉帳"
+                "kicker": "銀行轉帳",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "戶名",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "銀行",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "附言",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "金額",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "銀行轉帳",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -19323,7 +20477,33 @@
                     "label": "應付",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "商品",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "運費 · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "應付",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "含加值稅 {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -19381,6 +20561,8 @@
         "practice.state_code",
         "practice.transfer_account",
         "practice.transfer_bank",
+        "practice.transfer_bic",
+        "practice.transfer_iban",
         "practice.transfer_name",
         "practice.transfer_routing",
         "practice.zip"
@@ -19436,7 +20618,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Bank transfer"
+                "kicker": "Bank transfer",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Account name",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Bank",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Reference",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Amount",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Bank transfer",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -19527,7 +20744,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Banküberweisung"
+                "kicker": "Banküberweisung",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Kontoinhaber",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Kreditinstitut",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Verwendungszweck",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Betrag",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Banküberweisung",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -19618,7 +20870,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Virement bancaire"
+                "kicker": "Virement bancaire",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Titulaire du compte",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Banque",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Référence",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Montant",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Virement bancaire",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -19709,7 +20996,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Bankoverførsel"
+                "kicker": "Bankoverførsel",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Kontohaver",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Pengeinstitut",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Betalingsreference",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Beløb",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Bankoverførsel",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -19800,7 +21122,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "Bankovní převod"
+                "kicker": "Bankovní převod",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Majitel účtu",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "Banka",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "Reference platby",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "Částka",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "Bankovní převod",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -19891,7 +21248,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "تحويل بنكي"
+                "kicker": "تحويل بنكي",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "اسم صاحب الحساب",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "البنك",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "المرجع",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "المبلغ",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "تحويل بنكي",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -19982,7 +21374,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "银行转账"
+                "kicker": "银行转账",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "账户名",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "银行",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "附言",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "金额",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "银行转账",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -20073,7 +21500,42 @@
                     "amount": "{{order.total}}"
                   }
                 ],
-                "kicker": "銀行轉帳"
+                "kicker": "銀行轉帳",
+                "onlyWithout": "practice.transfer_iban"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bank-iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "戶名",
+                    "amount": "{{practice.transfer_name}}"
+                  },
+                  {
+                    "label": "銀行",
+                    "amount": "{{practice.transfer_bank}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  },
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  },
+                  {
+                    "label": "附言",
+                    "amount": "{{order.number}}"
+                  },
+                  {
+                    "label": "金額",
+                    "amount": "{{order.total}}"
+                  }
+                ],
+                "kicker": "銀行轉帳",
+                "onlyWith": "practice.transfer_iban"
               }
             },
             {
@@ -21495,6 +22957,8 @@
         "order.state_code",
         "order.tax",
         "order.total",
+        "order.vat",
+        "order.vat_rate.percent",
         "practice.city",
         "practice.email",
         "practice.state_code",
@@ -21622,7 +23086,33 @@
                     "label": "Total",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Goods",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Shipping · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Total",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Incl. VAT {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -21773,7 +23263,33 @@
                     "label": "Gesamt",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Warenwert",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Versand · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Gesamt",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "inkl. MwSt. {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -21924,7 +23440,33 @@
                     "label": "Montant total",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Articles",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Livraison · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Montant total",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Dont TVA {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -22075,7 +23617,33 @@
                     "label": "I alt",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Varer",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Fragt · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "I alt",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Heraf moms {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -22226,7 +23794,33 @@
                     "label": "Celkem",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Zboží",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Doprava · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Celkem",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Včetně DPH {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -22377,7 +23971,33 @@
                     "label": "الإجمالي",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "قيمة المنتجات",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "الشحن · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "الإجمالي",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "شاملة ضريبة القيمة المضافة {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -22528,7 +24148,33 @@
                     "label": "合计",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "商品",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "运费 · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "合计",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "含增值税 {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -22679,7 +24325,33 @@
                     "label": "合計",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "商品",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "運費 · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "合計",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "含加值稅 {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -22737,6 +24409,8 @@
         "order.state_code",
         "order.tax",
         "order.total",
+        "order.vat",
+        "order.vat_rate.percent",
         "practice.city",
         "practice.email",
         "practice.state_code",
@@ -22873,7 +24547,33 @@
                     "label": "Total",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Goods",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Shipping · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Total",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Incl. VAT {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -23033,7 +24733,33 @@
                     "label": "Gesamt",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Warenwert",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Versand · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Gesamt",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "inkl. MwSt. {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -23193,7 +24919,33 @@
                     "label": "Montant total",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Articles",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Livraison · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Montant total",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Dont TVA {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -23353,7 +25105,33 @@
                     "label": "I alt",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Varer",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Fragt · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "I alt",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Heraf moms {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -23513,7 +25291,33 @@
                     "label": "Celkem",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Zboží",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "Doprava · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "Celkem",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Včetně DPH {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -23673,7 +25477,33 @@
                     "label": "الإجمالي",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "قيمة المنتجات",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "الشحن · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "الإجمالي",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "شاملة ضريبة القيمة المضافة {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -23833,7 +25663,33 @@
                     "label": "合计",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "商品",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "运费 · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "合计",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "含增值税 {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {
@@ -23993,7 +25849,33 @@
                     "label": "合計",
                     "amount": "{{order.total}}"
                   }
-                ]
+                ],
+                "onlyWithout": "order.vat"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "totals-vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "商品",
+                    "amount": "{{order.goods}}"
+                  },
+                  {
+                    "label": "運費 · {{order.service.label}}",
+                    "amount": "{{order.shipping}}"
+                  },
+                  {
+                    "label": "合計",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "含加值稅 {{order.vat_rate.percent}}",
+                    "amount": "{{order.vat}}"
+                  }
+                ],
+                "onlyWith": "order.vat"
               }
             },
             {

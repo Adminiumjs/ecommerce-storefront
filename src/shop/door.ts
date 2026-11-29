@@ -20,6 +20,8 @@ import type { AfterPort } from "./after-port.ts";
 import { ADD_ON_REFS, KEYS, linkRefs, shopRefs, type LinkRefs, type ShopRefs } from "./refs.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { checkTarget } from "./skin/routes.ts";
+import { countryCode } from "../address.ts";
+import { taxModeOf } from "../vat.ts";
 import {
   ShopError,
   type Applied,
@@ -220,6 +222,9 @@ export function settingsOf(row: Row): ShopSettings {
     homeTitle: text(row["home_title"]),
     homeSub: text(row["home_sub"]),
     announcement: { on: yes(row["announcement_on"]), text: text(row["announcement_text"])?.slice(0, 200) ?? null, link: checkTarget(text(row["announcement_link"])) },
+    homeCountry: countryCode(row["home_country"]) || "US",
+    taxMode: taxModeOf(row["tax_mode"]),
+    vatRate: text(row["vat_rate"]),
   };
 }
 
@@ -239,10 +244,13 @@ export interface BaseRows {
 
 export function baseFrom(rows: BaseRows): ShopBase {
   const strings = (value: unknown): string[] => (Array.isArray(json(value)) ? (json(value) as unknown[]).map(String) : []);
+  const settings = settingsOf(rows.settings[0] ?? {});
   return {
-    settings: settingsOf(rows.settings[0] ?? {}),
+    settings,
     categories: rows.categories.map(categoryOf).sort(byPosition),
-    regions: rows.regions.map((r) => ({ id: r["id"] as Id, code: String(r["code"] ?? ""), name: String(r["name"] ?? ""), zoneId: id(r["zone_id"]), taxRate: amount(r["tax_rate"]) })).sort((a, b) => a.name.localeCompare(b.name)),
+    regions: rows.regions
+      .map((r) => ({ id: r["id"] as Id, code: String(r["code"] ?? ""), name: String(r["name"] ?? ""), zoneId: id(r["zone_id"]), taxRate: amount(r["tax_rate"]), country: countryCode(r["country"]) || settings.homeCountry }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
     zones: rows.zones.map((z) => ({ id: z["id"] as Id, code: String(z["code"] ?? ""), label: String(z["label"] ?? "") })),
     services: rows.services.map((s) => ({ id: s["id"] as Id, code: String(s["code"] ?? ""), label: String(s["label"] ?? ""), transitMin: num(s["transit_min"]), transitMax: num(s["transit_max"]), position: num(s["position"]) ?? 0 })).sort(byPosition),
     offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]) })),

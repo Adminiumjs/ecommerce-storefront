@@ -27,7 +27,10 @@ import { go, NO_FILTER, openSheet, useDesk } from "../store.ts";
 import { Card, Chip, Fig, Latin } from "../ui.tsx";
 import { orderStatusWord, payWord, serviceWord, wayWord } from "../words.ts";
 import { num, same, text, type Row } from "../wire.ts";
-import { useT, type MessageKey } from "../../i18n/index.tsx";
+import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
+import { countryCode, countryName, townLine } from "../../address.ts";
+import { taxModeOf } from "../../vat.ts";
+import { homeCountry } from "../dispatch.tsx";
 
 const STATUSES = ["paying", "awaiting_transfer", "paid", "packed", "shipped", "sent", "cancelled"] as const;
 const STATUS_KEY: Record<(typeof STATUSES)[number], MessageKey> = {
@@ -187,6 +190,7 @@ function usePanel(order: Row | undefined, money: boolean): PaymentPanel | null {
 
 export function OrderScreen() {
   const t = useT();
+  const { locale } = useI18n();
   const fmt = useFmt();
   const data = useData();
   const { door } = useEnv();
@@ -236,15 +240,20 @@ export function OrderScreen() {
   }
 
   const codes = codesOf(data, order).map((c) => text(c["typed"])).filter((c): c is string => c !== null);
+  const included = taxModeOf(order["tax_mode"]) === "included";
+  const home = homeCountry(data.settings);
+  const country = countryCode(order["ship_country"]) || home;
   const shipping = num(order["shipping"]);
   const figures: { label: string; value: string; strong?: boolean }[] = money
     ? [
         ...(isGift(order) ? [] : [{ label: t("desk.order.goods"), value: fmt.money(order["goods"]) }]),
         ...((num(order["discount"]) ?? 0) > 0 ? [{ label: codes.length > 0 ? t("desk.order.discountCode", { code: codes.join(", ") }) : t("desk.order.discount"), value: `−${fmt.money(order["discount"])}` }] : []),
         ...(isGift(order) ? [] : [{ label: t("desk.order.shippingVia", { service: serviceWord(data, order) }), value: shipping === 0 ? t("desk.free") : fmt.money(order["shipping"]) }]),
-        ...(isGift(order) ? [] : [{ label: t("desk.order.taxIn", { state: text(order["state_code"]) ?? "", rate: fmt.pct(order["tax_rate"]) }), value: fmt.money(order["tax"]) }]),
+        // Prices that include VAT add no tax: the VAT inside is said under the total (OS-EU).
+        ...(isGift(order) || included ? [] : [{ label: t("desk.order.taxIn", { state: text(order["state_code"]) ?? "", rate: fmt.pct(order["tax_rate"]) }), value: fmt.money(order["tax"]) }]),
         ...((num(order["gifts"]) ?? 0) > 0 ? [{ label: t("desk.way.giftCards"), value: fmt.money(order["gifts"]) }] : []),
         { label: t("desk.order.total"), value: fmt.money(order["total"]), strong: true },
+        ...(included && text(order["vat"]) !== null ? [{ label: t("desk.order.vatIn", { rate: fmt.pct(order["vat_rate"]) }), value: fmt.money(order["vat"]) }] : []),
       ]
     : [];
 
@@ -449,7 +458,8 @@ export function OrderScreen() {
                 <Latin>{text(order["ship_name"]) ?? text(order["name"])}</Latin>
                 <Latin>{text(order["address_line1"])}</Latin>
                 {text(order["address_line2"]) !== null && <Latin>{text(order["address_line2"])}</Latin>}
-                <Latin>{[text(order["city"]), [text(order["state_code"]), text(order["zip"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ")}</Latin>
+                <Latin>{townLine(country, { city: text(order["city"]), state: text(order["state_code"]), postcode: text(order["zip"]) })}</Latin>
+                {country !== home && <span>{countryName(country, locale)}</span>}
               </div>
             )}
           </Card>

@@ -14,6 +14,13 @@ import { orderStatusWord, payWord, returnStatusWord } from "../words.ts";
 import { num, same, text, type Row } from "../wire.ts";
 import type { DeskData } from "../door.ts";
 import { useT } from "../../i18n/index.tsx";
+import { countryCode, hasStates, townLine } from "../../address.ts";
+
+/** Where a customer's last order went, in a line: "Portland, OR"; "Berlin, DE" where the country has no states (OS-EU). */
+function cityOf(order: Row): string {
+  const country = countryCode(order["ship_country"]) || "US";
+  return `${text(order["city"]) ?? ""}, ${(hasStates(country) ? text(order["state_code"]) : country) ?? ""}`;
+}
 
 /** A customer who signed in once (an order they proved is theirs) has an account; anyone else ordered as a guest. */
 const hasAccount = (data: DeskData, customer: Row): boolean => ordersOfCustomer(data, customer).some((o) => o["customer_proved"] === true);
@@ -61,7 +68,7 @@ export function CustomersScreen() {
                       <td className="dk-muted">
                         <Latin>{text(c["email"])}</Latin>
                       </td>
-                      <td>{town === undefined ? "—" : `${text(town["city"]) ?? ""}, ${text(town["state_code"]) ?? ""}`}</td>
+                      <td>{town === undefined ? "—" : cityOf(town)}</td>
                       <td>{hasAccount(data, c) ? <Chip tone="accent">{t("desk.cust.account")}</Chip> : <Chip>{t("desk.cust.guest")}</Chip>}</td>
                       <td>
                         <Fig>{num(c["orders_count"]) ?? ordersOfCustomer(data, c).length}</Fig>
@@ -110,7 +117,7 @@ export function CustomerScreen() {
           <h1 className="dk-h1">{name}</h1>
           <div className="dk-sub">
             <Latin>{text(customer["email"])}</Latin>
-            {where !== undefined && ` · ${text(where["city"]) ?? ""}, ${text(where["state_code"]) ?? ""}`}
+            {where !== undefined && ` · ${cityOf(where)}`}
           </div>
         </div>
         {door.sendSignInLink !== undefined && (
@@ -179,7 +186,7 @@ export function CustomerScreen() {
                 <div className="dk-label">{t("desk.cust.address")}</div>
                 <Latin>{text(where["address_line1"])}</Latin>
                 {text(where["address_line2"]) !== null && <Latin>{text(where["address_line2"])}</Latin>}
-                <Latin>{`${text(where["city"]) ?? ""}, ${text(where["state_code"]) ?? ""} ${text(where["zip"]) ?? ""}`}</Latin>
+                <Latin>{townLine(countryCode(where["ship_country"]) || "US", { city: text(where["city"]), state: text(where["state_code"]), postcode: text(where["zip"]) })}</Latin>
               </div>
             )}
             <div className="dk-chips">

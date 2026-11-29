@@ -14,11 +14,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 import "../checkout.css";
 
+import { countryName, postcodeDigits, postcodeExample, townLine } from "../../address.ts";
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import {
+  asksState,
   chosenOffer,
   chosenQuote,
   closed,
+  countryOf,
   goStep,
   needsSignIn,
   nextStep,
@@ -26,11 +29,14 @@ import {
   pickOffer,
   placeOrder,
   prefillAddress,
+  regionOf,
+  regionsIn,
   requoteOffers,
   resumePay,
   serviceName,
   setAddress,
   setContact,
+  shippedCountries,
   stepsOf,
   stopPay,
   useCheckout,
@@ -65,10 +71,26 @@ function initials(name: string): string {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
 }
 
+/**
+ * A field's message when it is wrong, in its country's words: a US address
+ * asks for a state and a 5-digit ZIP; another asks for a region only where
+ * it has them, and its postcode by the country's own example.
+ */
+function errorText(field: FieldId, t: ReturnType<typeof useI18n>["t"]): string {
+  const country = countryOf();
+  if (country !== "US" && field === "region") return t("pay.err.region");
+  if (country !== "US" && field === "zip") {
+    const example = postcodeExample(country);
+    return example === "" ? t("pay.err.postcodeAny") : t("pay.err.postcode", { example });
+  }
+  return t(FIELDS[field].error);
+}
+
 function useError(field: FieldId): string | null {
   const { t } = useI18n();
   const wrong = useCheckout((s) => s.errors[field] === true);
-  return wrong ? t(FIELDS[field].error) : null;
+  useCheckout((s) => s.address.country);
+  return wrong ? errorText(field, t) : null;
 }
 
 function Stepper({ steps, step }: { steps: StepId[]; step: StepId }) {
@@ -186,7 +208,7 @@ function ContactStep({ onNext }: { onNext: () => void }) {
 
 function Speeds() {
   const { t, locale } = useI18n();
-  const regionId = useCheckout((s) => s.address.regionId);
+  const regionId = useCheckout((s) => regionOf(s.address));
   const quotes = useCheckout((s) => s.quotes);
   const chosen = useCheckout((s) => chosenOffer(s)?.id ?? null);
   const currency = useShop((s) => s.config.currency);
@@ -236,34 +258,71 @@ function Speeds() {
   );
 }
 
+/** "We ship to the 50 states and DC." for a shop that ships in the US alone; else the countries it ships to, by name. */
+function ShipsTo({ countries }: { countries: string[] }) {
+  const { t, locale } = useI18n();
+  if (countries.length === 0 || (countries.length === 1 && countries[0] === "US")) return <p className="nl-muted nl-small nl-co-flush">{t("pay.usOnly")}</p>;
+  const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(countries.map((c) => countryName(c, locale)));
+  return <p className="nl-muted nl-small nl-co-flush">{t("pay.shipsTo", { countries: names })}</p>;
+}
+
 function DeliveryStep({ onNext }: { onNext: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const a = useCheckout((s) => s.address);
-  const regions = useShop((s) => s.base?.regions ?? NONE);
+  useShop((s) => s.base);
+  const countries = shippedCountries();
+  const country = countryOf(a);
+  const us = country === "US";
+  const regions = regionsIn(country);
   const errors = { shipName: useError("shipName"), line1: useError("line1"), city: useError("city"), region: useError("region"), zip: useError("zip") };
   return (
     <StepCard id="delivery">
-      <p className="nl-muted nl-small nl-co-flush">{t("pay.usOnly")}</p>
+      <ShipsTo countries={countries} />
       <div className="nl-co-address">
         <Field id="co-ship-name" className="nl-co-wide" label={t("pay.shipName")} autoComplete="shipping name" value={a.shipName} error={errors.shipName} onChange={(e) => setAddress({ shipName: e.target.value })} />
+        {countries.length > 1 && (
+          <div className="nl-field nl-co-wide">
+            <label htmlFor="co-country" className="nl-label">
+              {t("pay.country")}
+            </label>
+            <select id="co-country" className="nl-input nl-co-select" autoComplete="shipping country" value={country} onChange={(e) => setAddress({ country: e.target.value })}>
+              {countries.map((c) => (
+                <option key={c} value={c}>
+                  {countryName(c, locale)}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <Field id="co-line1" className="nl-co-wide" label={t("pay.line1")} autoComplete="shipping address-line1" value={a.line1} error={errors.line1} onChange={(e) => setAddress({ line1: e.target.value })} />
         <Field id="co-line2" label={t("pay.line2")} autoComplete="shipping address-line2" value={a.line2} onChange={(e) => setAddress({ line2: e.target.value })} />
         <Field id="co-city" label={t("pay.city")} autoComplete="shipping address-level2" value={a.city} error={errors.city} onChange={(e) => setAddress({ city: e.target.value })} />
-        <div className="nl-field">
-          <label htmlFor="co-region" className="nl-label">
-            {t("pay.state")}
-          </label>
-          <select id="co-region" className="nl-input nl-co-select" autoComplete="shipping address-level1" value={a.regionId} aria-invalid={errors.region ? true : undefined} aria-describedby={errors.region ? "co-region-err" : undefined} onChange={(e) => setAddress({ regionId: e.target.value })}>
-            <option value="">{t("pay.chooseState")}</option>
-            {regions.map((r) => (
-              <option key={String(r.id)} value={String(r.id)}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-          {errors.region !== null && <FieldError id="co-region-err">{errors.region}</FieldError>}
-        </div>
-        <Field id="co-zip" label={t("pay.zip")} inputMode="numeric" autoComplete="shipping postal-code" maxLength={10} value={a.zip} error={errors.zip} onChange={(e) => setAddress({ zip: e.target.value })} />
+        {asksState(country) && (
+          <div className="nl-field">
+            <label htmlFor="co-region" className="nl-label">
+              {t(us ? "pay.state" : "pay.region")}
+            </label>
+            <select id="co-region" className="nl-input nl-co-select" autoComplete="shipping address-level1" value={a.regionId} aria-invalid={errors.region ? true : undefined} aria-describedby={errors.region ? "co-region-err" : undefined} onChange={(e) => setAddress({ regionId: e.target.value })}>
+              <option value="">{t(us ? "pay.chooseState" : "pay.chooseRegion")}</option>
+              {regions.map((r) => (
+                <option key={String(r.id)} value={String(r.id)}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+            {errors.region !== null && <FieldError id="co-region-err">{errors.region}</FieldError>}
+          </div>
+        )}
+        <Field
+          id="co-zip"
+          label={t(us ? "pay.zip" : "pay.postcode")}
+          inputMode={us || postcodeDigits(country) ? "numeric" : "text"}
+          autoComplete="shipping postal-code"
+          maxLength={10}
+          value={a.zip}
+          error={errors.zip}
+          onChange={(e) => setAddress({ zip: e.target.value })}
+        />
       </div>
       <Speeds />
       <NextButton onNext={onNext} />
@@ -292,10 +351,14 @@ function PayStep() {
   const transferGuest = needsSignIn();
   const busy = goods && offer !== null && s.quotes[String(offer.id)]?.state === "busy";
   const a = s.address;
-  const region = regions.find((r) => String(r.id) === a.regionId);
+  const country = countryOf(a);
+  const region = regions.find((r) => String(r.id) === regionOf(a));
+  // The country is named only where the shop ships to more than one.
+  const where = shippedCountries().length > 1 ? countryName(country, locale) : "";
   const rows: { key: StepId; label: MessageKey; value: string; to: StepId }[] = [{ key: "contact", label: "pay.review.contact", value: customer?.email ?? s.email.trim(), to: "contact" }];
   if (goods) {
-    rows.push({ key: "delivery", label: "pay.review.deliverTo", value: [a.shipName, a.line1, a.line2, `${a.city}, ${region?.code ?? ""} ${a.zip}`].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
+    const town = townLine(country, { city: a.city, state: region?.code ?? null, postcode: a.zip });
+    rows.push({ key: "delivery", label: "pay.review.deliverTo", value: [a.shipName, a.line1, a.line2, town, where].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
     const days = quote === null ? "" : dayRange(quote.order["est_from"], quote.order["est_to"], locale);
     rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), days === "" ? "" : t("pay.speed.arrives", { days })].filter(Boolean).join(" · "), to: "delivery" });
   }
@@ -511,7 +574,7 @@ export function CheckoutScreen() {
       moved.current = true;
       return;
     }
-    announce(t(FIELDS[wrong].error));
+    announce(errorText(wrong, t));
     document.getElementById(FIELDS[wrong].id)?.focus();
   };
   const shut = closed();

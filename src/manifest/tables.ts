@@ -252,6 +252,13 @@ export const TABLES: Table[] = [
       text("city", 80, "City", { rules: { personal: false } }),
       text("state_code", 2, "State", { rules: { personal: false } }),
       text("zip", 10, "ZIP code", { rules: { personal: false } }),
+      // The shop's own country (ISO 3166-1 alpha-2): where it ships from, and the country of a region that names none.
+      // A shop from before has "US", as it always shipped. (OS-EU)
+      text("home_country", 2, "Shop's country", { default: "US", rules: { personal: false, validation: { minLength: 2, maxLength: 2 } } }),
+      // How tax works: added on top by the state an order ships to (sales tax), or included in every price at the
+      // shop's VAT rate, the VAT inside shown on the order. (OS-EU; product research, not legal advice)
+      choice("tax_mode", "Tax", { added: "Sales tax added at checkout", included: "Prices include VAT" }, { default: "added" }),
+      { ref: "vat_rate", type: "decimal", scale: 3, default: 0, label: l("VAT in prices (%)"), rules: { personal: false, validation: { min: 0, max: 30 } } },
       // The order number: the prefix and the first number. A change applies to the next order.
       text("ref_prefix", 8, "Order number prefix", { default: "NL-" }),
       int("first_number", "First order number", { default: 1001, rules: { validation: { min: 1 } } }),
@@ -267,8 +274,15 @@ export const TABLES: Table[] = [
       text("transfer_bank", 80, "Bank", { ...opt, rules: { personal: false } }),
       text("transfer_routing", 16, "Routing number", { ...opt, rules: { personal: false } }),
       text("transfer_account", 24, "Account number", { ...opt, rules: { personal: false } }),
+      // An account abroad: its IBAN and BIC, beside (or instead of) the routing and account numbers. (OS-EU)
+      text("transfer_iban", 34, "IBAN", { ...opt, rules: { personal: false } }),
+      text("transfer_bic", 11, "BIC", { ...opt, rules: { personal: false } }),
       // The bank details as one text, what a transfer order is given to pay into: worked out, never typed twice.
-      copied("transfer_details", 400, "Bank details", { formula: { join: ["transfer_name", "\n", "transfer_bank", "\n", "transfer_routing", "\n", "transfer_account"] } }),
+      // (In steps: a join reads at most eight parts. Each step leaves out what is empty, so a shop with no IBAN
+      // gives the same four lines it always did.)
+      copied("transfer_us", 60, "Routing and account number", { formula: { join: ["transfer_routing", "\n", "transfer_account"] } }),
+      copied("transfer_eu", 60, "IBAN and BIC", { formula: { join: ["IBAN ", "transfer_iban", "\n", "BIC ", "transfer_bic"] } }),
+      copied("transfer_details", 400, "Bank details", { formula: { join: ["transfer_name", "\n", "transfer_bank", "\n", "transfer_us", "\n", "transfer_eu"] } }),
       int("transfer_days", "Shipping days to pay a bank transfer", { default: 5, rules: { validation: { min: 1, max: 20 } } }),
       // Returns: how long after shipping, and whether a faulty item's shipping comes back too.
       int("return_days", "Days to send something back", { default: 30, rules: { validation: { min: 0, max: 365 } } }),
@@ -465,6 +479,9 @@ export const TABLES: Table[] = [
       id,
       text("code", 2, "Code", { unique: true }),
       text("name", 40, "Name"),
+      // The country it is in (ISO 3166-1 alpha-2): a state of the US, or a whole country (a region "DE" in Germany).
+      // A new one takes the shop's country; one from before is the US, as every region was. (OS-EU)
+      text("country", 2, "Country", { ...opt, default: "US", rules: { personal: false, validation: { minLength: 2, maxLength: 2 }, default: { from: setting("home_country") } } }),
       fk("zone_id", "zones", "Shipping zone"),
       // Sales tax the shop collects for an order shipped there, in percent: 6.5 for 6.5 %.
       { ref: "tax_rate", type: "decimal", scale: 3, default: 0, label: l("Sales tax (%)"), rules: { validation: { min: 0, max: 20 } } },
@@ -651,18 +668,24 @@ export const TABLES: Table[] = [
       { ref: "customer_proved", type: "bool", nullable: true, label: l("Signed in when ordering") },
       text("name", 80, "Name", { semantic: "name" }),
       text("email", 254, "E-mail", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
-      // Where it ships: a US address in the 50 states and DC. A gift-cards-only order has none.
+      // Where it ships: the address, its region (a state, or a whole country) and its country. A gift-cards-only order has none.
       text("ship_name", 80, "Ship to", { ...opt, semantic: "name" }),
       text("address_line1", 120, "Address", opt),
       text("address_line2", 120, "Address, second line", opt),
       text("city", 80, "City", opt),
       text("zip", 10, "ZIP code", opt),
-      // Always the US this round. A carrier needs the code stored, and Adminium never guesses one.
-      text("ship_country", 2, "Ship to country", { default: "US", rules: { personal: false } }),
+      // The country of the region it ships to, kept as it was; the shop's own country for an order that ships nothing.
+      // A carrier needs the code stored, and Adminium never guesses one. (OS-EU: until 0.2.8 always "US", never set.)
+      text("ship_country", 2, "Ship to country", { ...opt, default: "US", rules: { personal: false, ...frozen("region_id", "country"), default: { from: setting("home_country") } } }),
       fk("region_id", "regions", "State", { ...opt, rules: { linkable: { where: [{ column: "active", eq: true }] } } }),
       copied("state_code", 2, "State code", frozen("region_id", "code")),
       fk("zone_id", "zones", "Shipping zone", { ...opt, rules: frozen("region_id", "zone_id") }),
       { ref: "tax_rate", type: "decimal", scale: 3, nullable: true, label: l("Sales tax (%)"), rules: frozen("region_id", "tax_rate") },
+      // How its tax worked when it was placed, and the VAT its prices included (OS-EU). An order from before: added.
+      choice("tax_mode", "Tax", { added: "Sales tax added at checkout", included: "Prices include VAT" }, { ...opt, default: "added", rules: { default: { from: setting("tax_mode") } } }),
+      { ref: "vat_rate", type: "decimal", scale: 3, nullable: true, label: l("VAT in prices (%)"), rules: { personal: false, default: { from: setting("vat_rate") } } },
+      // The sales tax rate added on top: the state's, or none where the prices include VAT. What a line's return gives back.
+      { ref: "added_rate", type: "decimal", scale: 3, nullable: true, label: l("Sales tax added (%)"), rules: { formula: { if: [{ eq: ["tax_mode", "included"] }, 0, c0("tax_rate")] } } },
       language("language"),
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
       // ── delivery ──
@@ -691,8 +714,24 @@ export const TABLES: Table[] = [
           ],
         },
       }),
-      // Sales tax on the goods after reductions, once for the order, never on shipping.
-      money("tax", "Sales tax", { formula: { round: [{ div: [{ mul: [c0("net"), c0("tax_rate")] }, 100] }, 2] } }),
+      // Sales tax on the goods after reductions, once for the order, never on shipping. None where the prices include VAT.
+      // (It reads the mode, not `added_rate`: an order from before has no `added_rate` stored, and a later write that
+      // works its tax out again must find the same figure.)
+      money("tax", "Sales tax", { formula: { if: [{ eq: ["tax_mode", "included"] }, 0, { round: [{ div: [{ mul: [c0("net"), c0("tax_rate")] }, 100] }, 2] }] } }),
+      // The VAT the prices include, on the goods after reductions and the shipping (gift cards sold carry none):
+      // gross × rate ÷ (100 + rate), rounded once. Empty where tax is added on top: a division by zero is empty, and
+      // an e-mail's "incl. VAT" line is sent only with a figure. (OS-EU; product research, not legal advice)
+      money("vat", "VAT included", {
+        // A figure, not a VAT number: never a person's.
+        personal: false,
+        formula: {
+          if: [
+            { eq: ["tax_mode", "included"] },
+            { round: [{ div: [{ mul: [{ add: [c0("net"), c0("shipping")] }, "vat_rate"] }, { add: [100, "vat_rate"] }] }, 2] },
+            { div: [0, 0] },
+          ],
+        },
+      }),
       money("gifts", "Gift cards", { rollup: { from: "gift_lines", via: "order_id", sum: "amount" } }),
       // What the tax line stands under: everything but the tax.
       money("before_tax", "Before tax", { formula: { add: [c0("net"), c0("shipping"), c0("gifts")] } }),
@@ -822,8 +861,8 @@ export const TABLES: Table[] = [
       money("line", "Line total", { formula: { mul: ["qty", c0("each")] } }),
       // This line's share of the order's reductions, decided by Offers & gift cards.
       amount("discount", "Reduction"),
-      // The order's sales tax rate, kept with the line: what a return of it gives back.
-      { ref: "tax_rate", type: "decimal", scale: 3, nullable: true, label: l("Sales tax (%)"), rules: frozen("order_id", "tax_rate") },
+      // The order's sales tax rate, kept with the line: what a return of it gives back (none where the prices include VAT).
+      { ref: "tax_rate", type: "decimal", scale: 3, nullable: true, label: l("Sales tax (%)"), rules: frozen("order_id", "added_rate") },
       // Pieces in returns that still hold them; a declined return frees its pieces.
       figure("returned_qty", "Pieces in returns", { rollup: { from: "return_lines", via: "line_id", sum: "qty", unlessSet: "void_at", balance: { column: "returnable", of: "qty" }, cap: true } }),
       { ref: "returnable", type: "int", nullable: true, label: l("Pieces that may come back") },

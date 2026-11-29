@@ -23,6 +23,8 @@ import { ShipFromCard } from "../shipping.tsx";
 import { Card, Fig, FieldError, Switch } from "../ui.tsx";
 import { num, same, text, type Row } from "../wire.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
+import { bicOk, compactIban, groupedIban, ibanOk } from "../../iban.ts";
+import { taxModeOf } from "../../vat.ts";
 
 type Field = { key: string; label: MessageKey; area?: boolean; mono?: boolean; hint?: MessageKey; readOnly?: boolean };
 
@@ -35,12 +37,15 @@ const SHOP: Field[] = [
   { key: "city", label: "desk.set.city" },
   { key: "state_code", label: "desk.set.state", mono: true },
   { key: "zip", label: "desk.set.zip", mono: true },
+  { key: "home_country", label: "desk.set.country", mono: true, hint: "desk.set.countryHint" },
 ];
 const TRANSFER: Field[] = [
   { key: "transfer_name", label: "desk.set.transferName" },
   { key: "transfer_bank", label: "desk.set.transferBank" },
   { key: "transfer_routing", label: "desk.set.transferRouting", mono: true },
   { key: "transfer_account", label: "desk.set.transferAccount", mono: true },
+  { key: "transfer_iban", label: "desk.set.iban", mono: true },
+  { key: "transfer_bic", label: "desk.set.bic", mono: true },
   { key: "transfer_days", label: "desk.set.transferDays", mono: true },
 ];
 const WORDS: Field[] = [
@@ -88,13 +93,26 @@ export function SettingsScreen() {
     const link = asText(value("review_link")).trim();
     if (link !== "" && !/^https:\/\/[^\s]+$/.test(link)) bad["review_link"] = "desk.set.errReviewLink";
     for (const key of NUMBERS) if (key in draft && !/^\d+$/.test(asText(draft[key]).trim())) bad[key] = "desk.set.errNumber";
+    // OS-EU: the shop's country as two letters, a VAT rate the order can count with, an IBAN whose check digits hold.
+    if ("home_country" in draft && !/^[A-Za-z]{2}$/.test(asText(draft["home_country"]).trim())) bad["home_country"] = "desk.set.errCountry";
+    const rate = asText(value("vat_rate")).trim();
+    if ("vat_rate" in draft && (!/^\d{1,2}(\.\d{1,3})?$/.test(rate) || Number(rate) > 30)) bad["vat_rate"] = "desk.set.errVatRate";
+    const iban = asText(value("transfer_iban")).trim();
+    if ("transfer_iban" in draft && iban !== "" && !ibanOk(iban)) bad["transfer_iban"] = "desk.set.errIban";
+    const bic = asText(value("transfer_bic")).trim();
+    if ("transfer_bic" in draft && bic !== "" && !bicOk(bic)) bad["transfer_bic"] = "desk.set.errBic";
     setErrors(bad);
     if (Object.keys(bad).length > 0) return;
+    const tidy: Record<string, (s: string) => string> = {
+      home_country: (s) => s.toUpperCase(),
+      transfer_iban: (s) => groupedIban(compactIban(s)),
+      transfer_bic: (s) => s.replace(/\s+/g, "").toUpperCase(),
+    };
     const values = Object.fromEntries(
       Object.entries(draft).map(([k, v]) => {
         if (typeof v === "boolean") return [k, v];
         const s = asText(v).trim();
-        return [k, NUMBERS.has(k) ? Number(s) : s === "" ? null : s];
+        return [k, NUMBERS.has(k) ? Number(s) : s === "" ? (k === "vat_rate" ? "0" : null) : (tidy[k]?.(s) ?? s)];
       }),
     );
     void run(async (d) => {
@@ -154,6 +172,10 @@ export function SettingsScreen() {
   const zones = [...data.zones].sort((a, b) => Number(a.id) - Number(b.id));
   const offerFor = (service: Row, zone: Row) => data.offers.find((o) => same(o["service_id"], service.id) && same(o["zone_id"], zone.id) && o["active"] !== false);
   const taxed = data.regions.filter((r) => (num(r["tax_rate"]) ?? 0) > 0 || same(r["code"], settings["state_code"]));
+  // OS-EU: the prices include VAT, or the state's sales tax is added. A shop whose regions take no tax at all is told
+  // how to switch to its country and VAT, in a note that pauses nothing (the update path).
+  const included = taxModeOf(value("tax_mode")) === "included";
+  const untaxed = !included && data.regions.every((r) => (num(r["tax_rate"]) ?? 0) === 0);
   const cutoff = text(facts.appSettings["cutoff"]) ?? "14:00";
   const closures = data.closures.filter((c) => c["active"] !== false);
 
@@ -229,6 +251,32 @@ export function SettingsScreen() {
       <ShipFromCard settings={settings} />
 
       <Card id="set-tax" title={t("desk.set.tax")} icon={<Percent size={18} />}>
+        {untaxed && (
+          <div className="dk-banner" role="note">
+            <Info size={15} aria-hidden="true" />
+            <div>
+              <div className="dk-strong">{t("desk.set.switchTitle")}</div>
+              {t("desk.set.switchNote")}
+            </div>
+          </div>
+        )}
+        <div className="dk-grid2">
+          <div className="dk-field">
+            <label htmlFor="set-tax_mode">{t("desk.set.taxMode")}</label>
+            <select id="set-tax_mode" className="dk-input" value={included ? "included" : "added"} onChange={(e) => set("tax_mode", e.target.value)}>
+              <option value="added">{t("desk.set.taxAdded")}</option>
+              <option value="included">{t("desk.set.taxIncluded")}</option>
+            </select>
+          </div>
+          {included && input({ key: "vat_rate", label: "desk.set.vatRate", mono: true })}
+        </div>
+        {included && (
+          <div className="dk-note">
+            <Info size={15} aria-hidden="true" />
+            {t("desk.set.vatNote")}
+          </div>
+        )}
+        {!included && (
         <div className="dk-rows">
           {taxed.map((r) => (
             <div key={String(r.id)} className="dk-fig-row">
@@ -239,10 +287,13 @@ export function SettingsScreen() {
             </div>
           ))}
         </div>
-        <div className="dk-note">
-          <Info size={15} aria-hidden="true" />
-          {t("desk.set.taxNote")}
-        </div>
+        )}
+        {!included && (
+          <div className="dk-note">
+            <Info size={15} aria-hidden="true" />
+            {t("desk.set.taxNote")}
+          </div>
+        )}
         <div className="dk-links">{consoleLink(CONSOLE.page("ecommerce-regions"), "desk.set.manageRegions")}</div>
       </Card>
 

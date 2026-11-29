@@ -10,9 +10,10 @@ import { ArrowRight, Ban, CircleAlert, Gift, Minus, Plus, RotateCcw, ShoppingBas
 import { useState, type ReactNode } from "react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { count, isZero, last4, minus, money } from "../format.ts";
+import { count, isZero, last4, minus, money, percent } from "../format.ts";
 import { Picture, ShopLink, useDialog } from "../parts.tsx";
-import type { Quote } from "../port.ts";
+import type { Quote, Row as OrderRow } from "../port.ts";
+import { taxModeOf } from "../../vat.ts";
 import { basketPieces, dropCard, dropCode, go, homeOffer, MAX_QTY, openDrawer, orderableLines, removeGift, removeLine, setLineQty, useCard, useCode, useShop, type BasketLine, type CodeNote } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 
@@ -181,6 +182,19 @@ export function FreeBar() {
   );
 }
 
+/**
+ * Whether an order's prices include VAT: the order's own word (kept when it was placed), else the shop's for a dry
+ * run that has none. (OS-EU)
+ */
+export function includesVat(order: OrderRow): boolean {
+  return taxModeOf(order["tax_mode"] ?? useShop.getState().base?.settings.taxMode) === "included";
+}
+
+/** "Incl. VAT 19 %", the label of the VAT inside an order; its figure is `order.vat`, Adminium's. */
+export function vatLabel(order: OrderRow, t: ReturnType<typeof useI18n>["t"], locale: string): string {
+  return t("shop.basket.vatIncl", { rate: percent(order["vat_rate"], locale) });
+}
+
 function Row({ label, value, strong = false, pos = false }: { label: ReactNode; value: string; strong?: boolean; pos?: boolean }) {
   return (
     <div className={`nl-total-row ${strong ? "nl-total-row--strong" : ""}`}>
@@ -207,6 +221,9 @@ export function Totals({ quote, withTax = false, serviceLabel }: { quote: Quote 
   const goods = !isZero(o["goods"]) || quote.lines.length > 0;
   const codes = quote.applied.filter((a) => a.typed || a.kind === "offer");
   const beforeTax = ((Math.round(Number(o["total"] ?? 0) * 100) - Math.round(Number(o["tax"] ?? 0) * 100)) / 100).toFixed(2);
+  // Prices that include VAT: no tax to come, the total is the total, and the VAT inside it is shown under it.
+  const included = includesVat(o);
+  const vat = included && o["vat"] !== null && o["vat"] !== undefined ? o["vat"] : null;
   return (
     <div className="nl-totals" aria-busy={busy}>
       {goods && <Row label={t("shop.basket.goods")} value={m(o["goods"])} />}
@@ -216,10 +233,11 @@ export function Totals({ quote, withTax = false, serviceLabel }: { quote: Quote 
       ))}
       {codes.length === 0 && !isZero(o["discount"]) && <Row label={t("shop.basket.discount")} value={minus(o["discount"], currency, locale)} pos />}
       {goods && <Row label={`${t("shop.basket.shipping")} · ${service}`} value={isZero(o["shipping"]) ? t("shop.basket.free") : m(o["shipping"])} />}
-      {withTax ? (
+      {withTax || included ? (
         <>
-          <Row label={t("shop.basket.tax")} value={m(o["tax"])} />
+          {!included && <Row label={t("shop.basket.tax")} value={m(o["tax"])} />}
           <Row label={t("shop.basket.total")} value={m(o["total"])} strong />
+          {vat !== null && <Row label={vatLabel(o, t, locale)} value={m(vat)} />}
         </>
       ) : (
         <Row label={t("shop.basket.beforeTax")} value={m(beforeTax)} strong />
@@ -230,7 +248,7 @@ export function Totals({ quote, withTax = false, serviceLabel }: { quote: Quote 
           <Row label={t("shop.basket.toPay")} value={m(quote.payment.due)} strong />
         </>
       )}
-      {!withTax && goods && <div className="nl-subtle nl-small">{t("shop.basket.taxLater")}</div>}
+      {!withTax && !included && goods && <div className="nl-subtle nl-small">{t("shop.basket.taxLater")}</div>}
     </div>
   );
 }

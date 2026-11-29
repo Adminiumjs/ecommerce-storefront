@@ -16,10 +16,11 @@
 import { newClientKey } from "@adminiumjs/public-client";
 import { create } from "zustand";
 
+import { hasStates, postcodeOk, tidyPostcode } from "../address.ts";
 import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
 import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
-import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Row, type ShippingOffer, type StockWord } from "./port.ts";
+import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type StockWord } from "./port.ts";
 import { codeNoteOf, dropCard, dropCode, emptyBasket, onOpen, orderableLines, orderBody, orderKind, payMethod, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
@@ -30,7 +31,9 @@ export interface Address {
   line1: string;
   line2: string;
   city: string;
-  /** The region's id as the state list's value; "" until one is chosen. */
+  /** The country (ISO 3166-1 alpha-2) the shopper chose; "" for the shop's own, or the first it ships to. */
+  country: string;
+  /** The region's id as the state list's value; "" until one is chosen, or where the country asks for none. */
   regionId: string;
   zip: string;
 }
@@ -71,7 +74,7 @@ export interface CheckoutState {
   back: Back | null;
 }
 
-const EMPTY_ADDRESS: Address = { shipName: "", line1: "", line2: "", city: "", regionId: "", zip: "" };
+const EMPTY_ADDRESS: Address = { shipName: "", line1: "", line2: "", city: "", country: "", regionId: "", zip: "" };
 
 const initial = (): CheckoutState => ({
   step: "contact",
@@ -143,8 +146,8 @@ function invalid(step: StepId): FieldId[] {
     if (a.shipName.trim() === "") out.push("shipName");
     if (a.line1.trim() === "") out.push("line1");
     if (a.city.trim() === "") out.push("city");
-    if (a.regionId === "") out.push("region");
-    if (!/^\d{5}$/.test(a.zip.trim())) out.push("zip");
+    if (regionOf(a) === "") out.push("region");
+    if (!postcodeOk(countryOf(a), a.zip)) out.push("zip");
   }
   return out;
 }
@@ -184,9 +187,54 @@ export function setAddress(patch: Partial<Address>): void {
     const f = ADDRESS_FIELD[k];
     if (f !== undefined) delete errors[f];
   }
-  const regionChanged = patch.regionId !== undefined && patch.regionId !== get().address.regionId;
-  set({ address: { ...get().address, ...patch }, errors, ...(regionChanged ? { quotes: {} } : {}) });
+  const before = get().address;
+  // Another country: its own regions, and its own postcode rule.
+  const countryChanged = patch.country !== undefined && patch.country !== countryOf(before);
+  if (countryChanged) {
+    delete errors.region;
+    delete errors.zip;
+  }
+  const next = { ...before, ...patch, ...(countryChanged && patch.regionId === undefined ? { regionId: "" } : {}) };
+  const regionChanged = regionOf(next) !== regionOf(before);
+  set({ address: next, errors, ...(regionChanged ? { quotes: {} } : {}) });
   if (regionChanged) void requoteOffers();
+}
+
+// ── the country and its regions ─────────────────────────────────────────────
+
+/** The countries the shop ships to, from its regions: its own first, then the others by their codes. */
+export function shippedCountries(): string[] {
+  const base = shop().base;
+  if (base === null) return [];
+  const home = base.settings.homeCountry;
+  const all = [...new Set(base.regions.map((r) => r.country))];
+  return all.sort((a, b) => (a === home ? -1 : b === home ? 1 : a.localeCompare(b)));
+}
+
+/** The address's country: the one chosen, else the shop's own when it ships there, else the first it ships to. */
+export function countryOf(a: Pick<Address, "country"> = get().address): string {
+  const countries = shippedCountries();
+  if (a.country !== "" && countries.includes(a.country)) return a.country;
+  const home = shop().base?.settings.homeCountry ?? "US";
+  return countries.includes(home) || countries.length === 0 ? home : countries[0]!;
+}
+
+/** The regions in one country, as the state list shows them. */
+export function regionsIn(country: string): Region[] {
+  return (shop().base?.regions ?? []).filter((r) => r.country === country);
+}
+
+/** Whether the country asks for a state: one that has states, or one the shop splits into more than one region. */
+export function asksState(country: string): boolean {
+  return hasStates(country) || regionsIn(country).length > 1;
+}
+
+/** The region the order ships to: the state chosen, or the country's one region where it asks for no state. */
+export function regionOf(a: Pick<Address, "country" | "regionId"> = get().address): string {
+  const country = countryOf(a);
+  const inCountry = regionsIn(country);
+  if (a.regionId !== "" && inCountry.some((r) => String(r.id) === a.regionId)) return a.regionId;
+  return !asksState(country) && inCountry.length === 1 ? String(inCountry[0]!.id) : "";
 }
 
 /** A signed-in customer's last proved order's address fills what the shopper has not typed (ACC-7). */
@@ -196,7 +244,9 @@ export function prefillAddress(): void {
   const a = get().address;
   const fill = (mine: string, theirs: string | null | undefined) => (mine.trim() === "" ? (theirs ?? "") : mine);
   const regionId = a.regionId === "" && from.regionId !== null ? String(from.regionId) : a.regionId;
-  setAddress({ shipName: fill(a.shipName, from.shipName), line1: fill(a.line1, from.line1), line2: fill(a.line2, from.line2), city: fill(a.city, from.city), zip: fill(a.zip, from.zip), regionId });
+  // The region's country comes with it: a customer's last order to Austria fills Austria.
+  const country = a.country === "" ? (shop().base?.regions.find((r) => String(r.id) === regionId)?.country ?? "") : a.country;
+  setAddress({ shipName: fill(a.shipName, from.shipName), line1: fill(a.line1, from.line1), line2: fill(a.line2, from.line2), city: fill(a.city, from.city), zip: fill(a.zip, from.zip), country, regionId });
 }
 
 export function pickOffer(offerId: Id): void {
@@ -217,7 +267,7 @@ export function offersFor(regionId: string): ShippingOffer[] {
 
 /** The offer the order goes with: the one picked, or the first offered to the state when that one is not. */
 export function chosenOffer(s: Pick<CheckoutState, "address" | "offerId"> = get()): ShippingOffer | null {
-  const offers = offersFor(s.address.regionId);
+  const offers = offersFor(regionOf(s.address));
   return offers.find((o) => String(o.id) === s.offerId) ?? offers[0] ?? null;
 }
 
@@ -246,6 +296,8 @@ export function orderValues(): Row {
   if (orderKind() === "gift") return { name: customer?.name || s.name.trim(), email };
   const a = s.address;
   const offer = chosenOffer(s);
+  const region = regionOf(a);
+  // No country is sent: Adminium copies the region's (`orders.ship_country`).
   return {
     name: customer?.name || a.shipName.trim(),
     email,
@@ -253,8 +305,8 @@ export function orderValues(): Row {
     address_line1: a.line1.trim(),
     ...(a.line2.trim() === "" ? {} : { address_line2: a.line2.trim() }),
     city: a.city.trim(),
-    zip: a.zip.trim(),
-    region_id: a.regionId === "" ? null : idOf(a.regionId),
+    zip: tidyPostcode(countryOf(a), a.zip),
+    region_id: region === "" ? null : idOf(region),
     offer_id: offer?.id ?? null,
   };
 }
@@ -275,7 +327,7 @@ let quoteAsk = 0;
 export async function requoteOffers(): Promise<void> {
   const port = shop().port;
   const pay = payMethod();
-  const regionId = get().address.regionId;
+  const regionId = regionOf(get().address);
   quoteAsk += 1;
   const ask = quoteAsk;
   if (port === null || pay === null || orderKind() !== "goods" || regionId === "" || shop().loading !== "ok") return;
