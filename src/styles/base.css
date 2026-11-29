@@ -12,7 +12,9 @@
  * RTL-specific stylesheet is needed.
  */
 
-/* Manrope — variable weight, latin + latin-ext. Arabic and CJK fall through to
+/* Each face is under the SIL Open Font License 1.1: `public/fonts/OFL-*.txt`, served beside it.
+ *
+ * Manrope — variable weight, latin + latin-ext. Arabic and CJK fall through to
  * the system stack in --font-sans, which is why that stack is not optional. */
 @font-face {
   font-family: "Manrope";
