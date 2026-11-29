@@ -141,7 +141,7 @@ export const OPTION_SELECT = ["id", "product_id", "kind", "code", "label", "hex"
 export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt", "position"];
 
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
-export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "review_link", "logo", "home_title", "home_sub"];
+export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "review_link", "logo", "home_title", "home_sub", "announcement_on", "announcement_text", "announcement_link"];
 
 const CATALOGUE = [
   {

@@ -7,6 +7,7 @@
  * estimated. Money stays the decimal Adminium sent ("189.00", or 189) until it
  * is formatted.
  */
+import type { Target } from "./skin/props.ts";
 import type { AfterPort } from "./after-port.ts";
 
 export type Id = string | number;
@@ -163,6 +164,8 @@ export interface ShopSettings {
   logoUrl: string | null;
   homeTitle: string | null;
   homeSub: string | null;
+  /** The line above the header: shown only while on and worded; its link checked (a route id, https: or mailto:), else none. */
+  announcement: { on: boolean; text: string | null; link: Target | null };
 }
 
 /** What every page reads once: the shop's settings and the rows it ships and prices by. */

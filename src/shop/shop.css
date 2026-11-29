@@ -203,6 +203,25 @@
 }
 .nl-skip:focus { transform: none; }
 
+/* ── the announcement (off unless the owner turns it on) ────────────────── */
+
+.nl-announce { background: var(--accent); color: var(--accent-fg); }
+.nl-announce-row {
+  max-inline-size: 1200px;
+  margin: 0 auto;
+  padding: 8px clamp(14px, 4vw, 32px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.nl-app .nl-announce-link { display: inline-flex; align-items: center; gap: 4px; min-block-size: 24px; color: var(--accent-fg); font-weight: 800; text-decoration: underline; }
+.nl-app .nl-announce-link:hover { color: var(--accent-fg); }
+
 /* ── header ────────────────────────────────────────────────────────────── */
 
 .nl-header {

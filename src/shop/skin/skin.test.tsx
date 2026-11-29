@@ -20,6 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../../i18n/index.tsx";
 import ShopApp from "../ShopApp.tsx";
+import { baseFrom } from "../door.ts";
 import { addToBasket, go, openSignIn, resetShop } from "../store.ts";
 import { fakePort, type FakePort } from "../testing.ts";
 import { HOSTS } from "./hosts.tsx";
@@ -134,6 +135,70 @@ describe("the slots", () => {
     expect(slots()).toEqual([]);
     expect(document.querySelector(".nl-header .nl-secure")).not.toBeNull();
     expect(document.querySelector(".nl-footer")).toBeNull();
+  });
+});
+
+describe("the announcement (N6)", () => {
+  const announce = (on: boolean, text: string | null, link: string | null) => {
+    port.world.base.settings.announcement = { on, text, link: checkTarget(link) };
+  };
+
+  it("draws nothing while it is off, which is the default", async () => {
+    await mount();
+    expect(document.querySelector(".nl-announce")).toBeNull();
+    expect(slots()).not.toContain("announcement");
+  });
+
+  it("draws the owner's words above the header while it is on, with its link", async () => {
+    announce(true, "Free shipping this weekend", "category:packs");
+    await mount();
+    const line = document.querySelector(".nl-announce");
+    expect(slotOf(line)).toBe("announcement");
+    expect(line!.textContent).toContain("Free shipping this weekend");
+    expect(document.querySelector<HTMLAnchorElement>(".nl-announce-link")!.getAttribute("href")).toBe("/shop/packs");
+    // Above the header, outside it.
+    const order = [...document.querySelectorAll("[data-slot]")].map((el) => el.getAttribute("data-slot"));
+    expect(order.indexOf("announcement")).toBeLessThan(order.indexOf("header"));
+  });
+
+  it("draws an outside address as itself, and no link at all for one the shop refused", async () => {
+    announce(true, "Our winter catalogue", "https://example.com/catalogue");
+    await mount();
+    const link = document.querySelector<HTMLAnchorElement>(".nl-announce-link")!;
+    expect(link.getAttribute("href")).toBe("https://example.com/catalogue");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    act(() => root?.unmount());
+    host?.remove();
+    announce(true, "Our winter catalogue", "javascript:alert(1)");
+    await mount();
+    expect(document.querySelector(".nl-announce")).not.toBeNull();
+    expect(document.querySelector(".nl-announce-link")).toBeNull();
+  });
+
+  it("is on with no words: nothing is drawn", async () => {
+    announce(true, "   ", null);
+    await mount();
+    expect(document.querySelector(".nl-announce")).toBeNull();
+  });
+
+  it("is not drawn on the checkout", async () => {
+    announce(true, "Free shipping this weekend", null);
+    await mount();
+    await run(() => {
+      const p = port.world.products.find((x) => x.slug === "wool-beanie")!;
+      addToBasket(p, port.world.variants.find((v) => v.sku === "NL-BEA-MOS")!, 1, "shirt");
+      go({ view: "checkout" });
+    });
+    expect(document.querySelector(".nl-announce")).toBeNull();
+  });
+
+  it("is read from the settings row, its words capped and its link checked", () => {
+    const rows = { settings: [{ id: 1, shop_name: "Northline", announcement_on: 1, announcement_text: "x".repeat(250), announcement_link: "http://example.com" }], categories: [], regions: [], zones: [], services: [], offers: [], closures: [], giftAmounts: [], sizeGuides: [], options: [] };
+    const read = baseFrom(rows).settings.announcement;
+    expect(read.on).toBe(true);
+    expect(read.text).toHaveLength(200);
+    expect(read.link).toBeNull();
+    expect(baseFrom({ ...rows, settings: [{ id: 1, announcement_link: "mailto:hello@example.com" }] }).settings.announcement).toEqual({ on: false, text: null, link: "mailto:hello@example.com" });
   });
 });
 

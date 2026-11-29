@@ -1059,6 +1059,56 @@
             "nullable": true
           },
           {
+            "ref": "announcement_on",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Show the announcement",
+              "de-DE": "Ankündigung anzeigen",
+              "fr-FR": "Afficher l’annonce",
+              "da-DK": "Vis meddelelsen",
+              "cs-CZ": "Zobrazit oznámení",
+              "ar-EG": "إظهار الإعلان",
+              "zh-CN": "显示公告",
+              "zh-TW": "顯示公告"
+            }
+          },
+          {
+            "ref": "announcement_text",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Announcement",
+              "de-DE": "Ankündigung",
+              "fr-FR": "Annonce",
+              "da-DK": "Meddelelse",
+              "cs-CZ": "Oznámení",
+              "ar-EG": "الإعلان",
+              "zh-CN": "公告",
+              "zh-TW": "公告"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcement_link",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "Announcement link (a page of the shop, https: or mailto:)",
+              "de-DE": "Link der Ankündigung (eine Seite des Shops, https: oder mailto:)",
+              "fr-FR": "Lien de l’annonce (une page de la boutique, https: ou mailto:)",
+              "da-DK": "Link i meddelelsen (en side i butikken, https: eller mailto:)",
+              "cs-CZ": "Odkaz oznámení (stránka obchodu, https: nebo mailto:)",
+              "ar-EG": "رابط الإعلان (صفحة من المتجر أو https: أو mailto:)",
+              "zh-CN": "公告链接（本店页面、https: 或 mailto:）",
+              "zh-TW": "公告連結（本店頁面、https: 或 mailto:）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
             "ref": "privacy",
             "type": "text",
             "nullable": true,
@@ -12594,6 +12644,23 @@
               "id": "s7",
               "fields": [
                 {
+                  "column": "announcement_on",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "announcement_text",
+                  "control": "textarea",
+                  "span": 2
+                },
+                {
+                  "column": "announcement_link"
+                }
+              ]
+            },
+            {
+              "id": "s8",
+              "fields": [
+                {
                   "column": "promise_1"
                 },
                 {
@@ -14409,7 +14476,10 @@
         "review_link",
         "logo",
         "home_title",
-        "home_sub"
+        "home_sub",
+        "announcement_on",
+        "announcement_text",
+        "announcement_link"
       ],
       "pictures": [
         "logo"

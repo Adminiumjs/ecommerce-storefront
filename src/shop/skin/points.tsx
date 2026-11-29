@@ -92,6 +92,15 @@ export function HeaderSlot() {
   return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null } }} />;
 }
 
+/** The owner's line above the header (N6): drawn only while it is on and has words; off by default. */
+export function AnnouncementSlot() {
+  const { t } = useI18n();
+  const a = useShop((s) => s.base?.settings.announcement ?? null);
+  const text = a?.text?.trim() ?? "";
+  if (a === null || !a.on || text === "") return null;
+  return <Slot id="announcement" props={{ text, link: a.link === null ? null : { label: t("shop.announcement.more"), to: a.link } }} />;
+}
+
 /** A product's card on a list, through the `product.card` slot; `compact` is the shop's own card on a product's page (a rules screen). */
 export function ProductCard({ product, showNew = true, compact = false }: { product: Product; showNew?: boolean; compact?: boolean }) {
   const { t } = useI18n();

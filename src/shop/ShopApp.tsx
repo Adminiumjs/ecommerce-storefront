@@ -17,7 +17,7 @@ import { go, goView, loadShop, onShopNavigate, useShop, type ShopView } from "./
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
 import { BrandMark } from "./skin/northline.tsx";
-import { FooterSlot, HeaderSlot } from "./skin/points.tsx";
+import { AnnouncementSlot, FooterSlot, HeaderSlot } from "./skin/points.tsx";
 import { BasketDrawer, BasketScreen } from "./screens/Basket.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
 import { ProductScreen } from "./screens/Product.tsx";
@@ -220,6 +220,7 @@ export default function ShopApp() {
     <div className="nl-app">
       <LiveRegion />
       <SkipLink />
+      {!checkout && <AnnouncementSlot />}
       {checkout ? <CheckoutHeader /> : <HeaderSlot />}
       {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
       {!checkout && <FooterSlot />}

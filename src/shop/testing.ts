@@ -146,6 +146,7 @@ export function sampleWorld() {
       logoUrl: null,
       homeTitle: "Gear for wet trails and long days",
       homeSub: "Shells, packs and camp kit, sent from our shop in Portland, Oregon.",
+      announcement: { on: false, text: null, link: null },
     },
     categories,
     regions,

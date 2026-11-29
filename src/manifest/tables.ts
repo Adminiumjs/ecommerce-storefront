@@ -285,6 +285,12 @@ export const TABLES: Table[] = [
       picture("logo", "Logo"),
       text("home_title", 120, "Home page heading", opt),
       text("home_sub", 300, "Home page line", opt),
+      // A line above the header on every screen but the checkout, shown only while it is on. Its link is one
+      // of the shop's own pages (`shop`, `category:<slug>`, `product:<slug>` …) or an https: or mailto:
+      // address; the shop checks it (`src/shop/skin/routes.ts`) and shows the line without a link otherwise.
+      bool("announcement_on", "Show the announcement", false),
+      text("announcement_text", 200, "Announcement", opt),
+      text("announcement_link", 400, "Announcement link (a page of the shop, https: or mailto:)", { ...opt, rules: { personal: false } }),
       { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
       { ref: "terms", type: "text", nullable: true, label: l("Terms") },
       // The shop's own page on a review site, offered to every customer who wrote a review.

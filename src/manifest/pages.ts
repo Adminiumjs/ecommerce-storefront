@@ -197,6 +197,7 @@ const SPECS: PageSpec[] = [
       [toggle("transfer_on"), f("transfer_name"), f("transfer_bank"), f("transfer_routing"), f("transfer_account"), f("transfer_days", { control: "stepper" })],
       [f("return_days", { control: "stepper" }), toggle("refund_shipping_faulty")],
       [f("logo", { control: "image" }), f("home_title"), wide("home_sub")],
+      [toggle("announcement_on"), wide("announcement_text"), f("announcement_link")],
       [f("promise_1"), f("promise_2"), f("promise_3"), wide("about"), wide("privacy"), wide("terms"), f("review_link")],
     ),
   },

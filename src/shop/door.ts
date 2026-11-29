@@ -19,6 +19,7 @@ import { AdminiumAfter } from "./after-door.ts";
 import type { AfterPort } from "./after-port.ts";
 import { ADD_ON_REFS, KEYS, linkRefs, shopRefs, type LinkRefs, type ShopRefs } from "./refs.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
+import { checkTarget } from "./skin/routes.ts";
 import {
   ShopError,
   type Applied,
@@ -216,6 +217,7 @@ export function settingsOf(row: Row): ShopSettings {
     logoUrl: null,
     homeTitle: text(row["home_title"]),
     homeSub: text(row["home_sub"]),
+    announcement: { on: yes(row["announcement_on"]), text: text(row["announcement_text"])?.slice(0, 200) ?? null, link: checkTarget(text(row["announcement_link"])) },
   };
 }
 
