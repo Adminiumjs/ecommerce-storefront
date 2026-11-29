@@ -20,6 +20,7 @@ import { LOCALE_TAGS, type LocaleTag } from "../locales.ts";
 import { after } from "../strings/after.ts";
 import { chrome } from "../strings/chrome.ts";
 import { desk } from "../strings/desk.ts";
+import { eu } from "../strings/eu.ts";
 import { pages } from "../strings/pages.ts";
 import { pay } from "../strings/pay.ts";
 import { shop } from "../strings/shop.ts";
@@ -33,7 +34,8 @@ const AREAS: [
   Area<(typeof after)["en-US"]>,
   Area<(typeof pages)["en-US"]>,
   Area<(typeof desk)["en-US"]>,
-] = [chrome, shop, pay, after, pages, desk];
+  Area<(typeof eu)["en-US"]>,
+] = [chrome, shop, pay, after, pages, desk, eu];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -46,4 +48,5 @@ export type MessageKey =
   | keyof (typeof pay)["en-US"]
   | keyof (typeof after)["en-US"]
   | keyof (typeof pages)["en-US"]
-  | keyof (typeof desk)["en-US"];
+  | keyof (typeof desk)["en-US"]
+  | keyof (typeof eu)["en-US"];

@@ -20,6 +20,7 @@ import { LockIcon, Picture, ShopLink, Spinner } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
 import { go, today, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
+import { includesVat, vatLabel } from "./Basket.tsx";
 
 const PAID = new Set(["paid", "packed", "shipped", "sent"]);
 
@@ -214,8 +215,9 @@ function PlacedTotals({ held }: { held: Held }) {
       ))}
       {codes.length === 0 && !isZero(o["discount"]) && <TotalRow label={t("shop.basket.discount")} value={minus(o["discount"], currency, locale)} pos />}
       {goods && <TotalRow label={held.service === null ? t("shop.basket.shipping") : `${t("shop.basket.shipping")} · ${held.service}`} value={isZero(o["shipping"]) ? t("shop.basket.free") : m(o["shipping"])} words={isZero(o["shipping"])} />}
-      <TotalRow label={t("shop.basket.tax")} value={m(o["tax"])} />
+      {!includesVat(o) && <TotalRow label={t("shop.basket.tax")} value={m(o["tax"])} />}
       <TotalRow label={t("shop.basket.total")} value={m(o["total"])} strong={!card} />
+      {includesVat(o) && o["vat"] != null && <TotalRow label={vatLabel(o, t, locale)} value={m(o["vat"])} />}
       {card && held.payment !== null && (
         <>
           <TotalRow label={held.card === null ? t("shop.basket.giftCard") : `${t("shop.basket.giftCard")} · ${held.card}`} value={minus(held.payment.amount, currency, locale)} pos />

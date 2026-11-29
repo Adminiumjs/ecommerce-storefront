@@ -21,6 +21,8 @@ import { FieldError, Picture, ShopLink, Spinner, useDialog } from "../parts.tsx"
 import { announce, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { PayReturn } from "./Checkout.tsx";
+import { includesVat, vatLabel } from "./Basket.tsx";
+import { countryCode, countryName, townLine } from "../../address.ts";
 import { ConfirmSheet, StatusPill, Steps, useDay, type Step } from "./AfterParts.tsx";
 
 export function OrderScreen() {
@@ -135,6 +137,10 @@ function OrderView({ read }: { read: OrderRead }) {
   const track = trackingUrl(o["carrier"], o["tracking"]);
   const service = base?.services.find((s) => String(s.id) === String(o["service_id"]))?.label ?? "";
   const region = base?.regions.find((r) => String(r.id) === String(o["region_id"]));
+  // The order's own country, kept when it was placed; the shop's own is not named on its address.
+  const home = base?.settings.homeCountry ?? "US";
+  const country = countryCode(o["ship_country"]) || region?.country || home;
+  const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
   const actions: ReactNode[] = [];
   if (status === "shipped" && canReturn(read))
@@ -343,8 +349,9 @@ function OrderView({ read }: { read: OrderRead }) {
             {!isZero(o["gifts"]) && <Total label={t("after.totals.gifts")} value={m(o["gifts"])} />}
             {!isZero(o["discount"]) && <Total label={t("after.totals.discount")} value={`−${m(o["discount"])}`} pos />}
             {goods && <Total label={service === "" ? t("after.totals.shipping") : `${t("after.totals.shipping")} · ${service}`} value={isZero(o["shipping"]) ? t("after.totals.free") : m(o["shipping"])} />}
-            {goods && <Total label={t("after.totals.tax")} value={m(o["tax"])} />}
+            {goods && !includesVat(o) && <Total label={t("after.totals.tax")} value={m(o["tax"])} />}
             <Total label={t("after.totals.total")} value={m(o["total"])} strong />
+            {includesVat(o) && o["vat"] != null && <Total label={vatLabel(o, t, locale)} value={m(o["vat"])} />}
             {!isZero(o["refunded"]) && <Total label={t("after.totals.refunded")} value={`−${m(o["refunded"])}`} pos />}
           </div>
         </section>
@@ -354,7 +361,13 @@ function OrderView({ read }: { read: OrderRead }) {
               {t("after.shipTo")}
             </h2>
             <address className="nl-after-address">
-              {[o["ship_name"], o["address_line1"], o["address_line2"], [o["city"], [o["state_code"] ?? region?.code, o["zip"]].filter(Boolean).join(" ")].filter(Boolean).join(", ")]
+              {[
+                o["ship_name"],
+                o["address_line1"],
+                o["address_line2"],
+                townLine(country, { city: str(o["city"]), state: str(o["state_code"]) ?? region?.code ?? null, postcode: str(o["zip"]) }),
+                country === home ? null : countryName(country, locale),
+              ]
                 .filter((x) => typeof x === "string" && x !== "")
                 .map((x, i) => (
                   <span key={i}>{String(x)}</span>

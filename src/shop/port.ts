@@ -9,6 +9,7 @@
  */
 import type { Target } from "./skin/props.ts";
 import type { AfterPort } from "./after-port.ts";
+import type { TaxMode } from "../vat.ts";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -96,6 +97,8 @@ export interface Region {
   name: string;
   zoneId: Id | null;
   taxRate: string;
+  /** The country it is in (ISO 3166-1 alpha-2): its own, or the shop's when it names none. */
+  country: string;
 }
 
 export interface Zone {
@@ -166,6 +169,11 @@ export interface ShopSettings {
   homeSub: string | null;
   /** The line above the header: shown only while on and worded; its link checked (a route id, https: or mailto:), else none. */
   announcement: { on: boolean; text: string | null; link: Target | null };
+  /** The shop's own country (ISO 3166-1 alpha-2): "US" for a shop that never said. */
+  homeCountry: string;
+  /** Sales tax added at checkout, or prices that include VAT at `vatRate`. */
+  taxMode: TaxMode;
+  vatRate: string | null;
 }
 
 /** What every page reads once: the shop's settings and the rows it ships and prices by. */

@@ -12,6 +12,7 @@
  */
 import data from "../sample/northline-data.json";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
+import { vatInside } from "../vat.ts";
 import {
   ShopError,
   type Id,
@@ -110,7 +111,7 @@ export function sampleWorld() {
     { id: 2, code: "remote", label: data.ZONES.remote },
   ];
   const tax = data.TAX as Record<string, number>;
-  const regions = STATES.map(([code, name], i) => ({ id: i + 1, code, name, zoneId: code === "AK" || code === "HI" ? 2 : 1, taxRate: String(Math.round((tax[code] ?? 0) * 10000) / 100) }));
+  const regions = STATES.map(([code, name], i) => ({ id: i + 1, code, name, zoneId: code === "AK" || code === "HI" ? 2 : 1, taxRate: String(Math.round((tax[code] ?? 0) * 10000) / 100), country: "US" }));
   const services = data.SERVICES.map((s, i) => ({ id: i + 1, code: s.id, label: s.label, transitMin: s.days[0]!, transitMax: s.days[1]!, position: i + 1 }));
   const offers = data.SERVICES.flatMap((s, i) =>
     Object.entries(s.bands).map(([zone, bands]) => {
@@ -147,6 +148,9 @@ export function sampleWorld() {
       homeTitle: "Gear for wet trails and long days",
       homeSub: "Shells, packs and camp kit, sent from our shop in Portland, Oregon.",
       announcement: { on: false, text: null, link: null },
+      homeCountry: "US",
+      taxMode: "added",
+      vatRate: null,
     },
     categories,
     regions,
@@ -159,6 +163,16 @@ export function sampleWorld() {
     facets: options,
   };
   return { products, variants, options, base, regions, offers };
+}
+
+/**
+ * The same shop, German (OS-EU): its country Germany, its prices including 19 % VAT, and two regions that are
+ * whole countries, Germany in the first zone and Austria in the second. Set before the shop loads.
+ */
+export function germanShop(port: { world: ReturnType<typeof sampleWorld> }): void {
+  const { base, regions } = port.world;
+  base.settings = { ...base.settings, homeCountry: "DE", taxMode: "included", vatRate: "19", stateCode: null, city: "Berlin", zip: "10115" };
+  regions.splice(0, regions.length, { id: 101, code: "DE", name: "Deutschland", zoneId: 1, taxRate: "0", country: "DE" }, { id: 102, code: "AT", name: "Österreich", zoneId: 2, taxRate: "0", country: "AT" });
 }
 
 export interface FakeCall {
@@ -259,13 +273,17 @@ export function fakePort(): FakePort {
     const offer = world.offers.find((o) => String(o.id) === String(body.values["offer_id"]));
     if (kind === "goods" && (offer === undefined || String(offer.zoneId) !== String(region?.zoneId))) throw refuse({ code: "PUBLIC_WRITE_REFUSED", column: "offer_id", reason: "not-offered" });
     const shipping = kind === "gift" || offer === undefined ? 0 : offer.freeFrom !== null && net >= cents(offer.freeFrom) ? 0 : cents(offer.price);
-    const tax = region === undefined ? 0 : Math.round((net * Number(region.taxRate)) / 100);
+    // A shop whose prices include VAT adds no tax; the VAT inside the goods after reductions and the shipping is said.
+    const settings = world.base.settings;
+    const included = settings.taxMode === "included";
+    const tax = region === undefined || included ? 0 : Math.round((net * Number(region.taxRate)) / 100);
     const giftRows = (body.children.gift_lines ?? []).map(({ values }) => {
       const amount = world.base.giftAmounts.find((a) => String(a.id) === String(values.amount_id));
       return { amount_id: values.amount_id, amount: amount?.amount ?? "0.00", to_name: values.to_name ?? null, to_email: values.to_email, message: values.message ?? null, sender: body.values["name"] ?? null };
     });
     const gifts = giftRows.reduce((n, g) => n + cents(g.amount), 0);
     const total = net + shipping + tax + gifts;
+    const vat = included ? fixed(vatInside(net + shipping, settings.vatRate ?? "0")) : null;
     let payment: Quote["payment"] = null;
     const card = body.children.payments?.[0]?.values.card_code;
     if (card !== undefined) {
@@ -284,9 +302,13 @@ export function fakePort(): FakePort {
         pay_method: pay,
         region_id: region?.id ?? null,
         state_code: region?.code ?? null,
+        ship_country: region?.country ?? settings.homeCountry,
         offer_id: offer?.id ?? null,
         service_id: offer?.serviceId ?? null,
         tax_rate: region?.taxRate ?? null,
+        tax_mode: settings.taxMode,
+        vat_rate: settings.vatRate,
+        vat,
         goods: fixed(goods),
         discount: discount === 0 ? null : fixed(discount),
         net: fixed(net),
