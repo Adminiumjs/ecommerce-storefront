@@ -58,8 +58,8 @@ export function helpTitle(view: ShopView): MessageKey {
   return HELP.find(([v]) => v === view)?.[1] ?? "shop.footer.shipping";
 }
 
-/** A help page: the side nav beside it, its title, and what it says. */
-export function HelpFrame({ view, children }: { view: ShopView; children: ReactNode }) {
+/** A help page: the side nav beside it, its title, and what it says. `titled` false: the page's slot draws its title (About). */
+export function HelpFrame({ view, titled = true, children }: { view: ShopView; titled?: boolean; children: ReactNode }) {
   const { t } = useI18n();
   return (
     <main id="main" className="nl-page nl-help nl-fade">
@@ -71,7 +71,7 @@ export function HelpFrame({ view, children }: { view: ShopView; children: ReactN
         ))}
       </nav>
       <div className="nl-help-body">
-        <h1 className="nl-h1">{t(helpTitle(view))}</h1>
+        {titled && <h1 className="nl-h1">{t(helpTitle(view))}</h1>}
         {children}
       </div>
     </main>

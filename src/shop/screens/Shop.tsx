@@ -8,14 +8,18 @@
  * while it is on.
  */
 import { SearchX, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { count, money } from "../format.ts";
-import { CategoryIcon, ProductCard, ShopLink, useDialog } from "../parts.tsx";
+import { CategoryIcon, ShopLink, useDialog } from "../parts.tsx";
+import { ProductCard } from "../skin/points.tsx";
 import type { OptionValue, SortKey } from "../port.ts";
 import { categoryBySlug, clearFilters, filterCount, LIST_PAGE, loadList, NONE, setListing, useShop } from "../store.ts";
 import { Mono } from "../words.tsx";
+import { useNarrow } from "../narrow.ts";
+
+export { useNarrow };
 
 const SORTS: [SortKey, "shop.sort.featured" | "shop.sort.newest" | "shop.sort.low" | "shop.sort.high" | "shop.sort.name"][] = [
   ["featured", "shop.sort.featured"],
@@ -25,19 +29,6 @@ const SORTS: [SortKey, "shop.sort.featured" | "shop.sort.newest" | "shop.sort.lo
   ["name", "shop.sort.name"],
 ];
 
-/** Below 900 px the filters are a sheet behind a button; above, a column beside the cards. */
-export function useNarrow(width = 900): boolean {
-  const query = `(max-width: ${width - 0.02}px)`;
-  const [narrow, setNarrow] = useState(() => typeof matchMedia === "function" && matchMedia(query).matches);
-  useEffect(() => {
-    if (typeof matchMedia !== "function") return;
-    const mq = matchMedia(query);
-    const on = () => setNarrow(mq.matches);
-    mq.addEventListener?.("change", on);
-    return () => mq.removeEventListener?.("change", on);
-  }, [query]);
-  return narrow;
-}
 
 /** One of each colour or size the shop makes, in the shop's order. */
 function distinct(values: readonly OptionValue[]): OptionValue[] {

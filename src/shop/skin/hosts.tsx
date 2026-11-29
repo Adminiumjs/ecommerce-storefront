@@ -1,0 +1,239 @@
+/**
+ * THE SHOP'S OWN CONTROLS A SLOT MAY PLACE, IN ONE PLACE.
+ *
+ * A skin draws its header and footer from data, but it never draws the
+ * search, the basket, the sign-in, the menu, the categories' nav, the
+ * language and theme menus or the newsletter box: those are the shop's, with
+ * their behaviour, their words and their accessibility, and a slot only says
+ * where each one goes (`<Host id="basket" />`). Northline places them where
+ * they always were.
+ *
+ * WHAT A HOST OPENS DRAWS OUTSIDE EVERY SLOT. The menu sheet, the basket
+ * drawer and the sign-in sheet are drawn once, at the app's root
+ * (`HostLayers`, beside the toasts), never inside the slot that placed the
+ * button: a skin's CSS reaches only its own slot, so it cannot hide, clip or
+ * restyle a dialog. The language and theme menus are native selects (the
+ * browser draws their lists); the search has no list of its own.
+ *
+ * `news` may be drawn as off (`data-kit-host-off`); today it is always on.
+ */
+import { Menu, Search, ShoppingBasket, User, X } from "lucide-react";
+import type { ComponentType } from "react";
+import { create } from "zustand";
+
+import { useI18n, type MessageKey } from "../../i18n/index.tsx";
+import { count } from "../format.ts";
+import { CategoryIcon, ShopLink, useDialog } from "../parts.tsx";
+import { LanguagePicker, ThemePicker } from "../Preferences.tsx";
+import { NewsBox } from "../screens/PagesNews.tsx";
+import { useNarrow } from "../narrow.ts";
+import { basketPieces, go, NONE, openDrawer, useShop, type ShopView } from "../store.ts";
+import { Mono } from "../words.tsx";
+import type { HostId } from "./props.ts";
+
+/** Below this width the categories and the search live in the menu sheet: drawn once, so a reader meets one of each. */
+const WIDE = 1024;
+
+/** What the header's hosts share: whether the menu sheet is open, and the words typed in either search. */
+export const useHosts = create<{ menu: boolean; query: string }>(() => ({ menu: false, query: "" }));
+
+const setQuery = (query: string) => useHosts.setState({ query });
+
+function search(): void {
+  const q = useHosts.getState().query.trim();
+  if (q === "") return;
+  useHosts.setState({ menu: false });
+  go({ view: "search", q });
+}
+
+/** For tests and a fresh page: the menu shut and the search empty. */
+export function resetHosts(): void {
+  useHosts.setState({ menu: false, query: "" }, true);
+}
+
+function SearchForm({ inMenu }: { inMenu: boolean }) {
+  const { t } = useI18n();
+  const query = useHosts((s) => s.query);
+  return (
+    <form
+      role="search"
+      className={inMenu ? "nl-search nl-search--menu" : "nl-search nl-wide"}
+      onSubmit={(e) => {
+        e.preventDefault();
+        search();
+      }}
+    >
+      <Search size={inMenu ? 17 : 15} aria-hidden="true" className="nl-search-icon" />
+      <input type="search" className="nl-search-input" aria-label={t("shop.search")} placeholder={t("shop.search.placeholder")} value={query} onChange={(e) => setQuery(e.target.value)} />
+    </form>
+  );
+}
+
+/** The search box: in the header on a wide screen, in the menu sheet on a narrow one. */
+function SearchHost() {
+  const narrow = useNarrow(WIDE);
+  return narrow ? null : <SearchForm inMenu={false} />;
+}
+
+/** The categories, the current one marked: in the header on a wide screen, in the menu sheet on a narrow one. */
+function NavHost() {
+  const { t } = useI18n();
+  const narrow = useNarrow(WIDE);
+  const view = useShop((s) => s.view);
+  const place = useShop((s) => s.place);
+  const categories = useShop((s) => s.base?.categories ?? NONE);
+  if (narrow) return null;
+  const current = (slug: string | null) => (view === "shop" && (place.slug ?? null) === slug ? "page" : undefined);
+  return (
+    <nav aria-label={t("shop.home.categories")} className="nl-nav nl-wide">
+      <ShopLink to={{ view: "shop" }} className="nl-nav-item" aria-current={current(null)}>
+        {t("shop.nav.all")}
+      </ShopLink>
+      {categories.map((c) => (
+        <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-nav-item" aria-current={current(c.slug)}>
+          {c.name}
+        </ShopLink>
+      ))}
+    </nav>
+  );
+}
+
+/** Two letters for the account button: the customer's initials, as their name gives them. */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
+}
+
+/** Sign in, or the signed-in customer's initials leading to their account. */
+function AccountHost() {
+  const { t } = useI18n();
+  const customer = useShop((s) => s.customer);
+  if (customer === null) {
+    return (
+      <ShopLink to={{ view: "signIn" }} className="nl-btn nl-btn--quiet nl-btn--sm">
+        <User size={16} aria-hidden="true" />
+        {t("shop.nav.signIn")}
+      </ShopLink>
+    );
+  }
+  return (
+    <ShopLink to={{ view: "account" }} className="nl-avatar" aria-label={t("shop.nav.account")}>
+      {initials(customer.name || customer.email)}
+    </ShopLink>
+  );
+}
+
+/** The basket button and its count; it opens the drawer, which draws at the app's root. */
+function BasketHost() {
+  const { t, locale } = useI18n();
+  const pieces = useShop((s) => basketPieces(s));
+  return (
+    <button type="button" className="nl-icon-btn nl-basket-btn" aria-label={t("shop.nav.basketAria", { count: count(pieces, locale) }, pieces)} aria-haspopup="dialog" onClick={() => openDrawer(true)}>
+      <ShoppingBasket size={18} aria-hidden="true" />
+      {pieces > 0 && (
+        <span className="nl-badge" aria-hidden="true">
+          {count(pieces, locale)}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** The menu button on a narrow screen; its sheet draws at the app's root (`HostLayers`). */
+function MenuHost() {
+  const { t } = useI18n();
+  const narrow = useNarrow(WIDE);
+  if (!narrow) return null;
+  return (
+    <button type="button" className="nl-icon-btn nl-narrow" data-host-opener="menu" aria-label={t("shop.nav.openMenu")} aria-haspopup="dialog" onClick={() => useHosts.setState({ menu: true })}>
+      <Menu size={18} aria-hidden="true" />
+    </button>
+  );
+}
+
+function NewsHost() {
+  return <NewsBox />;
+}
+
+/** Every host, by its id: the one registry a slot's `<Host>` reads. */
+export const HOSTS: Record<HostId, ComponentType> = {
+  search: SearchHost,
+  basket: BasketHost,
+  account: AccountHost,
+  menu: MenuHost,
+  nav: NavHost,
+  theme: ThemePicker,
+  language: LanguagePicker,
+  news: NewsHost,
+};
+
+/** A host where a slot places it: the shop's own control, drawn by the shop. */
+export function Host({ id }: { id: HostId }) {
+  const Draw = HOSTS[id];
+  return <Draw />;
+}
+
+const MENU_EXTRAS: [ShopView, MessageKey][] = [
+  ["giftCards", "shop.nav.giftCards"],
+  ["helpShipping", "shop.nav.help"],
+];
+
+/** The phone's menu: the search, the categories with their counts, gift cards, help, and sign-in or the account. */
+function MenuSheet() {
+  const { t, locale } = useI18n();
+  const open = useHosts((s) => s.menu);
+  const categories = useShop((s) => s.base?.categories ?? NONE);
+  const signedIn = useShop((s) => s.customer !== null);
+  const total = categories.reduce((n, c) => n + c.count, 0);
+  const close = () => {
+    useHosts.setState({ menu: false });
+    document.querySelector<HTMLElement>('[data-host-opener="menu"]')?.focus();
+  };
+  const ref = useDialog(open, close);
+  if (!open) return null;
+  return (
+    <div className="nl-scrim nl-scrim--top" onClick={close}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={t("shop.nav.menu")} className="nl-menu" onClick={(e) => e.stopPropagation()}>
+        <div className="nl-sheet-head">
+          <span className="nl-sheet-title">{t("shop.nav.menu")}</span>
+          <button type="button" className="nl-icon-btn" aria-label={t("shop.close")} onClick={close}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <SearchForm inMenu />
+        <nav aria-label={t("shop.nav.menu")} className="nl-menu-nav">
+          <ShopLink to={{ view: "shop" }} className="nl-menu-item">
+            <CategoryIcon name="store" size={18} />
+            {t("shop.nav.all")}
+            <Mono className="nl-menu-count">{count(total, locale)}</Mono>
+          </ShopLink>
+          {categories.map((c) => (
+            <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-menu-item">
+              <CategoryIcon name={c.icon} size={18} />
+              {c.name}
+              <Mono className="nl-menu-count">{count(c.count, locale)}</Mono>
+            </ShopLink>
+          ))}
+          <div className="nl-rule" />
+          {MENU_EXTRAS.map(([view, key]) => (
+            <ShopLink key={view} to={{ view }} className="nl-menu-item nl-menu-item--extra">
+              {t(key)}
+            </ShopLink>
+          ))}
+          <ShopLink to={{ view: signedIn ? "account" : "signIn" }} className="nl-menu-item nl-menu-item--extra">
+            {signedIn ? t("shop.nav.account") : t("shop.nav.signIn")}
+          </ShopLink>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The hosts' pop-ups that are not a screen's own: drawn at the app's root,
+ * outside every slot. The basket drawer and the sign-in sheet were there
+ * already; the menu sheet moved here from beside the header.
+ */
+export function HostLayers() {
+  return <MenuSheet />;
+}

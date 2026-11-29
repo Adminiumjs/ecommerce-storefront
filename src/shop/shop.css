@@ -146,6 +146,9 @@
   white-space: pre-line;
 }
 
+/* A skin slot's wrapper (`skin/slot.tsx`): it draws no box, so the page lays out as if it were not there. */
+.nl-slot { display: contents; }
+
 /* ── the page frame ────────────────────────────────────────────────────── */
 
 .nl-page {

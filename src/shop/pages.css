@@ -105,7 +105,8 @@
 .nl-help-link:hover { background: var(--surface-2); color: var(--fg) !important; }
 .nl-help-link[aria-current="page"] { color: var(--accent) !important; background: var(--accent-soft); }
 .nl-help-body { flex: 1 1 480px; min-inline-size: 0; display: flex; flex-direction: column; gap: 16px; }
-.nl-help-body > .nl-prose { white-space: normal; }
+.nl-help-body > .nl-prose,
+.nl-help-body > .nl-slot > .nl-prose { white-space: normal; }
 .nl-prose--text { font-size: 15px; max-inline-size: 640px; }
 .nl-help-h2 { margin-block-start: 10px; font-size: 18px; }
 .nl-table-wrap {

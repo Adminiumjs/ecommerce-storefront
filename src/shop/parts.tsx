@@ -1,7 +1,7 @@
 /**
  * The shop's small drawn parts: a link that is a real address, an overlay's
  * focus and Escape, a category's icon, a product's picture (or the shop's
- * tinted stand-in when it has none), its card, a stock pill, stars and a
+ * tinted stand-in when it has none), a stock pill, stars and a
  * field with its message tied to it.
  */
 import {
@@ -28,12 +28,9 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, type AnchorHTMLAttributes, type ComponentType, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
 
-import { useI18n } from "../i18n/index.tsx";
-import { money } from "./format.ts";
-import type { Product } from "./port.ts";
+import { useI18n, type TFunction } from "../i18n/index.tsx";
 import { hrefOf, type Place } from "./route.ts";
-import { go, isNew, useShop, type CardStock } from "./store.ts";
-import { Mono } from "./words.tsx";
+import { go, type CardStock } from "./store.ts";
 
 /** A link inside the shop: a real address for a new tab, a screen change for a plain click. */
 export function ShopLink({ to, className, children, onClick, ...rest }: { to: Place; className?: string; children: ReactNode; onClick?: () => void } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "onClick">) {
@@ -152,12 +149,16 @@ export function Picture({ url, alt = "", tint = null, icon, size = "card", class
   );
 }
 
-/** Inventory's words as a pill: "In stock", "Only 2 left", "Sold out". */
-export function StockPill({ word, small = false }: { word: CardStock | null | undefined; small?: boolean }) {
-  const { t, locale } = useI18n();
+/** Inventory's words for a card or a line: the pill's tone and what it says ("In stock", "Only 2 left", "Sold out"). */
+export function stockWords(word: CardStock | null | undefined, t: TFunction, locale: string): { tone: "in" | "low" | "out"; label: string } | null {
   if (word === null || word === undefined) return null;
   const tone = word.state === "out" ? "out" : word.state === "low" ? "low" : "in";
   const label = word.state === "out" ? t("shop.stock.out") : word.state === "low" && word.left !== null ? t("shop.stock.left", { n: new Intl.NumberFormat(locale).format(word.left) }, word.left) : word.state === "low" ? t("shop.stock.low") : t("shop.stock.in");
+  return { tone, label };
+}
+
+/** A stock pill from its tone and words. */
+export function StockTag({ tone, label, small = false }: { tone: "in" | "low" | "out"; label: string; small?: boolean }) {
   return (
     <span className={`nl-pill nl-pill--${tone} ${small ? "nl-pill--sm" : ""}`}>
       <span className="nl-dot" aria-hidden="true" />
@@ -166,32 +167,11 @@ export function StockPill({ word, small = false }: { word: CardStock | null | un
   );
 }
 
-/** A product's card on a list: its picture, category, name, price and stock words. */
-export function ProductCard({ product, showNew = true, compact = false }: { product: Product; showNew?: boolean; compact?: boolean }) {
+/** Inventory's words as a pill: "In stock", "Only 2 left", "Sold out". */
+export function StockPill({ word, small = false }: { word: CardStock | null | undefined; small?: boolean }) {
   const { t, locale } = useI18n();
-  const currency = useShop((s) => s.config.currency);
-  const word = useShop((s) => s.cardStock[String(product.id)]);
-  const tint = useShop((s) => s.cardTint[String(product.id)] ?? null);
-  const picture = useShop((s) => s.cardPicture[String(product.id)] ?? null);
-  const icon = useShop((s) => s.base?.categories.find((c) => String(c.id) === String(product.categoryId))?.icon ?? null);
-  const fresh = showNew && isNew(product);
-  return (
-    <ShopLink to={{ view: "product", slug: product.slug }} className={`nl-card ${compact ? "nl-card--compact" : ""}`}>
-      <span className="nl-card-pic">
-        {/* The card's name says what it is: its photo is decoration, so it is not read twice. */}
-        <Picture url={picture?.url ?? null} icon={icon} tint={tint} />
-        {fresh && <span className="nl-tag">{t("shop.card.new")}</span>}
-      </span>
-      <span className="nl-card-body">
-        {!compact && <span className="nl-card-cat">{product.categoryName}</span>}
-        <span className="nl-card-name">{product.name}</span>
-        <span className="nl-card-foot">
-          <Mono className="nl-card-price">{money(product.price, currency, locale)}</Mono>
-          <StockPill word={word} small />
-        </span>
-      </span>
-    </ShopLink>
-  );
+  const said = stockWords(word, t, locale);
+  return said === null ? null : <StockTag tone={said.tone} label={said.label} small={small} />;
 }
 
 /** Stars as text, filled to the number given; the words beside them say the figure. */

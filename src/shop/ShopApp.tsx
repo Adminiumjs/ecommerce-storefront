@@ -1,27 +1,30 @@
 /**
- * The shop's side: its header and footer, the phone's menu sheet, the basket
- * drawer, the toasts and the one live region, and the screen the address
- * names. Each screen is drawn by its own module under `screens/`.
+ * The shop's side: its header and footer (skin slots, `skin/`), the
+ * checkout's own header, the hosts' pop-ups (the phone's menu sheet, the
+ * basket drawer, the sign-in sheet), the toasts and the one live region, and
+ * the screen the address names. Each screen is drawn by its own module under
+ * `screens/`.
  */
-import { CircleCheck, Info, Menu, Search, ShoppingBasket, Store, User, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CircleCheck, Info } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
 
 import "./shop.css";
 
-import { useI18n, type MessageKey } from "../i18n/index.tsx";
-import { count } from "./format.ts";
-import { CategoryIcon, LockIcon, ShopLink, useDialog } from "./parts.tsx";
+import { useI18n } from "../i18n/index.tsx";
+import { LockIcon, ShopLink } from "./parts.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
-import { basketPieces, go, goView, loadShop, onShopNavigate, NONE, openDrawer, useShop, type ShopView } from "./store.ts";
-import { Mono } from "./words.tsx";
-import { applyTheme, LanguagePicker, savedTheme, ThemePicker } from "./Preferences.tsx";
+import { go, goView, loadShop, onShopNavigate, useShop, type ShopView } from "./store.ts";
+import { applyTheme, savedTheme } from "./Preferences.tsx";
+import { HostLayers, resetHosts } from "./skin/hosts.tsx";
+import { BrandMark } from "./skin/northline.tsx";
+import { FooterSlot, HeaderSlot } from "./skin/points.tsx";
 import { BasketDrawer, BasketScreen } from "./screens/Basket.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
 import { ProductScreen } from "./screens/Product.tsx";
-import { ShopScreen, useNarrow } from "./screens/Shop.tsx";
+import { ShopScreen } from "./screens/Shop.tsx";
 import { CheckoutScreen } from "./screens/Checkout.tsx";
 import { AccountScreen, FindScreen, OrderReturnScreen, OrderScreen, SignInScreen, SignInSheet } from "./screens/After.tsx";
-import { AboutScreen, GiftBalanceScreen, GiftCardsScreen, HelpContactScreen, HelpShippingScreen, HelpSizesScreen, MissingScreen, NewsBox, NewsThanksScreen, PrivacyScreen, TermsScreen } from "./screens/Pages.tsx";
+import { AboutScreen, GiftBalanceScreen, GiftCardsScreen, HelpContactScreen, HelpShippingScreen, HelpSizesScreen, MissingScreen, NewsThanksScreen, PrivacyScreen, TermsScreen } from "./screens/Pages.tsx";
 
 function Screen({ view }: { view: ShopView }): ReactNode {
   switch (view) {
@@ -125,188 +128,21 @@ function LiveRegion() {
   );
 }
 
-const MENU_EXTRAS: [ShopView, MessageKey][] = [
-  ["giftCards", "shop.nav.giftCards"],
-  ["helpShipping", "shop.nav.help"],
-];
-
-function MenuSheet({ open, onClose, query, setQuery, onSearch }: { open: boolean; onClose: () => void; query: string; setQuery: (q: string) => void; onSearch: () => void }) {
-  const { t, locale } = useI18n();
-  const categories = useShop((s) => s.base?.categories ?? NONE);
-  const signedIn = useShop((s) => s.customer !== null);
-  const total = categories.reduce((n, c) => n + c.count, 0);
-  const ref = useDialog(open, onClose);
-  if (!open) return null;
-  return (
-    <div className="nl-scrim nl-scrim--top" onClick={onClose}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={t("shop.nav.menu")} className="nl-menu" onClick={(e) => e.stopPropagation()}>
-        <div className="nl-sheet-head">
-          <span className="nl-sheet-title">{t("shop.nav.menu")}</span>
-          <button type="button" className="nl-icon-btn" aria-label={t("shop.close")} onClick={onClose}>
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-        <form
-          role="search"
-          className="nl-search nl-search--menu"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSearch();
-          }}
-        >
-          <Search size={17} aria-hidden="true" className="nl-search-icon" />
-          <input type="search" className="nl-search-input" aria-label={t("shop.search")} placeholder={t("shop.search.placeholder")} value={query} onChange={(e) => setQuery(e.target.value)} />
-        </form>
-        <nav aria-label={t("shop.nav.menu")} className="nl-menu-nav">
-          <ShopLink to={{ view: "shop" }} className="nl-menu-item">
-            <CategoryIcon name="store" size={18} />
-            {t("shop.nav.all")}
-            <Mono className="nl-menu-count">{count(total, locale)}</Mono>
-          </ShopLink>
-          {categories.map((c) => (
-            <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-menu-item">
-              <CategoryIcon name={c.icon} size={18} />
-              {c.name}
-              <Mono className="nl-menu-count">{count(c.count, locale)}</Mono>
-            </ShopLink>
-          ))}
-          <div className="nl-rule" />
-          {MENU_EXTRAS.map(([view, key]) => (
-            <ShopLink key={view} to={{ view }} className="nl-menu-item nl-menu-item--extra">
-              {t(key)}
-            </ShopLink>
-          ))}
-          <ShopLink to={{ view: signedIn ? "account" : "signIn" }} className="nl-menu-item nl-menu-item--extra">
-            {signedIn ? t("shop.nav.account") : t("shop.nav.signIn")}
-          </ShopLink>
-        </nav>
-      </div>
-    </div>
-  );
-}
-
-/** Two letters for the account button: the customer's initials, as their name gives them. */
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
-}
-
-/**
- * The shop's mark: its own logo when Settings has one, else a plain shop sign. Never a demo's
- * mark, so a shop that set nothing still looks like itself and nobody else.
- */
-function BrandMark({ size }: { size: "md" | "xs" }) {
-  const logo = useShop((s) => s.base?.settings.logoUrl ?? null);
-  if (logo !== null) return <img src={logo} alt="" className={size === "xs" ? "nl-brand-logo nl-brand-logo--xs" : "nl-brand-logo"} />;
-  return (
-    <span className={size === "xs" ? "nl-brand-mark nl-brand-mark--xs" : "nl-brand-mark"}>
-      <Store size={size === "xs" ? 13 : 18} aria-hidden="true" />
-    </span>
-  );
-}
-
-function Header({ checkout }: { checkout: boolean }) {
-  const { t, locale } = useI18n();
-  const view = useShop((s) => s.view);
-  const place = useShop((s) => s.place);
-  const categories = useShop((s) => s.base?.categories ?? NONE);
-  const customer = useShop((s) => s.customer);
+/** The checkout's own header (N3): the shop's mark, "Secure checkout", and "Back to basket". No skin slot draws on the checkout. */
+function CheckoutHeader() {
   const shopName = useShop((s) => s.base?.settings.name ?? "");
-  const hasLogo = useShop((s) => (s.base?.settings.logoUrl ?? null) !== null);
-  const pieces = useShop((s) => basketPieces(s));
-  const [menu, setMenu] = useState(false);
-  const [query, setQuery] = useState("");
-  const menuButton = useRef<HTMLButtonElement>(null);
-  // Below 1024 px the categories and the search live in the menu sheet: drawn once, so a reader meets one of each.
-  const narrow = useNarrow(1024);
-  const onSearch = () => {
-    const q = query.trim();
-    if (q === "") return;
-    setMenu(false);
-    go({ view: "search", q });
-  };
-  const current = (slug: string | null) => (view === "shop" && (place.slug ?? null) === slug ? "page" : undefined);
+  const logo = useShop((s) => s.base?.settings.logoUrl ?? null);
   return (
-    <>
-      <a href="#main" className="nl-skip">
-        {t("shop.skip")}
-      </a>
-      <header className="nl-header">
-        <div className="nl-header-row">
-          {!checkout && narrow && (
-            <button ref={menuButton} type="button" className="nl-icon-btn nl-narrow" aria-label={t("shop.nav.openMenu")} aria-haspopup="dialog" onClick={() => setMenu(true)}>
-              <Menu size={18} aria-hidden="true" />
-            </button>
-          )}
-          <ShopLink to={{ view: "home" }} className="nl-brand">
-            <BrandMark size="md" />
-            {/* A logo carries the name already: the name is then read, not shown twice. */}
-            <span className={hasLogo ? "nl-sr" : "nl-brand-name"}>{shopName}</span>
-          </ShopLink>
-          {checkout ? (
-            <CheckoutHeaderTools />
-          ) : (
-            <>
-              {!narrow && (
-                <nav aria-label={t("shop.home.categories")} className="nl-nav nl-wide">
-                  <ShopLink to={{ view: "shop" }} className="nl-nav-item" aria-current={current(null)}>
-                    {t("shop.nav.all")}
-                  </ShopLink>
-                  {categories.map((c) => (
-                    <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-nav-item" aria-current={current(c.slug)}>
-                      {c.name}
-                    </ShopLink>
-                  ))}
-                </nav>
-              )}
-              <div className="nl-header-tools">
-                {!narrow && (
-                  <form
-                    role="search"
-                    className="nl-search nl-wide"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      onSearch();
-                    }}
-                  >
-                    <Search size={15} aria-hidden="true" className="nl-search-icon" />
-                    <input type="search" className="nl-search-input" aria-label={t("shop.search")} placeholder={t("shop.search.placeholder")} value={query} onChange={(e) => setQuery(e.target.value)} />
-                  </form>
-                )}
-                {customer === null ? (
-                  <ShopLink to={{ view: "signIn" }} className="nl-btn nl-btn--quiet nl-btn--sm">
-                    <User size={16} aria-hidden="true" />
-                    {t("shop.nav.signIn")}
-                  </ShopLink>
-                ) : (
-                  <ShopLink to={{ view: "account" }} className="nl-avatar" aria-label={t("shop.nav.account")}>
-                    {initials(customer.name || customer.email)}
-                  </ShopLink>
-                )}
-                <button type="button" className="nl-icon-btn nl-basket-btn" aria-label={t("shop.nav.basketAria", { count: count(pieces, locale) }, pieces)} aria-haspopup="dialog" onClick={() => openDrawer(true)}>
-                  <ShoppingBasket size={18} aria-hidden="true" />
-                  {pieces > 0 && (
-                    <span className="nl-badge" aria-hidden="true">
-                      {count(pieces, locale)}
-                    </span>
-                  )}
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </header>
-      <MenuSheet
-        open={menu}
-        onClose={() => {
-          setMenu(false);
-          menuButton.current?.focus();
-        }}
-        query={query}
-        setQuery={setQuery}
-        onSearch={onSearch}
-      />
-    </>
+    <header className="nl-header">
+      <div className="nl-header-row">
+        <ShopLink to={{ view: "home" }} className="nl-brand">
+          <BrandMark logo={logo === null ? null : { url: logo, alt: shopName }} size="md" />
+          {/* A logo carries the name already: the name is then read, not shown twice. */}
+          <span className={logo !== null ? "nl-sr" : "nl-brand-name"}>{shopName}</span>
+        </ShopLink>
+        <CheckoutHeaderTools />
+      </div>
+    </header>
   );
 }
 
@@ -330,93 +166,12 @@ function CheckoutHeaderTools() {
   );
 }
 
-const FOOTER_SHOP: [Place, MessageKey | null][] = [[{ view: "shop" }, "shop.nav.all"]];
-const FOOTER_HELP: [ShopView, MessageKey][] = [
-  ["helpShipping", "shop.footer.shipping"],
-  ["helpSizes", "shop.footer.sizes"],
-  ["helpContact", "shop.footer.contact"],
-  ["find", "shop.footer.find"],
-];
-const FOOTER_SHOP_TAIL: [ShopView, MessageKey][] = [
-  ["giftCards", "shop.nav.giftCards"],
-  ["giftBalance", "shop.footer.balance"],
-];
-const FOOTER_NL: [ShopView, MessageKey][] = [
-  ["about", "shop.footer.about"],
-  ["privacy", "shop.footer.privacy"],
-  ["terms", "shop.footer.terms"],
-];
-
-function Footer() {
+function SkipLink() {
   const { t } = useI18n();
-  const settings = useShop((s) => s.base?.settings ?? null);
-  const categories = useShop((s) => s.base?.categories ?? NONE);
-  const address = settings === null ? "" : [[settings.addressLine1, settings.addressLine2].filter(Boolean).join(", "), settings.city, [settings.stateCode, settings.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   return (
-    <footer id="footer" className="nl-footer">
-      <div className="nl-footer-row">
-        <NewsBox />
-        <nav aria-label={t("shop.footer.shop")} className="nl-footer-col">
-          <h2 className="nl-eyebrow">{t("shop.footer.shop")}</h2>
-          {FOOTER_SHOP.map(([to, key]) => (
-            <ShopLink key="all" to={to} className="nl-footer-link">
-              {key === null ? "" : t(key)}
-            </ShopLink>
-          ))}
-          {categories.map((c) => (
-            <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-footer-link">
-              {c.name}
-            </ShopLink>
-          ))}
-          {FOOTER_SHOP_TAIL.map(([view, key]) => (
-            <ShopLink key={view} to={{ view }} className="nl-footer-link">
-              {t(key)}
-            </ShopLink>
-          ))}
-        </nav>
-        <nav aria-label={t("shop.footer.help")} className="nl-footer-col">
-          <h2 className="nl-eyebrow">{t("shop.footer.help")}</h2>
-          {FOOTER_HELP.map(([view, key]) => (
-            <ShopLink key={view} to={{ view }} className="nl-footer-link">
-              {t(key)}
-            </ShopLink>
-          ))}
-        </nav>
-        <nav aria-label={settings?.name || t("shop.footer.shop")} className="nl-footer-col">
-          <h2 className="nl-eyebrow">{settings?.name || t("shop.footer.shop")}</h2>
-          {FOOTER_NL.map(([view, key]) => (
-            <ShopLink key={view} to={{ view }} className="nl-footer-link">
-              {t(key)}
-            </ShopLink>
-          ))}
-        </nav>
-      </div>
-      <div className="nl-footer-base">
-        <div className="nl-footer-base-row">
-          <span className="nl-footer-brand">
-            <BrandMark size="xs" />
-            {settings?.name ?? ""}
-          </span>
-          {settings !== null && (
-            <span>
-              {address}
-              {settings.email !== null && (
-                <>
-                  {" · "}
-                  <a href={`mailto:${settings.email}`} className="nl-footer-mail">
-                    {settings.email}
-                  </a>
-                </>
-              )}
-            </span>
-          )}
-          <span className="nl-footer-prefs">
-            <LanguagePicker />
-            <ThemePicker />
-          </span>
-        </div>
-      </div>
-    </footer>
+    <a href="#main" className="nl-skip">
+      {t("shop.skip")}
+    </a>
   );
 }
 
@@ -435,6 +190,8 @@ export default function ShopApp() {
   useEffect(() => {
     // The theme the shopper chose on an earlier visit, before anything is drawn in the device's.
     applyTheme(savedTheme());
+    // A fresh page: the menu shut and the search empty, as a header's own state always started.
+    resetHosts();
     const url = attachShopUrl(openFromAddress);
     useShop.setState({ place: url.current(), view: url.current().view });
     onShopNavigate((next) => url.push(next));
@@ -462,9 +219,12 @@ export default function ShopApp() {
   return (
     <div className="nl-app">
       <LiveRegion />
-      <Header checkout={checkout} />
+      <SkipLink />
+      {checkout ? <CheckoutHeader /> : <HeaderSlot />}
       {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
-      {!checkout && <Footer />}
+      {!checkout && <FooterSlot />}
+      {/* What a host opens draws here, outside every slot. */}
+      <HostLayers />
       <BasketDrawer />
       <SignInSheet />
       <Toasts />

@@ -1,0 +1,187 @@
+/**
+ * THE SLOT POINTS: the shop's state, turned into each slot's props.
+ *
+ * This is the one place that reads the store for a slot. A slot is given
+ * plain values (words, figures already formatted, route ids, pictures as
+ * `{ url, alt }`) and never a product row, a setting row or the store, so
+ * what a skin can show is exactly what is built here.
+ */
+import { type ReactNode } from "react";
+
+import { useI18n, type TFunction } from "../../i18n/index.tsx";
+import { count, money } from "../format.ts";
+import { stockWords } from "../parts.tsx";
+import type { Category, Product, ShopSettings } from "../port.ts";
+import { isNew, NONE, useShop, type ShopState } from "../store.ts";
+import { Card, CardTints } from "./northline.tsx";
+import type { CardItem, CategoryItem, Image, Link, Rich, RouteId } from "./props.ts";
+import { categoryRoute, productRoute } from "./routes.ts";
+import { Slot } from "./slot.tsx";
+
+// ── building props ──────────────────────────────────────────────────────────
+
+/** The shop's text as rich text: a paragraph for each run of lines between blank lines. */
+export function richOf(text: string | null): Rich {
+  return (text ?? "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p !== "")
+    .map((p) => ({ p: [{ text: p }] }));
+}
+
+/** The shop's logo as a picture, named by the shop. */
+function logoOf(settings: ShopSettings | null): Image {
+  return settings?.logoUrl ? { url: settings.logoUrl, alt: settings.name } : null;
+}
+
+interface CardSource {
+  currency: string | null;
+  locale: string;
+  t: TFunction;
+  categories: readonly Category[];
+  stock: ShopState["cardStock"];
+  pictures: ShopState["cardPicture"];
+}
+
+/** One product as a card shows it. `fresh` false keeps the "New" tag off (the Featured row's). */
+export function cardItem(product: Product, from: CardSource, fresh = true): CardItem {
+  const picture = from.pictures[String(product.id)] ?? null;
+  const said = stockWords(from.stock[String(product.id)], from.t, from.locale);
+  return {
+    name: product.name,
+    to: productRoute(product.slug),
+    category: product.categoryName,
+    price: money(product.price, from.currency, from.locale),
+    isNew: fresh && isNew(product),
+    picture: picture === null ? null : { url: picture.url, alt: picture.alt ?? product.name },
+    icon: from.categories.find((c) => String(c.id) === String(product.categoryId))?.icon ?? "package",
+    stock: said?.tone ?? null,
+    stockLabel: said?.label ?? null,
+    variants: product.variantsCount > 0 ? count(product.variantsCount, from.locale) : null,
+  };
+}
+
+/** What `cardItem` reads, from the store, for a list of cards. */
+function useCardSource(): CardSource {
+  const { t, locale } = useI18n();
+  return {
+    t,
+    locale,
+    currency: useShop((s) => s.config.currency),
+    categories: useShop((s) => s.base?.categories ?? NONE),
+    stock: useShop((s) => s.cardStock),
+    pictures: useShop((s) => s.cardPicture),
+  };
+}
+
+/** Northline's own stand-in tints for these products, by their cards' route ids. */
+function useTints(products: readonly Product[]): ReadonlyMap<string, string | null> {
+  const tints = useShop((s) => s.cardTint);
+  return new Map(products.map((p) => [productRoute(p.slug), tints[String(p.id)] ?? null]));
+}
+
+/** Cards drawn under this point get Northline's tints for these products. */
+function Tinted({ products, children }: { products: readonly Product[]; children: ReactNode }) {
+  return <CardTints.Provider value={useTints(products)}>{children}</CardTints.Provider>;
+}
+
+// ── the points ──────────────────────────────────────────────────────────────
+
+export function HeaderSlot() {
+  const settings = useShop((s) => s.base?.settings ?? null);
+  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null } }} />;
+}
+
+/** A product's card on a list, through the `product.card` slot; `compact` is the shop's own card on a product's page (a rules screen). */
+export function ProductCard({ product, showNew = true, compact = false }: { product: Product; showNew?: boolean; compact?: boolean }) {
+  const { t } = useI18n();
+  const item = cardItem(product, useCardSource(), showNew);
+  return (
+    <Tinted products={[product]}>
+      {compact ? <Card item={item} t={{ new: t("shop.card.new") }} compact /> : <Slot id="product.card" props={{ item }} />}
+    </Tinted>
+  );
+}
+
+/** The home page's sections, in their order: the hero, New this season, Featured, the categories, a story, the promises. */
+export function HomeSlots() {
+  const { t, locale } = useI18n();
+  const home = useShop((s) => s.home);
+  const categories = useShop((s) => s.base?.categories ?? NONE);
+  const settings = useShop((s) => s.base?.settings ?? null);
+  const source = useCardSource();
+  const all: Link = { label: t("shop.nav.all"), to: "shop" };
+  const cats: CategoryItem[] = categories.map((c) => ({ name: c.name, to: categoryRoute(c.slug), icon: c.icon ?? "package", count: count(c.count, locale), countLabel: t("shop.home.products", { n: count(c.count, locale) }, c.count), picture: null }));
+  const benefits = (settings?.promises ?? NONE).map((label, i) => ({ label, icon: BENEFITS[i] ?? "package-check" }));
+  return (
+    <>
+      {/* The shop's own words from Settings; with none, its name alone. Never another shop's heading. */}
+      <Slot id="home.hero" props={{ title: settings?.homeTitle ?? settings?.name ?? "", sub: settings?.homeSub ?? null, logo: logoOf(settings), picture: null, cta: all }} />
+      {home.fresh.length > 0 && (
+        <Tinted products={home.fresh}>
+          <Slot id="home.new" props={{ items: home.fresh.map((p) => cardItem(p, source)), seeAll: "new" }} />
+        </Tinted>
+      )}
+      {home.state === "busy" && home.featured.length === 0 ? (
+        <FeaturedLoading />
+      ) : (
+        <Tinted products={home.featured}>
+          <Slot id="home.featured" props={{ items: home.featured.map((p) => cardItem(p, source, false)), seeAll: "shop" }} />
+        </Tinted>
+      )}
+      <Slot id="home.categories" props={{ items: cats }} />
+      <Slot id="home.story" props={{ text: richOf(settings?.about ?? null), more: "about", picture: null }} />
+      <Slot id="home.benefits" props={{ items: benefits }} />
+    </>
+  );
+}
+
+/** The promises' icons by position: the first is about shipping, the second packing, the third returns. */
+const BENEFITS = ["truck", "package-check", "rotate-ccw"];
+
+/** Featured while it loads: the shop's own placeholder, not a slot's (a slot is given what is there). */
+function FeaturedLoading() {
+  const { t } = useI18n();
+  return (
+    <section aria-labelledby="h-feat" className="nl-section">
+      <div className="nl-section-head">
+        <h2 id="h-feat" className="nl-h2">
+          {t("shop.home.featured")}
+        </h2>
+      </div>
+      <div className="nl-grid" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="nl-skel nl-skel--card" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const FOOTER_HELP: [RouteId, "shop.footer.shipping" | "shop.footer.sizes" | "shop.footer.contact" | "shop.footer.find"][] = [
+  ["help-shipping", "shop.footer.shipping"],
+  ["help-sizes", "shop.footer.sizes"],
+  ["help-contact", "shop.footer.contact"],
+  ["find", "shop.footer.find"],
+];
+
+export function FooterSlot() {
+  const { t } = useI18n();
+  const settings = useShop((s) => s.base?.settings ?? null);
+  const categories = useShop((s) => s.base?.categories ?? NONE);
+  const address = settings === null ? [] : [settings.addressLine1, settings.addressLine2, settings.city, [settings.stateCode, settings.zip].filter(Boolean).join(" ")].filter((p): p is string => typeof p === "string" && p !== "");
+  const shop: Link[] = [{ label: t("shop.nav.all"), to: "shop" }, ...categories.map((c) => ({ label: c.name, to: categoryRoute(c.slug) })), { label: t("shop.nav.giftCards"), to: "gift-cards" }, { label: t("shop.footer.balance"), to: "gift-balance" }];
+  const help: Link[] = FOOTER_HELP.map(([to, key]) => ({ label: t(key), to }));
+  const about: Link[] = [
+    { label: t("shop.footer.about"), to: "about" },
+    { label: t("shop.footer.privacy"), to: "privacy" },
+    { label: t("shop.footer.terms"), to: "terms" },
+  ];
+  const email = settings?.email ?? null;
+  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about }} />;
+}
+
+/** About: the shop's own words, through `page.text`. Privacy and Terms are the shop's own screens. */
+export function AboutSlot({ title, text }: { title: string; text: string | null }) {
+  return <Slot id="page.text" props={{ title, body: richOf(text) }} />;
+}

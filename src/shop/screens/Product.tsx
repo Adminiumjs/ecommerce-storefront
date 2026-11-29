@@ -12,7 +12,8 @@ import { useEffect, useRef } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { count, dayShort, money, shopDay } from "../format.ts";
-import { Picture, ProductCard, ShopLink, Spinner, Stars, StockPill, useDialog } from "../parts.tsx";
+import { Picture, ShopLink, Spinner, Stars, StockPill, useDialog } from "../parts.tsx";
+import { ProductCard } from "../skin/points.tsx";
 import type { OptionValue, SizeGuide } from "../port.ts";
 import { addToBasket, askRestock, choose, chosenVariant, qtyCap, useShop, variantFor, wordOf } from "../store.ts";
 import { Mono, rich } from "../words.tsx";

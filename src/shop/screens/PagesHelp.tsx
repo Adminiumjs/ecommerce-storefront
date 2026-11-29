@@ -22,7 +22,8 @@ import type { ShippingOffer, ShopBase } from "../port.ts";
 import type { ShopView } from "../route.ts";
 import { announce, NONE, today, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
-import { ArrowLink, HelpFrame, refusalWords, refusedColumn, useShopAddress, useShopName } from "./PagesParts.tsx";
+import { AboutSlot } from "../skin/points.tsx";
+import { ArrowLink, HelpFrame, helpTitle, refusalWords, refusedColumn, useShopAddress, useShopName } from "./PagesParts.tsx";
 
 // ── shipping & returns ────────────────────────────────────────────────────
 
@@ -359,7 +360,7 @@ export function HelpContactScreen() {
 
 // ── the shop's own texts ──────────────────────────────────────────────────
 
-/** About, Privacy and Terms: the shop's own words, a blank line between paragraphs. */
+/** Privacy and Terms: the shop's own words, a blank line between paragraphs (legal texts: the shop's own screens, never a slot). */
 function TextPage({ view, text }: { view: ShopView; text: string | null }) {
   const { t } = useI18n();
   const paragraphs = (text ?? "")
@@ -374,8 +375,18 @@ function TextPage({ view, text }: { view: ShopView; text: string | null }) {
   );
 }
 
+/** About: the shop's own words through the `page.text` slot, in the help pages' frame. */
 export function AboutScreen() {
-  return <TextPage view="about" text={useShop((s) => s.base?.settings.about ?? null)} />;
+  const { t } = useI18n();
+  const text = useShop((s) => s.base?.settings.about ?? null);
+  const empty = (text ?? "").trim() === "";
+  return (
+    <HelpFrame view="about" titled={false}>
+      <AboutSlot title={t(helpTitle("about"))} text={text} />
+      {empty && <P>{t("pages.text.empty")}</P>}
+      <ArrowLink to={{ view: "home" }}>{t("pages.back")}</ArrowLink>
+    </HelpFrame>
+  );
 }
 export function PrivacyScreen() {
   return <TextPage view="privacy" text={useShop((s) => s.base?.settings.privacy ?? null)} />;
