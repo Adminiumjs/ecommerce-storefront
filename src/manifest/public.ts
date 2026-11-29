@@ -140,8 +140,11 @@ export const VARIANT_SELECT = ["id", "product_id", "colour_id", "size_id", "colo
 export const OPTION_SELECT = ["id", "product_id", "kind", "code", "label", "hex", "position"];
 export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt", "position"];
 
+/** OS-L: the legal texts the shop's pages draw, and whether its EU parts show (worked out by Adminium: `eu_on`). */
+export const LEGAL_SELECT = ["eu_on", "legal_notice", "withdrawal_info"];
+
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
-export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "review_link", "logo", "home_title", "home_sub", "announcement_on", "announcement_text", "announcement_link"];
+export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "review_link", "logo", "home_title", "home_sub", "announcement_on", "announcement_text", "announcement_link", ...LEGAL_SELECT];
 
 const CATALOGUE = [
   {
@@ -285,6 +288,23 @@ function askReturn() {
   };
 }
 
+/**
+ * "Cancel a contract", for anyone, signed in or not (§ 356a BGB; product research, not legal advice): what was
+ * typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP (D9): nothing is read back but the reference
+ * and the time, so the answer is the same whether an order of that number exists or not. Behind the human check,
+ * with caps per address and per IP like the shop's other forms.
+ */
+const WITHDRAW = {
+  table: "withdrawals",
+  methods: ["POST"],
+  humanCheck: true,
+  select: ["id", "number", "scope", "received_at"],
+  writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
+  requires: ["name", "order_ref", "scope", "email"],
+  anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 6, perKeyHour: 120, plainText: ["name", "order_ref", { column: "which", max: 200 }] },
+  clientKey: "client_key",
+};
+
 export const PUBLIC_ACCESS = [
   // ── the customer who signs in with a code e-mailed to them ──────────────────
   {
@@ -347,6 +367,9 @@ export const PUBLIC_ACCESS = [
     consent: NEWS_TICK,
     clientKey: "client_key",
   },
+
+  // ── "Cancel a contract" (OS-L) ───────────────────────────────────────────────
+  WITHDRAW,
 
   // ── one order, by its own link ───────────────────────────────────────────────
   {

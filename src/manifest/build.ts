@@ -67,6 +67,10 @@ export const CUSTOMER_ROUTES = {
   about: "/about",
   privacy: "/privacy",
   terms: "/terms",
+  // OS-L: the legal notice, the withdrawal information, and "Cancel a contract".
+  legalNotice: "/legal-notice",
+  withdrawal: "/withdrawal",
+  withdraw: "/withdraw",
 };
 
 export function buildManifest(): Record<string, unknown> {

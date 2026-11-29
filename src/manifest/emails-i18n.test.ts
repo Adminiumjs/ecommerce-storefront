@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bundleOffences } from "../testing/lexicon.ts";
-import { EMAIL_EN, emailWords } from "./emails.ts";
+import { emailWords } from "./emails.ts";
 import { LOCALES } from "./labels.ts";
 
 function leaves(value: unknown, path = ""): [string, string][] {
@@ -24,7 +24,8 @@ const words = (text: string) => text.replace(/\{\{[^{}]+\}\}/g, "");
 
 describe.each(LOCALES.filter((t) => t !== "en-US"))("%s", (tag) => {
   const local = new Map(leaves(emailWords()[tag]));
-  const en = new Map(leaves(EMAIL_EN));
+  // English's own words and the legal duties' (OS-L, `emails-legal.ts`), as the layout reads them.
+  const en = new Map(leaves(emailWords()["en-US"]));
 
   it("has every sentence English has, and no other", () => {
     expect([...local.keys()].sort()).toEqual([...en.keys()].sort());
@@ -58,10 +59,10 @@ describe.each(LOCALES.filter((t) => t !== "en-US"))("%s", (tag) => {
 
 describe("English", () => {
   it("says nothing the release vocabulary bans", () => {
-    expect(leaves(EMAIL_EN).flatMap(([path, text]) => bundleOffences(text).map((o) => `${path} · ${o.token}`))).toEqual([]);
+    expect(leaves(emailWords()["en-US"]).flatMap(([path, text]) => bundleOffences(text).map((o) => `${path} · ${o.token}`))).toEqual([]);
   });
 
   it("types no figure: every number is the row's or the settings'", () => {
-    expect(leaves(EMAIL_EN).filter(([, text]) => /[0-9$]/.test(words(text))).map(([path]) => path)).toEqual([]);
+    expect(leaves(emailWords()["en-US"]).filter(([, text]) => /[0-9$]/.test(words(text))).map(([path]) => path)).toEqual([]);
   });
 });

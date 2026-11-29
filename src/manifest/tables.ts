@@ -234,6 +234,77 @@ export const EMAIL_KINDS: Record<string, string> = KIND_NAMES;
 
 // ── the tables ──────────────────────────────────────────────────────────────
 
+// ── the legal duties of a shop that sells to consumers (plan 83, OS-L) ─────
+// Product research, not legal advice (`workplan/83-research/D-outside.md`). The texts are the shop's own: the app
+// writes no legal prose, and an empty text is a placeholder its owner fills (CD4).
+
+/** The EU's member states (ISO 3166-1 alpha-2): a shop whose country is one of them sells to EU consumers unless it says not. */
+export const EU_COUNTRIES = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"] as const;
+
+/**
+ * The settings' legal columns. "Sells to consumers in the EU" is the owner's yes or no; left empty it follows the
+ * shop's country, and `eu_on` is what everything reads: 1 while the EU parts show (the withdrawal button and page,
+ * the legal-guarantee box, the withdrawal parts of the order e-mails), empty while they do not. Worked out by
+ * Adminium on every write of the row, never typed (`settleEuSwitch` below).
+ */
+const LEGAL_SETTINGS: Column[] = [
+  { ref: "sells_eu", type: "bool", nullable: true, label: l("Sells to consumers in the EU") },
+  { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: { if: [{ eq: ["sells_eu", true] }, 1, { div: [0, 0] }] } } },
+  { ref: "legal_notice", type: "text", nullable: true, label: l("Legal notice") },
+  { ref: "withdrawal_info", type: "text", nullable: true, label: l("Withdrawal information") },
+];
+
+/**
+ * The EU switch's default reads the shop's country where the settings keep one (OS-EU's `home_country`): on in the
+ * EU, off elsewhere. Without that column every shop is a US one and the switch is off until its owner turns it on.
+ */
+function settleEuSwitch(tables: Table[]): void {
+  const settings = tables.find((t) => t.ref === "settings")!;
+  const euOn = settings.columns.find((c) => c.ref === "eu_on")!;
+  if (!settings.columns.some((c) => c.ref === "home_country")) return;
+  const chunks: string[][] = [];
+  for (let i = 0; i < EU_COUNTRIES.length; i += 8) chunks.push(EU_COUNTRIES.slice(i, i + 8));
+  const inTheEu = { or: chunks.map((chunk) => ({ or: chunk.map((code) => ({ eq: ["home_country", code] })) })) };
+  const yes = { or: [{ eq: ["sells_eu", true] }, { and: [{ isNull: "sells_eu" }, inTheEu] }] };
+  euOn.rules = { ...euOn.rules, formula: { if: [yes, 1, { div: [0, 0] }] } };
+}
+
+/**
+ * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026): what the customer typed, as typed, and when Adminium
+ * received it. NO LOOKUP of the order (D9): every declaration gets the same answer and the same receipt, and staff
+ * link it to an order on Today and mark it checked (CD23). The order row is never written from here.
+ */
+const WITHDRAWALS: Table = {
+  ref: "withdrawals",
+  keep: { law: "contract" },
+  label: l("Cancellation"),
+  labelPlural: l("Cancellations"),
+  keyField: "number",
+  columns: [
+    id,
+    int("number_seq", "Number (running)", { ...opt, rules: { sequence: { gapless: true, start: 1001 } } }),
+    text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
+    // What was typed, kept as typed.
+    text("name", 80, "Name", { semantic: "name" }),
+    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 20, max: 40 } } }),
+    choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
+    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 20, max: 200 } } }),
+    text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
+    language("language"),
+    // The customer surface it came from: empty until an install has several (plan 83 Part F).
+    text("surface", 40, "Surface", { ...opt, rules: { personal: false } }),
+    text("client_key", 64, "Retry key", { ...opt, unique: true }),
+    // Stamped by Adminium, never the browser's clock.
+    at("received_at", "Received", { ...opt, rules: stamp("now", onCreate) }),
+    // The staff's side: the order it is about, and the check that takes it off Today's list.
+    fk("order_id", "orders", "Order", opt),
+    bool("checked", "Checked", false),
+    at("checked_at", "Checked at", { ...opt, rules: stamp("now", { column: "checked", values: [true] }) }),
+    text("checked_by", 80, "Checked by", { ...opt, rules: stamp("user-name", { column: "checked", values: [true] }) }),
+    text("staff_note", 500, "Note for the shop", opt),
+  ],
+};
+
 export const TABLES: Table[] = [
   {
     ref: "settings",
@@ -295,6 +366,7 @@ export const TABLES: Table[] = [
       { ref: "terms", type: "text", nullable: true, label: l("Terms") },
       // The shop's own page on a review site, offered to every customer who wrote a review.
       text("review_link", 400, "Review us elsewhere (link)", { ...opt, rules: { personal: false, validation: { format: "url" } } }),
+      ...LEGAL_SETTINGS,
     ],
   },
   {
@@ -1141,6 +1213,7 @@ export const TABLES: Table[] = [
       at("created_at", "Signed up", { ...opt, rules: stamp("now", onCreate) }),
     ],
   },
+  WITHDRAWALS,
   {
     ref: "messages",
     label: l("E-mail"),
@@ -1161,6 +1234,8 @@ export const TABLES: Table[] = [
       fk("customer_id", "customers", "Customer", opt),
       fk("request_id", "restock_requests", "Back-in-stock request", opt),
       fk("signup_id", "news_signups", "Newsletter sign-up", opt),
+      // OS-L: a cancellation's receipt, to the address the customer typed.
+      fk("withdrawal_id", "withdrawals", "Cancellation", opt),
       at("due", "Due", opt),
       at("created_at", "Created", { ...opt, rules: stamp("now", onCreate) }),
       at("sent_at", "Sent", opt),
@@ -1181,5 +1256,7 @@ export const TABLES: Table[] = [
 function cancel() {
   return { to: "cancelled", requires: { where: [{ column: "cancel_reason", isNull: false }] } };
 }
+
+settleEuSwitch(TABLES);
 
 export const TABLE_REFS = TABLES.map((t) => t.ref);

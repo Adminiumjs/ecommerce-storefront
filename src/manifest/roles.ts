@@ -119,10 +119,11 @@ export const ROLES = [
       "app:@:staff",
       ...TABLE_REFS.flatMap((table) =>
         // The e-mails are the shop's record of what was sent; a payment and a refund are records of money: nobody deletes them.
-        ["messages", "payments", "payment_refunds"].includes(table) ? grant(table, "read", "create", "update") : grant(table, "read", "create", "update", "delete"),
+        // A cancellation is the customer's declaration (OS-L): read and checked, never made or removed by staff.
+        table === "withdrawals" ? grant(table, "read", "update") : ["messages", "payments", "payment_refunds"].includes(table) ? grant(table, "read", "create", "update") : grant(table, "read", "create", "update", "delete"),
       ),
       ...PAGE_REFS.flatMap((page) => [view(page), `page:@${page}:edit`]),
-      ...["orders", "customers", "enquiries", "messages", "gift_lines", "news_signups"].map(pii),
+      ...["orders", "customers", "enquiries", "messages", "gift_lines", "news_signups", "withdrawals"].map(pii),
       "privacy:@:people",
       // Giving back money a customer paid online for one of the shop's orders, and only those (shown at install).
       "payments:@:refund",
@@ -139,6 +140,8 @@ export const ROLES = [
       // "Mark as paid": a bank transfer the owner records, with its amount, day and note. Money online is Adminium's.
       payments: { readable: PAYMENT_READS, creatable: ["order_id", "method", "amount", "paid_at", "note", "client_key"], creatableValues: { method: ["transfer"] }, writable: ["note"] },
       payment_refunds: { creatable: REFUND_WRITTEN, writable: ["reason"] },
+      // What the customer typed stays as typed: staff link the order, check it, and note.
+      withdrawals: { writable: ["order_id", "checked", "staff_note"] },
     },
     tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ],
   },

@@ -29,6 +29,9 @@
  *   news-welcome            "You're on the list", to a newsletter sign-up
  *                           that said yes. Adminium adds its unsubscribe link,
  *                           its headers and the postal address itself.
+ * and to whoever used "Cancel a contract" (OS-L), at the address they typed:
+ *   withdrawal-receipt      the receipt: what they sent, as they typed it,
+ *                           and when it was received.
  * To the shop's own address in Settings (staff mail, no class):
  *   staff-new-order, staff-return, staff-enquiry.
  *
@@ -60,6 +63,7 @@ export const KINDS = [
   "return-declined",
   "back-in-stock",
   "news-welcome",
+  "withdrawal-receipt",
   "staff-new-order",
   "staff-return",
   "staff-enquiry",
@@ -91,6 +95,7 @@ export const KIND_NAMES: Record<Kind, string> = {
   "return-declined": "Return declined",
   "back-in-stock": "Back in stock",
   "news-welcome": "Newsletter welcome",
+  "withdrawal-receipt": "Cancellation received",
   "staff-new-order": "Shop: a new order",
   "staff-return": "Shop: a return asked",
   "staff-enquiry": "Shop: a message",
@@ -133,7 +138,7 @@ export const OUTBOX = {
     skipReason: "skip_reason",
     repeatKey: "repeat_key",
   },
-  links: { order: "order_id", return: "return_id", enquiry: "enquiry_id", request: "request_id", signup: "signup_id", customer: "customer_id" },
+  links: { order: "order_id", return: "return_id", enquiry: "enquiry_id", request: "request_id", signup: "signup_id", customer: "customer_id", withdrawal: "withdrawal_id" },
   recipient: {
     via: "customer_id",
     table: "customers",
@@ -189,6 +194,9 @@ export const OUTBOX = {
     },
     // The newsletter box said yes: welcome, once. The consent log is what lets it go.
     { kind: "news-welcome", link: "signup_id", onCreate: { table: "news_signups", where: { column: "news", eq: true } } },
+    // OS-L: "Cancel a contract" was sent. The receipt goes at once to the address typed, whatever was typed: the same
+    // e-mail whether an order of that number exists or not (D9).
+    { kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } },
     // To the shop: an order to pack, a return to decide, a message to answer.
     { kind: "staff-new-order", link: "order_id", ...onOrder("paid"), recipient: shop },
     { kind: "staff-return", link: "return_id", onCreate: { table: "returns" }, holdSeconds: ONCE_ITS_PIECES_ARE_IN, recipient: shop },
