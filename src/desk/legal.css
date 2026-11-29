@@ -1,0 +1,16 @@
+/* OS-L: Today's "Cancellations to check" and its link sheet (P5 C, CD23). */
+.dk-wd-sub { margin: 0 0 10px; font-size: 13px; line-height: 1.5; }
+.dk-wd-list,
+.dk-wd-picks { list-style: none; margin: 0; padding: 0; }
+.dk-wd {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--border);
+}
+.dk-wd-head,
+.dk-wd-body,
+.dk-wd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; }
+.dk-wd-actions { gap: 8px; }
+.dk-wd-picks .dk-wd-pick { margin-inline-start: auto; }

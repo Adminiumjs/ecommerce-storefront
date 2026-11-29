@@ -109,15 +109,13 @@ function Rows({ refusal }: { refusal: Refusal }) {
 }
 
 export function RefusalDialog() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const refusal = useCheckout((s) => s.refusal);
   const offerName = useCheckout((s) => serviceName(chosenOffer(s)));
-  const currency = useShop((s) => s.config.currency);
   const ref = useDialog(refusal !== null, closeRefusal);
   if (refusal === null) return null;
   const canOrder = refusal.kind === "prices" || refusal.kind === "stock" || refusal.kind === "code";
   const quote = refusal.kind === "prices" || refusal.kind === "stock" || refusal.kind === "code" ? refusal.quote : null;
-  const total = refusalTotal(refusal);
   const blocked = refusalBlocked(refusal);
   const busy = refusal.kind === "stock" && refusal.busy;
   return (
@@ -147,7 +145,8 @@ export function RefusalDialog() {
           </button>
           {canOrder && (
             <button type="button" className="nl-btn nl-btn--accent nl-co-ref-order" disabled={blocked} onClick={() => void orderAtRefusal()}>
-              {total === null || blocked ? t("pay.placeCovered") : rich(t, "pay.ref.orderAt", { total: <Mono>{money(total, currency, locale)}</Mono> })}
+              {/* OS-L: the order button's own words, the new total above it (§ 312j(3) BGB; product research, not legal advice). */}
+              {t("legal.orderButton")}
             </button>
           )}
         </div>

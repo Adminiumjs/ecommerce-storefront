@@ -36,7 +36,9 @@ export type Table =
   | "payment_refunds"
   | "returns"
   | "return_lines"
-  | "messages";
+  | "messages"
+  // OS-L: "Cancel a contract", as typed
+  | "withdrawals";
 
 export type Action = "read" | "create" | "update" | "delete";
 
@@ -96,6 +98,8 @@ export interface DeskData {
   returns: Row[];
   returnLines: Row[];
   messages: Row[];
+  /** OS-L: every "Cancel a contract" sent, newest first; empty for a role that reads none (the packer). */
+  withdrawals: Row[];
   stock: StockRows | null;
   reviews: ReviewRows | null;
 }
@@ -213,6 +217,9 @@ export interface DeskDoor {
   saveReview(review: Row, values: Record<string, unknown>): Promise<Row>;
 
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
+
+  /** OS-L: a cancellation linked to an order, checked, or noted. What the customer typed is never written. */
+  saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean; staff_note?: string | null }): Promise<Row>;
 
   /** A document of a row the app declares (a packing slip), drawn by the add-on that draws it. */
   render(input: { kind: string; ref: Table; pk: Id }): Promise<Drawn>;

@@ -141,6 +141,12 @@ export class FakeDoor implements DeskDoor {
     this.write("saveSettings", "settings", "update", values);
     return { ...settings, ...values };
   }
+  async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean; staff_note?: string | null }): Promise<Row> {
+    this.write("saveWithdrawal", "withdrawals", "update", withdrawal.id, values);
+    const found = this.data.withdrawals.find((w) => String(w.id) === String(withdrawal.id));
+    if (found !== undefined) Object.assign(found, values, values.checked === true ? { checked_at: new Date(NOW).toISOString(), checked_by: this.who().name } : {});
+    return { ...withdrawal, ...values };
+  }
   async render(input: { kind: string; ref: Table; pk: Id }): Promise<Drawn> {
     this.calls.push({ op: "render", args: [input.kind, input.ref, input.pk] });
     return { contentUrl: `/doc/${String(input.pk)}`, printUrl: `/doc/${String(input.pk)}/print` };

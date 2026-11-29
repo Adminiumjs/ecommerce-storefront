@@ -242,8 +242,9 @@ describe("the checkout's steps", () => {
     expect(review).toContain("priya.r@example.com");
     expect(review).toContain("Priya Raman, 3410 Fir Ave, Portland, OR 97214");
     expect(review).toContain("Standard · Arrives");
-    expect($(".nl-co-pay")?.textContent).toBe("Pay $217.00 now");
-    expect($(".nl-co-pay .nl-mono")?.textContent).toBe("$217.00");
+    // OS-L: the button says only "Order and pay"; the total stands above it.
+    expect($(".nl-co-pay")?.textContent).toBe("Order and pay");
+    expect($(".nl-co-points-total")?.textContent).toBe("Total$217.00");
     expect(text()).toContain("You’ll pay on the Stripe or PayPal page.");
     await pay();
     const sent = places()[0]!;
@@ -277,7 +278,7 @@ describe("the checkout's steps", () => {
 });
 
 describe("the refusals", () => {
-  it("prices changed: each moved line Was / Now, the totals of a new dry run, and Order at the new total", async () => {
+  it("prices changed: each moved line Was / Now, the totals of a new dry run, and Order and pay at the new total", async () => {
     await mount();
     await priyasBasket();
     await toPay("OR");
@@ -291,7 +292,7 @@ describe("the refusals", () => {
     expect(dialog.textContent).toContain("Total$227.00");
     expect(dialog.textContent).toContain("Nothing is ordered until you press again.");
     expect(places()).toHaveLength(1);
-    await click(byText("button", "Order at $227.00"));
+    await click($('[role="alertdialog"] .nl-co-ref-order'));
     expect(places()).toHaveLength(2);
     expect(places()[1]!.expect).toBe("227.00");
     expect(left).toHaveLength(1);
@@ -309,10 +310,10 @@ describe("the refusals", () => {
     expect(byText("button", /Change it/)).toBeNull();
     const order = () => dialog().querySelector<HTMLButtonElement>(".nl-co-ref-order")!;
     expect(order().disabled).toBe(true);
-    expect(order().textContent).toBe("Place the order");
+    expect(order().textContent).toBe("Order and pay");
     await click(dialog().querySelector('[aria-label="Remove it · Basalt Rain Shell"]'));
     expect(order().disabled).toBe(false);
-    expect(order().textContent).toMatch(/^Order at \$\d+\.\d\d$/);
+    expect(order().textContent).toBe("Order and pay");
     await click(order());
     expect(places()).toHaveLength(2);
     expect(places()[1]!.body.children.order_lines).toHaveLength(1);
@@ -331,7 +332,7 @@ describe("the refusals", () => {
     expect(useShop.getState().basket.find((l) => l.sku === "NL-BSH-EMB-M")?.qty).toBe(1);
     const order = $<HTMLButtonElement>(".nl-co-ref-order")!;
     expect(order.disabled).toBe(false);
-    expect(order.textContent).toBe("Order at $217.00");
+    expect(order.textContent).toBe("Order and pay");
   });
 
   it("not enough left where the shop shows no number: 'Not enough left — try fewer'", async () => {
@@ -357,13 +358,13 @@ describe("the refusals", () => {
     await act(async () => useCode("TRAIL15"));
     await settle();
     await toPay("OR");
-    expect($(".nl-co-pay")?.textContent).toBe("Pay $186.15 now");
+    expect($(".nl-co-pay")?.textContent).toBe("Order and pay");
     port.refuseNext({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: 0, column: "typed", reason: "ended" });
     await pay();
     const dialog = $('[role="alertdialog"]')!;
     expect(dialog.querySelector("h2")?.textContent).toBe("TRAIL15 no longer applies — the total is now $219.00");
     expect(dialog.textContent).toContain("This code can't be used");
-    await click(byText("button", "Order at $219.00"));
+    await click($('[role="alertdialog"] .nl-co-ref-order'));
     expect(places().at(-1)!.body.children.order_codes).toBeUndefined();
     expect(places().at(-1)!.expect).toBe("219.00");
   });
@@ -442,7 +443,7 @@ describe("payments off, and the shop closed", () => {
     expect(byText("button", "Continue")).toBeNull();
   });
 
-  it("signed in: her address filled in, no news tick, 'Place the order — pay by bank transfer', then the transfer details", async () => {
+  it("signed in: her address filled in, no news tick, 'Order and pay' by bank transfer, then the transfer details", async () => {
     port.offer = { online: false, test: false };
     port.signedIn = true;
     await mount();
@@ -455,7 +456,7 @@ describe("payments off, and the shop closed", () => {
     expect($<HTMLInputElement>("#co-line1")?.value).toBe("3410 Fir Ave");
     expect($<HTMLSelectElement>("#co-region")?.value).toBe(regionId("OR"));
     await next();
-    expect($(".nl-co-pay")?.textContent).toBe("Place the order — pay by bank transfer");
+    expect($(".nl-co-pay")?.textContent).toBe("Order and pay");
     expect(text()).toContain("The next page shows the shop’s bank details.");
     await pay();
     expect(places()[0]!.pay).toBe("transfer");
@@ -497,7 +498,7 @@ describe("gift cards", () => {
     await act(async () => void useCard("H8WD3RTM7Q2K"));
     await settle();
     await toPay("OR");
-    expect($(".nl-co-pay")?.textContent).toBe("Place the order");
+    expect($(".nl-co-pay")?.textContent).toBe("Order and pay");
     expect(text()).toContain("Your gift card pays all of it.");
     await pay();
     expect(left).toEqual([]);

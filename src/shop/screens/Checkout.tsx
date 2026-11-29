@@ -45,6 +45,7 @@ import { Mono, rich } from "../words.tsx";
 import { CardBox, CodeBox, Totals } from "./Basket.tsx";
 import { Confirmation, Paying } from "./CheckoutDone.tsx";
 import { RefusalDialog } from "./CheckoutRefusal.tsx";
+import { BeforeOrder, CheckoutStartLines } from "./CheckoutLegal.tsx";
 
 const STEP_WORDS: Record<StepId, MessageKey> = { contact: "pay.step.contact", delivery: "pay.step.delivery", pay: "pay.step.pay" };
 
@@ -271,19 +272,16 @@ function DeliveryStep({ onNext }: { onNext: () => void }) {
   );
 }
 
-function payLabel(quote: Quote | null, t: ReturnType<typeof useI18n>["t"], currency: string | null, locale: string): ReactNode {
-  if (payMethod() === "transfer") return t("pay.placeTransfer");
-  if (quote === null) return t("pay.step.pay");
-  const due = quote.payment?.due ?? quote.order["total"];
-  if (isZero(due)) return t("pay.placeCovered");
-  return rich(t, "pay.payNow", { amount: <Mono>{money(due, currency, locale)}</Mono> });
+/** OS-L (§ 312j(3) BGB; product research, not legal advice): the button says only "Order and pay", however one pays. */
+function payLabel(quote: Quote | null, t: ReturnType<typeof useI18n>["t"]): ReactNode {
+  if (quote === null && payMethod() !== "transfer") return t("pay.step.pay");
+  return t("legal.orderButton");
 }
 
 function PayStep() {
   const { t, locale } = useI18n();
   const s = useCheckout();
   const customer = useShop((x) => x.customer);
-  const currency = useShop((x) => x.config.currency);
   const regions = useShop((x) => x.base?.regions ?? NONE);
   useShop((x) => x.basketQuote);
   const quote = chosenQuote(s);
@@ -319,6 +317,7 @@ function PayStep() {
         <TransferSignIn />
       ) : (
         <>
+          <BeforeOrder />
           <button type="button" className="nl-btn nl-btn--accent nl-btn--add nl-co-pay" aria-busy={s.checking} disabled={quote === null || busy} onClick={() => void placeOrder()}>
             {s.checking ? (
               <>
@@ -328,7 +327,7 @@ function PayStep() {
             ) : (
               <>
                 <LockIcon size={17} />
-                <span>{payLabel(quote, t, currency, locale)}</span>
+                <span>{payLabel(quote, t)}</span>
               </>
             )}
           </button>
@@ -518,6 +517,7 @@ export function CheckoutScreen() {
   return (
     <main id="main" className="nl-page nl-page--narrow nl-fade">
       <h1 className="nl-h1 nl-co-title">{t("pay.title")}</h1>
+      {!shut && <CheckoutStartLines />}
       <Stepper steps={steps} step={current} />
       <div className="nl-co-grid">
         <div className="nl-co-main">{shut ? <Closed /> : current === "contact" ? <ContactStep onNext={onNext} /> : current === "delivery" ? <DeliveryStep onNext={onNext} /> : <PayStep />}</div>
