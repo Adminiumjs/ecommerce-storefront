@@ -257,7 +257,7 @@ export function currentScreen(): string {
   if (view === "search") return "shop";
   if (view === "signIn") return "find";
   if (view === "giftBalance") return "gift";
-  if (view === "helpSizes" || view === "helpContact" || view === "about" || view === "privacy" || view === "terms") return "help";
+  if (view === "helpSizes" || view === "helpContact" || view === "about" || view === "privacy" || view === "terms" || view === "legalNotice" || view === "withdrawalInfo" || view === "withdraw") return "help";
   if (view === "newsThanks") return "home";
   return Object.entries(SHOP_SCREENS).find(([id, v]) => v === view && id !== "paying" && id !== "confirmation")?.[0] ?? "home";
 }

@@ -27,6 +27,7 @@ import { ShopScreen } from "./screens/Shop.tsx";
 import { CheckoutScreen } from "./screens/Checkout.tsx";
 import { AccountScreen, FindScreen, OrderReturnScreen, OrderScreen, SignInScreen, SignInSheet } from "./screens/After.tsx";
 import { AboutScreen, GiftBalanceScreen, GiftCardsScreen, HelpContactScreen, HelpShippingScreen, HelpSizesScreen, MissingScreen, NewsThanksScreen, PrivacyScreen, TermsScreen } from "./screens/Pages.tsx";
+import { LegalNoticeScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 
 function Screen({ view }: { view: ShopView }): ReactNode {
   switch (view) {
@@ -67,6 +68,12 @@ function Screen({ view }: { view: ShopView }): ReactNode {
       return <PrivacyScreen />;
     case "terms":
       return <TermsScreen />;
+    case "legalNotice":
+      return <LegalNoticeScreen />;
+    case "withdrawalInfo":
+      return <WithdrawalInfoScreen />;
+    case "withdraw":
+      return <WithdrawScreen />;
     case "newsThanks":
       return <NewsThanksScreen />;
     case "missing":

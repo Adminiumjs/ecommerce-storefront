@@ -107,6 +107,7 @@ export class DemoDesk implements DeskDoor {
         returns: all("returns").sort((a, b) => Number(b.id) - Number(a.id)),
         returnLines: all("return_lines"),
         messages: all("messages"),
+        withdrawals: this.who().can("withdrawals", "read") ? all("withdrawals").sort((a, b) => Number(b.id) - Number(a.id)) : [],
         stock: w.addOns.has("inventory")
           ? { items: all(`${STOCK}items`), links: all(`${STOCK}links`).filter((l) => l["source_table"] === variants), places: all(`${STOCK}places`), points: all(`${STOCK}stock_points`) }
           : null,
@@ -276,6 +277,17 @@ export class DemoDesk implements DeskDoor {
       const w = this.world;
       const reply = typeof values["reply"] === "string" ? { replied_at: w.nowIso() } : {};
       const row = w.update("forms.reviews", review.id, { ...values, ...reply });
+      w.changed();
+      return strip(row);
+    });
+  }
+
+  /** OS-L: a cancellation linked, checked or noted; its check stamped by the world's clock, as Adminium stamps it. */
+  saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean; staff_note?: string | null }): Promise<Row> {
+    return run(() => {
+      const w = this.world;
+      const stamp = values.checked === true ? { checked_at: w.nowIso(), checked_by: this.who().name } : {};
+      const row = w.update("withdrawals", withdrawal.id, { ...values, ...stamp });
       w.changed();
       return strip(row);
     });

@@ -246,9 +246,12 @@ describe("the legal band (N8)", () => {
     expect(band()).not.toBeNull();
     expect(slotOf(band())).toBeNull();
     expect(band()!.getAttribute("aria-label")).toBe("Legal");
+    // OS-L: the legal notice, terms, privacy and shipping; the EU parts are off in Northline's US sample.
     expect([...band()!.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Privacy", "/privacy"],
+      ["Legal notice", "/legal-notice"],
       ["Terms", "/terms"],
+      ["Privacy", "/privacy"],
+      ["Shipping & returns", "/help/shipping"],
     ]);
     const footer = document.querySelector('[data-slot="footer"]')!;
     expect(footer.compareDocumentPosition(band()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

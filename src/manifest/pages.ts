@@ -181,6 +181,21 @@ const SPECS: PageSpec[] = [
     config: form([f("kind"), f("status", { control: "select" }), f("to_address", { control: "email" }), f("language"), ref("order_id"), ref("return_id"), ref("customer_id"), when("due"), when("sent_at"), f("skip_reason", { control: "select" }), wide("error", "text")]),
   },
 
+  // OS-L: "Cancel a contract", as typed and received; the desk's Today links each to an order and checks it.
+  {
+    ref: "ecommerce-withdrawals",
+    template: "page-crud",
+    title: "Cancellations",
+    group: "records",
+    icon: "file-x",
+    order: 11,
+    table: "withdrawals",
+    config: form(
+      [f("number"), when("received_at"), f("name"), f("email", { control: "email" }), f("order_ref"), f("scope", { control: "segmented" }), wide("which", "text"), f("language")],
+      [ref("order_id"), toggle("checked"), when("checked_at"), f("checked_by"), wide("staff_note")],
+    ),
+  },
+
   // ── manage ────────────────────────────────────────────────────────────────
   {
     ref: "ecommerce-settings",
@@ -200,6 +215,8 @@ const SPECS: PageSpec[] = [
       [f("logo", { control: "image" }), f("home_title"), wide("home_sub")],
       [toggle("announcement_on"), wide("announcement_text"), f("announcement_link")],
       [f("promise_1"), f("promise_2"), f("promise_3"), wide("about"), wide("privacy"), wide("terms"), f("review_link")],
+      // OS-L: the legal notice and the withdrawal information beside the privacy and terms, and the EU switch.
+      [toggle("sells_eu"), wide("legal_notice"), wide("withdrawal_info")],
     ),
   },
   {

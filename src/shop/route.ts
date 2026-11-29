@@ -28,6 +28,10 @@ export type ShopView =
   | "about"
   | "privacy"
   | "terms"
+  // OS-L: the legal notice, the withdrawal information, and "Cancel a contract"
+  | "legalNotice"
+  | "withdrawalInfo"
+  | "withdraw"
   | "newsThanks"
   | "missing";
 
@@ -56,6 +60,9 @@ export const PATHS = {
   about: "about",
   privacy: "privacy",
   terms: "terms",
+  legalNotice: "legal-notice",
+  withdrawalInfo: "withdrawal",
+  withdraw: "withdraw",
   newsThanks: "news/thanks",
 } as const satisfies Partial<Record<ShopView, string>>;
 

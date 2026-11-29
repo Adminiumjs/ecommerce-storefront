@@ -39,6 +39,7 @@ import {
   type ShopPort,
   type StockWord,
   type Variant,
+  type WithdrawalValues,
 } from "./port.ts";
 
 type World = typeof data;
@@ -143,6 +144,10 @@ export function sampleWorld() {
       about: shop.pages.about.join("\n\n"),
       privacy: shop.pages.privacy.join("\n\n"),
       terms: shop.pages.terms.join("\n\n"),
+      // OS-L: Northline is a US shop: no EU parts, and no legal notice written yet.
+      euOn: false,
+      legalNotice: null,
+      withdrawalInfo: null,
       reviewLink: null,
       logoUrl: null,
       homeTitle: "Gear for wet trails and long days",
@@ -206,6 +211,9 @@ export interface FakePort extends ShopPort {
   restocks: Id[];
   signups: string[];
   enquiries: Row[];
+  /** OS-L: every "Cancel a contract" sent, as typed; `refuseWithdrawal` makes the next one a refusal. */
+  withdrawals: (WithdrawalValues & { clientKey: string })[];
+  refuseWithdrawal: Refused | null;
   /** Which add-ons the shop has; all on unless a test turns one off. */
   featureSet: ShopFeatures;
   /** The after-order door's stand-in. */
@@ -375,6 +383,8 @@ export function fakePort(): FakePort {
     restocks: [],
     signups: [],
     enquiries: [],
+    withdrawals: [],
+    refuseWithdrawal: null,
     refuseNext: (r) => {
       refusal = { status: 400, column: null, child: null, index: null, reason: null, changed: null, retryAfter: null, params: {}, ...r };
     },
@@ -458,6 +468,16 @@ export function fakePort(): FakePort {
     },
     enquiry: async (values) => {
       port.enquiries.push(values);
+    },
+    withdraw: async (values, clientKey) => {
+      if (port.refuseWithdrawal !== null) {
+        const r = port.refuseWithdrawal;
+        port.refuseWithdrawal = null;
+        throw new ShopError(r, r.code);
+      }
+      // No lookup: whatever was typed, the same answer.
+      port.withdrawals.push({ ...values, clientKey });
+      return { number: `WD-${String(1000 + port.withdrawals.length)}`, receivedAt: "2026-08-18T14:05:00Z" };
     },
     giftCard: async (code) => (code.toUpperCase().endsWith("7Q2K") ? { balance: "50.00", status: "active", expiresOn: null } : null),
   };

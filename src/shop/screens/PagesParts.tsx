@@ -52,6 +52,9 @@ const HELP: [ShopView, MessageKey][] = [
   ["about", "shop.footer.about"],
   ["privacy", "shop.footer.privacy"],
   ["terms", "shop.footer.terms"],
+  // OS-L: the legal notice always; the withdrawal information while the shop's EU parts are on.
+  ["legalNotice", "legal.page.legalNotice"],
+  ["withdrawalInfo", "legal.page.withdrawal"],
 ];
 
 export function helpTitle(view: ShopView): MessageKey {
@@ -61,10 +64,11 @@ export function helpTitle(view: ShopView): MessageKey {
 /** A help page: the side nav beside it, its title, and what it says. `titled` false: the page's slot draws its title (About). */
 export function HelpFrame({ view, titled = true, children }: { view: ShopView; titled?: boolean; children: ReactNode }) {
   const { t } = useI18n();
+  const euOn = useShop((s) => s.base?.settings.euOn === true);
   return (
     <main id="main" className="nl-page nl-help nl-fade">
       <nav aria-label={t("pages.help.nav")} className="nl-help-nav">
-        {HELP.map(([to, key]) => (
+        {HELP.filter(([to]) => to !== "withdrawalInfo" || euOn || view === to).map(([to, key]) => (
           <ShopLink key={to} to={{ view: to }} className="nl-help-link" aria-current={to === view ? "page" : undefined}>
             {t(key)}
           </ShopLink>

@@ -196,7 +196,7 @@ export class DemoWorld {
   }
 
   /** An e-mail the outbox sent: the demo sends nothing, and writes down what Adminium would have sent. */
-  mail(kind: string, values: { to: unknown; orderId?: unknown; returnId?: unknown; customerId?: unknown; requestId?: unknown; language?: unknown }): void {
+  mail(kind: string, values: { to: unknown; orderId?: unknown; returnId?: unknown; customerId?: unknown; requestId?: unknown; withdrawalId?: unknown; language?: unknown }): void {
     if (!set(values.to)) return;
     this.insert("messages", {
       kind,
@@ -207,6 +207,7 @@ export class DemoWorld {
       return_id: values.returnId ?? null,
       customer_id: values.customerId ?? null,
       request_id: values.requestId ?? null,
+      withdrawal_id: values.withdrawalId ?? null,
       created_at: this.nowIso(),
       sent_at: this.nowIso(),
       due: null,

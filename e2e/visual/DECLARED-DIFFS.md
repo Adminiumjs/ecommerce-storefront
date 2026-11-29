@@ -73,3 +73,30 @@ then the whole run again against them: 176 passed, axe included.
   the sign-in sheet at 1280 (light, dark), the size guide at 1280 (light, dark)
   and in Arabic (light 390), the paying state at 1280 (light, dark): viewport
   overlays whose visible text sizes and radii were already on the scale.
+
+## 3. The legal duties (plan 83, OS-L, branch `p83/legal`)
+
+OS-L adds the shop's legal parts. Northline is a US shop, so its EU parts are
+**off** in the demo the run drives: no "Cancel a contract" in the band, no
+legal-guarantee box, no withdrawal link above the order button. What moves:
+
+| What | Where it shows | States moved |
+|---|---|---|
+| **The band's links**: Legal notice, Terms, Privacy, Shipping & returns (was Privacy, Terms) | the foot of every page | every full-page state |
+| **The checkout's start lines** (P4 D): "Where we deliver" and "How you can pay", in a `--surface-2` box above the steps | the checkout before the pay step | `checkout-contact`, `checkout`, and `sign-in-sheet` (drawn over the checkout) |
+| **The refusal dialog's order button** says only "Order and pay" (was "Order at $227.00" / "Place the order") | the price and sold-out refusals | `refusal-price`, `refusal-sold-out` |
+| **The help pages' side nav** gains "Legal notice" (and "Withdrawal" while the EU parts are on) | the help and text pages | `help-shipping`, `help-sizes`, `help-contact`, `about`, `privacy`, `terms` (already full-page, listed for the reason) |
+
+**Expected unchanged:** the overlays whose viewport shows neither the page's
+foot nor the checkout's top: `basket-drawer`, `menu-sheet`, `filter-sheet`,
+`size-guide`.
+
+**New states, no baseline yet (15):** `legal-notice`, `withdrawal` (the shop's
+text, empty here, then the EU model withdrawal form) and `withdraw` (step 1 of
+"Cancel a contract"), each in the five reduced looks. Their Linux baselines are
+made at the merge on the offload PC, with the moved states above; not here.
+
+The pay step's own button ("Order and pay") and the block above it (the main
+points, the links; the guarantee box with EU on) are not a state of this run:
+the jsdom suites (`src/shop/legal.test.tsx`, `src/shop/legal.a11y.test.tsx`)
+hold them, EU on and off, in English and Arabic.

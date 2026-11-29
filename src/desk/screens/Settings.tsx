@@ -25,6 +25,7 @@ import { num, same, text, type Row } from "../wire.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 import { bicOk, compactIban, groupedIban, ibanOk } from "../../iban.ts";
 import { taxModeOf } from "../../vat.ts";
+import { LegalSettingsCard } from "./Legal.tsx";
 
 type Field = { key: string; label: MessageKey; area?: boolean; mono?: boolean; hint?: MessageKey; readOnly?: boolean };
 
@@ -340,6 +341,9 @@ export function SettingsScreen() {
       <Card id="set-words" title={t("desk.set.words")} icon={<FileText size={18} />}>
         <div className="dk-grid2">{WORDS.map(input)}</div>
       </Card>
+
+      {/* OS-L: the EU switch, the legal notice and the withdrawal information. */}
+      <LegalSettingsCard value={value} set={set} input={input} settings={settings} />
 
       {facts.addOns.includes(INVENTORY) && (
         <Card id="set-stock" title={t("desk.set.stock")} icon={<Boxes size={18} />}>

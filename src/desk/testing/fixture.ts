@@ -252,6 +252,7 @@ export function ownerData(): DeskData {
     returns,
     returnLines,
     messages,
+    withdrawals: [],
     stock,
     reviews,
   });
@@ -276,6 +277,7 @@ export function packerData(): DeskData {
     payments: [],
     refunds: [],
     messages: [],
+    withdrawals: [],
     reviews: null,
   };
 }

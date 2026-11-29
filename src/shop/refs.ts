@@ -46,6 +46,8 @@ export const SHOP_REFS = {
   // a message to the shop, the newsletter box
   enquiries: ["enquiries", ""],
   news: ["news_signups", "_verified"],
+  // OS-L: "Cancel a contract", for anyone
+  withdrawals: ["withdrawals", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
 /** Each entry the order's own link key opens. */

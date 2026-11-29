@@ -159,7 +159,7 @@ const click = (selector: string) => async (page: Page) => {
 };
 
 const STATES: State[] = [
-  // The routed views (`src/shop/route.ts`): 21.
+  // The routed views (`src/shop/route.ts`): 24.
   { id: "home", path: "./", proof: ".nl-hero", looks: FULL },
   { id: "shop", path: "shop", proof: ".nl-grid .nl-card", looks: FULL },
   { id: "search", path: "search?q=shell", proof: ".nl-grid .nl-card", looks: REDUCED },
@@ -182,6 +182,11 @@ const STATES: State[] = [
   { id: "terms", path: "terms", proof: ".nl-prose--text", looks: REDUCED },
   { id: "news-thanks", path: "news/thanks", proof: ".nl-plain", looks: REDUCED },
   { id: "missing", path: "no/such/page", proof: ".nl-missing-code", looks: REDUCED },
+  // OS-L: the legal notice and the withdrawal information (the shop's own text pages), and "Cancel a contract" at step 1.
+  // Northline is a US shop: its EU parts are off, so the band shows no "Cancel a contract"; the pages open by address.
+  { id: "legal-notice", path: "legal-notice", proof: ".nl-legal-print", looks: REDUCED },
+  { id: "withdrawal", path: "withdrawal", proof: "[data-model-form]", looks: REDUCED },
+  { id: "withdraw", path: "withdraw", proof: "#wd-name", looks: REDUCED },
 
   // The overlays.
   {

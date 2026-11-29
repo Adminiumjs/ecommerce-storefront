@@ -43,13 +43,15 @@ export const MOMENTS: Readonly<Partial<Record<Table | string, readonly string[]>
   returns: ["asked_at", "approved_at", "declined_at", "received_at", "refunded_at"],
   return_lines: ["void_at"],
   messages: ["due", "created_at", "sent_at"],
+  withdrawals: ["received_at", "checked_at"],
   order_lines: ["reviewed_at"],
   reviews: ["submitted_at", "replied_at"],
 };
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table | string, readonly string[]>>> = {
-  settings: ["taking_orders", "transfer_on", "refund_shipping_faulty"],
+  settings: ["taking_orders", "transfer_on", "refund_shipping_faulty", "sells_eu"],
+  withdrawals: ["checked"],
   products: ["featured"],
   variants: ["active", "sold_out"],
   regions: ["active"],
@@ -256,7 +258,7 @@ export class AdminiumDesk implements DeskDoor {
     return this.run(async () => {
       // The session's write token comes with the first read.
       await this.t.port.config();
-      const [settings, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages] = await Promise.all([
+      const [settings, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, withdrawals] = await Promise.all([
         this.list("settings"),
         this.list("categories", "position.asc,id.asc"),
         this.list("size_guides"),
@@ -279,9 +281,10 @@ export class AdminiumDesk implements DeskDoor {
         this.list("returns", "id.desc"),
         this.list("return_lines", "return_id.asc,id.asc"),
         this.list("messages", "id.asc"),
+        this.list("withdrawals", "id.desc"),
       ]);
       const [stock, reviews] = await Promise.all([this.stock(), this.reviews()]);
-      return { settings: settings[0] ?? null, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, stock, reviews };
+      return { settings: settings[0] ?? null, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, withdrawals, stock, reviews };
     });
   }
 
@@ -419,6 +422,10 @@ export class AdminiumDesk implements DeskDoor {
 
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(() => this.change("settings", settings.id, values));
+  }
+
+  saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean; staff_note?: string | null }): Promise<Row> {
+    return this.run(() => this.change("withdrawals", withdrawal.id, values));
   }
 
   render(input: { kind: string; ref: Table; pk: Id }): Promise<Drawn> {
