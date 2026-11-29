@@ -10,6 +10,8 @@
  */
 
 .nl-app {
+  /* A skin package's CSS may ask this frame for its width (the contract's container, plan 83). */
+  container: shop / inline-size;
   --nl-star: var(--warn);
   --dirx: 1;
   min-height: 100vh;

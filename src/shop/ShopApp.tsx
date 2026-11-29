@@ -17,6 +17,7 @@ import { go, goView, loadShop, onShopNavigate, useShop, type ShopView } from "./
 import { LegalBand } from "./LegalBand.tsx";
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
+import { isRulesScreen, ShopSkin } from "./skin/kit.tsx";
 import { BrandMark } from "./skin/northline.tsx";
 import { AnnouncementSlot, FooterSlot, HeaderSlot } from "./skin/points.tsx";
 import { BasketDrawer, BasketScreen } from "./screens/Basket.tsx";
@@ -218,12 +219,16 @@ export default function ShopApp() {
 
   const checkout = CHECKOUT_VIEWS.includes(view);
   return (
+    <ShopSkin view={view}>
     <div className="nl-app">
       <LiveRegion />
       <SkipLink />
       {!checkout && <AnnouncementSlot />}
       {checkout ? <CheckoutHeader /> : <HeaderSlot />}
-      {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
+      {/* On a rules screen the main content keeps the shop's own text faces, whatever the skin's (K-D1). */}
+      <div className="nl-slot" {...(isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
+        {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
+      </div>
       {!checkout && <FooterSlot />}
       {/* The shop's own legal links, after the footer, on every screen: outside every slot (N8). */}
       <LegalBand />
@@ -233,6 +238,7 @@ export default function ShopApp() {
       <SignInSheet />
       <Toasts />
     </div>
+    </ShopSkin>
   );
 }
 

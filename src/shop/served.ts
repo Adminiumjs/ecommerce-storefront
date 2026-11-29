@@ -86,6 +86,8 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
       ...(settings !== null && typeof settings === "object" && !Array.isArray(settings) ? { settings: settings as Record<string, unknown> } : {}),
       ...(rehearsalToken === undefined ? {} : { rehearsalToken }),
       ...(addOns !== null && typeof addOns === "object" && !Array.isArray(addOns) ? { addOns: addOns as Record<string, { present?: boolean }> } : {}),
+      // This install's own skin package: the skin kit reads and checks it (plan 83 OS-C3).
+      ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

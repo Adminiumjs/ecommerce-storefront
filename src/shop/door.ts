@@ -65,6 +65,8 @@ export interface ShopServed {
   rehearsalToken?: string;
   /** The add-ons installed for the app, as `surface-config.json` lists them. */
   addOns?: Record<string, { present?: boolean }>;
+  /** This install's own skin package, as `surface-config.json` hands it: read by the skin kit, never here (`skin/kit.tsx`). */
+  skin?: unknown;
 }
 
 export interface ShopDoorOptions {

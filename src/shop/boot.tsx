@@ -14,6 +14,7 @@ import { I18nProvider } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
 import type { ShopPort } from "./port.ts";
 import { resolveShop } from "./served.ts";
+import { bootSkin } from "./skin/kit.tsx";
 import ShopApp from "./ShopApp.tsx";
 import { useShop } from "./store.ts";
 
@@ -48,5 +49,7 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
     notConnected(mount);
     return;
   }
+  // This install's own skin, within its budget or not at all; the shop draws Northline meanwhile and never swaps in late (D16).
+  await bootSkin(served.skin, async () => (await resolveShop())?.skin);
   mountShop(mount, new AdminiumShop(served));
 }
