@@ -1121,4 +1121,20 @@
 }
 .nl-pref-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* ── the legal band (N8): after the footer, on every screen ─────────────── */
+
+.nl-band { background: var(--surface-2); border-block-start: 1px solid var(--border); }
+.nl-band-row {
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 6px clamp(16px, 4vw, 32px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  font-size: var(--text-xs);
+}
+.nl-app .nl-band-link { min-block-size: 32px; display: inline-flex; align-items: center; color: var(--fg-muted); font-weight: var(--weight-semibold); }
+.nl-app .nl-band-link:hover { color: var(--accent); }
+
 .nl-unconnected { max-inline-size: 560px; margin: 80px auto; padding: 0 16px; font-family: var(--font-text); }

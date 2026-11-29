@@ -238,6 +238,34 @@ describe("the hosts' pop-ups", () => {
   });
 });
 
+describe("the legal band (N8)", () => {
+  const band = () => document.querySelector<HTMLElement>("[data-kit-band]");
+
+  it("draws Privacy and Terms after the footer, outside every slot", async () => {
+    await mount();
+    expect(band()).not.toBeNull();
+    expect(slotOf(band())).toBeNull();
+    expect(band()!.getAttribute("aria-label")).toBe("Legal");
+    expect([...band()!.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Privacy", "/privacy"],
+      ["Terms", "/terms"],
+    ]);
+    const footer = document.querySelector('[data-slot="footer"]')!;
+    expect(footer.compareDocumentPosition(band()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("draws on the checkout too, which has no footer", async () => {
+    await mount();
+    await run(() => {
+      const p = port.world.products.find((x) => x.slug === "wool-beanie")!;
+      addToBasket(p, port.world.variants.find((v) => v.sku === "NL-BEA-MOS")!, 1, "shirt");
+      go({ view: "checkout" });
+    });
+    expect(document.querySelector(".nl-footer")).toBeNull();
+    expect(band()).not.toBeNull();
+  });
+});
+
 describe("the hosts' registry", () => {
   it("holds exactly the contract's hosts", () => {
     expect(Object.keys(HOSTS).sort()).toEqual([...HOST_IDS].sort());

@@ -14,6 +14,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { LockIcon, ShopLink } from "./parts.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
 import { go, goView, loadShop, onShopNavigate, useShop, type ShopView } from "./store.ts";
+import { LegalBand } from "./LegalBand.tsx";
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
 import { BrandMark } from "./skin/northline.tsx";
@@ -224,6 +225,8 @@ export default function ShopApp() {
       {checkout ? <CheckoutHeader /> : <HeaderSlot />}
       {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
       {!checkout && <FooterSlot />}
+      {/* The shop's own legal links, after the footer, on every screen: outside every slot (N8). */}
+      <LegalBand />
       {/* What a host opens draws here, outside every slot. */}
       <HostLayers />
       <BasketDrawer />
