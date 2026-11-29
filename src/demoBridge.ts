@@ -16,15 +16,16 @@ import { useDesk } from "./desk/store.ts";
 import { useAfter } from "./shop/after.ts";
 import { useCheckout } from "./shop/checkout.ts";
 import { useShop } from "./shop/store.ts";
+import { KEYS } from "./browser-keys.ts";
 
 export { SCREEN_IDS, SHORTCUT_IDS };
 
 const APP_KEY = "ecommerce-shop";
 
 /** What the shop keeps for the tab and the browser: a new demo page starts without the last one's basket, order or sign-in. */
-const LOCAL_SLOTS = ["northline.basket"];
-const TAB_SLOTS = ["northline.shop.checkout", "northline.after.chosen"];
-const TAB_PREFIX = "northline.shop.session.";
+const LOCAL_SLOTS = [KEYS.basket];
+const TAB_SLOTS = [KEYS.checkout, KEYS.afterChosen];
+const TAB_PREFIX = KEYS.sessionPrefix;
 
 const locale = (): string => document.documentElement.lang || "en-US";
 

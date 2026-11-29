@@ -21,6 +21,7 @@ import { documentLanguage } from "./door.ts";
 import { shopDay } from "./format.ts";
 import { isShopError, type Id, type Row } from "./port.ts";
 import { go, MAX_QTY, onOpen, openSignIn, requoteBasket, setLineQty, toast, today, useShop, wordOf, type BasketLine, type Customer } from "./store.ts";
+import { browserKey, KEYS } from "../browser-keys.ts";
 
 // ── the code: one component for Sign in, its sheet, Find your order and a fresh proof ──
 
@@ -153,11 +154,12 @@ export function resetAfter(next: AfterPort | null = null): void {
 
 // ── what the tab keeps: the order chosen, and the return shown ─────────────
 
-const KEPT = "northline.after.chosen";
+/** The order and return shown, for the tab: one per install on a shared host (`../browser-keys.ts`). */
+const keptSlot = () => browserKey(KEYS.afterChosen);
 
 function kept(): { order: string | null; ret: string | null } {
   try {
-    const raw = typeof sessionStorage === "undefined" ? null : sessionStorage.getItem(KEPT);
+    const raw = typeof sessionStorage === "undefined" ? null : sessionStorage.getItem(keptSlot());
     const value = raw === null ? null : (JSON.parse(raw) as { order?: unknown; ret?: unknown });
     return { order: typeof value?.order === "string" ? value.order : null, ret: typeof value?.ret === "string" ? value.ret : null };
   } catch {
@@ -167,8 +169,8 @@ function kept(): { order: string | null; ret: string | null } {
 
 function keep(value: { order: string | null; ret: string | null }): void {
   try {
-    if (value.order === null && value.ret === null) sessionStorage.removeItem(KEPT);
-    else sessionStorage.setItem(KEPT, JSON.stringify(value));
+    if (value.order === null && value.ret === null) sessionStorage.removeItem(keptSlot());
+    else sessionStorage.setItem(keptSlot(), JSON.stringify(value));
   } catch {
     // not kept: a reload asks again
   }

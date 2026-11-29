@@ -18,6 +18,7 @@ import { createPublicClient, pictureUrl, PublicApiError, type HeldSession, type 
 import { AdminiumAfter } from "./after-door.ts";
 import type { AfterPort } from "./after-port.ts";
 import { ADD_ON_REFS, KEYS, linkRefs, shopRefs, type LinkRefs, type ShopRefs } from "./refs.ts";
+import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import {
   ShopError,
   type Applied,
@@ -75,7 +76,7 @@ export interface ShopDoorOptions {
 const PAGE = 100;
 
 /** Where a client's session is kept for the tab, so a reload stays signed in. */
-const sessionSlot = (purpose: string) => `northline.shop.session.${purpose}`;
+const sessionSlot = (purpose: string) => browserKey(`${BROWSER_KEYS.sessionPrefix}${purpose}`);
 
 function keptSession(purpose: string): HeldSession | undefined {
   try {

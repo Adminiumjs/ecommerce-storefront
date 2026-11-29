@@ -13,6 +13,7 @@ import { newClientKey } from "@adminiumjs/public-client";
 import type { AdminiumShop } from "./door.ts";
 import type { Applied, Id, PayState, Posting, Quote, Row, ShopPort, StockWord } from "./port.ts";
 import type { BasketLine } from "./store.ts";
+import { browserKey, KEYS } from "../browser-keys.ts";
 
 // ── what an order placed keeps for the way back ────────────────────────────
 
@@ -42,11 +43,12 @@ export interface Held {
   icons?: (string | null)[];
 }
 
-const SLOT = "northline.shop.checkout";
+/** The order this tab placed, while at the pay page: one per install on a shared host (`../browser-keys.ts`). */
+const slot = () => browserKey(KEYS.checkout);
 
 export function keepHeld(held: Held): void {
   try {
-    sessionStorage.setItem(SLOT, JSON.stringify(held));
+    sessionStorage.setItem(slot(), JSON.stringify(held));
   } catch {
     // not kept: back from paying, the order's page asks for its link as it always does
   }
@@ -54,7 +56,7 @@ export function keepHeld(held: Held): void {
 
 export function keptHeld(): Held | null {
   try {
-    const raw = typeof sessionStorage === "undefined" ? null : sessionStorage.getItem(SLOT);
+    const raw = typeof sessionStorage === "undefined" ? null : sessionStorage.getItem(slot());
     if (raw === null) return null;
     const held = JSON.parse(raw) as Partial<Held>;
     return held.order !== undefined && held.order !== null && typeof held.order === "object" ? (held as Held) : null;
@@ -65,7 +67,7 @@ export function keptHeld(): Held | null {
 
 export function forgetHeld(): void {
   try {
-    sessionStorage.removeItem(SLOT);
+    sessionStorage.removeItem(slot());
   } catch {
     // nothing kept
   }

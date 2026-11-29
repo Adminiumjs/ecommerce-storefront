@@ -5,6 +5,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { KEYS } from "../../browser-keys.ts";
 import { I18nProvider } from "../../i18n/index.tsx";
 import { DeskApp } from "../DeskApp.tsx";
 import { DeskProvider } from "../env.tsx";
@@ -23,7 +24,7 @@ export async function settle(): Promise<void> {
 
 export async function mount(door: FakeDoor, more: Partial<DeskState> = {}, locale = "en-US"): Promise<HTMLElement> {
   try {
-    localStorage.setItem("northline-locale", locale);
+    localStorage.setItem(KEYS.locale, locale);
   } catch {
     // jsdom always has it
   }

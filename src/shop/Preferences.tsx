@@ -6,16 +6,18 @@
  */
 import { useEffect, useState } from "react";
 
+import { browserKey, KEYS } from "../browser-keys.ts";
 import { LOCALES, LOCALE_TAGS, useI18n, type LocaleTag } from "../i18n/index.tsx";
 
 export type ThemeChoice = "system" | "light" | "dark";
 
-const THEME_KEY = "northline-theme";
+/** The theme's name in the browser: one per install on a shared host (`../browser-keys.ts`). */
+const themeKey = () => browserKey(KEYS.theme);
 
 /** The saved choice, or the device's when none is saved or storage is shut. */
 export function savedTheme(): ThemeChoice {
   try {
-    const v = localStorage.getItem(THEME_KEY);
+    const v = localStorage.getItem(themeKey());
     return v === "light" || v === "dark" ? v : "system";
   } catch {
     return "system";
@@ -31,8 +33,8 @@ export function applyTheme(choice: ThemeChoice): void {
 
 function saveTheme(choice: ThemeChoice): void {
   try {
-    if (choice === "system") localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, choice);
+    if (choice === "system") localStorage.removeItem(themeKey());
+    else localStorage.setItem(themeKey(), choice);
   } catch {
     // storage shut (a private window): the choice holds for this visit only
   }

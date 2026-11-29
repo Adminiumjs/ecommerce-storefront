@@ -14,6 +14,8 @@
 import { newClientKey } from "@adminiumjs/public-client";
 import { create } from "zustand";
 
+import { browserKey, KEYS } from "../browser-keys.ts";
+
 import type { MessageKey } from "../i18n/index.tsx";
 import { documentLanguage } from "./door.ts";
 import { isShopError, type Id, type OrderBody, type OrderKind, type PayMethod, type PayOffer, type Product, type ProductDetail, type Quote, type Reviews, type Row, type ShippingOffer, type ShopBase, type ShopConfig, type ShopPort, type SortKey, type StockWord, type Variant } from "./port.ts";
@@ -150,12 +152,13 @@ export const NONE: readonly never[] = Object.freeze([]);
 /** The most of one variant a line may hold: one constant, capped lower by "Only N left". */
 export const MAX_QTY = 10;
 
-const BASKET_SLOT = "northline.basket";
+/** The basket's name in the browser: one per install on a shared host (`../browser-keys.ts`). */
+const basketSlot = () => browserKey(KEYS.basket);
 
 function readBasket(): { lines: BasketLine[]; gifts: BasketGift[]; codes: string[]; card: string | null; clientKey: string | null } {
   const empty: { lines: BasketLine[]; gifts: BasketGift[]; codes: string[]; card: string | null; clientKey: string | null } = { lines: [], gifts: [], codes: [], card: null, clientKey: null };
   try {
-    const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(BASKET_SLOT);
+    const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(basketSlot());
     if (raw === null) return empty;
     const kept = JSON.parse(raw) as { lines?: unknown; gifts?: unknown; codes?: unknown; card?: unknown; clientKey?: unknown };
     return {
@@ -220,7 +223,7 @@ const set = (patch: Partial<ShopState>) => useShop.setState(patch);
 export function keepBasket(): void {
   const s = get();
   try {
-    localStorage.setItem(BASKET_SLOT, JSON.stringify({ lines: s.basket, gifts: s.gifts, codes: s.codes, card: s.card, clientKey: s.clientKey }));
+    localStorage.setItem(basketSlot(), JSON.stringify({ lines: s.basket, gifts: s.gifts, codes: s.codes, card: s.card, clientKey: s.clientKey }));
   } catch {
     // storage refused: the basket lasts until the page goes
   }
@@ -229,7 +232,7 @@ export function keepBasket(): void {
 /** For tests: back to a fresh page, with this port. */
 export function resetShop(port: ShopPort | null): void {
   try {
-    localStorage.removeItem(BASKET_SLOT);
+    localStorage.removeItem(basketSlot());
   } catch {
     // nothing kept
   }
