@@ -64,7 +64,7 @@ const SPECS: PageSpec[] = [
     config: form(
       [title("number"), f("status", { control: "segmented" }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented" })],
       [f("name"), f("email", { control: "email" }), ref("customer_id"), f("language")],
-      [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), ref("offer_id")],
+      [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), f("ship_country"), ref("offer_id")],
       [
         rows("order_lines", [
           { column: "variant_id", control: "reference", width: "2fr" },
@@ -73,7 +73,7 @@ const SPECS: PageSpec[] = [
           { column: "line", control: "currency", width: "110px" },
         ]),
       ],
-      [money("goods"), money("discount"), money("net"), money("shipping"), money("tax"), money("gifts"), money("total"), money("paid"), money("due"), money("refunded")],
+      [money("goods"), money("discount"), money("net"), money("shipping"), money("tax"), money("vat"), money("gifts"), money("total"), money("paid"), money("due"), money("refunded")],
       [when("placed_at"), when("pay_by"), day("transfer_by"), when("paid_at"), day("ships_by"), day("arrives_from"), day("arrives_to"), when("packed_at"), f("packed_by"), when("shipped_at"), f("shipped_by")],
       [f("carrier"), f("tracking"), f("cancel_reason", { control: "select" }), when("cancelled_at"), f("cancelled_by"), wide("staff_note")],
       [when("link_expires"), toggle("link_stopped")],
@@ -192,9 +192,10 @@ const SPECS: PageSpec[] = [
     table: "settings",
     config: form(
       [title("shop_name"), f("email", { control: "email" }), f("phone", { control: "phone" })],
-      [f("address_line1"), f("address_line2"), f("city"), f("state_code"), f("zip")],
+      [f("address_line1"), f("address_line2"), f("city"), f("state_code"), f("zip"), f("home_country")],
+      [f("tax_mode", { control: "select" }), f("vat_rate", { control: "number" })],
       [f("ref_prefix"), f("first_number", { control: "number" }), toggle("taking_orders"), f("pay_hold_minutes", { control: "stepper" }), f("max_pieces", { control: "stepper" })],
-      [toggle("transfer_on"), f("transfer_name"), f("transfer_bank"), f("transfer_routing"), f("transfer_account"), f("transfer_days", { control: "stepper" })],
+      [toggle("transfer_on"), f("transfer_name"), f("transfer_bank"), f("transfer_routing"), f("transfer_account"), f("transfer_iban"), f("transfer_bic"), f("transfer_days", { control: "stepper" })],
       [f("return_days", { control: "stepper" }), toggle("refund_shipping_faulty")],
       [f("logo", { control: "image" }), f("home_title"), wide("home_sub")],
       [toggle("announcement_on"), wide("announcement_text"), f("announcement_link")],
@@ -229,7 +230,7 @@ const SPECS: PageSpec[] = [
     icon: "map",
     order: 4,
     table: "regions",
-    config: form([title("name"), f("code"), ref("zone_id"), f("tax_rate", { control: "number" }), toggle("active")]),
+    config: form([title("name"), f("code"), f("country"), ref("zone_id"), f("tax_rate", { control: "number" }), toggle("active")]),
   },
   {
     ref: "ecommerce-zones",

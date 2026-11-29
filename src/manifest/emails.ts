@@ -29,6 +29,7 @@
  */
 import type { Tag } from "./labels.ts";
 import { EMAIL_TRANSLATIONS } from "./emails-i18n.ts";
+import { EU_EMAIL_WORDS, type EuEmailWords } from "./emails-eu.ts";
 import { KINDS, TO_SHOP, type Kind } from "./outbox.ts";
 
 /** One e-mail's sentences. */
@@ -384,25 +385,52 @@ const RETURN_LINES: Block = {
   },
 };
 
-const totals = (all: EmailWords, last: string): Block[] => [
+/**
+ * An order's figures: the goods, the shipping, the tax and the total. Where the prices include VAT (OS-EU), no tax
+ * row: the total, and under it the VAT it includes, sent only with a figure (`order.vat` is empty otherwise).
+ */
+const totals = (all: EmailWords, last: string, eu: EuEmailWords): Block[] => [
   REDUCTIONS,
-  facts("totals", [row(all.goods, "{{order.goods}}"), row(all.shipping, "{{order.shipping}}"), row(all.tax, "{{order.tax}}"), row(last, "{{order.total}}")]),
+  unless(facts("totals", [row(all.goods, "{{order.goods}}"), row(all.shipping, "{{order.shipping}}"), row(all.tax, "{{order.tax}}"), row(last, "{{order.total}}")]), "order.vat"),
+  only(facts("totals-vat", [row(all.goods, "{{order.goods}}"), row(all.shipping, "{{order.shipping}}"), row(last, "{{order.total}}"), row(eu.vatIncl, "{{order.vat}}")]), "order.vat"),
 ];
 const orderLines = (all: EmailWords): Block[] => [LINES, giftLines(all)];
-/** The bank details the shop's settings hold, and the order's own reference. */
-const bankDetails = (all: EmailWords): Block =>
-  facts(
-    "bank",
-    [
-      row(all.accountName, "{{practice.transfer_name}}"),
-      row(all.bank, "{{practice.transfer_bank}}"),
-      row(all.routing, "{{practice.transfer_routing}}"),
-      row(all.account, "{{practice.transfer_account}}"),
-      row(all.reference, "{{order.number}}"),
-      row(all.amount, "{{order.total}}"),
-    ],
-    all.bankTransfer,
-  );
+/**
+ * The bank details the shop's settings hold, and the order's own reference: the routing and account numbers, or
+ * the IBAN and BIC where the shop has an IBAN (OS-EU).
+ */
+const bankDetails = (all: EmailWords, eu: EuEmailWords): Block[] => [
+  unless(
+    facts(
+      "bank",
+      [
+        row(all.accountName, "{{practice.transfer_name}}"),
+        row(all.bank, "{{practice.transfer_bank}}"),
+        row(all.routing, "{{practice.transfer_routing}}"),
+        row(all.account, "{{practice.transfer_account}}"),
+        row(all.reference, "{{order.number}}"),
+        row(all.amount, "{{order.total}}"),
+      ],
+      all.bankTransfer,
+    ),
+    "practice.transfer_iban",
+  ),
+  only(
+    facts(
+      "bank-iban",
+      [
+        row(all.accountName, "{{practice.transfer_name}}"),
+        row(all.bank, "{{practice.transfer_bank}}"),
+        row(eu.iban, "{{practice.transfer_iban}}"),
+        row(eu.bic, "{{practice.transfer_bic}}"),
+        row(all.reference, "{{order.number}}"),
+        row(all.amount, "{{order.total}}"),
+      ],
+      all.bankTransfer,
+    ),
+    "practice.transfer_iban",
+  ),
+];
 /** What a cancelled order's money does: what was paid goes back, or nothing was taken. */
 const moneyBack = (all: EmailWords): Block[] => [only(text("refund", all.refunding), "order.paid_at"), unless(text("nothing", all.nothingTaken), "order.paid_at")];
 /** When it arrives, as Adminium dated it from the payment: left out while it has no date. */
@@ -410,7 +438,7 @@ const arrival = (all: EmailWords): Block => only(facts("arrives", [row(all.arriv
 const yourOrder = (all: EmailWords): Block => button("order", all.yourOrder, ORDER_LINK);
 const yourReturn = (all: EmailWords): Block => button("return", all.yourReturn, ORDER_LINK);
 
-function layout(kind: Kind, all: EmailWords) {
+function layout(kind: Kind, all: EmailWords, eu: EuEmailWords = EU_EMAIL_WORDS["en-US"]) {
   const w = all[kind];
   const blocks: Block[] = [{ block: "email.heading", id: "heading", data: { text: w.heading } }];
   const body = w.paras.length === 0 ? [] : [text("body", ...w.paras)];
@@ -419,17 +447,17 @@ function layout(kind: Kind, all: EmailWords) {
     case "order-paid":
       blocks.push(text("meta", all.orderMeta));
       blocks.push(facts("when", [row(all.paid, "{{order.paid}}"), row(all.shipsBy, "{{order.ships_by}}")]), arrival(all));
-      blocks.push(...orderLines(all), ...totals(all, all.total));
+      blocks.push(...orderLines(all), ...totals(all, all.total, eu));
       blocks.push(yourOrder(all));
       blocks.push(text("return-days", all.returnDays));
       break;
     case "order-transfer":
-      blocks.push(text("meta", all.orderMeta), ...body, bankDetails(all), text("pay-by", all.payBy));
-      blocks.push(...orderLines(all), ...totals(all, all.toPay));
+      blocks.push(text("meta", all.orderMeta), ...body, ...bankDetails(all, eu), text("pay-by", all.payBy));
+      blocks.push(...orderLines(all), ...totals(all, all.toPay, eu));
       blocks.push(yourOrder(all));
       break;
     case "transfer-reminder":
-      blocks.push(...body, bankDetails(all), text("pay-by", all.payBy), yourOrder(all));
+      blocks.push(...body, ...bankDetails(all, eu), text("pay-by", all.payBy), yourOrder(all));
       break;
     case "transfer-cancelled":
       blocks.push(...body, ...orderLines(all), button("shop", all.shopAgain, SHOP_LINK));
@@ -442,7 +470,7 @@ function layout(kind: Kind, all: EmailWords) {
     case "order-cancelled-by-us":
       blocks.push(...body);
       if (kind === "order-cancelled-by-us") blocks.push(quote("why", all.whyCancelled, "{{order.cancel_reason.label}}"));
-      blocks.push(...moneyBack(all), ...orderLines(all), ...totals(all, all.total));
+      blocks.push(...moneyBack(all), ...orderLines(all), ...totals(all, all.total, eu));
       blocks.push(button("shop", all.shopAgain, SHOP_LINK), yourOrder(all));
       break;
     case "order-shipped":
@@ -548,7 +576,7 @@ export function emailWords(): Record<Tag, EmailWords> {
 
 /** Every kind's template in one language: what a test reads. */
 export function templateOf(kind: Kind, tag: Tag = "en-US") {
-  return layout(kind, emailWords()[tag]);
+  return layout(kind, emailWords()[tag], EU_EMAIL_WORDS[tag]);
 }
 
 /** The variables each template reads, for the template editor's list. */
@@ -566,6 +594,6 @@ export function emailTemplates(kinds: readonly Kind[] = KINDS): unknown[] {
     key: `ecommerce-shop-${kind}`,
     name: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w[kind].name])),
     vars: varsOf(kind),
-    locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w)])),
+    locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w, EU_EMAIL_WORDS[tag as Tag])])),
   }));
 }

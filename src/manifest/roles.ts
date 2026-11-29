@@ -45,8 +45,10 @@ const typed = (ref: string, ...leaveOut: string[]): string[] =>
 
 /** The customer's own on an order: their tick, the link's code, their retry key; and what an add-on or the payment decides. */
 export const CUSTOMERS_OWN = ["news", "link_token", "client_key", "discount", "due", "customer_proved", "status", "kind", "pay_method"];
-/** Adminium's to write: the country this round's orders all ship to, and what a bought label says. */
+/** Adminium's to write: the country of the region an order ships to, and what a bought label says. */
 export const SHIPPING_DECIDED = ["ship_country", "label_carrier", "label_tracking"];
+/** How an order's tax worked when it was placed: the shop's settings then, never typed on the order. */
+export const TAX_DECIDED = ["tax_mode", "vat_rate"];
 
 /** A gift card's whole code is typed and never read back. */
 const PAYMENT_READS = TABLES.find((t) => t.ref === "payments")!.columns.map((c) => c.ref).filter((ref) => ref !== "card_code");
@@ -132,8 +134,8 @@ export const ROLES = [
     ],
     limits: {
       orders: {
-        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED).concat(["status"]),
-        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED),
+        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED).concat(["status"]),
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED),
         writableValues: { cancel_reason: SHOP_CANCEL_REASONS },
       },
       // "Mark as paid": a bank transfer the owner records, with its amount, day and note. Money online is Adminium's.
@@ -166,7 +168,7 @@ export const ROLES = [
       order_lines: { readable: PACKER_LINE_READS },
       products: { readable: PACKER_PRODUCT_READS },
       variants: { readable: PACKER_VARIANT_READS },
-      settings: { readable: ["id", "shop_name", "address_line1", "address_line2", "city", "state_code", "zip", "phone", "return_days"] },
+      settings: { readable: ["id", "shop_name", "address_line1", "address_line2", "city", "state_code", "zip", "home_country", "phone", "return_days"] },
       returns: { readable: PACKER_RETURN_READS, writable: ["status", "staff_note"], writableValues: { status: ["received"] }, writableFrom: { status: ["approved"] } },
       return_lines: { readable: PACKER_RETURN_LINE_READS, writable: ["restock", "received"] },
     },

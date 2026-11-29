@@ -48,9 +48,12 @@ export const ORDER_SELECT = [
   "zip",
   "region_id",
   "state_code",
+  "ship_country",
   "offer_id",
   "service_id",
   "tax_rate",
+  "tax_mode",
+  "vat_rate",
   "free_from",
   "goods",
   "discount",
@@ -58,6 +61,7 @@ export const ORDER_SELECT = [
   "shipping",
   "before_tax",
   "tax",
+  "vat",
   "gifts",
   "total",
   "paid",
@@ -141,7 +145,7 @@ export const OPTION_SELECT = ["id", "product_id", "kind", "code", "label", "hex"
 export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt", "position"];
 
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
-export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "review_link", "logo", "home_title", "home_sub", "announcement_on", "announcement_text", "announcement_link"];
+export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "review_link", "logo", "home_title", "home_sub", "announcement_on", "announcement_text", "announcement_link", "home_country", "tax_mode", "vat_rate"];
 
 const CATALOGUE = [
   {
@@ -172,7 +176,7 @@ const CATALOGUE = [
   { table: "variants", kind: "availability", methods: ["GET"], words: "inventory:stock" },
   { table: "shipping_services", methods: ["GET"], select: ["id", "code", "label", "transit_min", "transit_max", "position"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "shipping_offers", methods: ["GET"], select: ["id", "service_id", "zone_id", "price", "free_from", "service_label", "transit_min", "transit_max"], filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "regions", methods: ["GET"], select: ["id", "code", "name", "zone_id", "tax_rate"], filters: [{ column: "active", op: "eq", value: true }], pagination: { defaultLimit: 60, maxLimit: 60, order: "name.asc" } },
+  { table: "regions", methods: ["GET"], select: ["id", "code", "name", "zone_id", "tax_rate", "country"], filters: [{ column: "active", op: "eq", value: true }], pagination: { defaultLimit: 60, maxLimit: 60, order: "name.asc" } },
   { table: "zones", methods: ["GET"], select: ["id", "code", "label"] },
   {
     table: "closures",

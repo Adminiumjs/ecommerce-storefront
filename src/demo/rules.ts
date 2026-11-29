@@ -16,7 +16,9 @@
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
+import { countryCode } from "../address.ts";
 import { addDays, dayIn, isStudioDay, type Closure } from "../desk/time.ts";
+import { taxModeOf, vatInside } from "../vat.ts";
 import { DEMO_ZONE, STOCK, type Row, type Tables } from "./sample.ts";
 
 // ── reading a value ─────────────────────────────────────────────────────────
@@ -148,12 +150,24 @@ export function freezeLine(line: Row, tables: Tables): void {
   });
 }
 
-/** An order's copies of its state and its shipping, taken once when it is written. */
+/** An order's copies of its state, its country, its tax and its shipping, taken once when it is written. */
 export function freezeOrder(order: Row, tables: Tables): void {
+  const settings = tables["settings"]?.[0];
+  const home = countryCode(settings?.["home_country"]) || "US";
   if (!set(order["state_code"]) && set(order["region_id"])) {
     const region = byId(tables["regions"] ?? [], order["region_id"]);
-    Object.assign(order, { state_code: region?.["code"] ?? null, zone_id: region?.["zone_id"] ?? null, tax_rate: region === undefined ? null : n(region["tax_rate"]).toFixed(3) });
+    Object.assign(order, {
+      state_code: region?.["code"] ?? null,
+      zone_id: region?.["zone_id"] ?? null,
+      tax_rate: region === undefined ? null : n(region["tax_rate"]).toFixed(3),
+      ship_country: countryCode(region?.["country"]) || home,
+    });
   }
+  // The settings' tax as it stood when the order was placed; the shop's own country for an order that ships nothing.
+  if (!set(order["ship_country"])) order["ship_country"] = home;
+  if (!set(order["tax_mode"])) order["tax_mode"] = taxModeOf(settings?.["tax_mode"]);
+  if (!set(order["vat_rate"])) order["vat_rate"] = n(settings?.["vat_rate"]).toFixed(3);
+  order["added_rate"] = taxModeOf(order["tax_mode"]) === "included" ? "0.000" : set(order["tax_rate"]) ? n(order["tax_rate"]).toFixed(3) : null;
   if (!set(order["service_id"]) && set(order["offer_id"])) {
     const offer = byId(tables["shipping_offers"] ?? [], order["offer_id"]);
     const service = byId(tables["shipping_services"] ?? [], offer?.["service_id"]);
@@ -180,7 +194,7 @@ export function deriveLine(line: Row, order: Row | undefined, returnLines: reado
   line["variant_label"] = [line["colour"], line["size"]].filter((x) => set(x)).join(" · ") || null;
   line["line_weight_g"] = n(line["weight_g"]) * qty;
   line["line"] = money(qty * cents(line["each"]));
-  if (!set(line["tax_rate"]) && order !== undefined && set(order["tax_rate"])) line["tax_rate"] = order["tax_rate"];
+  if (!set(line["tax_rate"]) && order !== undefined && set(order["added_rate"] ?? order["tax_rate"])) line["tax_rate"] = order["added_rate"] ?? order["tax_rate"];
   const inReturns = returnLines.filter((r) => same(r["line_id"], line.id) && !set(r["void_at"])).reduce((sum, r) => sum + n(r["qty"]), 0);
   line["returned_qty"] = Math.min(qty, inReturns);
   line["returnable"] = qty - (line["returned_qty"] as number);
@@ -192,8 +206,11 @@ export function deriveOrderMoney(order: Row, lines: readonly Row[], gifts: reado
   const discount = set(order["discount"]) ? cents(order["discount"]) : 0;
   const net = Math.max(0, goods - discount);
   const shipping = !set(order["offer_id"]) ? 0 : cents(order["free_from"]) > 0 && net >= cents(order["free_from"]) ? 0 : cents(order["ship_price"]);
-  // Half up, to the cent: the formula's `round(net × rate ÷ 100, 2)`.
-  const tax = Math.round((net * n(order["tax_rate"])) / 100 + 1e-9);
+  // Half up, to the cent: the formula's `round(net × rate ÷ 100, 2)`; none where the prices include VAT.
+  const included = taxModeOf(order["tax_mode"]) === "included";
+  const tax = included ? 0 : Math.round((net * n(order["tax_rate"])) / 100 + 1e-9);
+  // The VAT inside the goods after reductions and the shipping; empty where tax is added on top.
+  const vat = included && set(order["vat_rate"]) ? money(vatInside(net + shipping, String(order["vat_rate"]))) : null;
   const giftsTotal = gifts.reduce((sum, g) => sum + cents(g["amount"]), 0);
   const total = net + shipping + tax + giftsTotal;
   const kept = payments.reduce((sum, p) => sum + cents(p["kept"]), 0);
@@ -204,6 +221,7 @@ export function deriveOrderMoney(order: Row, lines: readonly Row[], gifts: reado
     net: money(net),
     shipping: money(shipping),
     tax: money(tax),
+    vat,
     gifts: money(giftsTotal),
     total: money(total),
     paid: money(paid),
@@ -333,7 +351,10 @@ export function deriveAll(tables: Tables, now: number): void {
     Object.assign(offer, { service_label: service?.["label"] ?? null, zone_label: zone?.["label"] ?? null, transit_min: service?.["transit_min"] ?? null, transit_max: service?.["transit_max"] ?? null });
     offer["label"] = `${String(offer["service_label"] ?? "")} · ${String(offer["zone_label"] ?? "")}`;
   }
-  for (const r of tables["regions"] ?? []) r["tax_rate"] = n(r["tax_rate"]).toFixed(3);
+  for (const r of tables["regions"] ?? []) {
+    r["tax_rate"] = n(r["tax_rate"]).toFixed(3);
+    r["country"] ??= null;
+  }
   for (const s of tables["settings"] ?? []) s["transfer_on"] ??= true;
   for (const v of tables["variants"] ?? []) v["sold_out"] = yes(v["sold_out"]);
 
