@@ -41,6 +41,8 @@ import {
   type ShopPort,
   type StockWord,
   type Variant,
+  type WithdrawalReceipt,
+  type WithdrawalValues,
 } from "../shop/port.ts";
 import { byId, cents, closuresIn, codeRefusal, deriveLine, deriveOrderMoney, freezeGift, freezeLine, freezeOrder, lineDiscounts, money, n, same, set, stampPlaced, type Code } from "./rules.ts";
 import { STOCK, type Row } from "./sample.ts";
@@ -471,6 +473,18 @@ export class DemoShop implements ShopPort {
       w.insert("enquiries", { ...values, status: "new", client_key: clientKey, created_at: w.nowIso() });
       w.changed();
       w.mail("staff-enquiry", { to: w.settings()["email"] });
+    });
+  }
+
+  /** OS-L: "Cancel a contract", stored as typed and stamped by the world's clock; the receipt goes to the typed address. No lookup. */
+  withdraw(values: WithdrawalValues, clientKey: string): Promise<WithdrawalReceipt> {
+    return answer(() => {
+      const w = this.world;
+      const seq = 1000 + w.all("withdrawals").length + 1;
+      const row = w.insert("withdrawals", { ...values, which: values.which ?? null, number_seq: seq, number: `WD-${String(seq)}`, client_key: clientKey, received_at: w.nowIso(), checked: false, order_id: null });
+      w.changed();
+      w.mail("withdrawal-receipt", { to: lower(values.email), withdrawalId: row.id, language: values.language });
+      return { number: String(row["number"]), receivedAt: String(row["received_at"]) };
     });
   }
 

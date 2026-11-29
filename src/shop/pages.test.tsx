@@ -213,7 +213,7 @@ describe("the help pages", () => {
   it("draws shipping and returns from the shop's services, offers, closures, tax rates and return days", async () => {
     await mount("/help/shipping");
     expect(words($("h1"))).toBe("Shipping & returns");
-    expect($$(".nl-help-nav a").map(words)).toEqual(["Shipping & returns", "Size guides", "Contact us", "About", "Privacy", "Terms"]);
+    expect($$(".nl-help-nav a").map(words)).toEqual(["Shipping & returns", "Size guides", "Contact us", "About", "Privacy", "Terms", "Legal notice"]);
     expect($(".nl-help-nav [aria-current='page']")?.textContent).toBe("Shipping & returns");
     expect($$(".nl-ship-table thead th").map(words)).toEqual(["Service", "After it ships", "Contiguous US", "Alaska & Hawaii"]);
     expect($$(".nl-ship-table tbody tr").map((tr) => [...tr.children].map(words))).toEqual([

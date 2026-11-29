@@ -1,0 +1,160 @@
+/*
+ * The shop's legal parts (plan 83, OS-L; P4 A–E): the band's withdrawal
+ * button, the legal pages' print tools and model form, "Cancel a contract",
+ * and the lines at the start of the checkout and above its button. The
+ * shop's own tokens only, logical properties only: a skin moves them by its
+ * tokens and never redraws them (CD1).
+ */
+
+/* ── the band's "Cancel a contract" (A) ─────────────────────────────────── */
+
+.nl-app .nl-band-cancel {
+  margin-inline-start: auto;
+  min-block-size: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-block: 4px;
+  padding-inline: 12px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: var(--weight-heavy);
+}
+.nl-app .nl-band-cancel:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.nl-app .nl-band-link[aria-current="page"] { color: var(--fg); }
+
+/* ── the legal text pages (B) ───────────────────────────────────────────── */
+
+.nl-legal-print { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; }
+.nl-legal-form { display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--border-control); box-shadow: none; }
+.nl-legal-form-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nl-legal-form-head h2 { margin: 0; margin-inline-end: auto; }
+.nl-legal-form p { margin: 0; line-height: 1.6; }
+.nl-legal-to { font-size: var(--text-md); }
+.nl-legal-line { display: flex; flex-direction: column; gap: 10px; font-size: var(--text-md); line-height: 1.6; }
+.nl-legal-rule { display: block; block-size: 1px; background: var(--border-control); margin-block-end: 8px; }
+.nl-legal-tag {
+  align-self: flex-start;
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-radius: var(--radius-chip);
+  background: var(--surface-3);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+/* ── "Cancel a contract" (C) ────────────────────────────────────────────── */
+
+.nl-legal-wd { max-inline-size: 640px; }
+.nl-legal-wd .nl-h1 { margin-block-end: 8px; }
+.nl-legal-step { margin: 0 0 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); letter-spacing: 0.06em; color: var(--accent); }
+.nl-legal-lead { margin: 0 0 20px; font-size: var(--text-base); line-height: 1.6; color: var(--fg-muted); }
+.nl-legal-card { display: flex; flex-direction: column; gap: 16px; }
+.nl-legal-short { max-inline-size: 260px; }
+.nl-legal-scope { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nl-legal-scope legend { padding: 0; margin-block-end: 8px; }
+.nl-legal-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-block-size: 48px;
+  padding-block: 12px;
+  padding-inline: 14px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.nl-legal-choice[data-on] { border-color: var(--accent); background: var(--accent-soft); }
+.nl-legal-choice input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--accent); }
+.nl-legal-go { inline-size: 100%; justify-content: center; }
+.nl-legal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nl-legal-actions .nl-legal-go { inline-size: auto; flex: 1 1 220px; }
+.nl-legal-facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--border);
+  overflow: hidden;
+}
+.nl-legal-fact { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 4px 14px; padding-block: 12px; padding-inline: 14px; background: var(--surface-2); }
+.nl-legal-fact dt { font-family: var(--app-font-mono); font-size: var(--text-2xs); font-weight: var(--weight-semibold); letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-subtle); padding-block-start: 2px; }
+.nl-legal-fact dd { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: 1.5; overflow-wrap: anywhere; }
+.nl-legal-done { display: flex; flex-direction: column; gap: 14px; }
+.nl-legal-done .nl-h1 { margin: 0; }
+.nl-legal-done .nl-legal-lead { margin: 0; }
+@media (max-width: 480px) {
+  .nl-legal-fact { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── the checkout: its start (D) and above its button (E) ───────────────── */
+
+.nl-co-legal-start {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-end: 16px;
+  padding-block: 13px;
+  padding-inline: 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.nl-co-legal-start p { margin: 0; display: flex; align-items: flex-start; gap: 10px; }
+.nl-co-legal-start svg { flex: 0 0 auto; margin-block-start: 2px; color: var(--accent); }
+.nl-co-legal-start strong { font-weight: var(--weight-heavy); }
+.nl-co-legal-start .nl-co-legal-say { color: var(--fg-muted); }
+.nl-co-points { display: flex; flex-direction: column; gap: 8px; margin-block: 4px 12px; }
+.nl-co-points h3 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-heavy); }
+.nl-co-points ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--text-sm); }
+.nl-co-points li { display: flex; justify-content: space-between; gap: 12px; }
+.nl-co-points .nl-co-points-total { padding-block-start: 8px; border-block-start: 1px solid var(--border); font-size: var(--text-md); font-weight: var(--weight-heavy); }
+.nl-co-guarantee {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-block-end: 12px;
+  padding-block: 14px;
+  padding-inline: 15px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+}
+.nl-co-guarantee-mark {
+  inline-size: 46px;
+  block-size: 32px;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--border-control);
+  border-radius: var(--radius-chip);
+  font-family: var(--app-font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-subtle);
+}
+.nl-co-guarantee-body { display: flex; flex-direction: column; gap: 7px; }
+.nl-co-guarantee h3 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-heavy); }
+.nl-co-guarantee p { margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--fg-muted); }
+.nl-co-accept { margin: 0 0 12px; font-size: var(--text-sm); line-height: 1.6; color: var(--fg-muted); }
+.nl-app .nl-co-accept a { font-weight: var(--weight-bold); color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── on paper ───────────────────────────────────────────────────────────── */
+
+@media print {
+  [data-noprint],
+  .nl-app > header,
+  .nl-app > footer,
+  .nl-help-nav { display: none !important; }
+  body[data-print="form"] .nl-help-body > *:not([data-model-form]) { display: none !important; }
+}

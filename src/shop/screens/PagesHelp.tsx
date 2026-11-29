@@ -360,8 +360,12 @@ export function HelpContactScreen() {
 
 // ── the shop's own texts ──────────────────────────────────────────────────
 
-/** Privacy and Terms: the shop's own words, a blank line between paragraphs (legal texts: the shop's own screens, never a slot). */
-function TextPage({ view, text }: { view: ShopView; text: string | null }) {
+/**
+ * Privacy and Terms: the shop's own words, a blank line between paragraphs (legal texts: the shop's own screens, never
+ * a slot). OS-L draws its legal notice and withdrawal information with it too: their own empty line, a print button,
+ * and what follows the text (the model form).
+ */
+export function TextPage({ view, text, empty = "pages.text.empty", tools, children }: { view: ShopView; text: string | null; empty?: MessageKey; tools?: ReactNode; children?: ReactNode }) {
   const { t } = useI18n();
   const paragraphs = (text ?? "")
     .split(/\n\s*\n/)
@@ -369,7 +373,9 @@ function TextPage({ view, text }: { view: ShopView; text: string | null }) {
     .filter((p) => p !== "");
   return (
     <HelpFrame view={view}>
-      {paragraphs.length === 0 ? <P>{t("pages.text.empty")}</P> : paragraphs.map((p, i) => <p key={i} className="nl-prose nl-prose--text">{p}</p>)}
+      {tools}
+      {paragraphs.length === 0 ? <P>{t(empty)}</P> : paragraphs.map((p, i) => <p key={i} className="nl-prose nl-prose--text">{p}</p>)}
+      {children}
       <ArrowLink to={{ view: "home" }}>{t("pages.back")}</ArrowLink>
     </HelpFrame>
   );

@@ -159,6 +159,10 @@ export interface ShopSettings {
   about: string | null;
   privacy: string | null;
   terms: string | null;
+  /** OS-L: whether the EU parts show (Adminium's `eu_on`: the shop's switch, or its country), and its other legal texts. */
+  euOn: boolean;
+  legalNotice: string | null;
+  withdrawalInfo: string | null;
   reviewLink: string | null;
   /** The shop's logo as a picture address the shop can load; null without one. */
   logoUrl: string | null;
@@ -328,6 +332,22 @@ export interface ShopPayments {
   state(via: "link" | "mine", orderId: Id): Promise<PayState>;
 }
 
+/** OS-L: what "Cancel a contract" sends, as the customer typed it. */
+export interface WithdrawalValues {
+  name: string;
+  order_ref: string;
+  scope: "all" | "some";
+  which?: string;
+  email: string;
+  language: string;
+}
+
+/** OS-L: what Adminium answers: the reference and the moment it received it, nothing about any order. */
+export interface WithdrawalReceipt {
+  number: string | null;
+  receivedAt: string | null;
+}
+
 /** A refusal, as the pages read it. */
 export interface Refused {
   code: string;
@@ -385,6 +405,8 @@ export interface ShopPort {
   newsSignup(email: string, language: string, clientKey: string): Promise<void>;
   /** A message to the shop. */
   enquiry(values: Row, clientKey: string): Promise<void>;
+  /** OS-L: "Cancel a contract", as typed. No lookup: the answer is the same whatever was typed. */
+  withdraw(values: WithdrawalValues, clientKey: string): Promise<WithdrawalReceipt>;
   /** A gift card's balance by its code; null when no card answers to it. */
   giftCard(code: string): Promise<{ balance: string; status: string; expiresOn: string | null } | null>;
   /** Which of the shop's add-ons are installed and on for it, as Adminium serves them. */

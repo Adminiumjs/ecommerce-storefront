@@ -52,6 +52,8 @@ import {
   type Spec,
   type StockWord,
   type Variant,
+  type WithdrawalReceipt,
+  type WithdrawalValues,
 } from "./port.ts";
 
 export interface ShopServed {
@@ -213,6 +215,9 @@ export function settingsOf(row: Row): ShopSettings {
     about: text(row["about"]),
     privacy: text(row["privacy"]),
     terms: text(row["terms"]),
+    euOn: yes(row["eu_on"]),
+    legalNotice: text(row["legal_notice"]),
+    withdrawalInfo: text(row["withdrawal_info"]),
     reviewLink: text(row["review_link"]),
     logoUrl: null,
     homeTitle: text(row["home_title"]),
@@ -355,7 +360,7 @@ export class AdminiumShop implements ShopPort {
     };
     // Placing an order, the two forms and signing in ask the human check: solved before they are sent.
     const r = this.refs;
-    const asks = [r.placeGoodsOnline, r.placeGiftOnline, r.placeGoodsTransfer, r.placeGiftTransfer, r.enquiries, r.news];
+    const asks = [r.placeGoodsOnline, r.placeGiftOnline, r.placeGoodsTransfer, r.placeGiftTransfer, r.enquiries, r.news, r.withdrawals];
     const client = make(served.publishableKey, options.humanCheck ?? { refs: asks, claim: true }, "customer");
     if (client === null) throw new Error("The shop's key could not be used.");
     this.client = client;
@@ -660,6 +665,13 @@ export class AdminiumShop implements ShopPort {
   enquiry(values: Row, clientKey: string): Promise<void> {
     return answer(async () => {
       await this.client.create(this.refs.enquiries, { ...values, client_key: clientKey });
+    });
+  }
+
+  withdraw(values: WithdrawalValues, clientKey: string): Promise<WithdrawalReceipt> {
+    return answer(async () => {
+      const row = await this.client.create<Row>(this.refs.withdrawals, { ...values, client_key: clientKey });
+      return { number: text(row["number"]), receivedAt: text(row["received_at"]) };
     });
   }
 
