@@ -130,13 +130,14 @@ function errorsOf(v: Typed, t: TFunction): Errors {
   return e;
 }
 
-/** "Mon 17 August 2026 · 14:05": when Adminium received it, on the shop's clock. */
+/** "Tuesday 18 August 2026 · 7:05": when Adminium received it, on the shop's clock, with its year (a receipt is kept). */
 function useReceivedAt(at: string | null): string {
   const { locale } = useI18n();
   const timezone = useShop((s) => s.config.timezone);
   if (at === null) return "";
   const day = shopDay(at, timezone);
-  return day === null ? "" : `${dayLong(day, locale)} · ${shopTime(at, timezone, locale)}`;
+  if (day === null) return "";
+  return `${dayLong(day, locale)} ${day.slice(0, 4)} · ${shopTime(at, timezone, locale)}`;
 }
 
 /** What was declared, as typed: the rows step 2 and the done page repeat. */

@@ -258,7 +258,7 @@ const LEGAL_SETTINGS: Column[] = [
  * The EU switch's default reads the shop's country where the settings keep one (OS-EU's `home_country`): on in the
  * EU, off elsewhere. Without that column every shop is a US one and the switch is off until its owner turns it on.
  */
-function settleEuSwitch(tables: Table[]): void {
+export function settleEuSwitch(tables: Table[]): void {
   const settings = tables.find((t) => t.ref === "settings")!;
   const euOn = settings.columns.find((c) => c.ref === "eu_on")!;
   if (!settings.columns.some((c) => c.ref === "home_country")) return;

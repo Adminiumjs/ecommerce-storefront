@@ -19388,6 +19388,15 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "Ships within one shipping day of your payment arriving."
+                ]
+              }
+            },
+            {
               "block": "email.heading",
               "id": "terms-title",
               "data": {
@@ -19450,15 +19459,6 @@
                   "(*) Delete as appropriate."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "after",
-              "data": {
-                "paras": [
-                  "Ships within one shipping day of your payment arriving."
-                ]
               }
             }
           ],
@@ -19646,6 +19646,15 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "Versand innerhalb eines Versandtags, nachdem deine Zahlung eingegangen ist."
+                ]
+              }
+            },
+            {
               "block": "email.heading",
               "id": "terms-title",
               "data": {
@@ -19708,15 +19717,6 @@
                   "(*) Unzutreffendes streichen."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "after",
-              "data": {
-                "paras": [
-                  "Versand innerhalb eines Versandtags, nachdem deine Zahlung eingegangen ist."
-                ]
               }
             }
           ],
@@ -19904,6 +19904,15 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "Expédition dans un jour d'expédition après l'arrivée de votre paiement."
+                ]
+              }
+            },
+            {
               "block": "email.heading",
               "id": "terms-title",
               "data": {
@@ -19966,15 +19975,6 @@
                   "(*) Rayez la mention inutile."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "after",
-              "data": {
-                "paras": [
-                  "Expédition dans un jour d'expédition après l'arrivée de votre paiement."
-                ]
               }
             }
           ],
@@ -20162,6 +20162,15 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "Afsendes inden for én forsendelsesdag, efter at din betaling er kommet."
+                ]
+              }
+            },
+            {
               "block": "email.heading",
               "id": "terms-title",
               "data": {
@@ -20224,15 +20233,6 @@
                   "(*) Det ikke-relevante udstreges."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "after",
-              "data": {
-                "paras": [
-                  "Afsendes inden for én forsendelsesdag, efter at din betaling er kommet."
-                ]
               }
             }
           ],
@@ -20420,6 +20420,15 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "Odesíláme do jednoho expedičního dne od přijetí vaší platby."
+                ]
+              }
+            },
+            {
               "block": "email.heading",
               "id": "terms-title",
               "data": {
@@ -20482,15 +20491,6 @@
                   "(*) Nehodící se škrtněte nebo údaje doplňte."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "after",
-              "data": {
-                "paras": [
-                  "Odesíláme do jednoho expedičního dne od přijetí vaší platby."
-                ]
               }
             }
           ],
@@ -20678,6 +20678,15 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "يُشحن خلال يوم شحن واحد من وصول دفعتك."
+                ]
+              }
+            },
+            {
               "block": "email.heading",
               "id": "terms-title",
               "data": {
@@ -20740,15 +20749,6 @@
                   "(*) احذف ما لا ينطبق."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "after",
-              "data": {
-                "paras": [
-                  "يُشحن خلال يوم شحن واحد من وصول دفعتك."
-                ]
               }
             }
           ],
@@ -20936,6 +20936,15 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "付款到账后一个发货日内发货。"
+                ]
+              }
+            },
+            {
               "block": "email.heading",
               "id": "terms-title",
               "data": {
@@ -20998,15 +21007,6 @@
                   "（*）请删去不适用者。"
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "after",
-              "data": {
-                "paras": [
-                  "付款到账后一个发货日内发货。"
-                ]
               }
             }
           ],
@@ -21194,6 +21194,15 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "付款入帳後一個出貨日內出貨。"
+                ]
+              }
+            },
+            {
               "block": "email.heading",
               "id": "terms-title",
               "data": {
@@ -21256,15 +21265,6 @@
                   "（*）請刪去不適用者。"
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "after",
-              "data": {
-                "paras": [
-                  "付款入帳後一個出貨日內出貨。"
-                ]
               }
             }
           ],

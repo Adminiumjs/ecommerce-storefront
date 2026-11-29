@@ -452,13 +452,11 @@ function layout(kind: Kind, all: AllWords) {
       blocks.push(...orderLines(all), ...totals(all, all.total));
       blocks.push(yourOrder(all));
       blocks.push(text("return-days", all.returnDays));
-      blocks.push(...legalParts(all));
       break;
     case "order-transfer":
       blocks.push(text("meta", all.orderMeta), only(text("keep-it", all.keepIt), "practice.eu_on"), ...body, bankDetails(all), text("pay-by", all.payBy));
       blocks.push(...orderLines(all), ...totals(all, all.toPay));
       blocks.push(yourOrder(all));
-      blocks.push(...legalParts(all));
       break;
     case "transfer-reminder":
       blocks.push(...body, bankDetails(all), text("pay-by", all.payBy), yourOrder(all));
@@ -567,6 +565,8 @@ function layout(kind: Kind, all: AllWords) {
       break;
   }
   if (w.after !== undefined) blocks.push(text("after", ...w.after));
+  // OS-L: the order's contract e-mails end with the shop's terms, and while EU is on its withdrawal parts.
+  if (kind === "order-paid" || kind === "order-transfer") blocks.push(...legalParts(all));
   // Every e-mail that carries the order's own code says whose it is, right under its buttons.
   let linked = -1;
   blocks.forEach((b, i) => {
