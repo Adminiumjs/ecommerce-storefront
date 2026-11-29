@@ -6,25 +6,25 @@
 
 /* ── shared ────────────────────────────────────────────────────────────── */
 
-.nl-pages-form { display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 3vw, 26px); border-radius: 20px; }
+.nl-pages-form { display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 3vw, 26px); border-radius: var(--radius-card); }
 .nl-pages-submit { align-self: flex-start; }
-.nl-pages-select { inline-size: 100%; font-size: 14px; font-weight: 500; min-block-size: 46px; }
+.nl-pages-select { inline-size: 100%; font-size: var(--text-md); font-weight: var(--weight-medium); min-block-size: 46px; }
 .nl-pages-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-block-start: 14px;
   min-block-size: 44px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   color: var(--accent) !important;
 }
-.nl-pages-mail { color: var(--accent) !important; font-weight: 600; }
+.nl-pages-mail { color: var(--accent) !important; font-weight: var(--weight-semibold); }
 .nl-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.nl-counter { font-size: 11.5px; color: var(--fg-subtle); }
+.nl-counter { font-size: var(--text-xs); color: var(--fg-subtle); }
 .nl-check--top { align-items: flex-start; min-block-size: 0; }
 .nl-check--top input { margin-block-start: 1px; }
-.nl-field--mono .nl-input { font-family: "JetBrains Mono", var(--font-mono, ui-monospace), monospace; font-weight: 500; }
+.nl-field--mono .nl-input { font-family: var(--app-font-mono); font-weight: var(--weight-medium); }
 .nl-end { text-align: end !important; }
 
 /* A done line: what went through, in the positive tone (or quiet, for a card that cannot be used). */
@@ -33,22 +33,22 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: var(--pos-soft);
   color: var(--pos);
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
   line-height: 1.45;
 }
 .nl-done svg { flex-shrink: 0; margin-block-start: 1px; }
-.nl-done--sm { padding: 13px 15px; border-radius: 12px; font-size: 13.5px; }
+.nl-done--sm { padding: 13px 15px; border-radius: var(--radius-control); font-size: var(--text-md); }
 .nl-done--off { background: var(--surface-2); color: var(--fg); }
-.nl-done-sub { display: block; margin-block-start: 4px; font-size: 13px; font-weight: 600; }
+.nl-done-sub { display: block; margin-block-start: 4px; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 .nl-done--icon {
   inline-size: 60px;
   block-size: 60px;
   padding: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   align-items: center;
   justify-content: center;
 }
@@ -57,30 +57,30 @@
 
 .nl-gift { max-inline-size: 620px; }
 .nl-gift .nl-h1 { margin-block-end: 6px; }
-.nl-gift-sub { margin: 0 0 20px; font-size: 14px; color: var(--fg-muted); line-height: 1.55; }
+.nl-gift-sub { margin: 0 0 20px; font-size: var(--text-md); color: var(--fg-muted); line-height: 1.55; }
 .nl-amounts { display: flex; flex-wrap: wrap; gap: 9px; }
 .nl-amount {
   min-block-size: 48px;
   padding: 0 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--fg);
-  font-family: "JetBrains Mono", var(--font-mono, ui-monospace), monospace;
-  font-weight: 600;
-  font-size: 15px;
+  font-family: var(--app-font-mono);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-base);
   cursor: pointer;
   unicode-bidi: isolate;
   direction: ltr;
 }
 .nl-amount:hover { border-color: var(--accent); }
 .nl-amount[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.nl-gift-when { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: var(--fg-muted); }
+.nl-gift-when { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-sm); color: var(--fg-muted); }
 .nl-gift-when svg { flex-shrink: 0; }
 
 .nl-balance { max-inline-size: 520px; padding-block: clamp(24px, 5vw, 56px); }
-.nl-h1--form { font-size: clamp(22px, 3vw, 26px); letter-spacing: -0.02em; }
-.nl-balance .nl-pages-form { gap: 14px; border-radius: 22px; padding: clamp(22px, 4vw, 32px); }
+.nl-h1--form { font-size: var(--text-2xl); letter-spacing: -0.02em; }
+.nl-balance .nl-pages-form { gap: 14px; border-radius: calc(var(--radius-card) + 4px); padding: clamp(22px, 4vw, 32px); }
 
 /* ── the help pages ────────────────────────────────────────────────────── */
 
@@ -97,9 +97,9 @@
   align-items: center;
   min-block-size: 42px;
   padding: 0 12px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
+  border-radius: var(--radius-chip);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--fg-muted) !important;
 }
 .nl-help-link:hover { background: var(--surface-2); color: var(--fg) !important; }
@@ -107,16 +107,16 @@
 .nl-help-body { flex: 1 1 480px; min-inline-size: 0; display: flex; flex-direction: column; gap: 16px; }
 .nl-help-body > .nl-prose,
 .nl-help-body > .nl-slot > .nl-prose { white-space: normal; }
-.nl-prose--text { font-size: 15px; max-inline-size: 640px; }
-.nl-help-h2 { margin-block-start: 10px; font-size: 18px; }
+.nl-prose--text { font-size: var(--text-base); max-inline-size: 640px; }
+.nl-help-h2 { margin-block-start: 10px; font-size: var(--text-lg); }
 .nl-table-wrap {
   overflow-x: auto;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 .nl-table-wrap .nl-table { background: var(--surface); }
-.nl-ship-table { min-inline-size: 460px; font-size: 13.5px; }
+.nl-ship-table { min-inline-size: 460px; font-size: var(--text-md); }
 .nl-ship-table td { white-space: nowrap; }
 .nl-closures { margin: 6px 0 0; padding-inline-start: 20px; }
 .nl-guide { display: flex; flex-direction: column; gap: 10px; }
@@ -126,13 +126,13 @@
 /* ── the newsletter box ────────────────────────────────────────────────── */
 
 .nl-news { flex: 1 1 320px; min-inline-size: 0; display: flex; flex-direction: column; gap: 12px; }
-.nl-news-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
-.nl-news-sub { margin: 0; font-size: 13.5px; color: var(--fg-muted); }
+.nl-news-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-heavy); letter-spacing: -0.01em; }
+.nl-news-sub { margin: 0; font-size: var(--text-md); color: var(--fg-muted); }
 .nl-news-form { display: flex; flex-direction: column; gap: 10px; }
 .nl-news-consent { display: flex; flex-direction: column; gap: 4px; }
 .nl-news-line,
 .nl-news-indent { padding-inline-start: 30px; }
-.nl-news-line { font-size: 12px; color: var(--fg-subtle); }
+.nl-news-line { font-size: var(--text-xs); color: var(--fg-subtle); }
 
 /* ── the news thanks page and 404 ──────────────────────────────────────── */
 
@@ -149,8 +149,8 @@
 .nl-plain .nl-prose { white-space: normal; }
 .nl-plain .nl-btn { margin-block-start: 8px; }
 .nl-missing-code {
-  font-weight: 600;
-  font-size: clamp(56px, 12vw, 88px);
+  font-weight: var(--weight-semibold);
+  font-size: clamp(calc(var(--text-4xl) + 6px), 12vw, calc(var(--text-4xl) + 38px));
   letter-spacing: -0.04em;
   color: var(--accent);
   line-height: 1;

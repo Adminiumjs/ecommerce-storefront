@@ -1,0 +1,63 @@
+# Declared diffs: what plan 83's OS-A1 moved on purpose
+
+OS-A1 put Northline on the shared token set and cut its chrome into slots. The
+slots, the hosts, the per-instance browser keys and the announcement (off by
+default) moved **nothing**: the full visual run matched every baseline after
+each of them. Two steps move pixels on purpose, and only these:
+
+1. **The sheets onto tokens** (`refactor(shop): read radius, type and faces from tokens`).
+2. **The legal band** (`feat(shop): add the legal band after the footer`).
+
+The baselines under `__screenshots__/linux/` were made again for these two steps
+only, in the Playwright image (`mcr.microsoft.com/playwright:v1.62.1-noble`).
+A state not listed as moved must still match.
+
+## 1. The sheets onto tokens
+
+Every `border-radius`, `font-size`, `font-weight` and `font-family` in the
+customer sheets now reads a token (`src/styles/sheets.test.ts` holds it). The
+weights and faces were already on the scale (500/600/700/800; Manrope and
+JetBrains Mono): **they moved nothing**. Sizes and radii merged onto a
+10-step and a 4-step scale, each by at most 2px:
+
+| What | Before | After | Where it shows |
+|---|---|---|---|
+| Half-pixel sizes, rounded up | 10.5, 11.5, 12.5, 13.5, 14.5 px | 11, 12, 13, 14, 15 px | everywhere: nav, buttons, labels, crumbs, footer links, card names, prose (82 declarations) |
+| Titles | 16, 16.5 px | 17 px | drawer, sheet, dialog and checkout panel titles, `.nl-h4`, the refusal's title |
+| The brand's name, two headings | 18 px | 17 px | the header's shop name (every screen), the checkout's and the help pages' second headings |
+| Three odd sizes | 15.5 px; 22 px; 34 px | 15; 20; 32 px | the checkout's pay line; the stars given to an order; the rating's average |
+| Fluid headings, ends moved | h2 19–23, h3 18–21, product name 26–36, big price 24–30, checkout 19–24, pages 22–26 px | 20–24, 17–20, 24–36, 24–32, 20–24, 24 px | section headings, a product's page, the checkout, gift cards and help |
+| Radii, chip | 7, 8, 10 px | 9 px | nav items, chips, menu rows, the footer's mark, the remove button |
+| Radii, control | 11, 13, 14 px | 12 px | buttons, fields, the search, sizes, the quantity box, notices, panels inside pages |
+| Radii, card | 16, 20 px | 18 px | product cards, promises, reviews, lines on the basket page, dialogs, the filter sheet's top |
+| Radii already a pill or a bar | 2, 6, 20, 22 px on boxes no taller than twice the radius | `--radius-pill` | none: a radius over half the box's height is drawn as half the height, so pills and bars draw the same |
+| The skeleton's line | 5 px | pill (6 px) | never screenshotted (the run waits for no skeleton) |
+
+Unchanged on purpose: 12, 18 and 9 px radii (the scale's own steps), 50% circles,
+the large surfaces (22 px: hero, a product's main picture, the code and paying
+cards, the balance form, now `calc(var(--radius-card) + 4px)`), the 404's
+display figures (56 px and 56–88 px, now offsets from `--text-4xl`).
+
+**Colours, below the screenshot threshold** (no baseline moved for these alone):
+- light `--pos`, `--warn`, `--danger` are 3% darker (`#0b7956`, `#a45500`,
+  `#c8263a`): the kit's derived chip (the tone at 12% over `--surface`) read
+  4.34 to 4.37:1, under AA (`src/styles/tokens.test.ts`);
+- every shadow is now `--shadow-color` mixed to the alpha it had: the overlays'
+  shadows (dialog, drawer, toast, a card's hover) were navy-black at .28 to .4,
+  now the shadow colour at the same alphas (in dark, black).
+
+**States moved:** every full-page state (each one shows the header's name and
+the footer's links), and every overlay whose viewport shows changed text or a
+changed radius. On the Mac's own run the only states that still matched were the
+menu sheet (3), the sign-in sheet (3), the size guide at 1280 (2) and the
+paying state at 1280 (2): 166 of 176 moved.
+
+## 2. The legal band (N8)
+
+A band after the footer (on the checkout, after the page, as it has no footer):
+`--surface-2`, a 1px `--border` top, the links Privacy and Terms in
+`--text-xs`, 32px tall rows. It is the shop's own, outside every slot, marked
+`data-kit-band`.
+
+**States moved:** every full-page state (the band is at the foot of every
+page), and every overlay whose viewport reaches the page's foot.

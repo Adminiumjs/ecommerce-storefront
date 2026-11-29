@@ -92,7 +92,7 @@ body {
   padding: 0;
 }
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
   background: var(--bg);
   color: var(--fg);
@@ -163,7 +163,7 @@ svg {
 }
 .br-scroll::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-chip);
   border: 3px solid transparent;
   background-clip: padding-box;
 }
@@ -285,7 +285,7 @@ svg {
 }
 .br-skel {
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: linear-gradient(
     90deg,
     var(--surface-2),

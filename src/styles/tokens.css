@@ -48,15 +48,16 @@
   --info-soft: #e7edfd;
 
   /*
-   * Elevation, on one shadow colour. A layer's own strength is the colour
-   * mixed toward transparent (premultiplied, so the hue stays): the same
-   * alphas as before (.04 .05 .09 .13), and a skin that sets only
-   * --shadow-color moves every shadow with it.
+   * Elevation, on one shadow colour at its strongest (.6, the most a skin
+   * may set). Each layer, and every shadow the sheets draw, is that colour
+   * mixed toward transparent (premultiplied, so the hue stays) to the alpha it
+   * always had (.04 .05 .09 .13 here; .28 to .4 for the overlays), and a skin
+   * that sets only --shadow-color moves every shadow with it.
    */
-  --shadow-color: rgba(20, 20, 35, 0.13);
-  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 30.77%, transparent), 0 1px 3px color-mix(in srgb, var(--shadow-color) 38.46%, transparent);
-  --shadow-md: 0 4px 14px color-mix(in srgb, var(--shadow-color) 69.23%, transparent);
-  --shadow-lg: 0 12px 34px var(--shadow-color);
+  --shadow-color: rgba(20, 20, 35, 0.6);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 6.67%, transparent), 0 1px 3px color-mix(in srgb, var(--shadow-color) 8.33%, transparent);
+  --shadow-md: 0 4px 14px color-mix(in srgb, var(--shadow-color) 15%, transparent);
+  --shadow-lg: 0 12px 34px color-mix(in srgb, var(--shadow-color) 21.67%, transparent);
   --scrim: rgba(10, 10, 15, 0.5);
 }
 
