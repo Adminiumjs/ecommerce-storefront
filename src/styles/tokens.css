@@ -32,26 +32,32 @@
   --accent-fg: #ffffff;
 
   /* Semantic tones */
-  --pos: #0b7d59;
+  /*
+   * pos, warn and danger are 3% darker than the canonical set (#0b7d59,
+   * #a95800, #cf273c): on the kit's derived chip (the tone at 12% over
+   * --surface) those measured 4.35, 4.37 and 4.34:1, under AA. Plan 83 OS-A1;
+   * `tokens.test.ts` holds every pair.
+   */
+  --pos: #0b7956;
   --pos-soft: #e6f5ee;
-  --warn: #a95800;
+  --warn: #a45500;
   --warn-soft: #fbf0e2;
-  --danger: #cf273c;
+  --danger: #c8263a;
   --danger-soft: #fdecec;
   --info: #1c59e0;
   --info-soft: #e7edfd;
 
-  /* Elevation */
-  --shadow: 0 1px 2px rgba(20, 20, 35, 0.04), 0 1px 3px rgba(20, 20, 35, 0.05);
-  --shadow-md: 0 4px 14px rgba(20, 20, 35, 0.09);
-  --shadow-lg: 0 12px 34px rgba(20, 20, 35, 0.13);
+  /*
+   * Elevation, on one shadow colour. A layer's own strength is the colour
+   * mixed toward transparent (premultiplied, so the hue stays): the same
+   * alphas as before (.04 .05 .09 .13), and a skin that sets only
+   * --shadow-color moves every shadow with it.
+   */
+  --shadow-color: rgba(20, 20, 35, 0.13);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 30.77%, transparent), 0 1px 3px color-mix(in srgb, var(--shadow-color) 38.46%, transparent);
+  --shadow-md: 0 4px 14px color-mix(in srgb, var(--shadow-color) 69.23%, transparent);
+  --shadow-lg: 0 12px 34px var(--shadow-color);
   --scrim: rgba(10, 10, 15, 0.5);
-
-  /* Type */
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono",
-    Menlo, Consolas, monospace;
 }
 
 /* Dark palette — shared by the OS preference and the explicit override. */
@@ -76,9 +82,13 @@
     --danger-soft: rgba(255, 107, 107, 0.14);
     --info: #6ea8ff;
     --info-soft: rgba(110, 168, 255, 0.14);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+    --border-control: #7a7a86;
+    --accent-2: #5eead4;
+    --accent-2-fg: #0f0f14;
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
+    --shadow-md: 0 6px 20px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
+    --shadow-lg: 0 16px 40px var(--shadow-color);
   }
 }
 
@@ -102,9 +112,13 @@
   --danger-soft: rgba(255, 107, 107, 0.14);
   --info: #6ea8ff;
   --info-soft: rgba(110, 168, 255, 0.14);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --border-control: #7a7a86;
+  --accent-2: #5eead4;
+  --accent-2-fg: #0f0f14;
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
+  --shadow-md: 0 6px 20px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
+  --shadow-lg: 0 16px 40px var(--shadow-color);
 }
 
 /* ---------------------------------------------------------------------------
@@ -165,4 +179,97 @@
   --accent-fg: #0f0f14;
   --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
   --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+}
+
+/* ---------------------------------------------------------------------------
+ * THE SHARED TOKEN SET (plan 83, K1 §5): the names every app's skins use, with
+ * Northline's values, which are today's look. A skin sets the colours, the
+ * shadow colour, the radii, the faces and the photo scrim; the type scale,
+ * the weights and the app's own faces stay the app's. `tokens.test.ts`
+ * measures every AA pair the kit holds a skin to, in both themes.
+ *
+ * Colours the canonical set lacks are given here in light and in the two dark
+ * blocks above (--border-control, --accent-2, --accent-2-fg).
+ * ------------------------------------------------------------------------- */
+
+:root {
+  /* A control's own border (a field, a select): 3:1 or more on every ground. */
+  --border-control: #80808b;
+  /* A second accent, drawn by nothing in Northline: a skin's. */
+  --accent-2: #0f766e;
+  --accent-2-fg: #ffffff;
+  /* Words over a photo: white on this scrim, over a white photo, is 5.2:1. */
+  --scrim-photo: rgba(10, 10, 15, 0.6);
+  --scrim-fg: #ffffff;
+
+  /* Radii: a card or panel, a control (a button, a field), a chip, a pill. */
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --radius-chip: 9px;
+  --radius-pill: 999px;
+
+  /* Type sizes, small to large. */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --text-4xl: 50px;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /*
+   * Faces. The app's own two name only the families `base.css` serves (and
+   * Noto Sans Arabic, which a device may have), then generic keywords: the
+   * figures (prices, totals, order numbers, counts) always draw in
+   * --app-font-mono, whatever a skin sets.
+   */
+  --app-font-text: "Manrope", "Noto Sans Arabic", system-ui, sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--app-font-text);
+  --font-heading: var(--app-font-text);
+  --font-text: var(--app-font-text);
+  --font-mono: var(--app-font-mono);
+  /* The old name, for the desk and anything else that reads it. */
+  --font-sans: var(--font-text);
+
+  /*
+   * Northline's own named colours: what the sheets typed as literals before.
+   * Not skin tokens; a skin's CSS cannot reach them (K1 §6).
+   */
+  --nl-on-danger: #ffffff;
+  /* A product picture's stand-in: its fallback tint, the white of its glyph, and its soft light. */
+  --nl-tint: #8b9096;
+  --nl-glyph: #ffffff;
+  --nl-pic-light: rgba(255, 255, 255, 0.6);
+  /* The hero's landscape, shown only while a shop has no logo of its own. */
+  --nl-hero-from: #7fa7b8;
+  --nl-hero-to: #2f5d50;
+  /* The "any colour" swatch: five colours round a wheel. */
+  --nl-any-1: #4b5563;
+  --nl-any-2: #5f7a4a;
+  --nl-any-3: #c2410c;
+  --nl-any-4: #c8b48a;
+  --nl-any-5: #7fa7b8;
+  /* The demo dock's sheet scrim and lifted shadow (base.css). */
+  --scrim-sheet: rgba(10, 10, 15, 0.55);
+  --shadow-lift: 0 2px 4px rgba(16, 16, 24, 0.06), 0 14px 34px rgba(16, 16, 24, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
 }
