@@ -68,6 +68,7 @@ export const INSTANCE_SYSTEM_EMAIL_KEYS = [
   'sign-in-code',
   'email-changed',
   'email-change-confirm',
+  'person-link-confirm',
   'sign-in-link',
   'details-deleted',
   'payment-link',
@@ -76,6 +77,7 @@ export const INSTANCE_SYSTEM_EMAIL_KEYS = [
   'chat-reply',
   'connect-link',
   'account-connected',
+  'text-marketing-confirm',
 ] as const;
 
 /**

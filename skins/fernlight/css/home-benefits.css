@@ -1,0 +1,8 @@
+.ben{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background-color:var(--accent-2);color:var(--accent-2-fg);border-radius:var(--radius-card);padding-block:8px}
+.it{display:flex;flex-direction:column;gap:8px;padding-block:26px;padding-inline:30px;border-inline-start:1px solid var(--accent-2-fg)}
+.it:first-child{border-inline-start:0}
+.lab{margin:0;font-family:var(--font-heading);font-size:19px;font-weight:700}
+@container shop (max-width: 899px){
+.ben{grid-template-columns:minmax(0,1fr)}
+.it{border-inline-start:0;border-block-start:1px solid var(--accent-2-fg);padding:20px}
+}

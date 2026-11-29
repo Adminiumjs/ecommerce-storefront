@@ -1,0 +1,13 @@
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-block-size:540px;border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--shadow-md)}
+.panel{background-color:var(--accent);color:var(--accent-fg);padding-block:48px;padding-inline:44px;display:flex;flex-direction:column;justify-content:flex-end;gap:18px}
+.h{margin:0;font-family:var(--font-display);font-size:68px;font-weight:700;line-height:.96;letter-spacing:-.045em;text-wrap:balance}
+.line{margin:0;font-size:17px;line-height:1.55;max-inline-size:34ch}
+.btn{align-self:flex-start;display:inline-flex;align-items:center;min-block-size:48px;padding-block:12px;padding-inline:24px;border:1.5px solid var(--accent-fg);border-radius:var(--radius-pill);color:var(--accent-fg);font-size:15px;font-weight:700;text-decoration:none}
+.btn:hover{text-decoration:underline;text-underline-offset:3px}
+.pic{inline-size:100%;block-size:100%;object-fit:cover}
+@container shop (max-width: 899px){
+.hero{grid-template-columns:minmax(0,1fr);min-block-size:0}
+.pic{order:-1;aspect-ratio:4/3}
+.panel{padding-block:24px 28px;padding-inline:20px;gap:14px}
+.h{font-size:42px}
+}

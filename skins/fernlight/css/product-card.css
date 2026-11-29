@@ -1,0 +1,13 @@
+.card{display:flex;flex-direction:column;gap:12px;color:var(--fg);text-decoration:none;border-radius:var(--radius-card)}
+.pic{position:relative;aspect-ratio:4/5;border-radius:var(--radius-card);overflow:hidden;background-color:var(--surface-3);color:var(--fg)}
+.img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;transition:transform .5s}
+.stand{position:absolute;inset:0;margin:auto;inline-size:40px;block-size:40px}
+.mark{position:absolute;inset-block-start:10px;inset-inline-start:10px;padding-block:4px;padding-inline:9px;border-radius:var(--radius-chip);font-size:12px;font-weight:700;background-color:var(--accent);color:var(--accent-fg)}
+.body{display:flex;flex-direction:column;gap:3px}
+.nm{margin:0;font-family:var(--font-heading);font-size:17px;font-weight:700;line-height:1.2}
+.card:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.mat{margin:0;font-size:13.5px;color:var(--fg-muted)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-block-start:7px;padding-block-start:8px;border-block-start:1px solid var(--border-strong);font-size:13px;color:var(--fg-muted)}
+@media (prefers-reduced-motion: no-preference){
+.card:hover .img{transform:scale(1.035)}
+}

@@ -89,7 +89,10 @@
         "privacy": "/privacy",
         "terms": "/terms"
       },
-      "instances": true
+      "instances": true,
+      "skin": {
+        "contract": "1.0"
+      }
     }
   ],
   "settings": [

@@ -42,9 +42,10 @@ import { LEAD_SOURCE_CONTRACT, LEAD_SOURCE_GIVES } from './lead-source.ts';
  * "commerce" product. Wave 4 uses two of the five; the other three exist so a
  * second add-on wave does not have to reopen the vocabulary. `marketing` is
  * for the add-ons that reach people outside the business: forms and surveys,
- * landing pages, chat, social posts, prospecting.
+ * landing pages, chat, social posts, prospecting. `skin` is a shop's own look
+ * (`addOn.skin`, plan 83): data only, drawn by the app it skins.
  */
-export const ADD_ON_CATEGORIES = ['artwork', 'delivery', 'payments', 'email', 'data', 'marketing'] as const;
+export const ADD_ON_CATEGORIES = ['artwork', 'delivery', 'payments', 'email', 'data', 'marketing', 'skin'] as const;
 export const addOnCategorySchema = z.enum(ADD_ON_CATEGORIES);
 export type AddOnCategory = (typeof ADD_ON_CATEGORIES)[number];
 
@@ -416,9 +417,48 @@ export const addOnNavGroupSchema = z
   .strict();
 export type AddOnNavGroup = z.infer<typeof addOnNavGroupSchema>;
 
+/**
+ * The files a skin package may serve: data, CSS, woff2 faces, raster pictures and licence texts. No script, no
+ * SVG, no HTML. The same rule as `@adminium/skin-kit`'s `ASSET_PATH_RE`, written again because every app
+ * vendors this file (`skin-kit.test.ts` in the server holds the two together).
+ */
+export const SKIN_FILE_RE = /^(?:[a-z0-9][a-z0-9_-]{0,31}\/){0,3}[A-Za-z0-9][A-Za-z0-9_-]{0,63}(?:\.[A-Za-z0-9_-]{1,16})*\.(json|css|woff2|png|jpg|jpeg|webp|avif|txt)$/;
+/** The most files one skin package serves. */
+export const SKIN_FILES_MAX = 64;
+
+/**
+ * A SHOP'S OWN SKIN (plan 83 §4.2, D1): data the app it skins draws, never
+ * code. `data` is its `skin.json`; `assets` every other file it serves (CSS
+ * per slot, woff2 faces, raster pictures, licence texts). The kit's checks
+ * (`@adminium/skin-kit`) hold the files' types and the data's shape; the
+ * contract it speaks is the app's.
+ */
+export const addOnSkinSchema = z
+  .object({
+    of: z
+      .object({
+        app: z.string().regex(/^[a-z][a-z0-9-]{1,79}$/, 'an app key'),
+        contract: z.string().regex(/^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/, 'a contract version, major.minor'),
+      })
+      .strict(),
+    data: z.string().refine((path) => SKIN_FILE_RE.test(path) && path.endsWith('.json'), 'skin.json: a .json file of the package'),
+    assets: z
+      .array(z.string().refine((path) => SKIN_FILE_RE.test(path) && !path.endsWith('.json'), 'a css, woff2, png, jpg, webp, avif or txt file of the package'))
+      .max(SKIN_FILES_MAX - 1)
+      .refine((paths) => new Set(paths).size === paths.length, 'each file once')
+      .default([]),
+  })
+  .strict();
+export type AddOnSkin = z.infer<typeof addOnSkinSchema>;
+
+/** Everything a skin package may NOT carry besides its skin: it runs nothing and adds nothing. */
+const NOT_WITH_SKIN = ['scope', 'provides', 'consumes', 'slots', 'events', 'scopes', 'network', 'sources', 'leads', 'publicSettings', 'framedPage', 'demoTransport', 'pages', 'navGroups', 'hostApi', 'shapes', 'settingsTable', 'ledgers', 'adjuster', 'checker', 'words', 'recordTabs', 'panels', 'lookUp', 'forms', 'chat', 'landing', 'reviews', 'steps', 'assistant'] as const;
+
 export const addOnBlockSchema = z
   .object({
     attaches: z.array(attachTargetSchema).min(1),
+    /** A shop's own look: see {@link addOnSkinSchema}. */
+    skin: addOnSkinSchema.optional(),
     /**
      * `server`: kept once per server (a payment provider: two businesses share
      * one provider account). Absent: installed per database, on its host
@@ -606,6 +646,14 @@ export const addOnBlockSchema = z
     assistant: addOnAssistantSchema.optional(),
   })
   .strict()
+  // A skin package is a skin and nothing else: one app, never a range, no connection, nothing that runs.
+  .superRefine((b, ctx) => {
+    if (b.skin === undefined) return;
+    if (b.attaches.length !== 1 || b.attaches[0]?.app !== b.skin.of.app) ctx.addIssue({ code: 'custom', path: ['attaches'], message: `a skin attaches to the one app it skins ("${b.skin.of.app}")` });
+    if (b.attaches.some((a) => a.range !== undefined)) ctx.addIssue({ code: 'custom', path: ['attaches'], message: 'a skin names no range: its contract says what it fits, and a range would hold the app back' });
+    if (b.connect.kind !== 'none') ctx.addIssue({ code: 'custom', path: ['connect'], message: 'a skin connects to nothing' });
+    for (const key of NOT_WITH_SKIN) if (b[key] !== undefined) ctx.addIssue({ code: 'custom', path: [key], message: `a skin package carries no ${key}` });
+  })
   // A ref is a URL segment, so two pages sharing one is two screens at one
   // address — and the loser is whichever the host's lookup happens to find.
   .refine((b) => new Set((b.pages ?? []).map((p) => p.ref)).size === (b.pages ?? []).length, {

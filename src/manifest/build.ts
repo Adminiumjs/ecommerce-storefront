@@ -37,6 +37,9 @@ export const VERSION = "0.2.8";
  */
 export const MIN_ADMINIUM = "0.3.72";
 
+/** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
+export const SKIN_CONTRACT = "1.0";
+
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
   VITE_ADMINIUM_PUBLISHABLE_KEY: { required: false, example: "adm_pub_..." },
@@ -91,7 +94,8 @@ export function buildManifest(): Record<string, unknown> {
     capabilities: ["email-delivery", "file-storage"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "external", routes: STAFF_ROUTES, instances: true },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true },
+      // The skin contract its customer build speaks (`public/skin-contract.json`, plan 83 OS-C1).
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true, skin: { contract: SKIN_CONTRACT } },
     ],
     settings: SETTINGS,
     addOns: ADD_ONS,

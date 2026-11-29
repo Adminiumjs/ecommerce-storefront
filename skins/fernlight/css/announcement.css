@@ -1,0 +1,2 @@
+.ann{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 14px;padding-block:9px;padding-inline:20px;background-color:var(--accent-2);color:var(--accent-2-fg);font-size:14px;font-weight:500;text-align:center;line-height:1.45}
+.lnk{color:var(--accent-2-fg);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-block-size:24px;display:inline-flex;align-items:center}

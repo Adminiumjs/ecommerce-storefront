@@ -1,0 +1,55 @@
+{
+  "kind": "add-on",
+  "manifestVersion": 1,
+  "key": "local-fernlight-skin",
+  "name": "Fernlight",
+  "version": "1.0.0",
+  "publisher": {
+    "id": "local",
+    "name": "Fernlight Studio"
+  },
+  "license": "MIT",
+  "description": {
+    "key": "addon.local-fernlight-skin.description",
+    "fallback": "Fernlight’s own look for its Online Shop: deep green and warm sand, a serif display face."
+  },
+  "categories": [
+    "skin"
+  ],
+  "compatibility": {
+    "minAdminiumVersion": "0.3.82"
+  },
+  "addOn": {
+    "attaches": [
+      {
+        "app": "ecommerce-shop"
+      }
+    ],
+    "connect": {
+      "kind": "none"
+    },
+    "skin": {
+      "of": {
+        "app": "ecommerce-shop",
+        "contract": "1.0"
+      },
+      "data": "skin.json",
+      "assets": [
+        "css/header.css",
+        "css/announcement.css",
+        "css/home-hero.css",
+        "css/home-categories.css",
+        "css/home-featured.css",
+        "css/home-benefits.css",
+        "css/home-story.css",
+        "css/product-card.css",
+        "css/footer.css",
+        "fonts/dm-serif-display.woff2",
+        "fonts/archivo.woff2",
+        "fonts/OFL-DMSerifDisplay.txt",
+        "fonts/OFL-Archivo.txt",
+        "img/studio.png"
+      ]
+    }
+  }
+}

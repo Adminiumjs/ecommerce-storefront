@@ -1,0 +1,7 @@
+.feat{display:flex;flex-direction:column;gap:18px}
+.h{margin:0;font-family:var(--font-heading);font-size:32px;font-weight:700;letter-spacing:-.035em}
+.list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.all{align-self:flex-start;color:var(--fg);font-weight:700}
+@container shop (max-width: 899px){
+.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+}
