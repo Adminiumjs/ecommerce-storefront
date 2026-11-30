@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.13 (2026-11-30)
+
+- Skin contract 1.2: the footer may place the `legal` host, the shop's own
+  legal links (legal notice, terms, privacy, shipping, and with the EU parts
+  on the withdrawal information and "Cancel a contract"). While a skin's
+  footer shows it and it can be seen, the legal band after the footer steps
+  aside, so the links appear once; everywhere else the band stays.
+- Skin contract 1.2: `header` and `footer` get `theme` (`light` or `dark`),
+  the look the page is drawn in now, following the shopper's choice and the
+  device's while it is "System", so a skin can draw a logo made for a dark
+  ground. The footer also gets `info`: its help and about pages that the
+  `legal` host does not carry.
+- The listing's price filter takes a range, from and to, with two handles;
+  its words ("Any price", or "€10.00 – €40.00") are in the text's face.
+- Size filter boxes centre their words; every drop-down menu draws its arrow
+  set in from the edge, in the text's colour.
+- The newsletter box offers new items: "Never miss a new item in the shop",
+  ticked as "Tell me about new items" (in all eight languages), and its tick
+  sits level with its words. German: "In stock" is "Auf Lager".
+- The owner's own texts on the help pages (legal notice, terms, privacy,
+  About) keep the line breaks they were typed with, so an address reads as
+  lines.
+
 ## 0.2.12 (2026-11-30)
 
 - New setting, "Browser tab icon" (Settings, beside the logo): a small square
