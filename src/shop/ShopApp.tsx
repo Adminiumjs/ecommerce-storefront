@@ -189,6 +189,19 @@ export function openFromAddress(place: Place): void {
   go(place, false);
 }
 
+/** Point the page's tab icon at `url` (the shop's logo), whatever the build's own icon was. */
+export function showTabIcon(url: string): void {
+  let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (link === null) {
+    link = document.createElement("link");
+    link.rel = "icon";
+    document.head.append(link);
+  }
+  // The logo is a picture of any type: the build's icon said SVG.
+  link.removeAttribute("type");
+  if (link.getAttribute("href") !== url) link.href = url;
+}
+
 /** The checkout's own header shows on the checkout and on its paying states. */
 const CHECKOUT_VIEWS: readonly ShopView[] = ["checkout"];
 
@@ -223,6 +236,12 @@ export default function ShopApp() {
   useEffect(() => {
     if (name !== "") document.title = name;
   }, [name]);
+
+  // The tab's icon is the shop's own logo from Settings; without one, the icon the build ships.
+  const logo = useShop((s) => s.base?.settings.logoUrl ?? null);
+  useEffect(() => {
+    if (logo !== null) showTabIcon(logo);
+  }, [logo]);
 
   // A new screen starts at its top.
   useEffect(() => {

@@ -475,6 +475,29 @@ describe("the shop's own face", () => {
     expect($(".nl-footer-brand img")?.getAttribute("src")).toBe(LOGO);
   });
 
+  it("makes the logo the tab's icon, and leaves the build's icon without one", async () => {
+    // An earlier test with a logo left its icon in the page: start from the build's one alone.
+    document.querySelectorAll('link[rel="icon"]').forEach((l) => l.remove());
+    const icon = document.createElement("link");
+    icon.rel = "icon";
+    icon.type = "image/svg+xml";
+    icon.href = "/favicon.svg";
+    document.head.append(icon);
+    try {
+      await mount("/");
+      expect(icon.getAttribute("href")).toBe("/favicon.svg");
+      await act(async () => root?.unmount());
+      host?.remove();
+      Object.assign(port.world.base.settings, { logoUrl: LOGO });
+      await mount("/");
+      expect(document.querySelectorAll('link[rel="icon"]')).toHaveLength(1);
+      expect(icon.getAttribute("href")).toBe(LOGO);
+      expect(icon.hasAttribute("type")).toBe(false);
+    } finally {
+      icon.remove();
+    }
+  });
+
   it("shows a category's photo on its home tile, and its icon where it has none", async () => {
     const [first, second] = port.world.base.categories;
     first!.pictureUrl = LOGO;
