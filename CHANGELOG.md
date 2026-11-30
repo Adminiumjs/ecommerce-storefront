@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.2.15 (unreleased: built for one shop's server; the public release follows with the engine's part)
+## 0.2.16 (unreleased: built for one shop's server)
+
+- The footer's newsletter box works for a shopper who is not signed in: it
+  sends the sign-in code to the address first and takes the yes once the
+  code is in (until now it failed for them with "That didn't go through").
+  Signed in as another address, it waits for the address typed. Broken
+  since the box first asked for a signed-in yes.
+
+## 0.2.15 (unreleased: built for one shop's server)
 
 ### The buyer's words on a piece
 
