@@ -108,9 +108,13 @@ jobs:
       - name: Types
         run: npx tsc -b
 
-      # The skins contract serves the built customer side and its skin contract.
+      # The skins contract serves the built customer side and its skin contract,
+      # and draws it in a real Chromium.
       - name: Both hosted sides
         run: npm run build:surface
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: The contract, on three engines
         env:
