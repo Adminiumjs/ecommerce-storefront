@@ -1442,3 +1442,29 @@ textarea.dk-input {
     display: none;
   }
 }
+
+/* The buyer's words on a line (plan 84 §1b): quoted, their own direction, spaces kept; the owner's change beside them. */
+.dk-line-print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--fg);
+}
+.dk-printed {
+  unicode-bidi: isolate;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-bold);
+}
+/* The packing desk's "To print": a line per lettered order line, under the pick list. */
+.dk-card-sub {
+  margin: 14px 0 4px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+.dk-print-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

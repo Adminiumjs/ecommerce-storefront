@@ -204,6 +204,11 @@ export interface DeskDoor {
   moveReturn(ret: Row, to: string, values?: Record<string, unknown>): Promise<Row>;
   /** A return's own columns that are not its state: the shipping it gives back. */
   saveReturn(ret: Row, values: Record<string, unknown>): Promise<Row>;
+  /**
+   * The owner's change of the words printed on a line, on the customer's word: the line's words and why, then the order
+   * stamped, which sends the customer the "words changed" e-mail. What was ordered stays on the line.
+   */
+  changeWords(order: Row, line: Row, values: { lettering: string; lettering_change_reason: string }): Promise<Row>;
   /** A returned piece's own columns: whether it goes back in stock, freed by a decline. */
   saveReturnLine(line: Row, values: Record<string, unknown>): Promise<Row>;
 

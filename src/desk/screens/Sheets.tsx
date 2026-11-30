@@ -20,6 +20,7 @@ import { returnReasonWord, wayWord } from "../words.ts";
 import { DispatchFill } from "../dispatch.tsx";
 import { HIDE_REASONS } from "./Reviews.tsx";
 import { num, same, text, type Id } from "../wire.ts";
+import { cleanWords, countWords, wordsTrouble } from "../../shop/lettering.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 
 /** The reasons the shop cancels for (the customer's own and the clock's are theirs alone). */
@@ -48,6 +49,8 @@ export function Sheets() {
       return <ShipSheet orderId={overlay.orderId} />;
     case "cancel":
       return <CancelSheet orderId={overlay.orderId} />;
+    case "words":
+      return <WordsSheet orderId={overlay.orderId} lineId={overlay.lineId} />;
     case "refund":
       return <RefundSheet orderId={overlay.orderId} returnId={overlay.returnId} />;
     case "markPaid":
@@ -417,6 +420,70 @@ function DeclineSheet({ returnId }: { returnId: Id }) {
   );
 }
 
+/**
+ * The owner's change of the words printed on a line, as the customer asked: the new words, held to the product's limit
+ * and to plain text as the shop holds them (staff writes are not held to the shop's limit by Adminium), and why. The
+ * customer gets an e-mail; what was ordered stays on the line.
+ */
+function WordsSheet({ orderId, lineId }: { orderId: Id; lineId: Id }) {
+  const t = useT();
+  const data = useData();
+  const { busy, run } = useRun();
+  const order = orderIn(data, orderId);
+  const line = order === undefined ? undefined : linesOf(data, order).find((l) => same(l.id, lineId));
+  const product = line === undefined ? undefined : data.products.find((p) => same(p.id, line["product_id"]));
+  const [typed, setTyped] = useState(() => text(line?.["lettering"]) ?? "");
+  const [why, setWhy] = useState("");
+  const [tried, setTried] = useState(false);
+  if (order === undefined || line === undefined) return null;
+  const max = num(product?.["lettering_max"]) ?? num(product?.["lettering_limit"]) ?? 0;
+  const rule = max > 0 ? { lettering: { max, prompt: null, hint: null } } : { lettering: null };
+  const trouble = wordsTrouble(rule, typed);
+  const words = cleanWords(typed);
+  const noWhy = why.trim() === "";
+  const asOrdered = text(line["lettering_as_ordered"]);
+  const name = text(line["product_name"]) ?? "";
+  const troubleKey: Record<string, MessageKey> = { missing: "words.field.missing", long: "words.field.long", marks: "words.field.marks", digits: "words.field.digits", off: "words.field.long" };
+  const submit = () => {
+    setTried(true);
+    if (trouble !== null || noWhy) return;
+    void run(async (d) => {
+      await d.changeWords(order, line, { lettering: words, lettering_change_reason: why.trim() });
+      closeSheet();
+      return t("desk.words.changed");
+    });
+  };
+  return (
+    <Sheet labelledBy="words-h">
+      <h2 id="words-h" className="dk-sheet-title">
+        {t("desk.words.changeTitle", { name })}
+      </h2>
+      {asOrdered !== null && <p className="dk-hint">{t("desk.words.asOrdered", { words: asOrdered })}</p>}
+      <div className="dk-field">
+        <label htmlFor="words-new">{t("desk.words.newWords")}</label>
+        <input id="words-new" className="dk-input" dir="auto" autoComplete="off" spellCheck={false} value={typed} aria-invalid={tried && trouble !== null} aria-describedby={`words-rule${tried && trouble !== null ? " words-err" : ""}`} onChange={(e) => setTyped(e.target.value)} />
+        <div id="words-rule" className="dk-hint">
+          {t("words.field.rule", { max })} · <Fig>{t("words.field.count", { n: countWords(words), max })}</Fig>
+        </div>
+        {tried && trouble !== null && <FieldError id="words-err">{t(troubleKey[trouble]!, { max })}</FieldError>}
+      </div>
+      <div className="dk-field">
+        <label htmlFor="words-why">{t("desk.words.reason")}</label>
+        <input id="words-why" className="dk-input" maxLength={200} value={why} aria-invalid={tried && noWhy} aria-describedby={tried && noWhy ? "words-why-err" : undefined} onChange={(e) => setWhy(e.target.value)} />
+        {tried && noWhy && <FieldError id="words-why-err">{t("desk.words.needReason")}</FieldError>}
+      </div>
+      <Buttons>
+        <button type="button" className="dk-btn" onClick={closeSheet}>
+          {t("desk.cancel")}
+        </button>
+        <button type="button" className="dk-btn dk-btn--primary" disabled={busy} onClick={submit}>
+          {t("desk.words.save")}
+        </button>
+      </Buttons>
+    </Sheet>
+  );
+}
+
 function ReceiveSheet({ returnId }: { returnId: Id }) {
   const t = useT();
   const data = useData();
@@ -424,7 +491,9 @@ function ReceiveSheet({ returnId }: { returnId: Id }) {
   const ret = data.returns.find((r) => same(r.id, returnId));
   const faulty = text(ret?.["reason"]) === "faulty";
   const lines = ret === undefined ? [] : returnLinesOf(data, ret);
-  const [restock, setRestock] = useState<Record<string, boolean>>(() => Object.fromEntries(lines.map((l) => [String(l.id), !faulty])));
+  // A piece made with the buyer's words never goes back on the shelf: nobody else buys a bottle with "Lena" on it.
+  const madeWithWords = (l: Record<string, unknown>) => (num(l["line_kept_back"]) ?? 0) > 0;
+  const [restock, setRestock] = useState<Record<string, boolean>>(() => Object.fromEntries(lines.map((l) => [String(l.id), !faulty && !madeWithWords(l)])));
   if (ret === undefined) return null;
   const number = text(ret["number"]) ?? "";
   return (
@@ -434,6 +503,19 @@ function ReceiveSheet({ returnId }: { returnId: Id }) {
       </h2>
       {lines.map((l) => {
         const id = String(l.id);
+        if (madeWithWords(l)) {
+          return (
+            <div key={id} className="dk-check">
+              <span>
+                {t("desk.words.noRestock")}
+                <span className="dk-muted">
+                  {" "}
+                  · {text(l["product_name"])} · <bdi>{text(l["line_label"]) ?? text(l["variant_label"])}</bdi> <Fig>× {num(l["qty"]) ?? 1}</Fig>
+                </span>
+              </span>
+            </div>
+          );
+        }
         return (
           <label key={id} className="dk-check">
             <input type="checkbox" checked={restock[id] === true} onChange={(e) => setRestock({ ...restock, [id]: e.target.checked })} />

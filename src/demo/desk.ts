@@ -220,6 +220,17 @@ export class DemoDesk implements DeskDoor {
     });
   }
 
+  changeWords(order: Row, line: Row, values: { lettering: string; lettering_change_reason: string }): Promise<Row> {
+    return run(() => {
+      const row = this.world.update("order_lines", line.id, { lettering: values.lettering, lettering_change_reason: values.lettering_change_reason });
+      const words = values.lettering === "" ? null : values.lettering;
+      this.world.update("order_lines", line.id, { lettering_shown: words === null ? null : `\u2068“${words}”\u2069`, line_label: [row["variant_label"], words === null ? null : `\u2068“${words}”\u2069`].filter((x) => x !== null && x !== undefined && x !== "").join(" · ") || null });
+      this.world.update("orders", order.id, { words_changed_at: this.world.nowIso() });
+      this.world.changed();
+      return strip(this.world.get("order_lines", line.id)!);
+    });
+  }
+
   saveReturnLine(line: Row, values: Record<string, unknown>): Promise<Row> {
     return run(() => {
       const row = this.world.update("return_lines", line.id, Object.fromEntries(Object.entries(values).filter(([k]) => ["restock", "void_at", "received"].includes(k))));

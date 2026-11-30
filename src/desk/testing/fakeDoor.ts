@@ -112,6 +112,11 @@ export class FakeDoor implements DeskDoor {
     this.write("saveReturn", "returns", "update", ret["number"], values);
     return { ...ret, ...values };
   }
+  async changeWords(order: Row, line: Row, values: { lettering: string; lettering_change_reason: string }): Promise<Row> {
+    if (this.role === "packer") throw new ApiError(403, "TABLE_FORBIDDEN", "Not yours to do.");
+    this.write("changeWords", "order_lines", "update", order["number"], line.id, values);
+    return { ...line, ...values };
+  }
   async saveReturnLine(line: Row, values: Record<string, unknown>): Promise<Row> {
     this.write("saveReturnLine", "return_lines", "update", line.id, values);
     return { ...line, ...values };

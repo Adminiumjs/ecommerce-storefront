@@ -15,7 +15,7 @@ import { useState } from "react";
 import { AlertTriangle, ClipboardList, MapPin, Package, PackageCheck, Printer, Truck } from "lucide-react";
 
 import { useData, useEnv, useRun } from "../env.tsx";
-import { DHL, INVOICES, linesOf, packed, pickList, toPack } from "../facts.ts";
+import { DHL, INVOICES, linesOf, packed, pickList, printList, toPack } from "../facts.ts";
 import { go, openSheet } from "../store.ts";
 import { Chip, Fig, FieldError } from "../ui.tsx";
 import { serviceWord } from "../words.ts";
@@ -37,6 +37,7 @@ export function PackingScreen() {
   const pack = toPack(data);
   const done = packed(data);
   const picks = pickList(data);
+  const toPrint = printList(data);
   const pieces = picks.reduce((n, p) => n + p.qty, 0);
   const dhlOn = facts.addOns.includes(DHL);
   const carrierOn = hasCarrier(facts.addOns);
@@ -126,6 +127,34 @@ export function PackingScreen() {
               </span>
             </div>
           ))}
+          {toPrint.length > 0 && (
+            <>
+              <h3 id="print-h" className="dk-card-sub">
+                {t("desk.words.toPrint")}
+              </h3>
+              <ul className="dk-print-list" aria-labelledby="print-h">
+                {toPrint.map((p) => (
+                  <li key={p.key} className="dk-pick">
+                    <div className="dk-pick-words">
+                      <div>
+                        <Fig strong>{p.number}</Fig> · <Fig>{p.sku}</Fig>
+                      </div>
+                      <div className="dk-muted">
+                        {p.productName}
+                        {p.variantLabel !== "" && <span> · {p.variantLabel}</span>}
+                      </div>
+                      <div className="dk-line-print">
+                        <bdi className="dk-printed">“{p.words}”</bdi>
+                      </div>
+                    </div>
+                    <span className="dk-pick-qty">
+                      <Fig strong>{p.qty}</Fig>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
         <div className="dk-col">
           <section className="dk-card" aria-labelledby="pk-orders-h">
@@ -175,6 +204,12 @@ export function PackingScreen() {
                       <div key={String(l.id)} className="dk-muted">
                         <Fig strong>{num(l["qty"]) ?? 1}</Fig> × {text(l["product_name"])}
                         {text(l["variant_label"]) !== null && ` · ${text(l["variant_label"])!}`}
+                        {text(l["lettering"]) !== null && (
+                          <>
+                            {" · "}
+                            <bdi className="dk-printed">“{text(l["lettering"])}”</bdi>
+                          </>
+                        )}
                       </div>
                     ))}
                   </div>

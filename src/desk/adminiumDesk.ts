@@ -393,6 +393,14 @@ export class AdminiumDesk implements DeskDoor {
     return this.run(() => this.change("returns", ret.id, values));
   }
 
+  changeWords(order: Row, line: Row, values: { lettering: string; lettering_change_reason: string }): Promise<Row> {
+    return this.run(async () => {
+      const saved = await this.change("order_lines", line.id, values);
+      await this.change("orders", order.id, { words_changed_at: new Date().toISOString() });
+      return saved;
+    });
+  }
+
   saveReturnLine(line: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(() => this.change("return_lines", line.id, values));
   }

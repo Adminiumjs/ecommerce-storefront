@@ -175,6 +175,11 @@ interface Draft {
   featured: boolean;
   new_until: string;
   specs: { label: string; value: string }[];
+  /** The buyer's words printed on it: on or off, how many characters (1–40), what the page asks, a hint. */
+  takes_lettering: boolean;
+  lettering_limit: string;
+  lettering_prompt: string;
+  lettering_hint: string;
 }
 
 const draftOf = (p: Row): Draft => ({
@@ -188,7 +193,14 @@ const draftOf = (p: Row): Draft => ({
   featured: p["featured"] === true,
   new_until: (text(p["new_until"]) ?? "").slice(0, 10),
   specs: Array.isArray(p["specs"]) ? (p["specs"] as { label?: unknown; value?: unknown }[]).map((s) => ({ label: String(s.label ?? ""), value: String(s.value ?? "") })) : [],
+  takes_lettering: p["takes_lettering"] === true,
+  lettering_limit: num(p["lettering_limit"]) === null ? "" : String(num(p["lettering_limit"])),
+  lettering_prompt: text(p["lettering_prompt"]) ?? "",
+  lettering_hint: text(p["lettering_hint"]) ?? "",
 });
+
+/** The most characters a product may let a buyer print. */
+const LETTERING_MOST = 40;
 
 export function ProductScreen() {
   const t = useT();
@@ -200,7 +212,7 @@ export function ProductScreen() {
   const product = data.products.find((p) => same(p.id, productId));
   const { busy, run } = useRun();
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [errors, setErrors] = useState<{ name?: boolean; price?: boolean }>({});
+  const [errors, setErrors] = useState<{ name?: boolean; price?: boolean; limit?: boolean }>({});
   const [newSize, setNewSize] = useState("");
 
   if (product === undefined) {
@@ -223,9 +235,15 @@ export function ProductScreen() {
 
   const save = () => {
     const price = Number(f.price);
-    const bad = { name: f.name.trim() === "", price: f.price.trim() === "" || !Number.isFinite(price) || price < 0 || !/^\d+(\.\d{1,2})?$/.test(f.price.trim()) };
+    const limit = Number(f.lettering_limit);
+    const bad = {
+      name: f.name.trim() === "",
+      price: f.price.trim() === "" || !Number.isFinite(price) || price < 0 || !/^\d+(\.\d{1,2})?$/.test(f.price.trim()),
+      // A product that takes words says how many: a whole number from 1 to 40.
+      limit: f.takes_lettering && (!/^\d+$/.test(f.lettering_limit.trim()) || limit < 1 || limit > LETTERING_MOST),
+    };
     setErrors(bad);
-    if (bad.name || bad.price) return;
+    if (bad.name || bad.price || bad.limit) return;
     void run(async (d) => {
       await d.saveProduct(product, {
         name: f.name.trim(),
@@ -238,6 +256,10 @@ export function ProductScreen() {
         featured: f.featured,
         new_until: f.new_until === "" ? null : f.new_until,
         specs: f.specs.filter((s) => s.label.trim() !== ""),
+        takes_lettering: f.takes_lettering,
+        lettering_limit: /^\d+$/.test(f.lettering_limit.trim()) ? Number(f.lettering_limit) : null,
+        lettering_prompt: f.lettering_prompt.trim() === "" ? null : f.lettering_prompt.trim(),
+        lettering_hint: f.lettering_hint.trim() === "" ? null : f.lettering_hint.trim(),
       });
       setDraft(null);
       return t("desk.toast.saved");
@@ -353,6 +375,36 @@ export function ProductScreen() {
                 ))}
               </select>
             </div>
+          </section>
+
+          <section className="dk-card" aria-labelledby="pd-words">
+            <h2 id="pd-words" className="dk-card-title dk-card-head">
+              {t("desk.words.title")}
+            </h2>
+            <label className="dk-check">
+              <input type="checkbox" checked={f.takes_lettering} disabled={ro} aria-describedby="pd-words-note" onChange={(e) => set({ takes_lettering: e.target.checked })} />
+              <span>{t("desk.words.takes")}</span>
+            </label>
+            <p id="pd-words-note" className="dk-hint">
+              {t("desk.words.takesNote")}
+            </p>
+            {f.takes_lettering && (
+              <div className="dk-grid3">
+                <div className="dk-field">
+                  <label htmlFor="pd-words-limit">{t("desk.words.limit")}</label>
+                  <input id="pd-words-limit" className="dk-input dk-input--mono" dir="ltr" inputMode="numeric" value={f.lettering_limit} readOnly={ro} aria-invalid={errors.limit === true} aria-describedby={errors.limit === true ? "pd-words-limit-err" : undefined} onChange={(e) => set({ lettering_limit: e.target.value })} />
+                  {errors.limit === true && <FieldError id="pd-words-limit-err">{t("desk.words.limitRange")}</FieldError>}
+                </div>
+                <div className="dk-field">
+                  <label htmlFor="pd-words-prompt">{t("desk.words.prompt")}</label>
+                  <input id="pd-words-prompt" className="dk-input" maxLength={120} value={f.lettering_prompt} readOnly={ro} placeholder={t("desk.words.promptPh")} onChange={(e) => set({ lettering_prompt: e.target.value })} />
+                </div>
+                <div className="dk-field">
+                  <label htmlFor="pd-words-hint">{t("desk.words.hint")}</label>
+                  <input id="pd-words-hint" className="dk-input" maxLength={400} value={f.lettering_hint} readOnly={ro} placeholder={t("desk.words.hintPh")} onChange={(e) => set({ lettering_hint: e.target.value })} />
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="dk-card" aria-labelledby="pd-pics">

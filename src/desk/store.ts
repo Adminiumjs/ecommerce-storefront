@@ -14,6 +14,8 @@ export type View = "today" | "orders" | "order" | "packing" | "returns" | "produ
 export type Overlay =
   | { kind: "ship"; orderId: Id }
   | { kind: "cancel"; orderId: Id }
+  /** The owner's change of the words printed on one line. */
+  | { kind: "words"; orderId: Id; lineId: Id }
   /** Giving money back, in two steps: for an order, or for a return of one. */
   | { kind: "refund"; orderId: Id; returnId: Id | null }
   | { kind: "markPaid"; orderId: Id }

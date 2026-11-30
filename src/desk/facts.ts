@@ -233,6 +233,41 @@ export interface Pick {
   places: string[];
 }
 
+/** One line to print the buyer's words on: which order, which piece, how many, and the words exactly. */
+export interface ToPrint {
+  key: string;
+  number: string;
+  sku: string;
+  productName: string;
+  variantLabel: string;
+  qty: number;
+  words: string;
+}
+
+/**
+ * The words to print for the orders still to pack, a line each, in the orders' order: blanks are picked by SKU, and
+ * whoever prints sees every name with its order, never two names summed into one.
+ */
+export function printList(data: DeskData): ToPrint[] {
+  const out: ToPrint[] = [];
+  for (const order of toPack(data)) {
+    for (const line of linesOf(data, order)) {
+      const words = text(line["lettering"]);
+      if (words === null) continue;
+      out.push({
+        key: String(line.id),
+        number: text(order["number"]) ?? "",
+        sku: text(line["sku"]) ?? "",
+        productName: text(line["product_name"]) ?? "",
+        variantLabel: [text(line["colour"]), text(line["size"])].filter((x): x is string => x !== null).join(" · "),
+        qty: num(line["qty"]) ?? 1,
+        words,
+      });
+    }
+  }
+  return out;
+}
+
 /** The pieces to pick for the orders still to pack, by SKU, in the orders' order; a packed order's lines leave it (N2-F10). */
 export function pickList(data: DeskData): Pick[] {
   const bySku = new Map<string, Pick>();

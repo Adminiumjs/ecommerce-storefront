@@ -188,6 +188,9 @@ function usePanel(order: Row | undefined, money: boolean): PaymentPanel | null {
   return panel;
 }
 
+/** Where an order's words may still change: before it is packed. */
+const WORDS_OPEN = new Set(["paying", "awaiting_transfer", "paid"]);
+
 export function OrderScreen() {
   const t = useT();
   const { locale } = useI18n();
@@ -359,6 +362,17 @@ export function OrderScreen() {
                 <div className="dk-line-words">
                   <div className="dk-strong">{text(l["product_name"])}</div>
                   <div className="dk-muted">{text(l["variant_label"])}</div>
+                  {text(l["lettering"]) !== null && (
+                    <div className="dk-line-print">
+                      {t("words.printed")}: <bdi className="dk-printed">“{text(l["lettering"])}”</bdi>
+                      {/* The owner changes the words on the customer's word until the order is packed; never after. */}
+                      {owner && WORDS_OPEN.has(String(order["status"])) && (
+                        <button type="button" className="dk-link" onClick={() => openSheet({ kind: "words", orderId: order.id, lineId: l.id })}>
+                          {t("desk.words.change")}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   <div className="dk-muted">
                     <Fig>{text(l["sku"])}</Fig>
                   </div>
