@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.11 (2026-11-30)
+
+- The browser tab's icon is the shop's logo from Settings, as the tab's title
+  is its name. A shop without a logo keeps the icon the build ships.
+
 ## 0.2.10 (2026-11-30)
 
 ### Shop language and theme
