@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.2.15 (unreleased: built for one shop's server; the public release follows with the engine's part)
+
+### The buyer's words on a piece
+
+- A product may take the buyer's own words, printed on it: a child's name
+  on a sleeve, a name on a bag or a bottle (Products → "The buyer's words",
+  or the dashboard's product page). It says how many characters it takes
+  (1 to 40), what the product page asks for and a hint under it. A product
+  that takes words always needs them: sell the plain item as a product of
+  its own.
+- The product page asks for the words inside its buy controls, so every
+  skin that places them gets the field (skin contract unchanged). It counts
+  them as Adminium does, says at once when they are too long or hold a mark
+  it can't print (emoji, `@`, `/`, `#`, more than four digits), and Add
+  goes to the field until they fit.
+- A line is its size and its words: two hoodies in one size with two names
+  are two lines, in the basket, the order, the desk, the packing slip and
+  the e-mails, and the same name twice is one line of two. A size's stock
+  is shared by its lines.
+- Adminium holds the words on every order: none on a product that takes
+  none, never longer than the product allows, plain text. The answer to
+  placing an order carries none back.
+- The receipt keeps colour and size only: a tax record does not keep a
+  child's name. The review a customer writes never shows the words.
+- Pieces made with the buyer's words never come back but faulty: the
+  product page, the checkout's main points and the confirmation say so (in
+  the EU: no right of withdrawal for them, § 312g(2) no. 1 BGB), the
+  return form takes them only as "Faulty", and the desk never puts them
+  back on the shelf. A paid order holding them is not the customer's to
+  cancel (they may be printed already); an unpaid one still is.
+- The owner may change the words while an order is not yet packed, on the
+  customer's word and with a reason: what was ordered stays on the line,
+  and the customer gets the new e-mail "Words changed on an order".
+- The packing desk lists every name to print, with its order, under the
+  pick list.
+- "Order again" brings the words back, held to the product as it is now; a
+  line whose words no longer fit is left out and named.
+
+### Updating
+
+- The update adds columns to Products, Variants, Order lines, Orders and
+  Returned pieces, and the e-mail kind "order-words-changed".
+- The order lines table no longer keeps one row per order and size. A shop
+  installed before still keeps that key in its database until it is dropped
+  (the next engine release offers it with the update; until then the owner
+  drops it once), and two names in one size are refused until then.
+- Order again's, the returns form's and the basket's labels name a line's
+  words where two lines of one product would otherwise read the same.
 ## 0.2.14 (2026-11-30)
 
 - The shipping page of a shop outside the US says where it ships by
