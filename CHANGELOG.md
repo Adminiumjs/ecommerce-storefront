@@ -19,3 +19,11 @@
 - Northline, the built-in look, is unchanged: its line above the header still
   shows only the owner's words, and the basket still shows its "add $X more"
   bar.
+- Wide home sections: when a skin written for contract 1.1 or later draws
+  `home.hero` or `home.story`, the section spans the whole page width, and the
+  skin's CSS sets its own inner max width. A hero drawn first sits flush under
+  the header, with no top gap. The home page is then marked
+  `main#main[data-wide-home]`. Skins written for 1.0 (Fernlight among them)
+  keep the inset they were drawn with, as do Northline and every other page.
+  Where the kit falls back to Northline for a section, that section stays
+  inset too.

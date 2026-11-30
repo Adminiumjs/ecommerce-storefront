@@ -156,11 +156,26 @@
 /* ── the page frame ────────────────────────────────────────────────────── */
 
 .nl-page {
+  --nl-page-top: clamp(16px, 2.6vw, 26px);
   inline-size: 100%;
   max-inline-size: 1200px;
   margin-inline: auto;
-  padding: clamp(16px, 2.6vw, 26px) clamp(16px, 4vw, 32px) 20px;
+  padding: var(--nl-page-top) clamp(16px, 4vw, 32px) 20px;
   flex: 1;
+}
+/*
+ * Wide home sections (skin contract 1.1): a skin written for 1.1 or later
+ * draws `home.hero` and `home.story` across the page's whole width (the
+ * `shop` container, `.nl-app`, so never under a scrollbar), and sets its own
+ * inner width. A hero drawn first sits flush under the header. Only the kit's
+ * own box widens: where the kit falls back to Northline, the section stays
+ * inset. The kit's guard keeps its containment; only the box's margins move.
+ */
+.nl-page[data-wide-home] > .nl-slot:is([data-slot="home.hero"], [data-slot="home.story"]) > [data-kit-slot] {
+  margin-inline: calc(50% - 50cqw);
+}
+.nl-page[data-wide-home] > .nl-slot[data-slot="home.hero"]:first-child > [data-kit-slot] {
+  margin-block-start: calc(-1 * var(--nl-page-top));
 }
 .nl-page--product { max-inline-size: 1160px; }
 .nl-page--narrow { max-inline-size: 1080px; }

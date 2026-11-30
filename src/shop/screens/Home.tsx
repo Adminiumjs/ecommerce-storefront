@@ -7,6 +7,7 @@
  */
 import { PackageCheck, RotateCcw, Truck } from "lucide-react";
 
+import { useWideHome } from "../skin/kit.tsx";
 import { HomeSlots } from "../skin/points.tsx";
 import { NONE, useShop } from "../store.ts";
 
@@ -34,8 +35,10 @@ export function Promises({ variant }: { variant: "inline" | "list" }) {
 }
 
 export function HomeScreen() {
+  // A skin for contract 1.1 or later draws its hero and story across the page (`shop.css`, `[data-wide-home]`).
+  const wide = useWideHome();
   return (
-    <main id="main" className="nl-page nl-fade">
+    <main id="main" className="nl-page nl-fade" data-wide-home={wide ? "" : undefined}>
       <HomeSlots />
     </main>
   );

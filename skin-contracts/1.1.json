@@ -1,5 +1,5 @@
 {
-  "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them.",
+  "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.1 adds freeFrom (header, announcement) and wide home sections: a skin written for 1.1 or later gets home.hero and home.story across the page's whole width, the hero flush under the header, and sets its own inner width.",
   "app": "ecommerce-shop",
   "contract": "1.1",
   "kit": "1.0",

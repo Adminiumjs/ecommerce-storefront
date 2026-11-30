@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * THE SHOP'S "FREE SHIPPING FROM" FIGURE, AS A SKIN MEETS IT (contract 1.1).
+ * WHAT SKIN CONTRACT 1.1 ADDS, AS A SKIN MEETS IT.
  *
- * The header and the announcement are given `freeFrom`: the home zone's
+ * `freeFrom`: the header and the announcement are given the home zone's
  * shipping offer's "free from" amount, as money in the shopper's language,
  * or null when that offer has none. What this holds:
  *
@@ -11,6 +11,11 @@
  *   - a skin draws the shop's own figure, in the app's mono face, so changing
  *     the offer changes the line; with no free-from amount the line is gone;
  *   - Northline itself draws the owner's words alone, as before.
+ *
+ * Wide home sections: the home page is marked `data-wide-home` while a skin
+ * written for 1.1 or later is worn, and `shop.css` then draws its hero and
+ * story across the page (measured in a real browser by the skins contract).
+ * A 1.0 skin, and the shop's own look, keep the inset.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,6 +38,9 @@ import { checkTarget } from "./routes.ts";
 type Json = Record<string, unknown>;
 const root = join(__dirname, "..", "..", "..");
 const read = (path: string): Json => JSON.parse(readFileSync(join(root, path), "utf8")) as Json;
+
+/** Fernlight as it is: a skin written for contract 1.0. */
+const fernlight = (): Json => read("skins/fernlight/skin.json");
 
 /** Fernlight, asking for 1.1 and drawing "Free shipping from {freeFrom}" in its announcement, under `when`. */
 function freeFromSkin(): Json {
@@ -151,5 +159,29 @@ describe("freeFrom drawn by a shop's own skin", () => {
     announce();
     await mount();
     expect(line()!.querySelector(".nl-announce")?.textContent).toBe("Thank you for shopping with us");
+  });
+});
+
+describe("wide home sections", () => {
+  const wide = () => document.querySelector("main#main")?.hasAttribute("data-wide-home") ?? null;
+
+  it("marks the home page while a skin for 1.1 is worn", async () => {
+    wear(validateSkin(freeFromSkin(), CONTRACT, { files }).skin!);
+    await mount();
+    expect(wide()).toBe(true);
+    expect(document.querySelector('[data-slot="home.hero"] > [data-kit-slot]')).not.toBeNull();
+  });
+
+  it("leaves a 1.0 skin, and the shop's own look, inset", async () => {
+    wear(validateSkin(fernlight(), CONTRACT, { files }).skin!);
+    await mount();
+    expect(wide()).toBe(false);
+    act(() => rootEl?.unmount());
+    host?.remove();
+    useLoadedSkin.setState({ skin: null, newer: false });
+    port = fakePort();
+    resetShop(port);
+    await mount();
+    expect(wide()).toBe(false);
   });
 });

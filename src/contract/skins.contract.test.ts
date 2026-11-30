@@ -48,6 +48,20 @@ const renamed = (key: string, name: string) => (files: Record<string, Buffer>) =
   });
 };
 
+/** Where the home page's hero and story boxes sit, against the page (`.nl-app`) and the header's bottom edge. */
+const homeBoxes = () => {
+  const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect() ?? null;
+  const page = box(".nl-app")!;
+  const hero = box('[data-slot="home.hero"] > [data-kit-slot]');
+  const story = box('[data-slot="home.story"] > [data-kit-slot]');
+  return { page: page.width, hero: hero === null ? null : { left: hero.left, width: hero.width, top: hero.top }, story: story === null ? null : { left: story.left, width: story.width }, header: box('[data-slot="header"] > *')?.bottom ?? null, wide: document.querySelector("main#main")?.hasAttribute("data-wide-home") ?? false };
+};
+
+/** The page's finite animations (the screen's own fade-in) finished, so boxes are measured where they rest. */
+const settled = async () => {
+  await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null)));
+};
+
 describe.skipIf(why !== null)(`a partner shop's own skin on a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
     describe.skipIf(!available)(`on ${engine}`, () => {
@@ -166,6 +180,13 @@ describe.skipIf(why !== null)(`a partner shop's own skin on a built Adminium${wh
           expect(await page.locator("[data-kit-band]").isVisible()).toBe(true);
           // The skin's colours reached the page; the guard's containment holds.
           expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim())).toBe("#1f4b36");
+          // Written for contract 1.0: its hero keeps the page's inset, below the page's top padding.
+          await page.waitForSelector('[data-slot="home.hero"] > [data-kit-slot]', { timeout: 15_000 });
+          await page.evaluate(settled);
+          const inset = await page.evaluate(homeBoxes);
+          expect(inset.wide).toBe(false);
+          expect(inset.hero!.width).toBeLessThanOrEqual(1200);
+          expect(inset.hero!.left).toBeGreaterThan(0);
           expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-kit-slot="header"]')!).contain)).toContain("paint");
           await page.setViewportSize({ width: 390, height: 844 });
           await expect.poll(() => page.locator('[data-kit-slot="header"] .kit-host[data-kit-host="menu"]').isVisible(), { timeout: 5_000 }).toBe(true);
@@ -253,6 +274,22 @@ describe.skipIf(why !== null)(`a partner shop's own skin on a built Adminium${wh
             return (await free.count()) === 0 ? null : [await free.textContent(), await free.locator(".kit-figure").textContent()];
           };
           expect(await line()).toEqual(["Free shipping from $100.00", "$100.00"]);
+          // Written for 1.1: its hero and story span the page, the hero flush under the header (wide home sections).
+          await page.waitForSelector('[data-slot="home.hero"] > [data-kit-slot]', { timeout: 15_000 });
+          await page.waitForSelector('[data-slot="home.story"] > [data-kit-slot]', { timeout: 15_000 });
+          await page.evaluate(settled);
+          const wide = await page.evaluate(homeBoxes);
+          expect(wide.wide).toBe(true);
+          expect([wide.hero!.left, wide.hero!.width, wide.story!.left, wide.story!.width]).toEqual([0, wide.page, 0, wide.page]);
+          expect(Math.abs(wide.hero!.top - wide.header!)).toBeLessThan(1);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+          // On a phone too.
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.evaluate(settled);
+          const phone = await page.evaluate(homeBoxes);
+          expect([phone.hero!.left, phone.hero!.width]).toEqual([0, phone.page]);
+          expect(Math.abs(phone.hero!.top - phone.header!)).toBeLessThan(1);
+          await page.setViewportSize({ width: 1280, height: 900 });
           // The owner changes the offer: the line says so on the next visit.
           ok(await staff.patch(path("shipping_offers", offer["id"]), { values: { free_from: 150 } }));
           expect(await line()).toEqual(["Free shipping from $150.00", "$150.00"]);

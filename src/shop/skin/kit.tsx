@@ -15,7 +15,7 @@
  */
 import { applySkin, loadSkin, onVisibleAgain, skinChange, type LoadedSkin } from "@adminiumjs/skin-kit/loader";
 import { HOST_OFF, screenKind, SkinProvider, type SkinLinkProps, type SkinRuntime } from "@adminiumjs/skin-kit/react";
-import type { SkinContract } from "@adminiumjs/skin-kit";
+import { fits, type SkinContract } from "@adminiumjs/skin-kit";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { create } from "zustand";
 
@@ -84,6 +84,19 @@ function renderIcon(name: string, className: string | undefined): ReactNode {
 }
 
 const HOST_DRAWERS: SkinRuntime["hosts"] = Object.fromEntries(HOST_IDS.map((id) => [id, () => <Host id={id} />]));
+
+/**
+ * The contract that first draws a skin's home sections wide (1.1): a skin
+ * written for it or later gets `home.hero` and `home.story` across the page's
+ * whole width, the hero flush under the header; it sets its own inner width.
+ * A skin written for 1.0 keeps the inset it was drawn with.
+ */
+export const WIDE_HOME = "1.1";
+
+/** Whether the worn skin asks for the wide home sections (`WIDE_HOME`); false with none. */
+export function useWideHome(): boolean {
+  return useLoadedSkin((s) => s.skin !== null && fits(s.skin.skin.of.contract, WIDE_HOME));
+}
 
 /** Whether the main content of this screen keeps the shop's own text faces (a rules or bare screen, K-D1). */
 export function isRulesScreen(view: ShopView): boolean {
