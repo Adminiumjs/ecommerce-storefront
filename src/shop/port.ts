@@ -172,6 +172,8 @@ export interface ShopSettings {
   reviewLink: string | null;
   /** The shop's logo as a picture address the shop can load; null without one. */
   logoUrl: string | null;
+  /** The browser tab's icon as a picture address, or null without one (the tab then shows the logo). */
+  tabIconUrl: string | null;
   homeTitle: string | null;
   homeSub: string | null;
   /** The shop's one language, or null for each shopper's own: set, the shop is always in it and offers no language menu. */

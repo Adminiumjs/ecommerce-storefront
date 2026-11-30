@@ -189,7 +189,7 @@ export function openFromAddress(place: Place): void {
   go(place, false);
 }
 
-/** Point the page's tab icon at `url` (the shop's logo), whatever the build's own icon was. */
+/** Point the page's tab icon at `url` (the shop's tab icon or logo), whatever the build's own icon was. */
 export function showTabIcon(url: string): void {
   let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (link === null) {
@@ -237,11 +237,11 @@ export default function ShopApp() {
     if (name !== "") document.title = name;
   }, [name]);
 
-  // The tab's icon is the shop's own logo from Settings; without one, the icon the build ships.
-  const logo = useShop((s) => s.base?.settings.logoUrl ?? null);
+  // The tab's icon is the shop's own from Settings: its tab icon, else its logo; without either, the icon the build ships.
+  const tabIcon = useShop((s) => s.base?.settings.tabIconUrl ?? s.base?.settings.logoUrl ?? null);
   useEffect(() => {
-    if (logo !== null) showTabIcon(logo);
-  }, [logo]);
+    if (tabIcon !== null) showTabIcon(tabIcon);
+  }, [tabIcon]);
 
   // A new screen starts at its top.
   useEffect(() => {

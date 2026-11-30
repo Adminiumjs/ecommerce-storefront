@@ -368,6 +368,8 @@ export const TABLES: Table[] = [
       // The shop's own face: its logo in the header and on the home page, and the home page's heading and line.
       // Empty, the header shows the shop's name and the home page its name alone: never another shop's words.
       picture("logo", "Logo"),
+      // The browser tab's icon: a small square picture. Empty, the tab shows the logo, else the build's own icon.
+      picture("tab_icon", "Browser tab icon"),
       text("home_title", 120, "Home page heading", opt),
       text("home_sub", 300, "Home page line", opt),
       // The shop's one language: set, every shopper sees the shop in it and the language menu is left out. Empty,

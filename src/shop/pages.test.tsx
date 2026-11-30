@@ -475,7 +475,7 @@ describe("the shop's own face", () => {
     expect($(".nl-footer-brand img")?.getAttribute("src")).toBe(LOGO);
   });
 
-  it("makes the logo the tab's icon, and leaves the build's icon without one", async () => {
+  it("makes the tab icon, else the logo, the tab's icon, and leaves the build's icon without either", async () => {
     // An earlier test with a logo left its icon in the page: start from the build's one alone.
     document.querySelectorAll('link[rel="icon"]').forEach((l) => l.remove());
     const icon = document.createElement("link");
@@ -493,6 +493,12 @@ describe("the shop's own face", () => {
       expect(document.querySelectorAll('link[rel="icon"]')).toHaveLength(1);
       expect(icon.getAttribute("href")).toBe(LOGO);
       expect(icon.hasAttribute("type")).toBe(false);
+      // A tab icon of its own wins over the logo.
+      await act(async () => root?.unmount());
+      host?.remove();
+      Object.assign(port.world.base.settings, { logoUrl: LOGO, tabIconUrl: "data:image/png;base64,tab" });
+      await mount("/");
+      expect(icon.getAttribute("href")).toBe("data:image/png;base64,tab");
     } finally {
       icon.remove();
     }

@@ -226,6 +226,7 @@ export function settingsOf(row: Row): ShopSettings {
     withdrawalInfo: text(row["withdrawal_info"]),
     reviewLink: text(row["review_link"]),
     logoUrl: null,
+    tabIconUrl: null,
     homeTitle: text(row["home_title"]),
     homeSub: text(row["home_sub"]),
     shopLanguage: isLocaleTag(text(row["shop_language"])) ? (text(row["shop_language"]) as LocaleTag) : null,
@@ -458,6 +459,10 @@ export class AdminiumShop implements ShopPort {
       if (row !== undefined && text(row["logo"]) !== null) {
         const config = await this.clientConfig();
         base.settings.logoUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
+      }
+      if (row !== undefined && text(row["tab_icon"]) !== null) {
+        const config = await this.clientConfig();
+        base.settings.tabIconUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "tab_icon", row["tab_icon"]);
       }
       // A category's tile photo, served the same way.
       const pictured = categories!.filter((c) => text(c["picture"]) !== null);
