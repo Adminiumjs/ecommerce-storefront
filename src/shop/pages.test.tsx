@@ -474,6 +474,16 @@ describe("the shop's own face", () => {
     expect($(".nl-hero-pic img")?.getAttribute("src")).toBe(LOGO);
     expect($(".nl-footer-brand img")?.getAttribute("src")).toBe(LOGO);
   });
+
+  it("shows a category's photo on its home tile, and its icon where it has none", async () => {
+    const [first, second] = port.world.base.categories;
+    first!.pictureUrl = LOGO;
+    await mount("/");
+    const tile = (name: string) => $$("a.nl-cat").find((a) => words(a.querySelector(".nl-cat-name")) === name) ?? null;
+    expect(tile(first!.name)?.querySelector(".nl-cat-pic img")?.getAttribute("src")).toBe(LOGO);
+    expect(tile(second!.name)?.querySelector(".nl-cat-pic")).toBeNull();
+    expect(tile(second!.name)?.querySelector(".nl-cat-icon svg")).not.toBeNull();
+  });
 });
 
 // ── A card shows its product's first photo ──────────────────────────────────
@@ -491,6 +501,26 @@ describe("a product card's picture", () => {
     expect(card(withPhoto!.slug)?.querySelector("img")?.getAttribute("src")).toBe(PHOTO);
     expect(card(without!.slug)).not.toBeNull();
     expect(card(without!.slug)?.querySelector("img")).toBeNull();
+  });
+});
+
+// ── A basket line shows the photo it was chosen by ──────────────────────────
+describe("a basket line's photo", () => {
+  const PHOTO = "data:image/jpeg;base64,/9j/4AAQline";
+
+  it("shows the product's photo in the drawer and on the checkout, the icon for a product without one", async () => {
+    const shell = port.world.products.find((p) => p.slug === "basalt-shell")!;
+    port.pictures = [{ id: 1, productId: shell.id, colourId: null, url: PHOTO, alt: "the front" }];
+    await mount("/p/basalt-shell");
+    await click($('[aria-label="Ember"]'));
+    await click($$(".nl-size").find((b) => words(b.querySelector(".nl-size-label")) === "M") ?? null);
+    await click($(".nl-btn--add"));
+    expect($(".nl-drawer .nl-line-pic img")?.getAttribute("src")).toBe(PHOTO);
+    // A fresh page at the checkout: the basket is read back from the browser.
+    await act(async () => root?.unmount());
+    host?.remove();
+    await mount("/checkout");
+    expect($(".nl-co-line-pic img")?.getAttribute("src")).toBe(PHOTO);
   });
 });
 
@@ -518,15 +548,25 @@ describe("the footer's language and theme menus", () => {
     expect(localStorage.getItem("northline-locale")).toBe("de-DE");
   });
 
+  /** The theme's buttons, by their words; the pressed one is the shopper's choice. */
+  const themeButton = (label: string) => $$<HTMLButtonElement>(".nl-seg-btn").find((b) => words(b) === label) ?? null;
+  const pressed = () => $$<HTMLButtonElement>(".nl-seg-btn").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => words(b));
+  const press = async (label: string) => {
+    await act(async () => themeButton(label)!.click());
+    await settle();
+  };
+
   it("draws the shop light or dark as chosen, remembers it, and leaves it to the device again", async () => {
     await mount("/");
-    const theme = select("Appearance")!;
-    expect(theme.value).toBe("system");
+    const group = document.querySelector('.nl-seg[role="group"]');
+    expect(document.getElementById(group?.getAttribute("aria-labelledby") ?? "")?.textContent).toBe("Appearance");
+    expect(pressed()).toEqual(["System"]);
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
-    await choose(theme, "dark");
+    await press("Dark");
+    expect(pressed()).toEqual(["Dark"]);
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(localStorage.getItem("northline-theme")).toBe("dark");
-    await choose(theme, "system");
+    await press("System");
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
     expect(localStorage.getItem("northline-theme")).toBeNull();
   });
@@ -535,6 +575,17 @@ describe("the footer's language and theme menus", () => {
     localStorage.setItem("northline-theme", "light");
     await mount("/");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    expect(select("Appearance")?.value).toBe("light");
+    expect(pressed()).toEqual(["Light"]);
+  });
+
+  it("keeps a shop with one language in it, with no language menu", async () => {
+    port.world.base.settings.shopLanguage = "de-DE";
+    localStorage.setItem("northline-locale", "en-US");
+    await mount("/");
+    expect(document.documentElement.getAttribute("lang")).toBe("de-DE");
+    expect(select("Sprache")).toBeNull();
+    expect(select("Language")).toBeNull();
+    // The theme stays the shopper's to choose.
+    expect(themeButton("Dunkel")).not.toBeNull();
   });
 });

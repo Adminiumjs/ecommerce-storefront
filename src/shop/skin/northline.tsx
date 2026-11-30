@@ -12,8 +12,12 @@
  *
  * The product card reads one thing beyond its props, Northline's own and
  * never a skin's: the tint of a product's stand-in picture (`CardTints`). Its
- * `compact` form is the shop's own small card on a product's page (a rules
- * screen, N4), drawn directly, never through the slot.
+ * `compact` form is Northline's small card under a product ("Goes well
+ * with", `product.related`).
+ *
+ * A product's page (contract 1.1, a free screen) is three slots:
+ * `product.info` places the shop's own pictures, choices, stock words and
+ * rating link as hosts, exactly where the page always had them.
  */
 import { ArrowRight, PackageCheck, RotateCcw, Truck, type LucideProps } from "lucide-react";
 import { createContext, useContext, type ComponentType, type ReactNode } from "react";
@@ -43,7 +47,7 @@ export function SkinLink({ to, className, children, ...rest }: { to: Target; cla
 }
 
 /** Rich text as paragraphs and lists, each run in its own words, bold, italic or a link. */
-export function RichText({ value, className }: { value: Rich; className?: string }) {
+export function RichText({ value, className, dir }: { value: Rich; className?: string; dir?: "auto" }) {
   const runs = (list: Run[]) =>
     list.map((r, i) => {
       let node: ReactNode = r.text;
@@ -59,7 +63,7 @@ export function RichText({ value, className }: { value: Rich; className?: string
       {value.map((block, i) => {
         if ("p" in block) {
           return (
-            <p key={i} className={className}>
+            <p key={i} className={className} dir={dir}>
               {words(block.p)}
             </p>
           );
@@ -67,7 +71,7 @@ export function RichText({ value, className }: { value: Rich; className?: string
         const List = "ul" in block ? "ul" : "ol";
         const items = "ul" in block ? block.ul : block.ol;
         return (
-          <List key={i} className={className}>
+          <List key={i} className={className} dir={dir}>
             {items.map((item, j) => (
               <li key={j}>{words(item)}</li>
             ))}
@@ -193,8 +197,9 @@ function HomeCategories({ items, t }: SlotProps["home.categories"]) {
       <div className="nl-cats">
         {items.map((c) => (
           <SkinLink key={c.to} to={c.to} className="nl-cat">
-            <span className="nl-cat-icon" aria-hidden="true">
-              <CategoryIcon name={c.icon} size={30} />
+            {/* The category's photo where it has one (a decoration: its name is beside it), else its icon. */}
+            <span className={c.picture === null ? "nl-cat-icon" : "nl-cat-icon nl-cat-pic"} aria-hidden="true">
+              {c.picture === null ? <CategoryIcon name={c.icon} size={30} /> : <img src={c.picture.url} alt="" loading="lazy" decoding="async" />}
             </span>
             <span className="nl-cat-text">
               <span className="nl-cat-name">{c.name}</span>
@@ -305,6 +310,118 @@ function Footer({ brand, address, email, shop, help, about, t }: SlotProps["foot
   );
 }
 
+/** The owner's promises as a line or a list of small items, each with its icon. */
+function SmallPromises({ items, list }: { items: SlotProps["product.info"]["promises"]; list: boolean }) {
+  if (items.length === 0) return null;
+  const Tag = list ? "ul" : "div";
+  const Item = list ? "li" : "span";
+  return (
+    <Tag className={list ? "nl-promise-list" : "nl-promise-inline"}>
+      {items.map((p, i) => {
+        const Icon = BENEFIT_ICONS[p.icon] ?? PackageCheck;
+        return (
+          <Item key={i} className="nl-promise-small">
+            <Icon size={15} aria-hidden="true" />
+            {p.label}
+          </Item>
+        );
+      })}
+    </Tag>
+  );
+}
+
+/** A product's top: its pictures beside its name, price, words and the shop's own choices. */
+function ProductInfo({ name, category, price, sku, blurb, promises }: SlotProps["product.info"]) {
+  return (
+    <div className="nl-product">
+      <Host id="gallery" />
+      <div className="nl-buy">
+        <div>
+          <div className="nl-buy-meta">
+            <span className="nl-buy-cat">{category?.label}</span>
+            {sku !== null && <Mono className="nl-subtle nl-small">{sku}</Mono>}
+          </div>
+          <h1 className="nl-product-title">{name}</h1>
+        </div>
+        <div className="nl-buy-price">
+          <Mono className="nl-price-big">{price}</Mono>
+          <Host id="stock" />
+        </div>
+        <Host id="rating" />
+        {blurb !== null && (
+          <p dir="auto" className="nl-blurb">
+            {blurb}
+          </p>
+        )}
+        <Host id="buy" />
+        {promises.length > 0 && (
+          <div className="nl-buy-promises">
+            <SmallPromises items={promises} list={false} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A product's details, its specs, and the shipping promises with the way to the shipping page. */
+function ProductDetails({ text, specs, promises, more, t }: SlotProps["product.details"]) {
+  return (
+    <div id="details" className="nl-details">
+      <section aria-labelledby="h-details">
+        <h2 id="h-details" className="nl-h3">
+          {t.details}
+        </h2>
+        <RichText value={text} className="nl-prose" dir="auto" />
+      </section>
+      {specs.length > 0 && (
+        <section aria-labelledby="h-specs">
+          <h2 id="h-specs" className="nl-h3">
+            {t.specs}
+          </h2>
+          <dl className="nl-specs">
+            {specs.map((s, i) => (
+              <div key={i} className="nl-spec">
+                <dt>{s.label}</dt>
+                <dd>
+                  <Mono>{s.value}</Mono>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      <section aria-labelledby="h-ship">
+        <h2 id="h-ship" className="nl-h3">
+          {t.shipping}
+        </h2>
+        <SmallPromises items={promises} list />
+        <SkinLink to={more} className="nl-text-link">
+          {t.shipping}
+          <ArrowRight size={15} aria-hidden="true" className="nl-flip" />
+        </SkinLink>
+      </section>
+    </div>
+  );
+}
+
+/** "Goes well with": Northline's small cards. */
+function ProductRelated({ items, t }: SlotProps["product.related"]) {
+  if (items.length === 0) return null;
+  return (
+    <section id="goes" aria-labelledby="h-goes" className="nl-section">
+      <h2 id="h-goes" className="nl-h2 nl-h2--alone">
+        {t.title}
+      </h2>
+      <div className="nl-grid nl-grid--small">
+        {items.map((item) => (
+          <Card key={item.to} item={item} t={{ new: "" }} compact />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function PageText({ title, body }: SlotProps["page.text"]) {
   return (
     <>
@@ -327,4 +444,7 @@ export const NORTHLINE: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
   "product.card": Card,
   footer: Footer,
   "page.text": PageText,
+  "product.info": ProductInfo,
+  "product.details": ProductDetails,
+  "product.related": ProductRelated,
 };

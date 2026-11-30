@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { PATHS, pathOf, placeOf, relativePath, type Place } from "./route.ts";
+import { liveBase, PATHS, pathOf, placeOf, relativePath, type Place } from "./route.ts";
 
 describe("the shop's paths", () => {
   it("reads every screen back from the path it writes", () => {
@@ -48,5 +48,18 @@ describe("the shop's paths", () => {
     expect(relativePath("/apps/ecommerce-shop/customer/p/basalt-shell", "/apps/ecommerce-shop/customer/")).toBe("p/basalt-shell");
     expect(relativePath("/apps/ecommerce-shop/northline/customer/basket", "/apps/ecommerce-shop/customer/")).toBe("basket");
     expect(relativePath("/shop/packs", "/")).toBe("shop/packs");
+  });
+
+  it("writes its links under the mount it is shown at, and at the root of its own domain", () => {
+    const built = "/apps/ecommerce-shop/customer/";
+    expect(liveBase("/apps/ecommerce-shop/customer/p/basalt-shell", built)).toBe(built);
+    expect(liveBase("/apps/ecommerce-shop/customer", built)).toBe(built);
+    expect(liveBase("/apps/ecommerce-shop/northline/customer/basket", built)).toBe("/apps/ecommerce-shop/northline/customer/");
+    // A host Adminium maps to the shop answers at its root: no /apps/… in the address bar.
+    expect(liveBase("/", built)).toBe("/");
+    expect(liveBase("/p/basalt-shell", built)).toBe("/");
+    expect(relativePath("/p/basalt-shell", built)).toBe("p/basalt-shell");
+    // Anything else under /apps keeps the built mount.
+    expect(liveBase("/apps/other", built)).toBe(built);
   });
 });

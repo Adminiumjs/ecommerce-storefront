@@ -281,7 +281,7 @@ export function Confirmation({ held }: { held: Held }) {
         {held.lines.map((l, i) => (
           <div key={`l${i}`} className="nl-co-line">
             <span className="nl-co-line-pic">
-              <Picture icon={held.icons?.[i] ?? null} size="thumb" />
+              <Picture url={held.pictures?.[i] ?? null} icon={held.icons?.[i] ?? null} size="thumb" />
             </span>
             <div className="nl-co-line-text">
               <div className="nl-strong">{String(l["product_name"] ?? "")}</div>

@@ -1,13 +1,17 @@
 /**
  * The shopper's own two choices, kept in this browser: the shop's language
  * and whether it is drawn light, dark, or as the device says. Both sit in the
- * footer's last row, each a plain labelled menu, so a reader meets them once
- * and a keyboard or screen reader works them as any other menu.
+ * footer's last row: the language a plain labelled menu (left out in a shop
+ * with one language), the theme three labelled buttons, the chosen one
+ * pressed, so a reader meets each once and a keyboard works them as any
+ * other button or menu.
  */
-import { useEffect, useState } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 
 import { browserKey, KEYS } from "../browser-keys.ts";
 import { LOCALES, LOCALE_TAGS, useI18n, type LocaleTag } from "../i18n/index.tsx";
+import { useShop } from "./store.ts";
 
 export type ThemeChoice = "system" | "light" | "dark";
 
@@ -40,8 +44,23 @@ function saveTheme(choice: ThemeChoice): void {
   }
 }
 
+/**
+ * Whether shoppers may choose the language: not in a shop that set its one
+ * language in Settings, and not before the settings say (so a one-language
+ * shop never shows the menu for a moment).
+ */
+export function useLanguageChoice(): boolean {
+  return useShop((s) => languageChoice(s.base));
+}
+
+export function languageChoice(base: { settings: { shopLanguage: string | null } } | null): boolean {
+  return base !== null && base.settings.shopLanguage === null;
+}
+
 export function LanguagePicker() {
   const { t, locale, setLocale } = useI18n();
+  const choice = useLanguageChoice();
+  if (!choice) return null;
   return (
     <label className="nl-pref">
       <span className="nl-pref-label">{t("shop.footer.language")}</span>
@@ -56,26 +75,41 @@ export function LanguagePicker() {
   );
 }
 
+const THEMES: { value: ThemeChoice; icon: typeof Monitor; key: "shop.theme.system" | "shop.theme.light" | "shop.theme.dark" }[] = [
+  { value: "system", icon: Monitor, key: "shop.theme.system" },
+  { value: "light", icon: Sun, key: "shop.theme.light" },
+  { value: "dark", icon: Moon, key: "shop.theme.dark" },
+];
+
+/** Light, dark or as the device says: three buttons side by side, the chosen one pressed. */
 export function ThemePicker() {
   const { t } = useI18n();
+  const id = useId();
   const [choice, setChoice] = useState<ThemeChoice>(savedTheme);
   useEffect(() => applyTheme(choice), [choice]);
   return (
-    <label className="nl-pref">
-      <span className="nl-pref-label">{t("shop.footer.theme")}</span>
-      <select
-        className="nl-pref-select"
-        value={choice}
-        onChange={(e) => {
-          const next = e.target.value as ThemeChoice;
-          saveTheme(next);
-          setChoice(next);
-        }}
-      >
-        <option value="system">{t("shop.theme.system")}</option>
-        <option value="light">{t("shop.theme.light")}</option>
-        <option value="dark">{t("shop.theme.dark")}</option>
-      </select>
-    </label>
+    <div className="nl-pref">
+      {/* The buttons say what they do: their group's name is for a screen reader only. */}
+      <span id={id} className="nl-sr">
+        {t("shop.footer.theme")}
+      </span>
+      <div role="group" aria-labelledby={id} className="nl-seg">
+        {THEMES.map(({ value, icon: Icon, key }) => (
+          <button
+            key={value}
+            type="button"
+            className="nl-seg-btn"
+            aria-pressed={choice === value}
+            onClick={() => {
+              saveTheme(value);
+              setChoice(value);
+            }}
+          >
+            <Icon size={15} aria-hidden="true" />
+            {t(key)}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

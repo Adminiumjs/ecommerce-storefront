@@ -21,6 +21,7 @@ import { ADD_ON_REFS, KEYS, linkRefs, shopRefs, type LinkRefs, type ShopRefs } f
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { checkTarget } from "./skin/routes.ts";
 import { countryCode } from "../address.ts";
+import { isLocaleTag, type LocaleTag } from "../i18n/locales.ts";
 import { taxModeOf } from "../vat.ts";
 import {
   ShopError,
@@ -196,6 +197,7 @@ export const categoryOf = (row: Row): Category => ({
   icon: text(row["icon"]),
   position: num(row["position"]) ?? 0,
   count: num(row["products_count"]) ?? 0,
+  pictureUrl: null,
 });
 
 export function settingsOf(row: Row): ShopSettings {
@@ -226,6 +228,7 @@ export function settingsOf(row: Row): ShopSettings {
     logoUrl: null,
     homeTitle: text(row["home_title"]),
     homeSub: text(row["home_sub"]),
+    shopLanguage: isLocaleTag(text(row["shop_language"])) ? (text(row["shop_language"]) as LocaleTag) : null,
     announcement: { on: yes(row["announcement_on"]), text: text(row["announcement_text"])?.slice(0, 200) ?? null, link: checkTarget(text(row["announcement_link"])) },
     homeCountry: countryCode(row["home_country"]) || "US",
     taxMode: taxModeOf(row["tax_mode"]),
@@ -455,6 +458,15 @@ export class AdminiumShop implements ShopPort {
       if (row !== undefined && text(row["logo"]) !== null) {
         const config = await this.clientConfig();
         base.settings.logoUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
+      }
+      // A category's tile photo, served the same way.
+      const pictured = categories!.filter((c) => text(c["picture"]) !== null);
+      if (pictured.length > 0) {
+        const config = await this.clientConfig();
+        for (const c of pictured) {
+          const held = base.categories.find((k) => String(k.id) === String(c["id"]));
+          if (held !== undefined) held.pictureUrl = pictureUrl(this.served.baseUrl, config, r.categories, String(c["id"]), "picture", c["picture"]);
+        }
       }
       return base;
     });

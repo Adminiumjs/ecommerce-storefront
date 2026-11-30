@@ -211,6 +211,13 @@ export default function ShopApp() {
     };
   }, []);
 
+  // A shop with one language (Settings) is always in it, whatever the browser asks or a shopper chose before.
+  const { locale, setLocale } = useI18n();
+  const only = useShop((s) => s.base?.settings.shopLanguage ?? null);
+  useEffect(() => {
+    if (only !== null && locale !== only) setLocale(only);
+  }, [only, locale, setLocale]);
+
   // The tab's title is the shop's own name.
   const name = useShop((s) => s.base?.settings.name ?? "");
   useEffect(() => {

@@ -148,7 +148,7 @@ export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt"
 export const LEGAL_SELECT = ["eu_on", "legal_notice", "withdrawal_info"];
 
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
-export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "review_link", "logo", "home_title", "home_sub", "announcement_on", "announcement_text", "announcement_link", "home_country", "tax_mode", "vat_rate", ...LEGAL_SELECT];
+export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "review_link", "logo", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "home_country", "tax_mode", "vat_rate", ...LEGAL_SELECT];
 
 const CATALOGUE = [
   {
@@ -173,7 +173,7 @@ const CATALOGUE = [
   },
   { table: "option_values", methods: ["GET"], select: OPTION_SELECT, filters: ON_SALE, filterable: ["product_id"], pagination: { defaultLimit: 100, maxLimit: 100, order: "position.asc" } },
   { table: "product_pictures", methods: ["GET"], select: PICTURE_SELECT, filters: ON_SALE, filterable: ["product_id"], pictures: ["picture"], pagination: { defaultLimit: 100, maxLimit: 100, order: "position.asc" } },
-  { table: "categories", methods: ["GET"], select: ["id", "name", "slug", "icon", "position", "products_count"] },
+  { table: "categories", methods: ["GET"], select: ["id", "name", "slug", "icon", "picture", "position", "products_count"], pictures: ["picture"] },
   { table: "size_guides", methods: ["GET"], select: ["id", "name", "columns_json", "rows_json", "note"] },
   // Whether a variant is in: Inventory's own words, and how many are left only as its owner set it.
   { table: "variants", kind: "availability", methods: ["GET"], words: "inventory:stock" },

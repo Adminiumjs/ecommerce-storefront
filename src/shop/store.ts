@@ -37,6 +37,8 @@ export interface BasketLine {
   label: string | null;
   sku: string;
   categoryIcon: string | null;
+  /** The photo it was chosen by (its colour's, else the product's first), shown on the line; absent in a basket kept from before. */
+  picture?: string | null;
 }
 
 /** A gift card in the basket: the shop's amount, who it is for and what it says. */
@@ -625,13 +627,13 @@ export async function askRestock(variant: Variant): Promise<void> {
 // ── the basket ───────────────────────────────────────────────────────────
 
 /** Add the chosen variant; a second add of one variant adds to its line, never past the cap. */
-export function addToBasket(product: Product, variant: Variant, qty: number, categoryIcon: string | null): void {
+export function addToBasket(product: Product, variant: Variant, qty: number, categoryIcon: string | null, picture: string | null = null): void {
   const lines = [...get().basket];
   const at = lines.findIndex((l) => String(l.variantId) === String(variant.id));
   const cap = qtyCap(variant);
   const label = [variant.colourLabel, variant.sizeLabel].filter((x): x is string => x !== null && x !== "").join(" · ") || null;
   if (at >= 0) lines[at] = { ...lines[at]!, qty: Math.min(cap, lines[at]!.qty + qty) };
-  else lines.push({ key: newClientKey().slice(0, 12), variantId: variant.id, productId: product.id, slug: product.slug, qty: Math.min(cap, qty), added: variant.price, name: product.name, label, sku: variant.sku, categoryIcon });
+  else lines.push({ key: newClientKey().slice(0, 12), variantId: variant.id, productId: product.id, slug: product.slug, qty: Math.min(cap, qty), added: variant.price, name: product.name, label, sku: variant.sku, categoryIcon, picture });
   set({ basket: lines, drawer: true, basketNote: null });
   basketChanged();
   toast("shop.toast.added", { name: product.name });
@@ -641,6 +643,11 @@ export function setLineQty(key: string, qty: number): void {
   const lines = get().basket.map((l) => (l.key === key ? { ...l, qty: Math.max(1, Math.min(MAX_QTY, qty)) } : l));
   set({ basket: lines });
   basketChanged();
+}
+
+/** A basket line's photo: the one it was added with, else its product's card photo once a list has loaded it; null for the stand-in. */
+export function linePicture(line: BasketLine, cards: ShopState["cardPicture"]): string | null {
+  return line.picture ?? cards[String(line.productId)]?.url ?? null;
 }
 
 export function removeLine(key: string): void {

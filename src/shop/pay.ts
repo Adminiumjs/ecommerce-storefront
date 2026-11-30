@@ -41,6 +41,8 @@ export interface Held {
   card: string | null;
   /** Each line's category icon, for its stand-in picture (the lines' order). */
   icons?: (string | null)[];
+  /** Each line's photo, or null for its stand-in (the lines' order). */
+  pictures?: (string | null)[];
 }
 
 /** The order this tab placed, while at the pay page: one per install on a shared host (`../browser-keys.ts`). */

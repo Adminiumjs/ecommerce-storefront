@@ -1,5 +1,5 @@
 {
-  "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.1 adds freeFrom (header, announcement) and wide home sections: a skin written for 1.1 or later gets home.hero and home.story across the page's whole width, the hero flush under the header, and sets its own inner width.",
+  "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.1 adds freeFrom (header, announcement) and wide home sections: a skin written for 1.1 or later gets home.hero and home.story across the page's whole width, the hero flush under the header, and sets its own inner width. 1.1 also makes a product's page a free screen cut into product.info (its top, with the shop's own gallery, buy, stock and rating as hosts), product.details and product.related; a skin without them gets the shop's own, as before. The language host may be drawn as off (a shop with one language).",
   "app": "ecommerce-shop",
   "contract": "1.1",
   "kit": "1.0",
@@ -83,10 +83,16 @@
     "menu": {},
     "nav": {},
     "theme": {},
-    "language": {},
+    "language": {
+      "mayBeOff": true
+    },
     "news": {
       "mayBeOff": true
-    }
+    },
+    "gallery": {},
+    "buy": {},
+    "stock": {},
+    "rating": {}
   },
   "slots": {
     "header": {
@@ -537,11 +543,166 @@
           "kind": "rich"
         }
       }
+    },
+    "product.info": {
+      "props": {
+        "name": {
+          "kind": "text"
+        },
+        "category": {
+          "kind": "object",
+          "optional": true,
+          "props": {
+            "label": {
+              "kind": "text"
+            },
+            "to": {
+              "kind": "route"
+            }
+          }
+        },
+        "price": {
+          "kind": "figure"
+        },
+        "sku": {
+          "kind": "figure",
+          "optional": true
+        },
+        "blurb": {
+          "kind": "text",
+          "optional": true
+        },
+        "promises": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "icon": {
+                "kind": "icon"
+              }
+            }
+          }
+        }
+      },
+      "hosts": [
+        "gallery",
+        "buy",
+        "stock",
+        "rating"
+      ],
+      "requiredHosts": [
+        [
+          "gallery"
+        ],
+        [
+          "buy"
+        ]
+      ]
+    },
+    "product.details": {
+      "props": {
+        "text": {
+          "kind": "rich"
+        },
+        "specs": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "value": {
+                "kind": "text"
+              }
+            }
+          }
+        },
+        "promises": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "icon": {
+                "kind": "icon"
+              }
+            }
+          }
+        },
+        "more": {
+          "kind": "route"
+        }
+      },
+      "words": [
+        "details",
+        "specs",
+        "shipping"
+      ]
+    },
+    "product.related": {
+      "props": {
+        "items": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "name": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              },
+              "category": {
+                "kind": "text",
+                "optional": true
+              },
+              "price": {
+                "kind": "figure"
+              },
+              "isNew": {
+                "kind": "bool"
+              },
+              "picture": {
+                "kind": "image",
+                "optional": true
+              },
+              "icon": {
+                "kind": "icon"
+              },
+              "stock": {
+                "kind": "enum",
+                "values": [
+                  "in",
+                  "low",
+                  "out"
+                ],
+                "optional": true
+              },
+              "stockLabel": {
+                "kind": "text",
+                "optional": true
+              },
+              "variants": {
+                "kind": "figure",
+                "optional": true
+              }
+            }
+          }
+        }
+      },
+      "words": [
+        "title"
+      ]
     }
   },
   "screens": {
     "rules": [
-      "product",
       "basket",
       "order",
       "order-return",

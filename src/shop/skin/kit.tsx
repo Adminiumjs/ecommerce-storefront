@@ -22,7 +22,8 @@ import { create } from "zustand";
 import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { useI18n } from "../../i18n/index.tsx";
 import { CategoryIcon } from "../parts.tsx";
-import type { ShopView } from "../store.ts";
+import { useShop, type ShopView } from "../store.ts";
+import { languageChoice } from "../Preferences.tsx";
 import { Host } from "./hosts.tsx";
 import { BENEFIT_ICONS, SkinLink } from "./northline.tsx";
 import { HOST_IDS, type Target } from "./props.ts";
@@ -83,7 +84,10 @@ function renderIcon(name: string, className: string | undefined): ReactNode {
   return <span className={className}>{Benefit !== undefined ? <Benefit size={20} aria-hidden="true" /> : <CategoryIcon name={name} size={20} />}</span>;
 }
 
-const HOST_DRAWERS: SkinRuntime["hosts"] = Object.fromEntries(HOST_IDS.map((id) => [id, () => <Host id={id} />]));
+/** A shop with one language (Settings) offers no language menu, nor before its settings say: the skin's `language` host is drawn as off. */
+const hostOff = (id: (typeof HOST_IDS)[number]): boolean => id === "language" && !languageChoice(useShop.getState().base);
+
+const HOST_DRAWERS: SkinRuntime["hosts"] = Object.fromEntries(HOST_IDS.map((id) => [id, () => (hostOff(id) ? HOST_OFF : <Host id={id} />)]));
 
 /**
  * The contract that first draws a skin's home sections wide (1.1): a skin

@@ -16,6 +16,12 @@
  * browser draws their lists); the search has no list of its own.
  *
  * `news` may be drawn as off (`data-kit-host-off`); today it is always on.
+ * `language` is drawn as off in a shop with one language (Settings).
+ *
+ * A product's page (contract 1.1) adds four, for `product.info` only: its
+ * pictures (`gallery`), its choices and Add to basket (`buy`), Inventory's
+ * words (`stock`) and the link to its reviews (`rating`, empty with none).
+ * They live in `screens/ProductParts.tsx`, beside the page.
  */
 import { Menu, Search, ShoppingBasket, User, X } from "lucide-react";
 import type { ComponentType } from "react";
@@ -26,6 +32,7 @@ import { count } from "../format.ts";
 import { CategoryIcon, ShopLink, useDialog } from "../parts.tsx";
 import { LanguagePicker, ThemePicker } from "../Preferences.tsx";
 import { NewsBox } from "../screens/PagesNews.tsx";
+import { BuyHost, GalleryHost, RatingHost, StockHost } from "../screens/ProductParts.tsx";
 import { useNarrow } from "../narrow.ts";
 import { basketPieces, go, NONE, openDrawer, useShop, type ShopView } from "../store.ts";
 import { Mono } from "../words.tsx";
@@ -165,6 +172,10 @@ export const HOSTS: Record<HostId, ComponentType> = {
   theme: ThemePicker,
   language: LanguagePicker,
   news: NewsHost,
+  gallery: GalleryHost,
+  buy: BuyHost,
+  stock: StockHost,
+  rating: RatingHost,
 };
 
 /** A host where a slot places it: the shop's own control, drawn by the shop. */

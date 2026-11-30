@@ -46,7 +46,7 @@ import {
 import { count, dayRange, isZero, money } from "../format.ts";
 import { Field, FieldError, LockIcon, Picture, ShopLink, Spinner } from "../parts.tsx";
 import type { Quote } from "../port.ts";
-import { announce, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
+import { announce, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { CardBox, CodeBox, Totals } from "./Basket.tsx";
 import { Confirmation, Paying } from "./CheckoutDone.tsx";
@@ -420,6 +420,7 @@ function Summary() {
   const withTax = !goods || chosen !== null;
   const offer = chosenOffer(s);
   const lines = orderableLines();
+  const cards = useShop((x) => x.cardPicture);
   return (
     <aside className="nl-summary nl-co-summary" aria-labelledby="co-sum">
       <h2 id="co-sum" className="nl-h4">
@@ -431,7 +432,7 @@ function Summary() {
         return (
           <div key={line.key} className="nl-co-line">
             <span className="nl-co-line-pic">
-              <Picture icon={line.categoryIcon} size="thumb" />
+              <Picture url={linePicture(line, cards)} icon={line.categoryIcon} size="thumb" />
             </span>
             <div className="nl-co-line-text">
               <div className="nl-strong">{same ? String(row["product_name"] ?? line.name) : line.name}</div>

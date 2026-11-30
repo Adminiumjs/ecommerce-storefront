@@ -11,10 +11,10 @@ import { type ReactNode } from "react";
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
 import { count, isZero, money } from "../format.ts";
 import { stockWords } from "../parts.tsx";
-import type { Category, Product, ShopSettings } from "../port.ts";
+import type { Category, Product, ShopSettings, Variant } from "../port.ts";
 import { homeOfferOf, isNew, NONE, useShop, type ShopState } from "../store.ts";
-import { Card, CardTints } from "./northline.tsx";
-import type { CardItem, CategoryItem, FreeFrom, Image, Link, Rich, RouteId } from "./props.ts";
+import { CardTints } from "./northline.tsx";
+import type { BenefitItem, CardItem, CategoryItem, FreeFrom, Image, Link, Rich, RouteId } from "./props.ts";
 import { categoryRoute, productRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
 
@@ -112,13 +112,59 @@ export function AnnouncementSlot() {
   return <Slot id="announcement" props={{ text, link: a.link === null ? null : { label: t("shop.announcement.more"), to: a.link }, freeFrom }} />;
 }
 
-/** A product's card on a list, through the `product.card` slot; `compact` is the shop's own card on a product's page (a rules screen). */
-export function ProductCard({ product, showNew = true, compact = false }: { product: Product; showNew?: boolean; compact?: boolean }) {
-  const { t } = useI18n();
+/** A product's card on a list, through the `product.card` slot. */
+export function ProductCard({ product, showNew = true }: { product: Product; showNew?: boolean }) {
   const item = cardItem(product, useCardSource(), showNew);
   return (
     <Tinted products={[product]}>
-      {compact ? <Card item={item} t={{ new: t("shop.card.new") }} compact /> : <Slot id="product.card" props={{ item }} />}
+      <Slot id="product.card" props={{ item }} />
+    </Tinted>
+  );
+}
+
+/** The owner's promises from Settings, each with its icon by position. */
+function usePromises(): BenefitItem[] {
+  const promises = useShop((s) => s.base?.settings.promises ?? NONE);
+  return promises.map((label, i) => ({ label, icon: BENEFITS[i] ?? "package-check" }));
+}
+
+/**
+ * A product's top (contract 1.1): its words and the chosen variant's price
+ * and SKU. The pictures, choices, stock words and rating link are the shop's
+ * hosts, placed by the slot.
+ */
+export function ProductInfoSlot({ product, variant, category }: { product: Product; variant: Variant | null; category: Category | null }) {
+  const { locale } = useI18n();
+  const currency = useShop((s) => s.config.currency);
+  const promises = usePromises();
+  return (
+    <Slot
+      id="product.info"
+      props={{
+        name: product.name,
+        category: category === null ? null : { label: category.name, to: categoryRoute(category.slug) },
+        price: money(variant?.price ?? product.price, currency, locale),
+        sku: variant?.sku ?? null,
+        blurb: product.blurb,
+        promises,
+      }}
+    />
+  );
+}
+
+/** A product's details, specs and shipping promises (contract 1.1). */
+export function ProductDetailsSlot({ product }: { product: Product }) {
+  const promises = usePromises();
+  return <Slot id="product.details" props={{ text: richOf(product.description ?? product.blurb), specs: product.specs.map(([label, value]) => ({ label, value })), promises, more: "help-shipping" }} />;
+}
+
+/** "Goes well with" (contract 1.1): its cards, as every list gives them. */
+export function ProductRelatedSlot({ products }: { products: readonly Product[] }) {
+  const source = useCardSource();
+  if (products.length === 0) return null;
+  return (
+    <Tinted products={products}>
+      <Slot id="product.related" props={{ items: products.map((p) => cardItem(p, source, false)) }} />
     </Tinted>
   );
 }
@@ -131,8 +177,8 @@ export function HomeSlots() {
   const settings = useShop((s) => s.base?.settings ?? null);
   const source = useCardSource();
   const all: Link = { label: t("shop.nav.all"), to: "shop" };
-  const cats: CategoryItem[] = categories.map((c) => ({ name: c.name, to: categoryRoute(c.slug), icon: c.icon ?? "package", count: count(c.count, locale), countLabel: t("shop.home.products", { n: count(c.count, locale) }, c.count), picture: null }));
-  const benefits = (settings?.promises ?? NONE).map((label, i) => ({ label, icon: BENEFITS[i] ?? "package-check" }));
+  const cats: CategoryItem[] = categories.map((c) => ({ name: c.name, to: categoryRoute(c.slug), icon: c.icon ?? "package", count: count(c.count, locale), countLabel: t("shop.home.products", { n: count(c.count, locale) }, c.count), picture: c.pictureUrl === null ? null : { url: c.pictureUrl, alt: c.name } }));
+  const benefits = usePromises();
   return (
     <>
       {/* The shop's own words from Settings; with none, its name alone. Never another shop's heading. */}

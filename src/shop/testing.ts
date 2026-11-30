@@ -57,7 +57,7 @@ const STATES =
 
 /** The sample's rows as the shop's doors answer them, with stable numeric ids. */
 export function sampleWorld() {
-  const categories = data.CATEGORIES.map((c, i) => ({ id: i + 1, name: c.name, slug: c.id, icon: c.icon, position: i + 1, count: data.PRODUCTS.filter((p) => p.cat === c.id).length }));
+  const categories = data.CATEGORIES.map((c, i) => ({ id: i + 1, name: c.name, slug: c.id, icon: c.icon, position: i + 1, count: data.PRODUCTS.filter((p) => p.cat === c.id).length, pictureUrl: null as string | null }));
   const catId = (slug: string) => categories.find((c) => c.slug === slug)!.id;
   const guides = Object.entries(data.GUIDES).map(([key, g], i) => ({ key, id: i + 1, name: g.title, columns: g.cols, rows: g.rows, note: null as string | null }));
   const products: (Product & { world: WorldProduct })[] = data.PRODUCTS.map((p, i) => ({
@@ -152,6 +152,7 @@ export function sampleWorld() {
       logoUrl: null,
       homeTitle: "Gear for wet trails and long days",
       homeSub: "Shells, packs and camp kit, sent from our shop in Portland, Oregon.",
+      shopLanguage: null,
       announcement: { on: false, text: null, link: null },
       homeCountry: "US",
       taxMode: "added",
@@ -413,7 +414,7 @@ export function fakePort(): FakePort {
       answer((): ProductDetail => ({
         variants: world.variants.filter((v) => String(v.productId) === String(productId)).map(({ available: _a, ...v }) => v),
         options: world.options.filter((o) => String(o.productId) === String(productId)),
-        pictures: [],
+        pictures: port.pictures.filter((p) => String(p.productId) === String(productId)),
       })),
     variantsByIds: (ids) => answer(() => world.variants.filter((v) => ids.map(String).includes(String(v.id))).map(({ available: _a, ...v }) => v)),
     variantsOf: (ids) => answer(() => world.variants.filter((v) => ids.map(String).includes(String(v.productId))).map(({ available: _a, ...v }) => v)),

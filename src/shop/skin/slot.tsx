@@ -31,6 +31,9 @@ export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
   "product.card": (t) => ({ new: t("shop.card.new") }),
   footer: (t) => ({ shop: t("shop.footer.shop"), help: t("shop.footer.help"), about: t("shop.footer.about"), getInTouch: t("shop.footer.getInTouch") }),
   "page.text": () => ({}),
+  "product.info": () => ({}),
+  "product.details": (t) => ({ details: t("shop.product.details"), specs: t("shop.product.specs"), shipping: t("shop.footer.shipping") }),
+  "product.related": (t) => ({ title: t("shop.product.goes") }),
 };
 
 export type SlotInput<K extends SlotId> = Omit<SlotProps[K], "t">;

@@ -10,6 +10,7 @@
 import type { Target } from "./skin/props.ts";
 import type { AfterPort } from "./after-port.ts";
 import type { TaxMode } from "../vat.ts";
+import type { LocaleTag } from "../i18n/locales.ts";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -22,6 +23,8 @@ export interface Category {
   position: number;
   /** How many products are on sale in it, as Adminium counts them. */
   count: number;
+  /** Its tile's photo as an address the shop can load, or null without one. */
+  pictureUrl: string | null;
 }
 
 /** A spec row as the shop typed it ("Fabric", "3-layer nylon"). */
@@ -171,6 +174,8 @@ export interface ShopSettings {
   logoUrl: string | null;
   homeTitle: string | null;
   homeSub: string | null;
+  /** The shop's one language, or null for each shopper's own: set, the shop is always in it and offers no language menu. */
+  shopLanguage: LocaleTag | null;
   /** The line above the header: shown only while on and worded; its link checked (a route id, https: or mailto:), else none. */
   announcement: { on: boolean; text: string | null; link: Target | null };
   /** The shop's own country (ISO 3166-1 alpha-2): "US" for a shop that never said. */

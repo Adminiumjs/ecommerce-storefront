@@ -113,12 +113,18 @@ export function mountBase(): string {
   return import.meta.env.BASE_URL ?? "/";
 }
 
-/** The page's mount as the address bar shows it (a mount for one database keeps its name). */
-function liveBase(pathname: string, base: string): string {
+/**
+ * The page's mount as the address bar shows it: the built mount, a mount for
+ * one database (which keeps its name), or `/` on the shop's own domain (a host
+ * Adminium maps to the shop answers as the shop at its root, so links there
+ * never show `/apps/…`).
+ */
+export function liveBase(pathname: string, base: string): string {
   const clean = base.endsWith("/") ? base : `${base}/`;
-  if (pathname.startsWith(clean)) return clean;
+  if (pathname.startsWith(clean) || pathname === clean.slice(0, -1)) return clean;
   const side = /^(\/apps\/[^/]+\/(?:[^/]+\/)?customer\/)/.exec(pathname);
-  return side?.[1] ?? clean;
+  if (side !== null) return side[1]!;
+  return pathname.startsWith("/apps/") ? clean : "/";
 }
 
 /** An address for a link's `href`: the same path the shop pushes when it is followed. */

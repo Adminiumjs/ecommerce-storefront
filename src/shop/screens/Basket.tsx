@@ -14,7 +14,7 @@ import { count, isZero, last4, minus, money, percent } from "../format.ts";
 import { Picture, ShopLink, useDialog } from "../parts.tsx";
 import type { Quote, Row as OrderRow } from "../port.ts";
 import { taxModeOf } from "../../vat.ts";
-import { basketPieces, dropCard, dropCode, go, homeOffer, MAX_QTY, openDrawer, orderableLines, removeGift, removeLine, setLineQty, useCard, useCode, useShop, type BasketLine, type CodeNote } from "../store.ts";
+import { basketPieces, dropCard, dropCode, go, homeOffer, MAX_QTY, openDrawer, orderableLines, linePicture, removeGift, removeLine, setLineQty, useCard, useCode, useShop, type BasketLine, type CodeNote } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 
 /** The quote's line for a basket line: Adminium answers the order's lines in the order they were sent. */
@@ -62,6 +62,7 @@ function AgainNote({ page }: { page: boolean }) {
 function Lines({ page }: { page: boolean }) {
   const { t, locale } = useI18n();
   const basket = useShop((s) => s.basket);
+  const cards = useShop((s) => s.cardPicture);
   const gifts = useShop((s) => s.gifts);
   const words = useShop((s) => s.basketStock);
   const quote = useShop((s) => s.basketQuote?.quote ?? null);
@@ -78,7 +79,7 @@ function Lines({ page }: { page: boolean }) {
         return (
           <div key={line.key} className={page ? "nl-line nl-line--page" : "nl-line"}>
             <ShopLink to={{ view: "product", slug: line.slug }} className="nl-line-pic" aria-label={name} tabIndex={-1}>
-              <Picture icon={line.categoryIcon} size="line" />
+              <Picture url={linePicture(line, cards)} icon={line.categoryIcon} size="line" />
             </ShopLink>
             <div className="nl-line-body">
               <div className="nl-line-top">

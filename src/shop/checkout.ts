@@ -21,7 +21,7 @@ import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
 import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
 import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type StockWord } from "./port.ts";
-import { codeNoteOf, dropCard, dropCode, emptyBasket, onOpen, orderableLines, orderBody, orderKind, payMethod, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
+import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
 export type FieldId = "email" | "name" | "shipName" | "line1" | "city" | "region" | "zip";
@@ -610,6 +610,7 @@ async function afterPlaced(placed: Placed, values: Row, pay: PayMethod): Promise
     token: placed.link?.token ?? null,
     card: card === null ? null : last4(card),
     icons: orderableLines().map((l) => l.categoryIcon),
+    pictures: orderableLines().map((l) => linePicture(l, useShop.getState().cardPicture)),
   };
   emptyBasket();
   const status = String(placed.order["status"] ?? "");

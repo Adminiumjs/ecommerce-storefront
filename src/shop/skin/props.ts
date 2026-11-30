@@ -92,6 +92,12 @@ export interface BenefitItem {
   icon: Icon;
 }
 
+/** One line of a product's specs: the owner's label and its value, as typed. */
+export interface SpecItem {
+  label: string;
+  value: string;
+}
+
 /** A slot's own words, each in the shopper's language. */
 type Words<K extends string> = { readonly [k in K]: string };
 
@@ -123,11 +129,22 @@ export interface SlotProps {
     t: Words<"shop" | "help" | "about" | "getInTouch">;
   };
   "page.text": { title: string; body: Rich; t: Words<never> };
+  /**
+   * Contract 1.1: a product's page, a free screen from 1.1, in three
+   * slots. `product.info` is its top: the name, category, chosen variant's
+   * price and SKU, short text and the owner's promises, with the shop's own
+   * pictures (`gallery`), choices and Add to basket (`buy`), stock words
+   * (`stock`) and rating link (`rating`) placed as hosts. A skin never draws
+   * a control of the purchase itself.
+   */
+  "product.info": { name: string; category: Link | null; price: Figure; sku: Figure | null; blurb: string | null; promises: BenefitItem[]; t: Words<never> };
+  "product.details": { text: Rich; specs: SpecItem[]; promises: BenefitItem[]; more: RouteId; t: Words<"details" | "specs" | "shipping"> };
+  "product.related": { items: CardItem[]; t: Words<"title"> };
 }
 
 export type SlotId = keyof SlotProps;
 
-export const SLOT_IDS = ["header", "announcement", "home.hero", "home.new", "home.featured", "home.categories", "home.benefits", "home.story", "product.card", "footer", "page.text"] as const satisfies readonly SlotId[];
+export const SLOT_IDS = ["header", "announcement", "home.hero", "home.new", "home.featured", "home.categories", "home.benefits", "home.story", "product.card", "footer", "page.text", "product.info", "product.details", "product.related"] as const satisfies readonly SlotId[];
 
 /**
  * The shop's own controls a skin may place in a slot but never change: each
@@ -135,13 +152,14 @@ export const SLOT_IDS = ["header", "announcement", "home.hero", "home.new", "hom
  * basket drawer, the sign-in sheet) draw outside every slot. `news` may be
  * drawn as off.
  */
-export const HOST_IDS = ["search", "basket", "account", "menu", "nav", "theme", "language", "news"] as const;
+export const HOST_IDS = ["search", "basket", "account", "menu", "nav", "theme", "language", "news", "gallery", "buy", "stock", "rating"] as const;
 export type HostId = (typeof HOST_IDS)[number];
 
 /** Which hosts each slot may place, as the contract lists them. */
 export const SLOT_HOSTS: Partial<Record<SlotId, readonly HostId[]>> = {
   header: ["search", "basket", "account", "menu", "nav"],
   footer: ["news", "language", "theme"],
+  "product.info": ["gallery", "buy", "stock", "rating"],
 };
 
 /** Screens where only these slots draw (the rules screens, N4); the checkout draws none (N3). */

@@ -370,6 +370,9 @@ export const TABLES: Table[] = [
       picture("logo", "Logo"),
       text("home_title", 120, "Home page heading", opt),
       text("home_sub", 300, "Home page line", opt),
+      // The shop's one language: set, every shopper sees the shop in it and the language menu is left out. Empty,
+      // each shopper gets their own of the eight (as their browser asks, or as they chose in the footer).
+      { ...language("shop_language"), label: l("Shop language") },
       // A line above the header on every screen but the checkout, shown only while it is on. Its link is one
       // of the shop's own pages (`shop`, `category:<slug>`, `product:<slug>` …) or an https: or mailto:
       // address; the shop checks it (`src/shop/skin/routes.ts`) and shows the line without a link otherwise.
@@ -394,6 +397,8 @@ export const TABLES: Table[] = [
       text("slug", 60, "Web address", { unique: true, rules: { normalize: "trim" } }),
       choice("icon", "Icon", Object.fromEntries(CATEGORY_ICONS.map((icon) => [icon, icon[0]!.toUpperCase() + icon.slice(1)])), { default: "mountain" }),
       int("position", "Position", { default: 0 }),
+      // A photo for the category's tile on the home page, drawn by a skin (and by Northline) in place of the icon.
+      picture("picture", "Picture"),
       figure("products_count", "Products on sale", { rollup: { from: "products", via: "category_id", count: true, where: { column: "status", eq: "active" } } }),
     ],
   },

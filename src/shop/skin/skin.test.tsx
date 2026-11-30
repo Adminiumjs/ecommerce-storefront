@@ -102,7 +102,7 @@ describe("the slots", () => {
     expect(slotOf(document.querySelector('[role="status"]'))).toBeNull();
   });
 
-  it("draws the listing's cards through the card slot, and a product's own small cards outside it", async () => {
+  it("draws the listing's cards through the card slot, and a product's small cards through product.related", async () => {
     await mount();
     await run(() => go({ view: "shop" }));
     const cards = [...document.querySelectorAll(".nl-grid .nl-card")];
@@ -111,8 +111,8 @@ describe("the slots", () => {
     await run(() => go({ view: "product", slug: "basalt-shell" }));
     const small = [...document.querySelectorAll(".nl-card--compact")];
     expect(small.length).toBeGreaterThan(0);
-    // A product's page is a rules screen: only header and footer draw as slots (N4).
-    expect(small.every((c) => slotOf(c) === null)).toBe(true);
+    // Contract 1.1: "Goes well with" is a slot of its own; Northline draws its small cards there.
+    expect(small.every((c) => slotOf(c) === "product.related")).toBe(true);
   });
 
   it("draws About through page.text, and Privacy and Terms as the shop's own", async () => {
@@ -234,7 +234,7 @@ describe("the hosts' pop-ups", () => {
   it("places the footer's hosts in the footer: the newsletter box and the two menus", async () => {
     await mount();
     expect(slotOf(document.querySelector("#nl-news-email"))).toBe("footer");
-    expect([...document.querySelectorAll(".nl-pref-select")].map(slotOf)).toEqual(["footer", "footer"]);
+    expect([...document.querySelectorAll(".nl-pref-select, .nl-seg")].map(slotOf)).toEqual(["footer", "footer"]);
   });
 });
 
