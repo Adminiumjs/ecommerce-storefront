@@ -2,11 +2,11 @@
  * S17 the newsletter box in the footer, and the page a confirm link lands on.
  *
  * The box asks for an address and a yes: the tick is never ticked for the
- * shopper, and without it nothing is sent (R1). The yes is only ever logged
- * for somebody who proved the address is theirs: a shopper not signed in (or
- * signing up another address) is sent the sign-in code first, and the yes is
- * sent once the code is in — so nobody signs a stranger up. With Forms & surveys the shop sends a confirm
- * mail and the box says so; without it the yes counts at once and the box
+ * shopper, and without it nothing is sent (R1). Adminium finds or makes the
+ * customer for the address and logs the yes (ACC-10), so the page never asks
+ * whether an address is known, and never asks for a sign-in code first (owner,
+ * 2026-11-30). With Forms & surveys the shop sends a confirm mail (double
+ * opt-in) and the box says so; without it the yes counts at once and the box
  * says only "You're on the list" (C13).
  *
  * One retry key per attempt: a second press after a failure reuses it, so a
@@ -20,8 +20,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n/index.tsx";
 import { documentLanguage } from "../door.ts";
 import { Field, FieldError, looksLikeEmail, Spinner } from "../parts.tsx";
-import { useAfter } from "../after.ts";
-import { announce, openSignIn, useShop } from "../store.ts";
+import { announce, useShop } from "../store.ts";
 import { ArrowLink, refusalWords, refusedColumn, useShopName } from "./PagesParts.tsx";
 
 type NewsState = { step: "form" | "busy" } | { step: "done"; confirm: boolean };
@@ -37,8 +36,6 @@ export function NewsBox() {
   const key = useRef<string | null>(null);
   const touched = useRef(false);
   const focusNext = useRef<string | null>(null);
-  // A yes waiting for the address to be proved by the sign-in code.
-  const pending = useRef(false);
 
   // A signed-in customer's own address is filled in, until they type another.
   useEffect(() => {
@@ -51,10 +48,7 @@ export function NewsBox() {
     focusNext.current = null;
   });
 
-  const sameAddress = (signedIn: string | null) => signedIn !== null && signedIn.toLowerCase() === email.trim().toLowerCase();
-
-  // The address and the tick first; then, not signed in with this address, the sign-in code proves it, and the
-  // yes follows once the code is in. The newsletter's door takes a yes only from somebody signed in.
+  // The address and the tick first, then the yes.
   const submit = async () => {
     const found: typeof errors = {};
     if (!looksLikeEmail(email)) found.email = t("pages.emailBad");
@@ -64,22 +58,8 @@ export function NewsBox() {
       focusNext.current = found.email !== undefined ? "nl-news-email" : "nl-news-tick";
       return;
     }
-    if (!sameAddress(signedInEmail)) {
-      pending.current = true;
-      useAfter.setState((s) => ({ flows: { ...s.flows, sheet: { ...s.flows.sheet, email: email.trim() } } }));
-      openSignIn(true);
-      return;
-    }
     await send();
   };
-
-  // Signed in with the address the yes was for: send it.
-  useEffect(() => {
-    // (Signed in as somebody else, it waits: the sheet signs in with this address.)
-    if (!pending.current || !sameAddress(signedInEmail)) return;
-    pending.current = false;
-    if (tick) void send();
-  });
 
   const send = async () => {
     const port = useShop.getState().port;
@@ -112,7 +92,6 @@ export function NewsBox() {
         {t("pages.news.title", { shop })}
       </h2>
       <p className="nl-news-sub">{t("pages.news.sub")}</p>
-      {signedInEmail === null && state.step !== "done" && <p className="nl-news-sub">{t("pages.news.byCode")}</p>}
       {state.step === "done" ? (
         <div className="nl-done nl-done--sm">
           <CircleCheck size={17} aria-hidden="true" />

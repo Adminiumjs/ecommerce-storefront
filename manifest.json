@@ -17519,7 +17519,16 @@
       ],
       "claimedBy": {
         "table": "customers",
-        "column": "customer_id"
+        "column": "customer_id",
+        "optional": true
+      },
+      "identity": {
+        "table": "customers",
+        "email": "email",
+        "link": "customer_id",
+        "fill": {
+          "language": "language"
+        }
       },
       "consent": {
         "column": "news",
@@ -17537,6 +17546,16 @@
             "zh-TW": "Send me news and offers from Northline. You can stop them from any e-mail."
           }
         }
+      },
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 3
+        },
+        "perIpHour": 5,
+        "perKeyHour": 120
       },
       "clientKey": "client_key"
     },

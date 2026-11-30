@@ -15,7 +15,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n/index.tsx";
 import { dayShort } from "./format.ts";
 import { ShopError } from "./port.ts";
-import { useAfter } from "./after.ts";
 import ShopApp from "./ShopApp.tsx";
 import { go, resetShop, useShop } from "./store.ts";
 import { fakePort, germanShop, type FakePort } from "./testing.ts";
@@ -387,30 +386,15 @@ describe("the newsletter box", () => {
     expect(port.signups).toEqual([]);
   });
 
-  it("sends a shopper not signed in the sign-in code first, and the yes once the code is in", async () => {
+  it("takes the yes from a shopper not signed in, with no sign-in code first", async () => {
     await mount("/");
-    expect(box()?.textContent).toContain("We’ll e-mail you a code to confirm the address is yours.");
+    expect(box()?.textContent).not.toContain("code");
     await type("#nl-news-email", "new.walker@example.com");
     await click($("#nl-news-tick"));
     await click(byText("button", "Sign me up"));
-    // Nothing is sent for an address nobody proved: the sign-in sheet opens with it filled in.
-    expect(port.signups).toEqual([]);
-    expect(useShop.getState().signInSheet).toBe(true);
-    expect(useAfter.getState().flows.sheet.email).toBe("new.walker@example.com");
-    await signedInAs("new.walker@example.com");
-    await settle(2);
+    expect(useShop.getState().signInSheet).toBe(false);
     expect(port.signups).toEqual(["new.walker@example.com"]);
     expect(words(box()?.querySelector(".nl-done") ?? null)).toBe("You’re on the list — check your inbox to confirm");
-  });
-
-  it("does not sign up another address than the one signed in with", async () => {
-    await mount("/");
-    await signedInAs("priya.r@example.com");
-    await type("#nl-news-email", "new.walker@example.com");
-    await click($("#nl-news-tick"));
-    await click(byText("button", "Sign me up"));
-    expect(port.signups).toEqual([]);
-    expect(useShop.getState().signInSheet).toBe(true);
   });
 
   it("signs up with the yes, and with Forms says to confirm from the inbox", async () => {
@@ -460,11 +444,9 @@ describe("the newsletter box", () => {
     await click(byText("button", "Sign me up"));
     expect(box()?.textContent).toContain("Too many tries just now. Try again in a minute.");
     await click(byText("button", "Sign me up"));
-    // A new address is a new attempt, proved first.
+    // A new address is a new attempt.
     await type("#nl-news-email", "other.walker@example.com");
     await click(byText("button", "Sign me up"));
-    await signedInAs("other.walker@example.com");
-    await settle(2);
     expect(keys[0]).toBe(keys[1]);
     expect(keys[2]).not.toBe(keys[1]);
     expect(port.signups).toEqual(["other.walker@example.com"]);
