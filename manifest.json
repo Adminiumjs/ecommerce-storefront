@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.72",
+    "minAdminiumVersion": "0.3.82",
     "engines": [
       "sqlite",
       "postgres",

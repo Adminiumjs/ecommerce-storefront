@@ -21,7 +21,7 @@ import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.8";
+export const VERSION = "0.2.9";
 
 /**
  * The Adminium release that first reads everything below: shoppers' filters,
@@ -35,7 +35,7 @@ export const VERSION = "0.2.8";
  * through the order's own link, filters a catalogue through variants that
  * also answer stock words, and bundles the 1.0.33 add-ons.
  */
-export const MIN_ADMINIUM = "0.3.72";
+export const MIN_ADMINIUM = "0.3.82";
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
 export const SKIN_CONTRACT = "1.0";
