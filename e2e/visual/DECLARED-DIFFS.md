@@ -129,3 +129,12 @@ and says its range in the text's face. The newsletter box offers new items ("Nev
 miss a new item in the shop", "Tell me about new items"): one line shorter, so
 phone screens are 1 px shorter. Size chips centre their words (no visible move in
 the demo). Remade in `mcr.microsoft.com/playwright:v1.62.1-noble`.
+
+## 0.2.15–0.2.17: the buyer's words and the newsletter box
+
+The newsletter box no longer says that a code is e-mailed first (0.2.17 takes a
+yes with no sign-in code), so the footer is one line shorter on every screen
+that shows it. A product that takes the buyer's words shows its field above the
+basket button. 130 baselines moved; nothing above the footer moved elsewhere.
+Remade in `mcr.microsoft.com/playwright:v1.62.1-noble` with
+`--update-snapshots=changed`, then the whole run again against them: 191 passed.
