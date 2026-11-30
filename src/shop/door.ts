@@ -160,7 +160,16 @@ export function productOf(row: Row): Product {
     newUntil: text(row["new_until"])?.slice(0, 10) ?? null,
     createdAt: text(row["created_at"]),
     variantsCount: num(row["variants_count"]) ?? 0,
+    lettering: letteringOf(row),
   };
+}
+
+/** A product's words rule: taken while it takes words with a limit above none (`lettering_max`, Adminium's). */
+function letteringOf(row: Row): Product["lettering"] {
+  // Adminium's own figure; a row that has none yet (the demo's sample) reads the limit it is worked out from.
+  const max = num(row["lettering_max"]) ?? num(row["lettering_limit"]) ?? 0;
+  if (!yes(row["takes_lettering"]) || max <= 0) return null;
+  return { max, prompt: text(row["lettering_prompt"]), hint: text(row["lettering_hint"]) };
 }
 
 export function variantOf(row: Row): Variant {

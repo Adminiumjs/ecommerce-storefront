@@ -9,11 +9,11 @@
 import { ArrowLeft, CircleAlert, CircleCheck, Minus, Plus } from "lucide-react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { backToOrder, pickLine, returnErrors, returnsUntil, sendReturn, typeReturn, useAfter } from "../after.ts";
+import { backToOrder, lettered, pickLine, returnErrors, returnsUntil, sendReturn, typeReturn, useAfter } from "../after.ts";
 import type { OrderRead } from "../after-port.ts";
 import { dayShort, money } from "../format.ts";
 import type { Row } from "../port.ts";
-import { FieldError, Picture, ShopLink } from "../parts.tsx";
+import { FieldError, Picture, PrintedWords, ShopLink } from "../parts.tsx";
 import { announce, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { Steps, type Step } from "./AfterParts.tsx";
@@ -116,10 +116,14 @@ function ReturnForm({ read }: { read: OrderRead }) {
                 const bought = Number(l["qty"] ?? 1);
                 const back = Number(l["returned_qty"] ?? 0);
                 const name = String(l["product_name"] ?? "");
+                // A piece made with the buyer's words comes back only as faulty: picked once that is the reason.
+                const words = lettered(l);
+                const shut = words && form.reason !== "faulty";
+                const described = [errors.lines ? "nl-ret-lines-err" : null, words ? `nl-ret-words-${i}` : null].filter(Boolean).join(" ") || undefined;
                 return (
                   <div key={id} className="nl-ret-line">
                     <label className="nl-ret-pick">
-                      <input id={`nl-ret-line-${i}`} type="checkbox" checked={picked > 0} onChange={(e) => pickLine(id, e.target.checked ? 1 : 0)} aria-describedby={errors.lines ? "nl-ret-lines-err" : undefined} />
+                      <input id={`nl-ret-line-${i}`} type="checkbox" checked={picked > 0 && !shut} disabled={shut} onChange={(e) => pickLine(id, e.target.checked ? 1 : 0)} aria-describedby={described} />
                       <Picture icon={null} size="thumb" />
                       <span className="nl-min0">
                         <span className="nl-line-name">{name}</span>
@@ -133,9 +137,15 @@ function ReturnForm({ read }: { read: OrderRead }) {
                             </>
                           )}
                         </span>
+                        <PrintedWords words={words ? String(l["lettering"]) : null} />
+                        {words && (
+                          <span id={`nl-ret-words-${i}`} className="nl-line-opt nl-subtle">
+                            {t("words.return.onlyFaulty")}
+                          </span>
+                        )}
                       </span>
                     </label>
-                    {picked > 0 && (
+                    {picked > 0 && !shut && (
                       <div className="nl-qty nl-qty--sm" role="group" aria-label={t("after.ret.howMany")}>
                         <button type="button" aria-label={t("after.ret.fewer", { name })} disabled={picked <= 1} onClick={() => pickLine(id, Math.max(1, picked - 1))}>
                           <Minus size={15} aria-hidden="true" />
@@ -155,7 +165,18 @@ function ReturnForm({ read }: { read: OrderRead }) {
               <legend className="nl-ret-legend">{t("after.ret.why")}</legend>
               {REASONS.map(([code, key], i) => (
                 <label key={code} className="nl-ret-reason">
-                  <input id={`nl-ret-reason-${i}`} type="radio" name="nl-ret-reason" checked={form.reason === code} onChange={() => typeReturn({ reason: code })} aria-describedby={errors.reason ? "nl-ret-reason-err" : undefined} />
+                  <input
+                    id={`nl-ret-reason-${i}`}
+                    type="radio"
+                    name="nl-ret-reason"
+                    checked={form.reason === code}
+                    onChange={() => {
+                      typeReturn({ reason: code });
+                      // Pieces made with words, picked as faulty, are let go when the reason is no longer that.
+                      if (code !== "faulty") for (const l of lines) if (lettered(l) && (form.pick[String(l["id"])] ?? 0) > 0) pickLine(String(l["id"]), 0);
+                    }}
+                    aria-describedby={errors.reason ? "nl-ret-reason-err" : undefined}
+                  />
                   {t(key)}
                 </label>
               ))}

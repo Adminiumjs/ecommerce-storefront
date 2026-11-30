@@ -20,7 +20,8 @@ import { heldCheckout } from "./checkout.ts";
 import { documentLanguage } from "./door.ts";
 import { shopDay } from "./format.ts";
 import { isShopError, type Id, type Row } from "./port.ts";
-import { go, MAX_QTY, onOpen, openSignIn, requoteBasket, setLineQty, toast, today, useShop, wordOf, type BasketLine, type Customer } from "./store.ts";
+import { lineKeyOf, wordsToSend, wordsTrouble } from "./lettering.ts";
+import { go, heldElsewhere, MAX_QTY, onOpen, openSignIn, requoteBasket, setLineQty, toast, today, useShop, wordOf, type BasketLine, type Customer } from "./store.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
 // ── the code: one component for Sign in, its sheet, Find your order and a fresh proof ──
@@ -615,7 +616,12 @@ const PAID_STATES = ["paid", "packed", "shipped", "sent"];
 
 export const isPaid = (order: Row): boolean => PAID_STATES.includes(String(order["status"] ?? ""));
 /** Cancel while paid or waiting for a bank transfer; never while being paid online (R3), never once packed. */
-export const canCancel = (order: Row): boolean => order["status"] === "paid" || order["status"] === "awaiting_transfer";
+export const canCancel = (order: Row): boolean =>
+  // A paid order holding pieces made with the customer's words is not theirs to cancel: they may be printed already.
+  (order["status"] === "paid" && Number(order["lettered_pieces"] ?? 0) === 0) || order["status"] === "awaiting_transfer";
+
+/** Whether an order's line holds pieces made with the buyer's words (they come back only as faulty). */
+export const lettered = (line: Row): boolean => typeof line["lettering"] === "string" && line["lettering"] !== "";
 
 function addDays(day: string, days: number): string {
   const [y, m, d] = day.split("-").map(Number);
@@ -743,7 +749,7 @@ export async function orderAgain(): Promise<boolean> {
     const words = await shop.port.stock(variants.map((v) => v.id)).catch(() => ({}));
     const products = await d.productsByIds(variants.map((v) => v.productId));
     const basket = [...useShop.getState().basket];
-    const left: { name: string; why: "sold" | "gone" }[] = [];
+    const left: { name: string; why: "sold" | "gone" | "words" }[] = [];
     for (const line of lines) {
       const label = typeof line["variant_label"] === "string" && line["variant_label"] !== "" ? ` · ${line["variant_label"]}` : "";
       const name = `${String(line["product_name"] ?? line["sku"] ?? "")}${label}`;
@@ -758,16 +764,27 @@ export async function orderAgain(): Promise<boolean> {
         left.push({ name, why: "sold" });
         continue;
       }
-      const cap = word.state === "low" && word.left !== null ? Math.min(MAX_QTY, word.left) : MAX_QTY;
+      // The words come back with the line, held to the product as it is now: words it no longer takes (or longer than
+      // it takes now) leave the line out, named, never in the basket blank. A product that now needs words, the same.
+      const typed = typeof line["lettering"] === "string" ? line["lettering"] : "";
+      if (wordsTrouble(product, typed) !== null) {
+        left.push({ name, why: "words" });
+        continue;
+      }
+      const printed = wordsToSend(typed);
+      const key = lineKeyOf(variant.id, printed);
+      const at = basket.findIndex((b) => lineKeyOf(b.variantId, b.words) === key);
+      // One variant's lines (two names) share its stock.
+      const others = heldElsewhere(variant.id, at >= 0 ? basket[at]!.key : null, basket);
+      const cap = word.state === "low" && word.left !== null ? Math.max(0, Math.min(MAX_QTY, word.left - others)) : MAX_QTY;
       const qty = Number(line["qty"] ?? 1);
-      const at = basket.findIndex((b) => String(b.variantId) === String(variant.id));
       if (at >= 0) basket[at] = { ...basket[at]!, qty: Math.min(cap, basket[at]!.qty + qty) };
-      else {
+      else if (cap > 0) {
         const icon = shop.base?.categories.find((c) => String(c.id) === String(product.categoryId))?.icon ?? null;
         const optionLabel = [variant.colourLabel, variant.sizeLabel].filter((x): x is string => x !== null && x !== "").join(" · ") || null;
-        const added: BasketLine = { key: newClientKey().slice(0, 12), variantId: variant.id, productId: product.id, slug: product.slug, qty: Math.min(cap, qty), added: variant.price, name: product.name, label: optionLabel, sku: variant.sku, categoryIcon: icon };
+        const added: BasketLine = { key: newClientKey().slice(0, 12), variantId: variant.id, productId: product.id, slug: product.slug, qty: Math.min(cap, qty), added: variant.price, name: product.name, label: optionLabel, sku: variant.sku, categoryIcon: icon, words: printed };
         basket.push(added);
-      }
+      } else left.push({ name, why: "sold" });
     }
     useShop.setState({ basket, basketNote: { number, left } });
     // The store's own change: a new retry key, the basket kept, and its figures asked again.

@@ -22,6 +22,7 @@ import { chrome } from "../strings/chrome.ts";
 import { desk } from "../strings/desk.ts";
 import { eu } from "../strings/eu.ts";
 import { legal } from "../strings/legal.ts";
+import { lettering } from "../strings/lettering.ts";
 import { pages } from "../strings/pages.ts";
 import { pay } from "../strings/pay.ts";
 import { shop } from "../strings/shop.ts";
@@ -39,7 +40,10 @@ const AREAS: [
 
   // OS-L: the legal duties' words, on the shop and the desk.
   Area<(typeof legal)["en-US"]>,
-] = [chrome, shop, pay, after, pages, desk, eu, legal];
+
+  // Plan 84 §1b: the buyer's words printed on a piece.
+  Area<(typeof lettering)["en-US"]>,
+] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -54,4 +58,5 @@ export type MessageKey =
   | keyof (typeof pages)["en-US"]
   | keyof (typeof desk)["en-US"]
   | keyof (typeof eu)["en-US"]
-  | keyof (typeof legal)["en-US"];
+  | keyof (typeof legal)["en-US"]
+  | keyof (typeof lettering)["en-US"];

@@ -7,20 +7,22 @@
  * store itself, so it draws the same whether Northline or a skin placed it:
  *
  *   gallery  the chosen colour's pictures and their thumbnails
- *   buy      colour and size, the size guide's button, the quantity, Add to
- *            basket, "Tell me when it's back", and the price said aloud when
- *            a choice changes it
+ *   buy      colour and size, the size guide's button, the buyer's words on a
+ *            product that takes them, the quantity, Add to basket, "Tell me
+ *            when it's back", and the price said aloud when a choice changes
+ *            it
  *   stock    Inventory's words for the chosen variant (a status)
  *   rating   the link to the reviews, with their stars; nothing with none
  *
  * The size guide's dialog is the screen's, drawn outside every slot.
  */
 import { Bell, CircleCheck, Info, Minus, Plus, Ruler, ShoppingBasket } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { count, money } from "../format.ts";
-import { Picture, ShopLink, Spinner, Stars, StockPill } from "../parts.tsx";
+import { cleanWords, countWords, wordsTrouble, type WordsTrouble } from "../lettering.ts";
+import { FieldError, Picture, ShopLink, Spinner, Stars, StockPill } from "../parts.tsx";
 import type { OptionValue } from "../port.ts";
 import { addToBasket, askRestock, choose, chosenVariant, qtyCap, useShop, variantFor, wordOf } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
@@ -155,13 +157,30 @@ export function BuyHost() {
     if (wasOpen.current && !guideOpen) guideButton.current?.focus({ preventScroll: true });
     wasOpen.current = guideOpen;
   }, [guideOpen]);
+  const euOn = useShop((s) => s.base?.settings.euOn === true);
+  // The words field, once Add was pressed with words that don't fit: its message shows, and focus goes to it.
+  const [tried, setTried] = useState(false);
+  const wordsField = useRef<HTMLInputElement>(null);
   const view = useProductView();
   if (view === null) return null;
   const { product, category, colours, sizes, colour, size, variant, needSize, word, out, guide, choice, stock } = view;
   const cap = qtyCap(variant);
   const notMade = (z: OptionValue) => variantFor(colour?.id ?? null, z.id) === null;
   const disabled = needSize || variant === null || out;
-  const addLabel = needSize ? t("shop.product.chooseSize") : out ? t("shop.stock.out") : t("shop.product.add");
+  const rule = product.lettering ?? null;
+  const trouble = rule === null ? null : wordsTrouble(product, choice.words);
+  const addLabel = needSize ? t("shop.product.chooseSize") : out ? t("shop.stock.out") : trouble === "missing" ? t("words.add.first") : t("shop.product.add");
+  const add = () => {
+    if (variant === null) return;
+    // Words that don't fit stop here, said on the field, never sent: Adminium would refuse them anyway.
+    if (trouble !== null) {
+      setTried(true);
+      wordsField.current?.focus();
+      return;
+    }
+    setTried(false);
+    addToBasket(product, variant, choice.qty, category?.icon ?? null, picturesFor(view)[0]?.url ?? null, rule === null ? null : choice.words);
+  };
   return (
     <div className="nl-buy-controls">
       {/* The price as a choice changes it, said aloud wherever the price itself is drawn. */}
@@ -232,6 +251,8 @@ export function BuyHost() {
         </fieldset>
       )}
 
+      {rule !== null && <WordsField id="nl-words" rule={rule} typed={choice.words} trouble={trouble} tried={tried} input={wordsField} onType={(words) => choose({ words })} />}
+
       {variant !== null && !out && (
         <div className="nl-qty-block">
           <div className="nl-qty-row">
@@ -251,12 +272,83 @@ export function BuyHost() {
           {word?.state === "low" && word.left !== null && <div className="nl-warn-line">{rich(t, "shop.product.upTo", { n: <Mono>{count(word.left, locale)}</Mono> }, word.left)}</div>}
         </div>
       )}
-      <button type="button" className={`nl-btn nl-btn--add ${disabled ? "nl-btn--off" : "nl-btn--accent"}`} disabled={disabled} onClick={() => variant !== null && addToBasket(product, variant, choice.qty, category?.icon ?? null, picturesFor(view)[0]?.url ?? null)}>
+      {/* Words that don't fit leave Add pressable (aria-disabled, not disabled), so a press can say why and go to them. */}
+      <button type="button" className={`nl-btn nl-btn--add ${disabled || trouble !== null ? "nl-btn--off" : "nl-btn--accent"}`} disabled={disabled} aria-disabled={!disabled && trouble !== null ? true : undefined} onClick={add}>
         <ShoppingBasket size={18} aria-hidden="true" />
         {addLabel}
       </button>
+      {rule !== null && (
+        <div className="nl-note">
+          <Info size={14} aria-hidden="true" />
+          {t(euOn ? "words.noteEu" : "words.note")}
+        </div>
+      )}
 
       {out && <Restock />}
+    </div>
+  );
+}
+
+/** What a words field says is wrong, in the shopper's words. */
+const TROUBLE_KEY = { missing: "words.field.missing", long: "words.field.long", marks: "words.field.marks", digits: "words.field.digits", off: "words.field.long" } as const;
+
+/**
+ * The buyer's words for a product that takes them: one line (no line breaks to print), the shop's own question as its
+ * label, its hint and the rule under it, the count as Adminium counts it (cleaned: spaces as one, trimmed). Nothing is
+ * counted or flagged while an input method is still composing ("lina" on the way to a name); past the limit, a mark it
+ * can't print or more digits than it takes are said at once, an empty field only once Add was pressed.
+ */
+function WordsField({ id, rule, typed, trouble, tried, input, onType }: { id: string; rule: { max: number; prompt: string | null; hint: string | null }; typed: string; trouble: WordsTrouble | null; tried: boolean; input: React.RefObject<HTMLInputElement | null>; onType: (words: string) => void }) {
+  const { t, locale } = useI18n();
+  const [composing, setComposing] = useState(false);
+  const n = countWords(cleanWords(typed));
+  const shown = !composing && trouble !== null && (tried || trouble !== "missing");
+  const said = shown ? t(TROUBLE_KEY[trouble], { max: count(rule.max, locale) }) : null;
+  const described = [rule.hint === null ? null : `${id}-hint`, `${id}-rule`, said === null ? null : `${id}-err`].filter(Boolean).join(" ");
+  return (
+    <div className="nl-field nl-words">
+      <label htmlFor={id} className="nl-label">
+        {rule.prompt ?? t("words.field.label")}
+      </label>
+      {/* Typed as it will be printed, in its own direction: a Latin name stays left to right on an Arabic page. */}
+      <input
+        ref={input}
+        id={id}
+        className="nl-input nl-words-input"
+        dir="auto"
+        autoComplete="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        value={typed}
+        aria-invalid={said === null ? undefined : true}
+        aria-describedby={described}
+        onChange={(e) => onType(e.target.value)}
+        onCompositionStart={() => setComposing(true)}
+        onCompositionEnd={(e) => {
+          setComposing(false);
+          onType(e.currentTarget.value);
+        }}
+      />
+      <div className="nl-words-meta">
+        <div className="nl-min0">
+          {rule.hint !== null && (
+            <div id={`${id}-hint`} className="nl-hint">
+              {rule.hint}
+            </div>
+          )}
+          <div id={`${id}-rule`} className="nl-hint">
+            {t("words.field.rule", { max: count(rule.max, locale) })}
+          </div>
+        </div>
+        <Mono className={`nl-words-count ${!composing && n > rule.max ? "nl-words-count--over" : ""}`} aria-hidden="true">
+          {t("words.field.count", { n: count(n, locale), max: count(rule.max, locale) })}
+        </Mono>
+      </div>
+      {said !== null && <FieldError id={`${id}-err`}>{said}</FieldError>}
+      {/* Said aloud once when it goes wrong, never a count on every key. */}
+      <span className="nl-sr" aria-live="polite">
+        {said ?? ""}
+      </span>
     </div>
   );
 }

@@ -43,6 +43,8 @@ export interface Held {
   icons?: (string | null)[];
   /** Each line's photo, or null for its stand-in (the lines' order). */
   pictures?: (string | null)[];
+  /** Each line's words as printed, or null (the lines' order): the answer to placing it carries none back. */
+  words?: (string | null)[];
 }
 
 /** The order this tab placed, while at the pay page: one per install on a shared host (`../browser-keys.ts`). */
@@ -160,14 +162,17 @@ export function marksOf(basket: readonly BasketLine[], words: Readonly<Record<st
   const marks: Mark[] = [];
   for (const line of basket) {
     const word = words[String(line.variantId)];
+    // Two lines of one variant (two names) share its stock: what the others hold is not this line's to take.
+    const others = basket.filter((l) => l.key !== line.key && String(l.variantId) === String(line.variantId) && words[String(l.variantId)]?.state !== "out").reduce((n, l) => n + l.qty, 0);
     if (word?.state === "out") {
       marks.push({ key: line.key, kind: "out", left: null });
       continue;
     }
     const posting = refused.get(orderable.indexOf(line));
     const said = posting?.left === undefined || posting.left === "" ? null : Number(posting.left);
-    const left = said !== null && Number.isFinite(said) ? said : word?.state === "low" ? word.left : null;
-    const short = word?.state === "low" && word.left !== null && line.qty > word.left;
+    const stockLeft = word?.state === "low" && word.left !== null ? Math.max(0, word.left - others) : null;
+    const left = said !== null && Number.isFinite(said) ? (stockLeft === null ? said : Math.min(said, stockLeft)) : stockLeft;
+    const short = stockLeft !== null && line.qty > stockLeft;
     if (posting === undefined && !short) continue;
     if (left !== null && left <= 0) marks.push({ key: line.key, kind: "out", left: null });
     else marks.push({ key: line.key, kind: left === null ? "fewer" : "left", left });

@@ -165,3 +165,6 @@
 .nl-legal-link { color: inherit !important; font-size: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .nl-legal-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .nl-legal-cancel { font-weight: var(--weight-semibold); }
+
+/* A piece made with the buyer's words: what that means for sending it back, under its main point. */
+.nl-co-points-note { display: block; margin-block-start: 2px; font-size: var(--text-xs); color: var(--fg-muted); }

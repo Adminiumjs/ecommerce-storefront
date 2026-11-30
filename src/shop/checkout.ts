@@ -21,7 +21,7 @@ import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
 import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
 import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type StockWord } from "./port.ts";
-import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
+import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
 export type FieldId = "email" | "name" | "shipName" | "line1" | "city" | "region" | "zip";
@@ -49,7 +49,9 @@ export type Refusal =
   | { kind: "stock"; quote: Quote | null; marks: Mark[]; busy: boolean }
   | { kind: "code"; code: string; reason: string | null; quote: Quote | null }
   | { kind: "tooMany" }
-  | { kind: "closed" };
+  | { kind: "closed" }
+  /** A line's words Adminium won't print on it (longer than the item takes now, a mark, none taken any more). */
+  | { kind: "words"; key: string };
 
 export interface CheckoutState {
   step: StepId;
@@ -492,6 +494,12 @@ async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: 
     set({ refusal: { kind: "code", code, reason: r.reason, quote } });
     return;
   }
+  const wordsLine = refusedWordsLine(r);
+  if (wordsLine !== null) {
+    useShop.setState({ wordsRefused: wordsLine.key });
+    set({ refusal: { kind: "words", key: wordsLine.key } });
+    return;
+  }
   if (r.child === null && r.column !== null && ADDRESS_COLUMNS[r.column] !== undefined) {
     const field = ADDRESS_COLUMNS[r.column]!;
     set({ errors: { [field]: true }, step: field === "email" || field === "name" ? "contact" : "delivery" });
@@ -611,6 +619,7 @@ async function afterPlaced(placed: Placed, values: Row, pay: PayMethod): Promise
     card: card === null ? null : last4(card),
     icons: orderableLines().map((l) => l.categoryIcon),
     pictures: orderableLines().map((l) => linePicture(l, useShop.getState().cardPicture)),
+    words: orderableLines().map((l) => l.words ?? null),
   };
   emptyBasket();
   const status = String(placed.order["status"] ?? "");

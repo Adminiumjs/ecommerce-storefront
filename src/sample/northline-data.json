@@ -4744,6 +4744,11 @@
   },
   {
    "id": "insulated-750",
+   "lettering": {
+    "limit": 12,
+    "prompt": "Name on the bottle",
+    "hint": "Engraved in capitals, under the logo"
+   },
    "name": "Insulated Bottle 750 ml",
    "cat": "camp",
    "price": "34.00",

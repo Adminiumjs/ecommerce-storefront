@@ -12,12 +12,12 @@ import { Ban, CircleAlert, CircleCheck, Download, ExternalLink, Lock, RotateCcw,
 import type { ReactNode } from "react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { canCancel, canReturn, cancelOrder, closeReview, isPaid, makeNewLink, openCancel, openReview, orderAgain, payNow, returnsUntil, reviewable, reviewErrors, sendReview, showReturn, startReturn, trackingUrl, typeReview, useAfter } from "../after.ts";
+import { lettered, canCancel, canReturn, cancelOrder, closeReview, isPaid, makeNewLink, openCancel, openReview, orderAgain, payNow, returnsUntil, reviewable, reviewErrors, sendReview, showReturn, startReturn, trackingUrl, typeReview, useAfter } from "../after.ts";
 import type { OrderRead } from "../after-port.ts";
 import { heldCheckout } from "../checkout.ts";
 import { dayRange, dayShort, isZero, money, shopMoment, shopTime } from "../format.ts";
 import type { Row } from "../port.ts";
-import { FieldError, Picture, ShopLink, Spinner, useDialog } from "../parts.tsx";
+import { FieldError, Picture, PrintedWords, ShopLink, Spinner, useDialog } from "../parts.tsx";
 import { announce, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { PayReturn } from "./Checkout.tsx";
@@ -322,6 +322,8 @@ function OrderView({ read }: { read: OrderRead }) {
                   {typeof l["variant_label"] === "string" && l["variant_label"] !== "" ? `${l["variant_label"]} ` : ""}
                   <Mono>{t("after.qty", { n: new Intl.NumberFormat(locale).format(Number(l["qty"] ?? 1)) })}</Mono>
                 </div>
+                <PrintedWords words={typeof l["lettering"] === "string" ? l["lettering"] : null} />
+                {lettered(l) && <div className="nl-line-each nl-subtle">{t("words.line.kept")}</div>}
                 {Number(l["qty"] ?? 1) > 1 && <div className="nl-line-each">{rich(t, "after.each", { amount: <Mono>{m(l["each"])}</Mono> })}</div>}
                 {!isZero(l["discount"]) && <div className="nl-line-each nl-pos">{rich(t, "after.line.off", { amount: <Mono>{m(l["discount"])}</Mono> })}</div>}
                 {l["reviewed_at"] != null && (
@@ -517,7 +519,7 @@ function ReviewDialog() {
               <div className="nl-chips">
                 {lines.map((l, i) => (
                   <button key={String(l["id"])} id={`nl-rv-line-${i}`} type="button" className="nl-chip" aria-pressed={review.lineId === String(l["id"])} aria-describedby={errors.line ? "nl-rv-line-err" : undefined} onClick={() => typeReview({ lineId: String(l["id"]) })}>
-                    {[l["product_name"], l["variant_label"]].filter((x) => typeof x === "string" && x !== "").join(" · ")}
+                    {[l["product_name"], l["variant_label"], lettered(l) ? `“${String(l["lettering"])}”` : null].filter((x) => typeof x === "string" && x !== "").join(" · ")}
                   </button>
                 ))}
               </div>

@@ -12,6 +12,7 @@
  */
 import data from "../sample/northline-data.json";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
+import { wordsTrouble } from "./lettering.ts";
 import { vatInside } from "../vat.ts";
 import {
   ShopError,
@@ -76,6 +77,10 @@ export function sampleWorld() {
     newUntil: (p as { newUntil?: string }).newUntil ?? null,
     createdAt: `2026-0${p.new ? 8 : 6}-${String(10 + (i % 18)).padStart(2, "0")}T10:00:00Z`,
     variantsCount: data.VARIANTS.filter((v) => v.product === p.id).length,
+    lettering: (() => {
+      const rule = (p as { lettering?: { limit: number; prompt: string; hint: string } }).lettering;
+      return rule === undefined ? null : { max: rule.limit, prompt: rule.prompt, hint: rule.hint };
+    })(),
     world: p,
   }));
   const options: OptionValue[] = [];
@@ -259,10 +264,20 @@ export function fakePort(): FakePort {
       const v = world.variants.find((x) => String(x.id) === String(values.variant_id));
       if (v === undefined) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_lines", index: i, column: "variant_id", reason: "not-found" });
       const p = world.products.find((x) => x.id === v.productId)!;
+      // The buyer's words as Adminium holds them: none on a product that takes none, no longer than it takes, plain.
+      const words = values.lettering ?? null;
+      if (words !== null && wordsTrouble(p, words) !== null) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_lines", index: i, column: "lettering", reason: "too-long" });
       const each = cents(v.price) + (bump.get(v.sku) ?? 0);
-      return { v, p, qty: values.qty, each, line: each * values.qty, discount: 0 };
+      return { v, p, qty: values.qty, each, line: each * values.qty, discount: 0, words };
     });
-    const postings = lines.flatMap((l, i) => ((left.get(l.v.sku) ?? 0) < l.qty ? [{ ledger: "stock", state: "refused" as const, reason: "out-of-stock", line: i, path: ["order_lines", i], ...(word(l.v).state === "low" ? { left: String(left.get(l.v.sku)) } : {}) }] : []));
+    // One variant's lines (two names) take from one stock, in the order they were sent.
+    const taken = new Map<string, number>();
+    const postings = lines.flatMap((l, i) => {
+      const before = taken.get(l.v.sku) ?? 0;
+      taken.set(l.v.sku, before + l.qty);
+      const free = Math.max(0, (left.get(l.v.sku) ?? 0) - before);
+      return free < l.qty ? [{ ledger: "stock", state: "refused" as const, reason: "out-of-stock", line: i, path: ["order_lines", i], ...(word(l.v).state === "low" ? { left: String(free) } : {}) }] : [];
+    });
     const applied: Quote["applied"] = [];
     (body.children.order_codes ?? []).forEach(({ values }, i) => {
       const code = data.CODES[values.typed as keyof typeof data.CODES];
@@ -331,12 +346,13 @@ export function fakePort(): FakePort {
         paid: fixed(0),
         due: fixed(total),
         pieces: lines.reduce((n, l) => n + l.qty, 0),
+        lettered_pieces: lines.reduce((n, l) => n + (l.words === null ? 0 : l.qty), 0),
         est_ships_by: kind === "goods" ? "2026-08-18" : null,
         est_from: kind === "goods" ? est[0] : null,
         est_to: kind === "goods" ? est[1] : null,
         transfer_by: "2026-08-25",
       },
-      lines: lines.map((l) => ({ variant_id: l.v.id, qty: l.qty, sku: l.v.sku, product_id: l.p.id, product_name: l.p.name, colour: l.v.colourLabel, size: l.v.sizeLabel, variant_label: [l.v.colourLabel, l.v.sizeLabel].filter(Boolean).join(" · "), each: fixed(l.each), line: fixed(l.line), discount: l.discount === 0 ? null : fixed(l.discount), returned_qty: 0, returnable: l.qty, reviewed_at: null })),
+      lines: lines.map((l) => ({ variant_id: l.v.id, qty: l.qty, sku: l.v.sku, product_id: l.p.id, product_name: l.p.name, colour: l.v.colourLabel, size: l.v.sizeLabel, variant_label: [l.v.colourLabel, l.v.sizeLabel].filter(Boolean).join(" · "), lettering: l.words, kept_back: l.words === null ? 0 : l.qty, each: fixed(l.each), line: fixed(l.line), discount: l.discount === 0 ? null : fixed(l.discount), returned_qty: 0, returnable: l.qty, reviewed_at: null })),
       gifts: giftRows,
       applied,
       postings,

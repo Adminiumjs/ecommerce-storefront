@@ -216,3 +216,17 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
 
 /** The ordinary shape of an e-mail address: something, an @, a dot after it. Adminium checks it again. */
 export const looksLikeEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
+/**
+ * The buyer's words on a line, as they will be printed: quoted, isolated in their own direction (a Latin name on an
+ * Arabic page), spaces kept. Nothing for a line without words.
+ */
+export function PrintedWords({ words, className = "" }: { words: string | null | undefined; className?: string }) {
+  const { t } = useI18n();
+  if (words === null || words === undefined || words === "") return null;
+  return (
+    <div className={`nl-line-opt nl-line-words ${className}`}>
+      {t("words.printed")}: <bdi className="nl-printed">“{words}”</bdi>
+    </div>
+  );
+}

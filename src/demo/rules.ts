@@ -198,6 +198,11 @@ export function deriveLine(line: Row, order: Row | undefined, returnLines: reado
   const inReturns = returnLines.filter((r) => same(r["line_id"], line.id) && !set(r["void_at"])).reduce((sum, r) => sum + n(r["qty"]), 0);
   line["returned_qty"] = Math.min(qty, inReturns);
   line["returnable"] = qty - (line["returned_qty"] as number);
+  // The buyer's words: the label the packing slip and the e-mails print, and the pieces made with them.
+  const words = typeof line["lettering"] === "string" && line["lettering"] !== "" ? line["lettering"] : null;
+  line["lettering_shown"] = words === null ? null : `\u2068“${words}”\u2069`;
+  line["line_label"] = [line["variant_label"], line["lettering_shown"]].filter((x) => set(x)).join(" · ") || null;
+  line["kept_back"] = words === null ? 0 : qty;
 }
 
 /** An order's money from its lines, gift cards, payments and refunds, as its formulas and rollups say. */
@@ -229,6 +234,7 @@ export function deriveOrderMoney(order: Row, lines: readonly Row[], gifts: reado
     due_goods: money(Math.max(0, total - giftsTotal - paid)),
     refunded: money(refunds.reduce((sum, r) => sum + cents(r["counted"]), 0)),
     pieces: lines.reduce((sum, l) => sum + n(l["qty"]), 0),
+    lettered_pieces: lines.reduce((sum, l) => sum + n(l["kept_back"]), 0),
     weight_g: lines.reduce((sum, l) => sum + n(l["line_weight_g"]), 0),
     paid_at: latest,
   });

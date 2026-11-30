@@ -18,7 +18,8 @@ import { browserKey, KEYS } from "../browser-keys.ts";
 
 import type { MessageKey } from "../i18n/index.tsx";
 import { documentLanguage } from "./door.ts";
-import { isShopError, type Id, type OrderBody, type OrderKind, type PayMethod, type PayOffer, type Product, type ProductDetail, type Quote, type Reviews, type Row, type ShippingOffer, type ShopBase, type ShopConfig, type ShopPort, type SortKey, type StockWord, type Variant } from "./port.ts";
+import { lineKeyOf, wordsToSend } from "./lettering.ts";
+import { isShopError, type Id, type LineValues, type OrderBody, type OrderKind, type PayMethod, type PayOffer, type Product, type ProductDetail, type Quote, type Reviews, type Row, type ShippingOffer, type ShopBase, type ShopConfig, type ShopPort, type SortKey, type StockWord, type Variant } from "./port.ts";
 import type { Place, ShopView } from "./route.ts";
 
 export type { ShopView } from "./route.ts";
@@ -39,6 +40,11 @@ export interface BasketLine {
   categoryIcon: string | null;
   /** The photo it was chosen by (its colour's, else the product's first), shown on the line; absent in a basket kept from before. */
   picture?: string | null;
+  /**
+   * The buyer's words printed on it (a name on a sleeve), cleaned (`lettering.ts`); null or absent: none (a basket kept
+   * from before has none). A line is its variant AND its words: two names in one size are two lines.
+   */
+  words?: string | null;
 }
 
 /** A gift card in the basket: the shop's amount, who it is for and what it says. */
@@ -122,7 +128,8 @@ export interface ShopState {
   // ── a product's page ──
   product: { slug: string | null; state: "idle" | "busy" | "ok" | "missing" | "failed"; product: Product | null; detail: ProductDetail | null; reviews: Reviews | null; goes: Product[] };
   stock: Record<string, StockWord>;
-  choice: { colourId: Id | null; sizeId: Id | null; qty: number; picture: number };
+  /** What the product page has chosen; `words` the buyer's words as typed (kept across a colour or a size, and after Add). */
+  choice: { colourId: Id | null; sizeId: Id | null; qty: number; picture: number; words: string };
   restock: Record<string, "busy" | "sent" | "failed">;
   guideOpen: boolean;
 
@@ -138,7 +145,9 @@ export interface ShopState {
   basketStock: Record<string, StockWord>;
   drawer: boolean;
   /** "Everything from NL-1053 is back in your basket": set by "Order again". */
-  basketNote: { number: string; left: { name: string; why: "sold" | "gone" }[] } | null;
+  basketNote: { number: string; left: { name: string; why: "sold" | "gone" | "words" }[] } | null;
+  /** The basket line Adminium refused the words of (too long, a mark it takes no words with, or none taken any more). */
+  wordsRefused: string | null;
   clientKey: string;
 
   // ── everywhere ──
@@ -197,7 +206,7 @@ function initial(): Omit<ShopState, "port"> {
     priceBounds: null,
     product: { slug: null, state: "idle", product: null, detail: null, reviews: null, goes: [] },
     stock: {},
-    choice: { colourId: null, sizeId: null, qty: 1, picture: 0 },
+    choice: { colourId: null, sizeId: null, qty: 1, picture: 0, words: "" },
     restock: {},
     guideOpen: false,
     basket: kept.lines,
@@ -210,6 +219,7 @@ function initial(): Omit<ShopState, "port"> {
     basketStock: {},
     drawer: false,
     basketNote: null,
+    wordsRefused: null,
     clientKey: kept.clientKey ?? newClientKey(),
     customer: null,
     signInSheet: false,
@@ -543,7 +553,7 @@ export async function openProduct(slug: string): Promise<void> {
   const port = get().port;
   if (port === null) return;
   if (get().product.slug === slug && get().product.state === "ok") return;
-  set({ product: { slug, state: "busy", product: null, detail: null, reviews: null, goes: [] }, choice: { colourId: null, sizeId: null, qty: 1, picture: 0 }, restock: {} });
+  set({ product: { slug, state: "busy", product: null, detail: null, reviews: null, goes: [] }, choice: { colourId: null, sizeId: null, qty: 1, picture: 0, words: "" }, restock: {} });
   try {
     const product = await port.productBySlug(slug);
     if (get().product.slug !== slug) return;
@@ -565,7 +575,7 @@ export async function openProduct(slug: string): Promise<void> {
     set({
       product: { slug, state: "ok", product, detail, reviews, goes: others },
       stock: { ...get().stock, ...words },
-      choice: { colourId: colours[0]?.id ?? null, sizeId: sizes.length === 1 ? sizes[0]!.id : null, qty: 1, picture: 0 },
+      choice: { colourId: colours[0]?.id ?? null, sizeId: sizes.length === 1 ? sizes[0]!.id : null, qty: 1, picture: 0, words: "" },
     });
     void loadCardStock(others);
   } catch {
@@ -591,12 +601,28 @@ export function variantFor(colourId: Id | null, sizeId: Id | null): Variant | nu
   return detail.variants.find((v) => (colourId === null || String(v.colourId) === String(colourId)) && (sizeId === null || String(v.sizeId) === String(sizeId))) ?? null;
 }
 
-/** The most one may add of a variant: the shop's cap, lower when Inventory shows how many are left. */
-export function qtyCap(variant: Variant | null): number {
+/**
+ * The most one may add of a variant: the shop's cap, lower when Inventory shows how many are left, less what other
+ * lines of the same variant (other words) already hold of those.
+ */
+export function qtyCap(variant: Variant | null, exceptKey: string | null = null): number {
   if (variant === null) return MAX_QTY;
   const word = wordOf(variant, get().stock);
   if (word.state === "out") return 0;
-  if (word.state === "low" && word.left !== null) return Math.max(0, Math.min(MAX_QTY, word.left));
+  if (word.state === "low" && word.left !== null) return Math.max(0, Math.min(MAX_QTY, word.left - heldElsewhere(variant.id, exceptKey)));
+  return MAX_QTY;
+}
+
+/** The pieces of a variant the basket's other lines hold: one variant with two names is two lines of one stock. */
+export function heldElsewhere(variantId: Id, exceptKey: string | null, basket: readonly BasketLine[] = get().basket): number {
+  return basket.filter((l) => l.key !== exceptKey && String(l.variantId) === String(variantId)).reduce((n, l) => n + l.qty, 0);
+}
+
+/** The most a basket line may hold: ten, lower when Inventory shows how many are left, less the variant's other lines. */
+export function lineRoom(line: BasketLine, words: Readonly<Record<string, StockWord>> = get().basketStock, basket: readonly BasketLine[] = get().basket): number {
+  const word = words[String(line.variantId)];
+  if (word?.state === "out") return 0;
+  if (word?.state === "low" && word.left !== null) return Math.max(0, Math.min(MAX_QTY, word.left - heldElsewhere(line.variantId, line.key, basket)));
   return MAX_QTY;
 }
 
@@ -628,17 +654,22 @@ export async function askRestock(variant: Variant): Promise<void> {
 
 // ── the basket ───────────────────────────────────────────────────────────
 
-/** Add the chosen variant; a second add of one variant adds to its line, never past the cap. */
-export function addToBasket(product: Product, variant: Variant, qty: number, categoryIcon: string | null, picture: string | null = null): void {
+/**
+ * Add the chosen variant with its words (none for a product that takes none); a second add of the same variant with
+ * the same words adds to its line, never past the cap; other words make a line of their own.
+ */
+export function addToBasket(product: Product, variant: Variant, qty: number, categoryIcon: string | null, picture: string | null = null, typed: string | null = null): void {
   const lines = [...get().basket];
-  const at = lines.findIndex((l) => String(l.variantId) === String(variant.id));
-  const cap = qtyCap(variant);
+  const words = product.lettering ? wordsToSend(typed) : null;
+  const key = lineKeyOf(variant.id, words);
+  const at = lines.findIndex((l) => lineKeyOf(l.variantId, l.words) === key);
+  const cap = qtyCap(variant, at >= 0 ? lines[at]!.key : null);
   const label = [variant.colourLabel, variant.sizeLabel].filter((x): x is string => x !== null && x !== "").join(" · ") || null;
   if (at >= 0) lines[at] = { ...lines[at]!, qty: Math.min(cap, lines[at]!.qty + qty) };
-  else lines.push({ key: newClientKey().slice(0, 12), variantId: variant.id, productId: product.id, slug: product.slug, qty: Math.min(cap, qty), added: variant.price, name: product.name, label, sku: variant.sku, categoryIcon, picture });
+  else if (cap > 0) lines.push({ key: newClientKey().slice(0, 12), variantId: variant.id, productId: product.id, slug: product.slug, qty: Math.min(cap, qty), added: variant.price, name: product.name, label, sku: variant.sku, categoryIcon, picture, words });
   set({ basket: lines, drawer: true, basketNote: null });
   basketChanged();
-  toast("shop.toast.added", { name: product.name });
+  toast(words === null ? "shop.toast.added" : "shop.toast.addedWords", { name: product.name, words: words ?? "" });
 }
 
 export function setLineQty(key: string, qty: number): void {
@@ -653,7 +684,7 @@ export function linePicture(line: BasketLine, cards: ShopState["cardPicture"]): 
 }
 
 export function removeLine(key: string): void {
-  set({ basket: get().basket.filter((l) => l.key !== key) });
+  set({ basket: get().basket.filter((l) => l.key !== key), wordsRefused: get().wordsRefused === key ? null : get().wordsRefused });
   basketChanged();
 }
 
@@ -699,14 +730,14 @@ export function dropCard(): void {
 
 /** Anything that changes the order makes a new retry key: a save is held to the basket the shopper saw. */
 function basketChanged(): void {
-  set({ clientKey: newClientKey() });
+  set({ clientKey: newClientKey(), wordsRefused: null });
   keepBasket();
   void requoteBasket();
 }
 
 /** Empty the basket once its order is made, with a new retry key for the next. */
 export function emptyBasket(): void {
-  set({ basket: [], gifts: [], codes: [], card: null, codeNote: null, cardNote: null, basketQuote: null, clientKey: newClientKey() });
+  set({ basket: [], gifts: [], codes: [], card: null, codeNote: null, cardNote: null, basketQuote: null, wordsRefused: null, clientKey: newClientKey() });
   keepBasket();
 }
 
@@ -748,7 +779,7 @@ export function orderBody(values: Row, options: { codes?: readonly string[]; car
   return {
     values: { language: documentLanguage(), ...values },
     children: {
-      ...(lines.length === 0 ? {} : { order_lines: lines.map((l) => ({ values: { variant_id: l.variantId, qty: l.qty } })) }),
+      ...(lines.length === 0 ? {} : { order_lines: lines.map((l) => ({ values: lineValues(l) })) }),
       ...(s.gifts.length === 0
         ? {}
         : {
@@ -758,6 +789,18 @@ export function orderBody(values: Row, options: { codes?: readonly string[]; car
       ...(card === null || card === undefined ? {} : { payments: [{ values: { card_code: card } }] }),
     },
   };
+}
+
+/** A basket line as the order sends it: its variant, how many, and its words when it has them. */
+export function lineValues(line: BasketLine): LineValues {
+  const words = wordsToSend(line.words);
+  return { variant_id: line.variantId, qty: line.qty, ...(words === null ? {} : { lettering: words }) };
+}
+
+/** The basket line a refusal of an order line's words is about, by its place among the lines sent. */
+export function refusedWordsLine(refused: { child: string | null; column: string | null; index: number | null }): BasketLine | null {
+  if (refused.child !== "order_lines" || refused.column !== "lettering" || refused.index === null) return null;
+  return orderableLines()[refused.index] ?? null;
 }
 
 /** The code a refusal is about, by its place among the typed codes. */
@@ -830,6 +873,12 @@ export async function requoteBasket(): Promise<void> {
         set({ card: null, cardNote: "unknown", clientKey: newClientKey() });
         keepBasket();
         return requoteBasket();
+      }
+      // A line's words refused (longer than the item takes now, a mark it can't print, none taken any more): said on it.
+      const refusedLine = refusedWordsLine(r);
+      if (refusedLine !== null) {
+        set({ wordsRefused: refusedLine.key, basketQuote: { key: String(ask), state: "failed", quote: null } });
+        return;
       }
       if (r.code === "PUBLIC_RATE_LIMITED" && get().codes.length > 0) {
         set({ codeNote: { code: get().codes.at(-1) ?? "", note: "too-many" } });

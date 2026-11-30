@@ -23,6 +23,7 @@ import { GUARANTEE } from "../../legal/texts.ts";
 import type { Tag } from "../../manifest/labels.ts";
 import { chosenOffer, chosenQuote, serviceName, useCheckout } from "../checkout.ts";
 import { count, money } from "../format.ts";
+import { PrintedWords } from "../parts.tsx";
 import type { Quote, Region } from "../port.ts";
 import { hrefOf } from "../route.ts";
 import { orderableLines, orderKind, useShop } from "../store.ts";
@@ -96,6 +97,7 @@ function MainPoints({ quote }: { quote: Quote | null }) {
   const goods = orderKind() === "goods";
   const lines = orderableLines();
   const offer = goods ? chosenOffer(s) : null;
+  const euOn = useShop((x) => x.base?.settings.euOn === true);
   return (
     <section className="nl-co-points" aria-labelledby="co-points-h">
       <h3 id="co-points-h">{t("legal.co.points")}</h3>
@@ -106,7 +108,12 @@ function MainPoints({ quote }: { quote: Quote | null }) {
           const name = [same ? String(row["product_name"] ?? line.name) : line.name, line.label].filter(Boolean).join(" · ");
           return (
             <li key={line.key}>
-              <span>{rich(t, "legal.co.line", { name, qty: <Mono>{count(line.qty, locale)}</Mono> })}</span>
+              <span>
+                {rich(t, "legal.co.line", { name, qty: <Mono>{count(line.qty, locale)}</Mono> })}
+                {/* The words are a main point of a piece made with them, and so is what that means for sending it back. */}
+                <PrintedWords words={line.words} />
+                {line.words ? <span className="nl-co-points-note">{t(euOn ? "words.noteEu" : "words.note")}</span> : null}
+              </span>
               <Mono>{same ? money(row["line"], currency, locale) : ""}</Mono>
             </li>
           );

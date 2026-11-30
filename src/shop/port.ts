@@ -48,6 +48,11 @@ export interface Product {
   newUntil: string | null;
   createdAt: string | null;
   variantsCount: number;
+  /**
+   * The buyer's own words printed on it (a name on a sleeve): how many characters at most, what the page asks for
+   * and a hint under it. Null or absent: it takes none.
+   */
+  lettering?: { max: number; prompt: string | null; hint: string | null } | null;
 }
 
 export interface Variant {
@@ -276,6 +281,8 @@ export type PayMethod = "online" | "transfer";
 export interface LineValues {
   variant_id: Id;
   qty: number;
+  /** The buyer's words, cleaned (`lettering.ts`); absent on a line without them. */
+  lettering?: string;
 }
 
 export interface GiftValues {

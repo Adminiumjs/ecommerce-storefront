@@ -16,7 +16,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { payAgain, stopPay, useCheckout } from "../checkout.ts";
 import { count, dayRange, dayShort, isZero, minus, money, shopDay, shopTime } from "../format.ts";
 import { firstName, type Held } from "../pay.ts";
-import { LockIcon, Picture, ShopLink, Spinner } from "../parts.tsx";
+import { LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
 import { go, today, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
@@ -288,6 +288,7 @@ export function Confirmation({ held }: { held: Held }) {
               <div className="nl-muted nl-small">
                 {str(l["variant_label"]) ?? ""} <Mono>× {count(Number(l["qty"] ?? 0), locale)}</Mono>
               </div>
+              <PrintedWords words={held.words?.[i] ?? null} />
             </div>
             <Mono className="nl-co-line-total">{money(l["line"], currency, locale)}</Mono>
           </div>

@@ -12,8 +12,8 @@ import { CircleAlert, Tag } from "lucide-react";
 import { useI18n } from "../../i18n/index.tsx";
 import { closeRefusal, changeMarked, orderAtRefusal, refusalBlocked, refusalTotal, removeMarked, useCheckout, serviceName, chosenOffer, type Refusal } from "../checkout.ts";
 import { count, money } from "../format.ts";
-import { Spinner, useDialog } from "../parts.tsx";
-import { useShop } from "../store.ts";
+import { PrintedWords, ShopLink, Spinner, useDialog } from "../parts.tsx";
+import { removeLine, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { Totals } from "./Basket.tsx";
 
@@ -33,6 +33,8 @@ function Title({ refusal }: { refusal: Refusal }) {
       return <>{t("pay.ref.tooMany")}</>;
     case "closed":
       return <>{t("pay.ref.closed")}</>;
+    case "words":
+      return <>{t("words.line.refused")}</>;
   }
 }
 
@@ -73,6 +75,35 @@ function Rows({ refusal }: { refusal: Refusal }) {
       </div>
     );
   }
+  if (refusal.kind === "words") {
+    const line = basket.find((l) => l.key === refusal.key);
+    if (line === undefined) return null;
+    return (
+      <div className="nl-co-ref-row">
+        <div className="nl-co-ref-what">
+          <div className="nl-strong">{line.name}</div>
+          {line.label ? <div className="nl-muted nl-small">{line.label}</div> : null}
+          <PrintedWords words={line.words} />
+        </div>
+        <div className="nl-co-ref-acts">
+          <ShopLink to={{ view: "product", slug: line.slug }} className="nl-btn nl-btn--quiet nl-btn--sm" onClick={closeRefusal}>
+            {t("words.line.change")}
+          </ShopLink>
+          <button
+            type="button"
+            className="nl-btn nl-btn--quiet nl-btn--sm nl-co-remove"
+            aria-label={line.words ? t("words.basket.removeOf", { name: line.name, words: line.words }) : `${t("pay.ref.removeIt")} · ${line.name}`}
+            onClick={() => {
+              removeLine(line.key);
+              closeRefusal();
+            }}
+          >
+            {t("pay.ref.removeIt")}
+          </button>
+        </div>
+      </div>
+    );
+  }
   if (refusal.kind !== "stock") return null;
   return (
     <>
@@ -89,15 +120,16 @@ function Rows({ refusal }: { refusal: Refusal }) {
                 {line.label ? " · " : ""}
                 <Mono>× {count(line.qty, locale)}</Mono>
               </div>
+              <PrintedWords words={line.words} />
               <div className="nl-co-ref-msg">{msg}</div>
             </div>
             <div className="nl-co-ref-acts">
               {mark.kind !== "out" && (
-                <button type="button" className="nl-btn nl-btn--quiet nl-btn--sm" disabled={refusal.busy} aria-label={`${t("pay.ref.changeIt")} · ${line.name}`} onClick={() => void changeMarked(mark.key)}>
+                <button type="button" className="nl-btn nl-btn--quiet nl-btn--sm" disabled={refusal.busy} aria-label={[t("pay.ref.changeIt"), line.name, line.words ? `“${line.words}”` : null].filter(Boolean).join(" · ")} onClick={() => void changeMarked(mark.key)}>
                   {t("pay.ref.changeIt")}
                 </button>
               )}
-              <button type="button" className="nl-btn nl-btn--quiet nl-btn--sm nl-co-remove" disabled={refusal.busy} aria-label={`${t("pay.ref.removeIt")} · ${line.name}`} onClick={() => void removeMarked(mark.key)}>
+              <button type="button" className="nl-btn nl-btn--quiet nl-btn--sm nl-co-remove" disabled={refusal.busy} aria-label={[t("pay.ref.removeIt"), line.name, line.words ? `“${line.words}”` : null].filter(Boolean).join(" · ")} onClick={() => void removeMarked(mark.key)}>
                 {t("pay.ref.removeIt")}
               </button>
             </div>

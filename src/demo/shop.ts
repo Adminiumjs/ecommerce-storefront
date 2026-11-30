@@ -44,6 +44,7 @@ import {
   type WithdrawalReceipt,
   type WithdrawalValues,
 } from "../shop/port.ts";
+import { wordsToSend, wordsTrouble } from "../shop/lettering.ts";
 import { byId, cents, closuresIn, codeRefusal, deriveLine, deriveOrderMoney, freezeGift, freezeLine, freezeOrder, lineDiscounts, money, n, same, set, stampPlaced, type Code } from "./rules.ts";
 import { STOCK, type Row } from "./sample.ts";
 import { CUSTOMER, DemoRefusal, type DemoWorld } from "./world.ts";
@@ -277,7 +278,11 @@ export class DemoShop implements ShopPort {
       if (v === undefined || v["active"] === false || v["sold_out"] === true || v["product_status"] !== "active") throw refused("PUBLIC_WRITE_REFUSED", 400, { child: "order_lines", index: i, column: "variant_id", reason: "not-linkable" });
       const qty = Number(lv.qty);
       if (!Number.isInteger(qty) || qty < 1 || qty > 10) throw refused("PUBLIC_WRITE_REFUSED", 400, { child: "order_lines", index: i, column: "qty", reason: "range" });
-      const line: Row = { id: -(i + 1), order_id: 0, variant_id: v.id, qty };
+      // The buyer's words, as Adminium holds them: none on a product that takes none, no longer than it takes, plain.
+      const product = w.get("products", v["product_id"]);
+      const words = typeof lv.lettering === "string" ? lv.lettering : null;
+      if (product !== undefined && wordsTrouble(productOf(copy(product)), words) !== null && words !== null) throw refused("PUBLIC_WRITE_REFUSED", 400, { child: "order_lines", index: i, column: "lettering", reason: "too-long" });
+      const line: Row = { id: -(i + 1), order_id: 0, variant_id: v.id, qty, lettering: wordsToSend(words) };
       freezeLine(line, w.tables);
       deriveLine(line, order, []);
       return line;
@@ -329,8 +334,13 @@ export class DemoShop implements ShopPort {
     }
     stampPlaced(order, w.settings(), closuresIn(w.tables));
     // Inventory: each line's pieces held, or refused when not that many are left.
+    // One variant's lines (two names) take from one stock, in the order they were sent.
+    const taken = new Map<string, number>();
     const postings: Posting[] = lines.flatMap((line, i): Posting[] => {
-      const left = w.available(line["variant_id"]);
+      const available = w.available(line["variant_id"]);
+      const before = taken.get(String(line["variant_id"])) ?? 0;
+      taken.set(String(line["variant_id"]), before + n(line["qty"]));
+      const left = available === null ? null : Math.max(0, available - before);
       if (left === null || left >= n(line["qty"])) return [];
       return [{ ledger: "stock", state: "refused", reason: "out-of-stock", line: i, path: ["order_lines", i], ...(left > 0 ? { left: String(left) } : {}) }];
     });

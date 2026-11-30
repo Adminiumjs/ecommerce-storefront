@@ -91,6 +91,8 @@ interface Product {
   options: { key: "colour" | "size"; name: string; type: string; values: OptionValue[] }[];
   description: string | null;
   newUntil: string | null;
+  /** The buyer's words engraved or printed on it (plan 84 §1b): the most characters, what the page asks, a hint. */
+  lettering?: { limit: number; prompt: string; hint: string };
 }
 interface Variant {
   sku: string;
@@ -652,6 +654,8 @@ export function sampleBundle(): SampleBundle {
           specs: p.specs.map(([label, value]) => ({ label, value })),
           size_guide_id: p.guide === null ? null : ref(`guide:${p.guide}`),
           size_name: p.options.find((o) => o.key === "size")?.name ?? "Size",
+          // Only the products that take the buyer's words say so: the rest keep the table's defaults.
+          ...(p.lettering === undefined ? {} : { takes_lettering: true, lettering_limit: p.lettering.limit, lettering_prompt: p.lettering.prompt, lettering_hint: p.lettering.hint }),
           featured: p.feat,
           new_until: p.newUntil === null ? null : { "@day": offset(p.newUntil) },
           status: "active",

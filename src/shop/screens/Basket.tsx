@@ -11,10 +11,10 @@ import { useState, type ReactNode } from "react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { count, isZero, last4, minus, money, percent } from "../format.ts";
-import { Picture, ShopLink, useDialog } from "../parts.tsx";
+import { Picture, PrintedWords, ShopLink, useDialog } from "../parts.tsx";
 import type { Quote, Row as OrderRow } from "../port.ts";
 import { taxModeOf } from "../../vat.ts";
-import { basketPieces, dropCard, dropCode, go, homeOffer, MAX_QTY, openDrawer, orderableLines, linePicture, removeGift, removeLine, setLineQty, useCard, useCode, useShop, type BasketLine, type CodeNote } from "../store.ts";
+import { basketPieces, dropCard, dropCode, go, homeOffer, lineRoom, openDrawer, orderableLines, linePicture, removeGift, removeLine, setLineQty, useCard, useCode, useShop, type BasketLine, type CodeNote } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 
 /** The quote's line for a basket line: Adminium answers the order's lines in the order they were sent. */
@@ -52,7 +52,7 @@ function AgainNote({ page }: { page: boolean }) {
       <div>
         <div className="nl-strong nl-fg">{note.left.length === 0 ? rich(t, "shop.basket.againAll", { number: <Mono>{note.number}</Mono> }) : rich(t, "shop.basket.againSome", { number: <Mono>{note.number}</Mono> })}</div>
         {note.left.map((l, i) => (
-          <div key={i}>{t(l.why === "sold" ? "shop.basket.leftSold" : "shop.basket.leftGone", { name: l.name })}</div>
+          <div key={i}>{t(l.why === "sold" ? "shop.basket.leftSold" : l.why === "words" ? "words.basket.leftWords" : "shop.basket.leftGone", { name: l.name })}</div>
         ))}
       </div>
     </div>
@@ -65,6 +65,7 @@ function Lines({ page }: { page: boolean }) {
   const cards = useShop((s) => s.cardPicture);
   const gifts = useShop((s) => s.gifts);
   const words = useShop((s) => s.basketStock);
+  const refusedWords = useShop((s) => s.wordsRefused);
   const quote = useShop((s) => s.basketQuote?.quote ?? null);
   const currency = useShop((s) => s.config.currency);
   return (
@@ -73,9 +74,13 @@ function Lines({ page }: { page: boolean }) {
         const row = quotedLine(quote, line);
         const word = words[String(line.variantId)];
         const out = word?.state === "out";
-        const cap = word?.state === "low" && word.left !== null ? Math.min(MAX_QTY, word.left) : MAX_QTY;
+        // Two lines of one variant (two names) share its stock: each may hold what the other leaves.
+        const cap = lineRoom(line, words, basket);
         const name = String(row?.["product_name"] ?? line.name);
         const label = String(row?.["variant_label"] ?? line.label ?? "");
+        const printed = line.words ?? null;
+        // A line is named with its words wherever a button acts on it: two hoodies in one size differ by them.
+        const named = (plain: MessageKey, withWords: MessageKey) => (printed === null ? t(plain, { name }) : t(withWords, { name, words: printed }));
         return (
           <div key={line.key} className={page ? "nl-line nl-line--page" : "nl-line"}>
             <ShopLink to={{ view: "product", slug: line.slug }} className="nl-line-pic" aria-label={name} tabIndex={-1}>
@@ -86,17 +91,29 @@ function Lines({ page }: { page: boolean }) {
                 <div className="nl-min0 nl-grow">
                   <div className="nl-line-name">{name}</div>
                   {label !== "" && <div className="nl-line-opt">{label}</div>}
+                  <PrintedWords words={printed} />
                   {row !== null && (
                     <div className="nl-line-each">
                       <Mono>{page ? `${line.sku} · ${money(row["each"], currency, locale)}` : money(row["each"], currency, locale)}</Mono>
                     </div>
                   )}
                 </div>
-                <button type="button" className={page ? "nl-text-btn nl-remove" : "nl-icon-btn nl-icon-btn--plain"} aria-label={t("shop.basket.removeOf", { name })} onClick={() => removeLine(line.key)}>
+                <button type="button" className={page ? "nl-text-btn nl-remove" : "nl-icon-btn nl-icon-btn--plain"} aria-label={named("shop.basket.removeOf", "words.basket.removeOf")} onClick={() => removeLine(line.key)}>
                   <Trash2 size={16} aria-hidden="true" />
                   {page && <span aria-hidden="true">{t("shop.basket.remove")}</span>}
                 </button>
               </div>
+              {refusedWords === line.key && (
+                <div className="nl-danger-line" role="status">
+                  <CircleAlert size={15} aria-hidden="true" />
+                  <span>
+                    {t("words.line.refused")}{" "}
+                    <ShopLink to={{ view: "product", slug: line.slug }} className="nl-text-link">
+                      {t("words.line.change")}
+                    </ShopLink>
+                  </span>
+                </div>
+              )}
               {out ? (
                 <div className="nl-danger-line">
                   <Ban size={15} aria-hidden="true" />
@@ -106,11 +123,11 @@ function Lines({ page }: { page: boolean }) {
                 <>
                   <div className="nl-line-foot">
                     <div role="group" aria-label={t("shop.product.quantity")} className="nl-qty nl-qty--sm">
-                      <button type="button" aria-label={t("shop.basket.fewerOf", { name })} disabled={line.qty <= 1} onClick={() => setLineQty(line.key, line.qty - 1)}>
+                      <button type="button" aria-label={named("shop.basket.fewerOf", "words.basket.fewerOf")} disabled={line.qty <= 1} onClick={() => setLineQty(line.key, line.qty - 1)}>
                         <Minus size={15} aria-hidden="true" />
                       </button>
                       <Mono className="nl-qty-n">{count(line.qty, locale)}</Mono>
-                      <button type="button" aria-label={t("shop.basket.moreOf", { name })} disabled={line.qty >= cap} onClick={() => setLineQty(line.key, line.qty + 1)}>
+                      <button type="button" aria-label={named("shop.basket.moreOf", "words.basket.moreOf")} disabled={line.qty >= cap} onClick={() => setLineQty(line.key, line.qty + 1)}>
                         <Plus size={15} aria-hidden="true" />
                       </button>
                     </div>

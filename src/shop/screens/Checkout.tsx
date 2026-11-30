@@ -44,7 +44,7 @@ import {
   type StepId,
 } from "../checkout.ts";
 import { count, dayRange, isZero, money } from "../format.ts";
-import { Field, FieldError, LockIcon, Picture, ShopLink, Spinner } from "../parts.tsx";
+import { Field, FieldError, LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import type { Quote } from "../port.ts";
 import { announce, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
@@ -439,6 +439,7 @@ function Summary() {
               <div className="nl-muted nl-small">
                 {line.label ?? ""} <Mono>× {count(line.qty, locale)}</Mono>
               </div>
+              <PrintedWords words={line.words} />
             </div>
             <Mono className="nl-co-line-total">{same ? money(row["line"], currency, locale) : ""}</Mono>
           </div>

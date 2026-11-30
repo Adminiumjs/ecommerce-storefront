@@ -504,6 +504,13 @@
 .nl-select:dir(rtl),
 .nl-pref-select:dir(rtl) { background-position: 14px 50%, 19px 50%; }
 .nl-hint { font-size: var(--text-xs); color: var(--fg-subtle); }
+/* The buyer's words (plan 84 §1b): the rule and the count on one row, the count never wrapping. */
+.nl-words { margin-block: 4px 2px; }
+.nl-words-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.nl-words-count { flex: none; font-size: var(--text-xs); color: var(--fg-subtle); white-space: nowrap; }
+.nl-words-count--over { color: var(--danger); font-weight: var(--weight-bold); }
+/* Words as they will be printed: quoted, their own direction, spaces kept. */
+.nl-printed { unicode-bidi: isolate; white-space: pre-wrap; overflow-wrap: anywhere; }
 .nl-error {
   display: flex;
   align-items: center;
