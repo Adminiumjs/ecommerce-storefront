@@ -383,6 +383,10 @@ export const TABLES: Table[] = [
       text("announcement_link", 400, "Announcement link (a page of the shop, https: or mailto:)", { ...opt, rules: { personal: false } }),
       { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
       { ref: "terms", type: "text", nullable: true, label: l("Terms") },
+      // The shipping page in the shop's own words: set, each replaces what the page says on its own (delivery,
+      // where it ships, tax; and the returns part). The shipping table and any closures still show.
+      { ref: "shipping_text", type: "text", nullable: true, label: l("Shipping page text (replaces the shop's own words)") },
+      { ref: "returns_text", type: "text", nullable: true, label: l("Returns text (replaces the shop's own words)") },
       // The shop's own page on a review site, offered to every customer who wrote a review.
       text("review_link", 400, "Review us elsewhere (link)", { ...opt, rules: { personal: false, validation: { format: "url" } } }),
       ...LEGAL_SETTINGS,

@@ -17,7 +17,7 @@ import { dayShort } from "./format.ts";
 import { ShopError } from "./port.ts";
 import ShopApp from "./ShopApp.tsx";
 import { go, resetShop, useShop } from "./store.ts";
-import { fakePort, type FakePort } from "./testing.ts";
+import { fakePort, germanShop, type FakePort } from "./testing.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -230,6 +230,39 @@ describe("the help pages", () => {
     expect(text).toContain("Shipping is refunded only when an item is faulty.");
     // Every figure in a sentence is set in mono.
     expect($$(".nl-help-body .nl-mono").map(words)).toEqual(expect.arrayContaining(["$100.00", dayShort("2026-09-07", "en-US"), "7.25%", "30"]));
+  });
+
+  it("says where a shop outside the US ships and its VAT, not the states and their sales tax", async () => {
+    germanShop(port);
+    await mount("/help/shipping");
+    let text = main().replace(/\s+/g, " ");
+    expect(text).toContain("We ship to Germany and Austria.");
+    expect(text).toContain("All prices include 19% VAT, shipping too.");
+    expect(text).not.toContain("50 states");
+    expect(text).not.toContain("sales tax");
+    // No VAT charged (a small business): the prices are final, and no VAT is shown.
+    await act(async () => root?.unmount());
+    host?.remove();
+    port.world.base.settings.vatRate = "0";
+    await mount("/help/shipping");
+    text = main().replace(/\s+/g, " ");
+    expect(text).toContain("All prices are final prices; no VAT is shown.");
+  });
+
+  it("puts the shop's own shipping and returns words in place of its own, the table kept", async () => {
+    Object.assign(port.world.base.settings, {
+      shippingText: "Free from $80.\n\nOrders leave within 1-3 business days.",
+      returnsText: "14 days to send things back. Personalised items cannot be returned.",
+    });
+    await mount("/help/shipping");
+    expect($$(".nl-ship-table tbody tr")).toHaveLength(3);
+    expect($$(".nl-help-body .nl-prose--text").map(words)).toEqual(["Free from $80.", "Orders leave within 1-3 business days.", "14 days to send things back. Personalised items cannot be returned."]);
+    const text = main().replace(/\s+/g, " ");
+    expect(text).toContain("Labor Day");
+    expect(text).not.toContain("Free Standard shipping");
+    expect(text).not.toContain("We ship to");
+    expect(text).not.toContain("California");
+    expect(text).not.toContain("You have 30 days");
   });
 
   it("shows every size guide with the shop's own columns", async () => {

@@ -223,6 +223,8 @@ export function settingsOf(row: Row): ShopSettings {
     terms: text(row["terms"]),
     euOn: yes(row["eu_on"]),
     legalNotice: text(row["legal_notice"]),
+    shippingText: text(row["shipping_text"]),
+    returnsText: text(row["returns_text"]),
     withdrawalInfo: text(row["withdrawal_info"]),
     reviewLink: text(row["review_link"]),
     logoUrl: null,

@@ -211,7 +211,7 @@ const SPECS: PageSpec[] = [
       [f("tax_mode", { control: "select" }), f("vat_rate", { control: "number" })],
       [f("ref_prefix"), f("first_number", { control: "number" }), toggle("taking_orders"), f("pay_hold_minutes", { control: "stepper" }), f("max_pieces", { control: "stepper" })],
       [toggle("transfer_on"), f("transfer_name"), f("transfer_bank"), f("transfer_routing"), f("transfer_account"), f("transfer_iban"), f("transfer_bic"), f("transfer_days", { control: "stepper" })],
-      [f("return_days", { control: "stepper" }), toggle("refund_shipping_faulty")],
+      [f("return_days", { control: "stepper" }), toggle("refund_shipping_faulty"), wide("shipping_text"), wide("returns_text")],
       [f("logo", { control: "image" }), f("tab_icon", { control: "image" }), f("home_title"), wide("home_sub"), f("shop_language")],
       [toggle("announcement_on"), wide("announcement_text"), f("announcement_link")],
       [f("promise_1"), f("promise_2"), f("promise_3"), wide("about"), wide("privacy"), wide("terms"), f("review_link")],

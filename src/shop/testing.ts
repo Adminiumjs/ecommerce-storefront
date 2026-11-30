@@ -147,6 +147,8 @@ export function sampleWorld() {
       // OS-L: Northline is a US shop: no EU parts, and no legal notice written yet.
       euOn: false,
       legalNotice: null,
+      shippingText: null,
+      returnsText: null,
       withdrawalInfo: null,
       reviewLink: null,
       logoUrl: null,

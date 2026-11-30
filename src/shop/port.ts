@@ -168,6 +168,9 @@ export interface ShopSettings {
   /** OS-L: whether the EU parts show (Adminium's `eu_on`: the shop's switch, or its country), and its other legal texts. */
   euOn: boolean;
   legalNotice: string | null;
+  /** The shipping page's own words (`shipping_text`, `returns_text`): set, each replaces what the page says itself. */
+  shippingText: string | null;
+  returnsText: string | null;
   withdrawalInfo: string | null;
   reviewLink: string | null;
   /** The shop's logo as a picture address the shop can load; null without one. */

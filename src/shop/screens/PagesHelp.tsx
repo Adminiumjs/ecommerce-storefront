@@ -15,6 +15,7 @@ import { newClientKey } from "@adminiumjs/public-client";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
+import { shippedCountries } from "../checkout.ts";
 import { documentLanguage } from "../door.ts";
 import { dayRange, dayShort, money, percent } from "../format.ts";
 import { Field, FieldError, looksLikeEmail, Spinner } from "../parts.tsx";
@@ -96,6 +97,30 @@ function P({ children }: { children: ReactNode }) {
   return <p className="nl-prose">{children}</p>;
 }
 
+/** The shop's own words for a part of a page, a blank line between paragraphs (as `TextPage`). */
+function OwnText({ text }: { text: string }) {
+  const paragraphs = text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p !== "");
+  return (
+    <>
+      {paragraphs.map((p, i) => (
+        <p key={i} className="nl-prose nl-prose--text">
+          {p}
+        </p>
+      ))}
+    </>
+  );
+}
+
+/** Countries by their names in the shopper's language, joined as the language joins a list. */
+function countryList(codes: readonly string[], locale: string): string {
+  const names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames([locale], { type: "region" }) : null;
+  const words = codes.map((c) => names?.of(c) ?? c);
+  return typeof Intl.ListFormat === "function" ? new Intl.ListFormat(locale, { type: "conjunction" }).format(words) : words.join(", ");
+}
+
 export function HelpShippingScreen() {
   const { t, locale } = useI18n();
   const base = useShop((s) => s.base);
@@ -105,16 +130,25 @@ export function HelpShippingScreen() {
   const closures = base.closures.filter((c) => day === null || c.to >= day).sort((a, b) => a.from.localeCompare(b.from));
   const taxed = base.regions.filter((r) => Number(r.taxRate) > 0).sort((a, b) => a.name.localeCompare(b.name, locale));
   const free = base.offers.filter((o) => o.freeFrom !== null);
-  const { returnDays, refundShippingFaulty } = base.settings;
+  const { returnDays, refundShippingFaulty, shippingText, returnsText } = base.settings;
+  const countries = shippedCountries();
+  const usOnly = countries.length === 0 || (countries.length === 1 && countries[0] === "US");
+  const vatIn = base.settings.taxMode === "included";
   const serviceOf = (o: ShippingOffer) => base.services.find((s) => String(s.id) === String(o.serviceId))?.label ?? o.serviceLabel;
   const zoneOf = (o: ShippingOffer) => base.zones.find((z) => String(z.id) === String(o.zoneId))?.label ?? "";
   return (
     <HelpFrame view="helpShipping">
       <ShippingTable base={base} />
-      {free.map((o) => (
-        <P key={String(o.id)}>{rich(t, "pages.ship.free", { service: serviceOf(o), zone: zoneOf(o), amount: <Mono>{money(o.freeFrom, currency, locale)}</Mono> })}</P>
-      ))}
-      <P>{t("pages.ship.when")}</P>
+      {shippingText !== null ? (
+        <OwnText text={shippingText} />
+      ) : (
+        <>
+          {free.map((o) => (
+            <P key={String(o.id)}>{rich(t, "pages.ship.free", { service: serviceOf(o), zone: zoneOf(o), amount: <Mono>{money(o.freeFrom, currency, locale)}</Mono> })}</P>
+          ))}
+          <P>{t("pages.ship.when")}</P>
+        </>
+      )}
       {closures.length > 0 && (
         <div className="nl-prose">
           {t("pages.ship.closed")}
@@ -128,7 +162,12 @@ export function HelpShippingScreen() {
           </ul>
         </div>
       )}
-      <P>{t("pages.ship.where")}</P>
+      {/* Where it ships and its tax, as the shop is set up: a US shop's states and sales tax, else its countries and its VAT. */}
+      {shippingText === null && <P>{usOnly ? t("pages.ship.where") : t("pages.ship.whereTo", { countries: countryList(countries, locale) })}</P>}
+      {shippingText !== null ? null : vatIn ? (
+        <P>{Number(base.settings.vatRate ?? 0) > 0 ? rich(t, "pages.ship.vatIn", { rate: <Mono>{percent(base.settings.vatRate ?? 0, locale)}</Mono> }) : t("pages.ship.vatNone")}</P>
+      ) : (
+        <>
       <P>{t("pages.ship.tax")}</P>
       <P>
         {taxed.length === 0
@@ -141,10 +180,18 @@ export function HelpShippingScreen() {
             ))}
         {taxed.length > 0 && rich(t, "pages.ship.taxOther", { rate: <Mono>{percent(0, locale)}</Mono> })}
       </P>
+        </>
+      )}
       <h2 className="nl-h4 nl-help-h2">{t("pages.ret.title")}</h2>
-      {returnDays !== null && <P>{rich(t, "pages.ret.days", { n: <Mono>{new Intl.NumberFormat(locale).format(returnDays)}</Mono> }, returnDays)}</P>}
-      <P>{t(refundShippingFaulty ? "pages.ret.refund" : "pages.ret.refundNoShip")}</P>
-      <P>{t("pages.ret.look")}</P>
+      {returnsText !== null ? (
+        <OwnText text={returnsText} />
+      ) : (
+        <>
+          {returnDays !== null && <P>{rich(t, "pages.ret.days", { n: <Mono>{new Intl.NumberFormat(locale).format(returnDays)}</Mono> }, returnDays)}</P>}
+          <P>{t(refundShippingFaulty ? "pages.ret.refund" : "pages.ret.refundNoShip")}</P>
+          <P>{t("pages.ret.look")}</P>
+        </>
+      )}
     </HelpFrame>
   );
 }
