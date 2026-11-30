@@ -345,6 +345,7 @@ export function fakePort(): FakePort {
   const list = (query: ProductQuery): ProductPage => {
     let rows = world.products.filter((p) => {
       if (query.categoryId !== undefined && query.categoryId !== null && String(p.categoryId) !== String(query.categoryId)) return false;
+      if (query.priceMin !== undefined && query.priceMin !== null && cents(p.price) < cents(query.priceMin)) return false;
       if (query.priceMax !== undefined && query.priceMax !== null && cents(p.price) > cents(query.priceMax)) return false;
       if (query.featured === true && !p.featured) return false;
       const q = (query.q ?? "").trim().toLowerCase();

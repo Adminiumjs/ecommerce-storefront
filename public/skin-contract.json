@@ -1,7 +1,7 @@
 {
-  "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.1 adds freeFrom (header, announcement) and wide home sections: a skin written for 1.1 or later gets home.hero and home.story across the page's whole width, the hero flush under the header, and sets its own inner width. 1.1 also makes a product's page a free screen cut into product.info (its top, with the shop's own gallery, buy, stock and rating as hosts), product.details and product.related; a skin without them gets the shop's own, as before. The language host may be drawn as off (a shop with one language).",
+  "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.1 adds freeFrom (header, announcement) and wide home sections: a skin written for 1.1 or later gets home.hero and home.story across the page's whole width, the hero flush under the header, and sets its own inner width. 1.1 also makes a product's page a free screen cut into product.info (its top, with the shop's own gallery, buy, stock and rating as hosts), product.details and product.related; a skin without them gets the shop's own, as before. The language host may be drawn as off (a shop with one language). 1.2 adds the legal host and the footer's info list (its pages the legal host does not carry): a footer may place the shop's legal links, and the legal band after the footer steps aside while they are seen; and theme (light or dark, the look the page is drawn in) on header and footer, for a logo made for a dark ground.",
   "app": "ecommerce-shop",
-  "contract": "1.1",
+  "contract": "1.2",
   "kit": "1.0",
   "container": "shop",
   "reservedFaces": [
@@ -92,7 +92,8 @@
     "gallery": {},
     "buy": {},
     "stock": {},
-    "rating": {}
+    "rating": {},
+    "legal": {}
   },
   "slots": {
     "header": {
@@ -116,6 +117,13 @@
         "freeFrom": {
           "kind": "figure",
           "optional": true
+        },
+        "theme": {
+          "kind": "enum",
+          "values": [
+            "light",
+            "dark"
+          ]
         }
       },
       "words": [
@@ -512,6 +520,27 @@
               }
             }
           }
+        },
+        "info": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          }
+        },
+        "theme": {
+          "kind": "enum",
+          "values": [
+            "light",
+            "dark"
+          ]
         }
       },
       "words": [
@@ -523,7 +552,8 @@
       "hosts": [
         "news",
         "language",
-        "theme"
+        "theme",
+        "legal"
       ],
       "requiredHosts": [
         [

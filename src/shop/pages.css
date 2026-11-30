@@ -24,6 +24,8 @@
 .nl-counter { font-size: var(--text-xs); color: var(--fg-subtle); }
 .nl-check--top { align-items: flex-start; min-block-size: 0; }
 .nl-check--top input { margin-block-start: 1px; }
+.nl-news-consent .nl-check--top { align-items: center; }
+.nl-news-consent .nl-check--top input { margin-block-start: 0; }
 .nl-field--mono .nl-input { font-family: var(--app-font-mono); font-weight: var(--weight-medium); }
 .nl-end { text-align: end !important; }
 
@@ -107,6 +109,9 @@
 .nl-help-body { flex: 1 1 480px; min-inline-size: 0; display: flex; flex-direction: column; gap: 16px; }
 .nl-help-body > .nl-prose,
 .nl-help-body > .nl-slot > .nl-prose { white-space: normal; }
+/* The owner's own texts (legal notice, terms, privacy, About) keep the line breaks they were typed with: an address is lines. */
+.nl-help-body > .nl-prose--text,
+.nl-help-body > .nl-slot > .nl-prose--text { white-space: pre-line; }
 .nl-prose--text { font-size: var(--text-base); max-inline-size: 640px; }
 .nl-help-h2 { margin-block-start: 10px; font-size: var(--text-lg); }
 .nl-table-wrap {

@@ -7,7 +7,7 @@
  * other button or menu.
  */
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 
 import { browserKey, KEYS } from "../browser-keys.ts";
 import { LOCALES, LOCALE_TAGS, useI18n, type LocaleTag } from "../i18n/index.tsx";
@@ -112,4 +112,30 @@ export function ThemePicker() {
       </div>
     </div>
   );
+}
+
+/** The look the page is drawn in now: the shopper's choice, or the device's while the choice is "System". */
+export type Look = "light" | "dark";
+
+function lookNow(): Look {
+  if (typeof document === "undefined") return "light";
+  const chosen = document.documentElement.getAttribute("data-theme");
+  if (chosen === "light" || chosen === "dark") return chosen;
+  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function watchLook(changed: () => void): () => void {
+  const attr = typeof MutationObserver === "function" ? new MutationObserver(changed) : null;
+  attr?.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const media = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  media?.addEventListener?.("change", changed);
+  return () => {
+    attr?.disconnect();
+    media?.removeEventListener?.("change", changed);
+  };
+}
+
+/** The look the page is drawn in, kept current as the shopper or the device changes it (skin contract 1.2's `theme`). */
+export function useLook(): Look {
+  return useSyncExternalStore(watchLook, lookNow, () => "light");
 }

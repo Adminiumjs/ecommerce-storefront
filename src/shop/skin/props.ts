@@ -110,7 +110,8 @@ type Words<K extends string> = { readonly [k in K]: string };
 export type FreeFrom = Figure | null;
 
 export interface SlotProps {
-  header: { brand: { name: string; logo: Image; tagline: string | null }; freeFrom: FreeFrom; t: Words<"home"> };
+  /** `theme` (contract 1.2): the look the page is drawn in now, so a skin can draw a logo made for a dark ground. */
+  header: { brand: { name: string; logo: Image; tagline: string | null }; freeFrom: FreeFrom; theme: "light" | "dark"; t: Words<"home"> };
   announcement: { text: string; link: { label: string; to: Target } | null; freeFrom: FreeFrom; t: Words<never> };
   "home.hero": { title: string; sub: string | null; logo: Image; picture: Image; cta: Link; t: Words<never> };
   "home.new": { items: CardItem[]; seeAll: RouteId; t: Words<"title" | "seeAll"> };
@@ -126,6 +127,10 @@ export interface SlotProps {
     shop: Link[];
     help: Link[];
     about: Link[];
+    /** Contract 1.2: the help and about pages the `legal` host does not carry (no shipping, privacy or terms), for a footer that places it. */
+    info: Link[];
+    /** Contract 1.2: the look the page is drawn in now (as the header's). */
+    theme: "light" | "dark";
     t: Words<"shop" | "help" | "about" | "getInTouch">;
   };
   "page.text": { title: string; body: Rich; t: Words<never> };
@@ -152,13 +157,13 @@ export const SLOT_IDS = ["header", "announcement", "home.hero", "home.new", "hom
  * basket drawer, the sign-in sheet) draw outside every slot. `news` may be
  * drawn as off.
  */
-export const HOST_IDS = ["search", "basket", "account", "menu", "nav", "theme", "language", "news", "gallery", "buy", "stock", "rating"] as const;
+export const HOST_IDS = ["search", "basket", "account", "menu", "nav", "theme", "language", "news", "gallery", "buy", "stock", "rating", "legal"] as const;
 export type HostId = (typeof HOST_IDS)[number];
 
 /** Which hosts each slot may place, as the contract lists them. */
 export const SLOT_HOSTS: Partial<Record<SlotId, readonly HostId[]>> = {
   header: ["search", "basket", "account", "menu", "nav"],
-  footer: ["news", "language", "theme"],
+  footer: ["news", "language", "theme", "legal"],
   "product.info": ["gallery", "buy", "stock", "rating"],
 };
 

@@ -328,10 +328,10 @@ describe("the newsletter box", () => {
   it("starts unticked and says what the tick means", async () => {
     await mount("/");
     expect(words($("#nl-news-h"))).toBe("News from Northline");
-    expect(box()?.textContent).toContain("News and new pieces from the shop, now and then.");
+    expect(box()?.textContent).toContain("Never miss a new item in the shop");
     const tick = $<HTMLInputElement>("#nl-news-tick")!;
     expect(tick.checked).toBe(false);
-    expect(words(tick.closest("label"))).toBe("Send me Northline news now and then");
+    expect(words(tick.closest("label"))).toBe("Tell me about new items");
     expect(describedBy("#nl-news-tick")).toBe("You can say no at any time — every news e-mail has a link.");
   });
 

@@ -230,3 +230,64 @@ describe("a skin's footer in a shop with one language", () => {
     expect(CONTRACT.hosts["language"]).toEqual({ mayBeOff: true });
   });
 });
+
+describe("the legal links in a skin's footer (contract 1.2)", () => {
+  /** Fernlight, asking for 1.2 and placing the shop's legal links in its footer. */
+  function legalSkin(): Json {
+    const skin = read("skins/fernlight/skin.json");
+    skin["of"] = { app: "ecommerce-shop", contract: "1.2" };
+    const footer = (skin["slots"] as Json)["footer"] as { c: unknown[] };
+    footer.c.push({ t: "host", name: "legal" });
+    return skin;
+  }
+
+  it("is a footer host new in 1.2, refused by 1.1", () => {
+    expect(CONTRACT.slots["footer"]?.hosts).toContain("legal");
+    const old = read("skin-contracts/1.1.json") as unknown as SkinContract;
+    expect(old.hosts["legal"]).toBeUndefined();
+    expect(validateSkin(legalSkin(), CONTRACT, { files }).problems).toEqual([]);
+    expect(validateSkin(legalSkin(), old, { files }).problems.length).toBeGreaterThan(0);
+  });
+
+  it("puts the band aside while the footer's links are seen, and keeps it where they are not", async () => {
+    wear(validateSkin(legalSkin(), CONTRACT, { files }).skin!);
+    // jsdom draws nothing: the footer's links count as unseen, and the band stays.
+    await mount();
+    expect(document.querySelector('[data-slot="footer"] [data-kit-host="legal"] [data-legal-host]')).not.toBeNull();
+    expect(document.querySelector("[data-kit-band]")).not.toBeNull();
+    act(() => rootEl?.unmount());
+    host?.remove();
+
+    // Drawn and big enough to read (below the fold, as a footer is): the links are shown once, in the footer.
+    const seen = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ x: 0, y: 5000, top: 5000, left: 0, right: 200, bottom: 5120, width: 200, height: 120, toJSON: () => ({}) } as DOMRect);
+    (HTMLElement.prototype as unknown as { checkVisibility: () => boolean }).checkVisibility = () => true;
+    try {
+      port = fakePort();
+      resetShop(port);
+      await mount();
+      const links = [...document.querySelectorAll('[data-legal-host] a')].map((a) => a.textContent);
+      expect(links.length).toBeGreaterThan(0);
+      expect(document.querySelector("[data-kit-band]")).toBeNull();
+    } finally {
+      seen.mockRestore();
+      delete (HTMLElement.prototype as unknown as { checkVisibility?: unknown }).checkVisibility;
+    }
+  });
+});
+
+describe("the page's look in the header (contract 1.2)", () => {
+  it("tells a skin's header whether the page is light or dark, as the shopper switches", async () => {
+    const skin = read("skins/fernlight/skin.json");
+    skin["of"] = { app: "ecommerce-shop", contract: "1.2" };
+    const header = (skin["slots"] as Json)["header"] as { c: unknown[] };
+    header.c.push({ t: "text", inline: true, cls: "look-dark", when: "theme=dark", text: "dark" }, { t: "text", inline: true, cls: "look-light", when: "theme=light", text: "light" });
+    wear(validateSkin(skin, CONTRACT, { files }).skin!);
+    await mount();
+    const look = () => (document.querySelector('[data-slot="header"] .sk-header-look-dark') !== null ? "dark" : document.querySelector('[data-slot="header"] .sk-header-look-light') !== null ? "light" : null);
+    expect(look()).toBe("light");
+    await act(async () => document.documentElement.setAttribute("data-theme", "dark"));
+    await settle(1);
+    expect(look()).toBe("dark");
+    document.documentElement.removeAttribute("data-theme");
+  });
+});

@@ -75,7 +75,10 @@ function Filters({ narrow }: { narrow: boolean }) {
   const inView = listing.categorySlug !== null || listing.q.trim() !== "" ? new Set(list.products.map((p) => String(p.id))) : null;
   const sizes = sizeOrder(distinct(base.facets.filter((f) => f.kind === "size" && (inView === null || inView.has(String(f.productId)) || f.code === listing.size))));
   const chosenColour = colours.find((c) => c.code === listing.colour);
-  const priceLabel = listing.priceMax === null ? t("shop.filter.anyPrice") : money(listing.priceMax, currency, locale);
+  // The chosen range in words, in the text's own face: "Any price", or "€10.00 – €40.00".
+  const low = listing.priceMin ?? bounds?.min ?? 0;
+  const high = listing.priceMax ?? bounds?.max ?? 0;
+  const priceLabel = listing.priceMin === null && listing.priceMax === null ? t("shop.filter.anyPrice") : t("shop.filter.priceRange", { from: money(low, currency, locale), to: money(high, currency, locale) });
   const shown = listing.inStock ? null : list.count;
   if (narrow && !open) return null;
   // Beside the cards the filters are an aside; on a phone they are a dialog, which an aside may not be.
@@ -148,25 +151,42 @@ function Filters({ narrow }: { narrow: boolean }) {
           {bounds !== null && (
             <div className="nl-fieldset">
               <div className="nl-range-head">
-                <label htmlFor="f-price" className="nl-eyebrow">
-                  {t("shop.filter.priceUpTo")}
-                </label>
-                <Mono className="nl-range-value">{priceLabel}</Mono>
+                <span id="f-price" className="nl-eyebrow">
+                  {t("shop.filter.price")}
+                </span>
+                <span className="nl-range-value">{priceLabel}</span>
               </div>
-              <input
-                id="f-price"
-                type="range"
-                className="nl-range"
-                min={bounds.min}
-                max={bounds.max}
-                step={10}
-                value={listing.priceMax ?? bounds.max}
-                aria-valuetext={priceLabel}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setListing({ priceMax: v >= bounds.max ? null : v }, true);
-                }}
-              />
+              {/* From and to: two handles on one track; neither passes the other. */}
+              <div role="group" aria-labelledby="f-price" className="nl-range2" style={{ "--lo": `${((low - bounds.min) / Math.max(1, bounds.max - bounds.min)) * 100}%`, "--hi": `${((high - bounds.min) / Math.max(1, bounds.max - bounds.min)) * 100}%` } as React.CSSProperties}>
+                <input
+                  type="range"
+                  className="nl-range nl-range--lo"
+                  aria-label={t("shop.filter.priceFrom")}
+                  min={bounds.min}
+                  max={bounds.max}
+                  step={10}
+                  value={low}
+                  aria-valuetext={money(low, currency, locale)}
+                  onChange={(e) => {
+                    const v = Math.min(Number(e.target.value), high);
+                    setListing({ priceMin: v <= bounds.min ? null : v }, true);
+                  }}
+                />
+                <input
+                  type="range"
+                  className="nl-range nl-range--hi"
+                  aria-label={t("shop.filter.priceUpTo")}
+                  min={bounds.min}
+                  max={bounds.max}
+                  step={10}
+                  value={high}
+                  aria-valuetext={money(high, currency, locale)}
+                  onChange={(e) => {
+                    const v = Math.max(Number(e.target.value), low);
+                    setListing({ priceMax: v >= bounds.max ? null : v }, true);
+                  }}
+                />
+              </div>
             </div>
           )}
           <label className="nl-check">

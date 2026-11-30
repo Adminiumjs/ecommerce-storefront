@@ -109,7 +109,7 @@ afterEach(() => {
 
 describe("freeFrom in the skin contract", () => {
   it("is an optional figure on the header and the announcement, new in 1.1", () => {
-    expect(CONTRACT.contract).toBe("1.1");
+    expect(Number(CONTRACT.contract.split(".")[1])).toBeGreaterThanOrEqual(1);
     for (const slot of ["header", "announcement"]) expect(CONTRACT.slots[slot]?.props["freeFrom"], slot).toEqual({ kind: "figure", optional: true });
     const old = read("skin-contracts/1.0.json") as unknown as SkinContract;
     expect(old.slots["announcement"]?.props["freeFrom"]).toBeUndefined();

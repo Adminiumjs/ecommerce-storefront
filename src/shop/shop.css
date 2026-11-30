@@ -491,6 +491,18 @@
 .nl-select[aria-invalid="true"],
 .nl-textarea[aria-invalid="true"] { border-color: var(--danger); }
 .nl-select { inline-size: auto; font-weight: var(--weight-bold); font-size: var(--text-sm); cursor: pointer; }
+/* Every menu draws its own arrow, set in from the edge, in the text's colour (light or dark). */
+.nl-select,
+.nl-pref-select {
+  appearance: none;
+  padding-inline-end: 38px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.nl-select:dir(rtl),
+.nl-pref-select:dir(rtl) { background-position: 14px 50%, 19px 50%; }
 .nl-hint { font-size: var(--text-xs); color: var(--fg-subtle); }
 .nl-error {
   display: flex;
@@ -831,12 +843,64 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .nl-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .nl-range-head { display: flex; align-items: center; justify-content: space-between; margin-block-end: 10px; }
 .nl-range-head .nl-eyebrow { margin: 0; }
-.nl-range-value { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.nl-range-value { font-size: var(--text-sm); font-weight: var(--weight-semibold); font-family: inherit; }
 .nl-range { inline-size: 100%; accent-color: var(--accent); }
+/* The price from and to: two handles over one track, the chosen stretch in the accent. */
+.nl-range2 { position: relative; block-size: 28px; }
+.nl-range2::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 4px;
+  translate: 0 -50%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--border-strong) var(--lo), var(--accent) var(--lo), var(--accent) var(--hi), var(--border-strong) var(--hi));
+}
+.nl-range2:dir(rtl)::before { background: linear-gradient(to left, var(--border-strong) var(--lo), var(--accent) var(--lo), var(--accent) var(--hi), var(--border-strong) var(--hi)); }
+.nl-range2 .nl-range {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  block-size: 28px;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.nl-range2 .nl-range::-webkit-slider-runnable-track { background: transparent; }
+.nl-range2 .nl-range::-moz-range-track { background: transparent; }
+.nl-range2 .nl-range::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.nl-range2 .nl-range::-moz-range-thumb {
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.nl-range2 .nl-range:focus-visible { outline: none; }
+.nl-range2 .nl-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nl-range2 .nl-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nl-more { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-block-start: 30px; }
 @media (max-width: 899.98px) {
   .nl-filters:not(.nl-filters--sheet) { display: none; }
@@ -1139,6 +1203,7 @@
 .nl-pref-select {
   min-block-size: 32px;
   padding: 4px 8px;
+  padding-inline-end: 30px;
   border-radius: var(--radius-chip);
   border: 1px solid var(--border-strong);
   background: var(--surface);

@@ -13,10 +13,10 @@
 const en = {
   // ── the newsletter box (S17) ──
   "pages.news.title": "News from {shop}",
-  "pages.news.sub": "News and new pieces from the shop, now and then.",
+  "pages.news.sub": "Never miss a new item in the shop",
   "pages.news.byCode": "We’ll e-mail you a code to confirm the address is yours.",
   "pages.news.email": "E-mail",
-  "pages.news.tick": "Send me {shop} news now and then",
+  "pages.news.tick": "Tell me about new items",
   "pages.news.line": "You can say no at any time — every news e-mail has a link.",
   "pages.news.submit": "Sign me up",
   "pages.news.done": "You’re on the list — check your inbox to confirm",
@@ -102,10 +102,10 @@ type Words = Record<keyof typeof en, string>;
 
 const de: Words = {
   "pages.news.title": "Neues von {shop}",
-  "pages.news.sub": "Neuigkeiten und neue Artikel aus dem Shop, ab und zu.",
+  "pages.news.sub": "Verpassen Sie keine neuen Artikel im Shop",
   "pages.news.byCode": "Wir schicken Ihnen einen Code, um zu bestätigen, dass die Adresse Ihre ist.",
   "pages.news.email": "E-Mail",
-  "pages.news.tick": "Senden Sie mir ab und zu Neuigkeiten von {shop}",
+  "pages.news.tick": "Benachrichtige mich bei neuen Artikeln",
   "pages.news.line": "Sie können jederzeit Nein sagen – jede Newsletter-E-Mail enthält einen Abmeldelink.",
   "pages.news.submit": "Anmelden",
   "pages.news.done": "Sie sind dabei – bitte bestätigen Sie in Ihrem Posteingang",
@@ -181,10 +181,10 @@ const de: Words = {
 
 const fr: Words = {
   "pages.news.title": "Les nouvelles de {shop}",
-  "pages.news.sub": "Des nouvelles et des nouveautés de la boutique, de temps en temps.",
+  "pages.news.sub": "Ne manquez aucune nouveauté de la boutique",
   "pages.news.byCode": "Nous vous envoyons un code pour confirmer que l’adresse est bien la vôtre.",
   "pages.news.email": "Adresse e-mail",
-  "pages.news.tick": "Envoyez-moi les nouvelles de {shop} de temps en temps",
+  "pages.news.tick": "Prévenez-moi des nouveautés",
   "pages.news.line": "Vous pouvez dire non à tout moment : chaque e-mail d’actualités contient un lien pour cela.",
   "pages.news.submit": "Je m’inscris",
   "pages.news.done": "Vous êtes sur la liste — vérifiez votre boîte de réception pour confirmer",
@@ -260,10 +260,10 @@ const fr: Words = {
 
 const da: Words = {
   "pages.news.title": "Nyt fra {shop}",
-  "pages.news.sub": "Nyheder og nye varer fra butikken, nu og da.",
+  "pages.news.sub": "Gå ikke glip af nye varer i butikken",
   "pages.news.byCode": "Vi sender dig en kode, så du kan bekræfte, at adressen er din.",
   "pages.news.email": "E-mailadresse",
-  "pages.news.tick": "Send mig nyt fra {shop} nu og da",
+  "pages.news.tick": "Giv mig besked om nye varer",
   "pages.news.line": "Du kan sige nej når som helst — hver nyhedsmail har et link til det.",
   "pages.news.submit": "Tilmeld mig",
   "pages.news.done": "Du er på listen — tjek din indbakke for at bekræfte",
@@ -339,10 +339,10 @@ const da: Words = {
 
 const cs: Words = {
   "pages.news.title": "Novinky od {shop}",
-  "pages.news.sub": "Novinky a nové zboží z obchodu, čas od času.",
+  "pages.news.sub": "Nenechte si ujít nové zboží v obchodě",
   "pages.news.byCode": "Pošleme vám kód, kterým potvrdíte, že adresa je vaše.",
   "pages.news.email": "E-mailová adresa",
-  "pages.news.tick": "Posílejte mi čas od času novinky od {shop}",
+  "pages.news.tick": "Upozorněte mě na nové zboží",
   "pages.news.line": "Kdykoli můžete říct ne — každý e-mail s novinkami obsahuje odkaz.",
   "pages.news.submit": "Přihlásit se",
   "pages.news.done": "Jste na seznamu — potvrďte to ve své schránce",
@@ -418,10 +418,10 @@ const cs: Words = {
 
 const ar: Words = {
   "pages.news.title": "أخبار {shop}",
-  "pages.news.sub": "أخبار ومنتجات جديدة من المتجر، بين حين وآخر.",
+  "pages.news.sub": "لا تفوّت أي منتج جديد في المتجر",
   "pages.news.byCode": "سنرسل إليك رمزًا لتأكيد أن العنوان عنوانك.",
   "pages.news.email": "البريد الإلكتروني",
-  "pages.news.tick": "أرسلوا لي أخبار {shop} بين حين وآخر",
+  "pages.news.tick": "أعلموني بالمنتجات الجديدة",
   "pages.news.line": "يمكنك الرفض في أي وقت — في كل رسالة إخبارية رابط لذلك.",
   "pages.news.submit": "اشترك",
   "pages.news.done": "أنت على القائمة — راجع بريدك الوارد للتأكيد",
@@ -499,10 +499,10 @@ const ar: Words = {
 
 const zhCN: Words = {
   "pages.news.title": "来自 {shop} 的消息",
-  "pages.news.sub": "店铺动态和新品，不定期发送。",
+  "pages.news.sub": "不错过店铺的任何新品",
   "pages.news.byCode": "我们会给你发送一个验证码，确认这是你的邮箱地址。",
   "pages.news.email": "电子邮件",
-  "pages.news.tick": "不定期给我发送 {shop} 的消息",
+  "pages.news.tick": "有新品时通知我",
   "pages.news.line": "你可以随时拒绝——每封新闻邮件都附有退订链接。",
   "pages.news.submit": "订阅",
   "pages.news.done": "你已加入名单——请查收邮件确认",
@@ -578,10 +578,10 @@ const zhCN: Words = {
 
 const zhTW: Words = {
   "pages.news.title": "來自 {shop} 的消息",
-  "pages.news.sub": "店舖動態與新品，不定期寄送。",
+  "pages.news.sub": "不錯過店舖的任何新品",
   "pages.news.byCode": "我們會寄給你一組驗證碼，確認這是你的電子郵件地址。",
   "pages.news.email": "電子郵件",
-  "pages.news.tick": "不定期寄給我 {shop} 的消息",
+  "pages.news.tick": "有新品時通知我",
   "pages.news.line": "你可以隨時拒絕——每封消息郵件都附有取消訂閱連結。",
   "pages.news.submit": "訂閱",
   "pages.news.done": "你已加入名單——請查看收件匣確認",

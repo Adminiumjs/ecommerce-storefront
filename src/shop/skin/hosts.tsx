@@ -17,6 +17,8 @@
  *
  * `news` may be drawn as off (`data-kit-host-off`); today it is always on.
  * `language` is drawn as off in a shop with one language (Settings).
+ * `legal` (contract 1.2, footer only) is the legal band's links: while a skin's
+ * footer shows it, the band after the footer steps aside (`LegalBand.tsx`).
  *
  * A product's page (contract 1.1) adds four, for `product.info` only: its
  * pictures (`gallery`), its choices and Add to basket (`buy`), Inventory's
@@ -33,6 +35,7 @@ import { CategoryIcon, ShopLink, useDialog } from "../parts.tsx";
 import { LanguagePicker, ThemePicker } from "../Preferences.tsx";
 import { NewsBox } from "../screens/PagesNews.tsx";
 import { BuyHost, GalleryHost, RatingHost, StockHost } from "../screens/ProductParts.tsx";
+import { LegalHost } from "../LegalBand.tsx";
 import { useNarrow } from "../narrow.ts";
 import { basketPieces, go, NONE, openDrawer, useShop, type ShopView } from "../store.ts";
 import { Mono } from "../words.tsx";
@@ -176,6 +179,7 @@ export const HOSTS: Record<HostId, ComponentType> = {
   buy: BuyHost,
   stock: StockHost,
   rating: RatingHost,
+  legal: LegalHost,
 };
 
 /** A host where a slot places it: the shop's own control, drawn by the shop. */

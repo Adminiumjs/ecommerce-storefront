@@ -86,6 +86,7 @@ export interface Listing {
   categorySlug: string | null;
   colour: string | null;
   size: string | null;
+  priceMin: number | null;
   priceMax: number | null;
   inStock: boolean;
   sort: SortKey;
@@ -175,7 +176,7 @@ function readBasket(): { lines: BasketLine[]; gifts: BasketGift[]; codes: string
   }
 }
 
-const NO_LISTING: Listing = { categorySlug: null, colour: null, size: null, priceMax: null, inStock: false, sort: "featured", q: "" };
+const NO_LISTING: Listing = { categorySlug: null, colour: null, size: null, priceMin: null, priceMax: null, inStock: false, sort: "featured", q: "" };
 
 function initial(): Omit<ShopState, "port"> {
   const kept = readBasket();
@@ -443,7 +444,7 @@ export async function loadHome(): Promise<void> {
 
 // ── the listing ──────────────────────────────────────────────────────────
 
-const listingKey = (l: Listing) => JSON.stringify([l.categorySlug, l.colour, l.size, l.priceMax, l.sort, l.q.trim()]);
+const listingKey = (l: Listing) => JSON.stringify([l.categorySlug, l.colour, l.size, l.priceMin, l.priceMax, l.sort, l.q.trim()]);
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -463,7 +464,7 @@ export function clearFilters(): void {
 
 /** How many filters are on, for the phone's Filters button. */
 export function filterCount(l: Listing): number {
-  return [l.colour, l.size, l.priceMax].filter((v) => v !== null).length + (l.inStock ? 1 : 0);
+  return [l.colour, l.size].filter((v) => v !== null).length + (l.priceMin !== null || l.priceMax !== null ? 1 : 0) + (l.inStock ? 1 : 0);
 }
 
 export function categoryBySlug(slug: string | null): ShopBase["categories"][number] | null {
@@ -511,6 +512,7 @@ export async function loadList(more = false): Promise<void> {
       categoryId: category?.id ?? null,
       colour: l.colour,
       size: l.size,
+      priceMin: l.priceMin === null ? null : String(l.priceMin),
       priceMax: l.priceMax === null ? null : String(l.priceMax),
       q: q.length >= 2 ? q : null,
       sort: l.sort,

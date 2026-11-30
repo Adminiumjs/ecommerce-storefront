@@ -158,3 +158,10 @@
   .nl-help-nav { display: none !important; }
   body[data-print="form"] .nl-help-body > *:not([data-model-form]) { display: none !important; }
 }
+
+/* The legal links where a skin's footer places them (the `legal` host): plain links in the column's own flow. */
+.nl-legal-links { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+/* The column's own colour and size: the links read as the ones beside them. */
+.nl-legal-link { color: inherit !important; font-size: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.nl-legal-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nl-legal-cancel { font-weight: var(--weight-semibold); }

@@ -217,6 +217,8 @@ export interface ProductQuery {
   categoryId?: Id | null;
   colour?: string | null;
   size?: string | null;
+  /** Price from, as a decimal. */
+  priceMin?: string | null;
   /** Price up to, as a decimal. */
   priceMax?: string | null;
   featured?: boolean;

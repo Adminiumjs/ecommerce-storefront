@@ -280,7 +280,7 @@ describe("the hosts' registry", () => {
       for (const h of hosts!) expect(HOST_IDS as readonly string[]).toContain(h);
     }
     expect(SLOT_HOSTS.header).toEqual(["search", "basket", "account", "menu", "nav"]);
-    expect(SLOT_HOSTS.footer).toEqual(["news", "language", "theme"]);
+    expect(SLOT_HOSTS.footer).toEqual(["news", "language", "theme", "legal"]);
   });
 });
 

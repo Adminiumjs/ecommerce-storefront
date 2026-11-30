@@ -289,6 +289,7 @@ export const SORT_ORDER: Record<SortKey, string> = {
 export function productFilters(query: ProductQuery): { where: PublicFilter | null; via: PublicFilter | null } {
   const where: PublicFilter[] = [];
   if (query.categoryId !== undefined && query.categoryId !== null) where.push({ column: "category_id", op: "eq", value: query.categoryId });
+  if (query.priceMin !== undefined && query.priceMin !== null) where.push({ column: "price", op: "gte", value: Number(query.priceMin) });
   if (query.priceMax !== undefined && query.priceMax !== null) where.push({ column: "price", op: "lte", value: Number(query.priceMax) });
   if (query.featured === true) where.push({ column: "featured", op: "eq", value: true });
   const via: PublicFilter[] = [];

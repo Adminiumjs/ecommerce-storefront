@@ -17,6 +17,7 @@ import { CardTints } from "./northline.tsx";
 import type { BenefitItem, CardItem, CategoryItem, FreeFrom, Image, Link, Rich, RouteId } from "./props.ts";
 import { categoryRoute, productRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
+import { useLook } from "../Preferences.tsx";
 
 // ── building props ──────────────────────────────────────────────────────────
 
@@ -99,7 +100,8 @@ function Tinted({ products, children }: { products: readonly Product[]; children
 export function HeaderSlot() {
   const settings = useShop((s) => s.base?.settings ?? null);
   const freeFrom = useFreeFrom();
-  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null }, freeFrom }} />;
+  const theme = useLook();
+  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null }, freeFrom, theme }} />;
 }
 
 /** The owner's line above the header (N6): drawn only while it is on and has words; off by default. */
@@ -231,6 +233,9 @@ const FOOTER_HELP: [RouteId, "shop.footer.shipping" | "shop.footer.sizes" | "sho
   ["find", "shop.footer.find"],
 ];
 
+/** The pages the legal host (`LegalBand.tsx`) links to, among the footer's help and about pages. */
+const LEGAL_ROUTES: ReadonlySet<RouteId> = new Set<RouteId>(["help-shipping", "privacy", "terms"]);
+
 export function FooterSlot() {
   const { t } = useI18n();
   const settings = useShop((s) => s.base?.settings ?? null);
@@ -244,7 +249,10 @@ export function FooterSlot() {
     { label: t("shop.footer.terms"), to: "terms" },
   ];
   const email = settings?.email ?? null;
-  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about }} />;
+  // The pages the legal host leaves out, for a footer that places it (1.2): it carries shipping, privacy and terms.
+  const info = [...help, ...about].filter((l) => !LEGAL_ROUTES.has(l.to));
+  const theme = useLook();
+  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about, info, theme }} />;
 }
 
 /** About: the shop's own words, through `page.text`. Privacy and Terms are the shop's own screens. */
