@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.17 (unreleased: built for one shop's server)
+
+- The footer's newsletter box takes a yes from anybody again, with no
+  sign-in code first: a sign-in code reaches only an address that is
+  already a customer's, so 0.2.16's way never sent one to a new
+  subscriber. Adminium finds or makes the customer for the address and logs
+  the yes; with Forms & surveys a confirm mail asks the address too. The
+  update asks once to allow the box's create from visitors not signed in
+  (three a day for one address, five an hour from one visitor).
+
 ## 0.2.16 (unreleased: built for one shop's server)
 
 - The footer's newsletter box works for a shopper who is not signed in: it
