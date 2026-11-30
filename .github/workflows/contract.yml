@@ -108,6 +108,10 @@ jobs:
       - name: Types
         run: npx tsc -b
 
+      # The skins contract serves the built customer side and its skin contract.
+      - name: Both hosted sides
+        run: npm run build:surface
+
       - name: The contract, on three engines
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
@@ -118,8 +122,7 @@ jobs:
         # One file at a time: each boots a server on every engine.
         run: npx vitest run src/contract --no-file-parallelism
 
-      - name: Both hosted sides, and the website's demo
+      - name: The website's demo
         run: |
-          npm run build:surface
           npm run build:demo
           test -f dist/demo.json
