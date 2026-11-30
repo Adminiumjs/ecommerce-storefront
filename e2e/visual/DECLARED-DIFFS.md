@@ -108,3 +108,15 @@ run again against them: **191 passed**, axe included. 54 baselines moved (those 
 threshold: the band's new links, the checkout's start lines, the refusal dialog's button), and the 15 new states
 (`legal-notice`, `withdrawal`, `withdraw`, five looks each) got their first. The EU checkout moved nothing in the
 US-shaped demo.
+
+## 0.2.10: the footer's theme buttons
+
+The footer's theme menu became three buttons (System, Light, Dark, each with its
+icon); its heading is for screen readers only. That row is 4 px taller, so every
+screen with the footer grew by 4 px at 1280 and in Arabic at 390, and by 44 px in
+English at 390, where the buttons take a line of their own. Nothing above the
+footer moved.
+
+The help pages' side nav shows "Legal notice" (OS-L, `8fded4e`). It came after
+these baselines and stayed under the 0.2 % tolerance; the new baselines carry it.
+Remade in `mcr.microsoft.com/playwright:v1.62.1-noble`.
