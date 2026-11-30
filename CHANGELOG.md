@@ -1,6 +1,40 @@
 # Changelog
 
-## 0.2.10 (unreleased)
+## 0.2.10 (2026-11-30)
+
+### Shop language and theme
+
+- New setting, "Shop language" (Settings, beside the home page words): set
+  it, and every shopper sees the shop in that language, whatever their
+  browser asks or they chose before, and the footer offers no language
+  menu. Empty (as before), each shopper gets their own of the eight. The
+  setting is public like the other shop words, so updating asks once to
+  allow the wider public read (`shop_language`).
+- The footer's theme menu is now three buttons, System, Light and Dark, each
+  with its icon, the chosen one filled.
+- Skin contract 1.1: the `language` host may be drawn as off (a shop with one
+  language). A skin still places it in its footer.
+
+### Category pictures
+
+- A category may have a picture (Categories → Picture). The home page's
+  category tiles show it in place of the icon: Northline as a small photo,
+  a skin through `home.categories`' `picture`, which until now was always
+  empty. The picture is public like the product photos, so updating asks
+  once to allow the wider public read (`picture` on categories).
+- The theme buttons' "Appearance" heading is for screen readers only: the
+  buttons say what they do.
+
+### Fixes
+
+- A basket line shows its product's photo (its colour's, else the product's
+  first) in the basket, on the checkout and on the paid page, instead of the
+  category icon. A basket kept from before shows the product's card photo
+  once a list has loaded it, else the icon as before.
+- On a domain mapped to the shop in Adminium (Studio → the app's domains), the
+  shop's links and its address bar now stay at the domain's root
+  (`https://shop.example/p/…`). Before, the first click wrote the build's
+  mount, `/apps/ecommerce-shop/customer/…`, into every address.
 
 ### Skin contract 1.1
 
@@ -27,3 +61,28 @@
   keep the inset they were drawn with, as do Northline and every other page.
   Where the kit falls back to Northline for a section, that section stays
   inset too.
+- The wide home page ends flush on the footer: with a 1.1 skin, `main#main`
+  drops its 20 px bottom padding, so a closing banner meets the footer, and
+  the skin spaces its own last section.
+- A product's page is three slots, and from 1.1 it is a free screen (it was a
+  rules screen):
+  - `product.info` is the top: `name`, `category` (label and link),
+    `price` (the chosen variant's, a figure), `sku`, `blurb` and the owner's
+    `promises`. The shop's own controls are hosts the skin places:
+    `gallery` (the pictures and thumbnails), `buy` (colour, size, the size
+    guide's button, quantity, Add to basket, "Tell me when it's back"),
+    `stock` (Inventory's words) and `rating` (the link to the reviews, empty
+    with none). `gallery` and `buy` are required: a skin that leaves either
+    out gets Northline's top.
+  - `product.details`: the description as rich text, the specs as
+    label/value pairs, the promises, and a link to the shipping page, with
+    the words `details`, `specs` and `shipping`.
+  - `product.related` ("Goes well with"): its cards, with the word `title`; a
+    skin draws them with its own `@product.card`.
+  - The breadcrumbs, the reviews and the size guide's dialog stay the
+    shop's. The price is said aloud from inside the `buy` host when a choice
+    changes it, however the skin draws it.
+  - A skin without these slots (every 1.0 skin) gets Northline's page in
+    them, as before. The only change for such a skin is that the page's body
+    text is now in the skin's text face, as on the home page and the
+    listings; prices and figures keep the shop's own face.
