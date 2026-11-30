@@ -38,7 +38,7 @@ export const VERSION = "0.2.9";
 export const MIN_ADMINIUM = "0.3.82";
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
-export const SKIN_CONTRACT = "1.0";
+export const SKIN_CONTRACT = "1.1";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

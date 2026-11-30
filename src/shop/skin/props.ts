@@ -95,9 +95,17 @@ export interface BenefitItem {
 /** A slot's own words, each in the shopper's language. */
 type Words<K extends string> = { readonly [k in K]: string };
 
+/**
+ * The home zone's "free shipping from" amount (its first service's shipping
+ * offer, the one the basket is priced with before an address), as money in
+ * the shopper's language; null when that offer has none. Contract 1.1: a skin
+ * draws it under `when: "freeFrom"`, in its own words ("free shipping from").
+ */
+export type FreeFrom = Figure | null;
+
 export interface SlotProps {
-  header: { brand: { name: string; logo: Image; tagline: string | null }; t: Words<"home"> };
-  announcement: { text: string; link: { label: string; to: Target } | null; t: Words<never> };
+  header: { brand: { name: string; logo: Image; tagline: string | null }; freeFrom: FreeFrom; t: Words<"home"> };
+  announcement: { text: string; link: { label: string; to: Target } | null; freeFrom: FreeFrom; t: Words<never> };
   "home.hero": { title: string; sub: string | null; logo: Image; picture: Image; cta: Link; t: Words<never> };
   "home.new": { items: CardItem[]; seeAll: RouteId; t: Words<"title" | "seeAll"> };
   "home.featured": { items: CardItem[]; seeAll: RouteId; t: Words<"title" | "seeAll"> };

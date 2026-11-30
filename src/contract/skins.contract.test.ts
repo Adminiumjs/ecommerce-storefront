@@ -204,6 +204,67 @@ describe.skipIf(why !== null)(`a partner shop's own skin on a built Adminium${wh
           await browser.close();
         }
       }, 120_000);
+
+      it("hands a 1.1 skin the shop's own free-shipping amount, and follows the offer as the owner edits it", async () => {
+        // A shop of its own: its settings, one zone, its home region, a service and the offer the basket is priced with.
+        const file = join(tmpdir(), `northline-skins-${engine}-free-${String(PORT_BASE)}.db`);
+        rmSync(file, { force: true });
+        writeFileSync(file, "");
+        const freeDb = ok(await staff.post<{ id: string }>("/api/v1/connections", { name: "free", engine: "sqlite", dsn: `sqlite:${file}` }), 201).id;
+        const app = appBundle({ built: true });
+        const plan = ok(await staff.post<{ plan: { checksum: string } }>("/api/v1/apps/plan", { key: app.key, version: app.version, connectionId: freeDb })).plan;
+        ok(await staff.post("/api/v1/apps/install", { key: app.key, version: app.version, connectionId: freeDb, planChecksum: plan.checksum, shippingUnticked: [], addOns: [] }));
+        const path = (real: string, id?: unknown) => `/api/v1/data/${freeDb}/ecommerce_shop_${real}${id === undefined ? "" : `/${encodeURIComponent(String(id))}`}`;
+        const create = async (real: string, values: Json): Promise<Json> => ok(await staff.post<{ data: Json }>(path(real), { values }), 201).data;
+        const settings = (ok(await staff.get<{ data: Json[] }>(path("settings"))).data)[0];
+        const ours = { shop_name: "Free Line", email: "hello@free-line.example", address_line1: "1 Main St", city: "Portland", state_code: "OR", zip: "97209", announcement_on: true, announcement_text: "Thank you for shopping with us" };
+        if (settings === undefined) await create("settings", ours);
+        else ok(await staff.patch(path("settings", settings["id"]), { values: ours }));
+        const zone = await create("zones", { code: "contiguous", label: "Contiguous US" });
+        await create("regions", { code: "OR", name: "Oregon", zone_id: zone["id"], tax_rate: 0 });
+        const standard = await create("shipping_services", { code: "standard", label: "Standard", transit_min: 3, transit_max: 5, position: 0 });
+        const offer = await create("shipping_offers", { service_id: standard["id"], zone_id: zone["id"], price: 7, free_from: 100 });
+
+        // Fernlight, asking for 1.1, drawing "Free shipping from {freeFrom}" under `when`.
+        ok(await upload(skinBundle("skins/fernlight", (f) => {
+          renamed("local-free-skin", "Free")(f);
+          edit(f, "manifest.json", (m) => { ((m["addOn"] as Json)["skin"] as Json)["of"] = { app: "ecommerce-shop", contract: "1.1" }; });
+          edit(f, "skin.json", (s) => {
+            s["of"] = { app: "ecommerce-shop", contract: "1.1" };
+            const words = s["words"] as Record<string, Record<string, string>>;
+            for (const language of Object.keys(words)) words[language] = { ...words[language], freeShipping: "Free shipping from " };
+            ((s["slots"] as Json)["announcement"] as { c: unknown[] }).c.push({ t: "text", inline: true, when: "freeFrom", cls: "free", text: "{w.freeShipping}{freeFrom}" });
+          });
+        })));
+        ok(await installSkin("local-free-skin", freeDb));
+        const slug = ok(await staff.get<{ apps: { key: string; slug?: string; connectionName?: string | null }[] }>("/api/v1/apps")).apps.find((a) => a.key === "ecommerce-shop" && a.connectionName === "free")?.slug ?? "";
+        expect((await config(`/apps/ecommerce-shop/${slug}/customer/surface-config.json`)).skin?.key).toBe("local-free-skin");
+
+        const { chromium } = await import("@playwright/test");
+        const browser = await chromium.launch();
+        try {
+          const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+          const errors: string[] = [];
+          page.on("pageerror", (e) => errors.push(String(e)));
+          const line = async () => {
+            await page.goto(`${server.base}/apps/ecommerce-shop/${slug}/customer/`);
+            await page.waitForSelector('[data-kit-slot="announcement"]', { timeout: 15_000 });
+            const free = page.locator('[data-kit-slot="announcement"] .sk-announcement-free');
+            return (await free.count()) === 0 ? null : [await free.textContent(), await free.locator(".kit-figure").textContent()];
+          };
+          expect(await line()).toEqual(["Free shipping from $100.00", "$100.00"]);
+          // The owner changes the offer: the line says so on the next visit.
+          ok(await staff.patch(path("shipping_offers", offer["id"]), { values: { free_from: 150 } }));
+          expect(await line()).toEqual(["Free shipping from $150.00", "$150.00"]);
+          // No free-from amount: the skin's line has nothing to say, and the owner's words stay.
+          ok(await staff.patch(path("shipping_offers", offer["id"]), { values: { free_from: null } }));
+          expect(await line()).toBeNull();
+          expect(await page.locator('[data-kit-slot="announcement"]').textContent()).toContain("Thank you for shopping with us");
+          expect(errors).toEqual([]);
+        } finally {
+          await browser.close();
+        }
+      }, 180_000);
     });
   });
 });

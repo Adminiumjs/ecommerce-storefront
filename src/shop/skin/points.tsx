@@ -9,12 +9,12 @@
 import { type ReactNode } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
-import { count, money } from "../format.ts";
+import { count, isZero, money } from "../format.ts";
 import { stockWords } from "../parts.tsx";
 import type { Category, Product, ShopSettings } from "../port.ts";
-import { isNew, NONE, useShop, type ShopState } from "../store.ts";
+import { homeOfferOf, isNew, NONE, useShop, type ShopState } from "../store.ts";
 import { Card, CardTints } from "./northline.tsx";
-import type { CardItem, CategoryItem, Image, Link, Rich, RouteId } from "./props.ts";
+import type { CardItem, CategoryItem, FreeFrom, Image, Link, Rich, RouteId } from "./props.ts";
 import { categoryRoute, productRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
 
@@ -74,6 +74,14 @@ function useCardSource(): CardSource {
   };
 }
 
+/** The home zone's "free shipping from" amount, as money in the shopper's language; null when its offer has none (or it is zero). */
+function useFreeFrom(): FreeFrom {
+  const { locale } = useI18n();
+  const currency = useShop((s) => s.config.currency);
+  const from = useShop((s) => homeOfferOf(s.base)?.offer.freeFrom ?? null);
+  return from === null || isZero(from) ? null : money(from, currency, locale);
+}
+
 /** Northline's own stand-in tints for these products, by their cards' route ids. */
 function useTints(products: readonly Product[]): ReadonlyMap<string, string | null> {
   const tints = useShop((s) => s.cardTint);
@@ -87,18 +95,21 @@ function Tinted({ products, children }: { products: readonly Product[]; children
 
 // ── the points ──────────────────────────────────────────────────────────────
 
+/** The header; `freeFrom` (contract 1.1) lets a skin draw its own top line from the shop's shipping offer, on every page. */
 export function HeaderSlot() {
   const settings = useShop((s) => s.base?.settings ?? null);
-  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null } }} />;
+  const freeFrom = useFreeFrom();
+  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null }, freeFrom }} />;
 }
 
 /** The owner's line above the header (N6): drawn only while it is on and has words; off by default. */
 export function AnnouncementSlot() {
   const { t } = useI18n();
   const a = useShop((s) => s.base?.settings.announcement ?? null);
+  const freeFrom = useFreeFrom();
   const text = a?.text?.trim() ?? "";
   if (a === null || !a.on || text === "") return null;
-  return <Slot id="announcement" props={{ text, link: a.link === null ? null : { label: t("shop.announcement.more"), to: a.link } }} />;
+  return <Slot id="announcement" props={{ text, link: a.link === null ? null : { label: t("shop.announcement.more"), to: a.link }, freeFrom }} />;
 }
 
 /** A product's card on a list, through the `product.card` slot; `compact` is the shop's own card on a product's page (a rules screen). */

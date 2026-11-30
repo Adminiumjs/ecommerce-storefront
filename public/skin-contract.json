@@ -1,7 +1,7 @@
 {
   "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them.",
   "app": "ecommerce-shop",
-  "contract": "1.0",
+  "contract": "1.1",
   "kit": "1.0",
   "container": "shop",
   "reservedFaces": [
@@ -106,6 +106,10 @@
               "optional": true
             }
           }
+        },
+        "freeFrom": {
+          "kind": "figure",
+          "optional": true
         }
       },
       "words": [
@@ -148,6 +152,10 @@
               "kind": "target"
             }
           }
+        },
+        "freeFrom": {
+          "kind": "figure",
+          "optional": true
         }
       }
     },

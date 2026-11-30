@@ -714,7 +714,11 @@ export function orderableLines(): BasketLine[] {
 
 /** The shipping offer the basket is priced with before an address: the first service, to the shop's own state's zone. */
 export function homeOffer(): { regionId: Id; offer: ShippingOffer } | null {
-  const base = get().base;
+  return homeOfferOf(get().base);
+}
+
+/** `homeOffer`, from a base the caller holds (a selector's, so a slot redraws when the offer changes). */
+export function homeOfferOf(base: ShopBase | null): { regionId: Id; offer: ShippingOffer } | null {
   if (base === null) return null;
   const home = base.regions.find((r) => r.code === base.settings.stateCode) ?? base.regions[0];
   if (home === undefined) return null;
