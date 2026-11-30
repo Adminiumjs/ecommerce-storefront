@@ -9,6 +9,25 @@
 import type { Translation } from "./labels.ts";
 
 export const WORDS: Record<string, Translation> = {
+  // Plan 84 §1b: the buyer's words printed on a piece.
+  "Takes the buyer's words": { "de-DE": "Mit Beschriftung des Käufers", "fr-FR": "Personnalisable avec un texte", "da-DK": "Kan få købers tekst", "cs-CZ": "S textem kupujícího", "ar-EG": "يقبل كلمات المشتري", "zh-CN": "可印买家文字", "zh-TW": "可印買家文字" },
+  "Words up to (characters)": { "de-DE": "Beschriftung bis (Zeichen)", "fr-FR": "Texte jusqu’à (caractères)", "da-DK": "Tekst op til (tegn)", "cs-CZ": "Text až do (znaků)", "ar-EG": "الكلمات حتى (حرف)", "zh-CN": "文字上限（字符）", "zh-TW": "文字上限（字元）" },
+  "What the page asks for": { "de-DE": "Was die Seite erfragt", "fr-FR": "Ce que la page demande", "da-DK": "Hvad siden spørger om", "cs-CZ": "Na co se stránka ptá", "ar-EG": "ما تطلبه الصفحة", "zh-CN": "页面提示的内容", "zh-TW": "頁面提示的內容" },
+  "A hint under it": { "de-DE": "Hinweis darunter", "fr-FR": "Une aide en dessous", "da-DK": "En hjælpetekst under", "cs-CZ": "Nápověda pod tím", "ar-EG": "تلميح أسفله", "zh-CN": "下方提示", "zh-TW": "下方提示" },
+  "Words at most": { "de-DE": "Höchstens Zeichen", "fr-FR": "Texte au plus", "da-DK": "Højst tegn", "cs-CZ": "Nejvýše znaků", "ar-EG": "أقصى عدد للكلمات", "zh-CN": "文字最多", "zh-TW": "文字最多" },
+  "Words printed on it": { "de-DE": "Aufgedruckte Beschriftung", "fr-FR": "Texte imprimé", "da-DK": "Påtrykt tekst", "cs-CZ": "Natištěný text", "ar-EG": "الكلمات المطبوعة", "zh-CN": "印上的文字", "zh-TW": "印上的文字" },
+  "Words as ordered": { "de-DE": "Beschriftung wie bestellt", "fr-FR": "Texte tel que commandé", "da-DK": "Tekst som bestilt", "cs-CZ": "Text podle objednávky", "ar-EG": "الكلمات كما طُلبت", "zh-CN": "下单时的文字", "zh-TW": "下單時的文字" },
+  "Why the words changed": { "de-DE": "Warum die Beschriftung geändert wurde", "fr-FR": "Pourquoi le texte a changé", "da-DK": "Hvorfor teksten blev ændret", "cs-CZ": "Proč se text změnil", "ar-EG": "سبب تغيير الكلمات", "zh-CN": "文字更改原因", "zh-TW": "文字更改原因" },
+  "Words, as shown": { "de-DE": "Beschriftung, wie angezeigt", "fr-FR": "Texte, tel qu’affiché", "da-DK": "Tekst, som vist", "cs-CZ": "Text, jak se zobrazuje", "ar-EG": "الكلمات كما تُعرض", "zh-CN": "显示的文字", "zh-TW": "顯示的文字" },
+  "Colour, size and words": { "de-DE": "Farbe, Größe und Beschriftung", "fr-FR": "Couleur, taille et texte", "da-DK": "Farve, størrelse og tekst", "cs-CZ": "Barva, velikost a text", "ar-EG": "اللون والمقاس والكلمات", "zh-CN": "颜色、尺码和文字", "zh-TW": "顏色、尺寸和文字" },
+  "Pieces made with words": { "de-DE": "Stücke mit Beschriftung", "fr-FR": "Articles avec texte", "da-DK": "Varer med tekst", "cs-CZ": "Kusy s textem", "ar-EG": "قطع تحمل كلمات", "zh-CN": "印字商品件数", "zh-TW": "印字商品件數" },
+  "The customer may cancel it": { "de-DE": "Kunde darf stornieren", "fr-FR": "Le client peut l’annuler", "da-DK": "Kunden må annullere", "cs-CZ": "Zákazník smí zrušit", "ar-EG": "يمكن للزبون إلغاؤه", "zh-CN": "顾客可取消", "zh-TW": "顧客可取消" },
+  "EU consumer parts at ordering": { "de-DE": "EU-Verbraucherteile bei Bestellung", "fr-FR": "Mentions consommateurs UE à la commande", "da-DK": "EU-forbrugerdele ved bestilling", "cs-CZ": "Spotřebitelské části EU při objednání", "ar-EG": "أجزاء المستهلك الأوروبي عند الطلب", "zh-CN": "下单时的欧盟消费者内容", "zh-TW": "下單時的歐盟消費者內容" },
+  "Has pieces made with words": { "de-DE": "Enthält Stücke mit Beschriftung", "fr-FR": "Contient des articles avec texte", "da-DK": "Har varer med tekst", "cs-CZ": "Obsahuje kusy s textem", "ar-EG": "يحتوي قطعًا تحمل كلمات", "zh-CN": "含印字商品", "zh-TW": "含印字商品" },
+  "Has pieces made with words, EU": { "de-DE": "Enthält Stücke mit Beschriftung, EU", "fr-FR": "Contient des articles avec texte, UE", "da-DK": "Har varer med tekst, EU", "cs-CZ": "Obsahuje kusy s textem, EU", "ar-EG": "يحتوي قطعًا تحمل كلمات، الاتحاد الأوروبي", "zh-CN": "含印字商品（欧盟）", "zh-TW": "含印字商品（歐盟）" },
+  "Changed words told": { "de-DE": "Geänderte Beschriftung mitgeteilt", "fr-FR": "Texte modifié communiqué", "da-DK": "Ændret tekst meddelt", "cs-CZ": "Změněný text oznámen", "ar-EG": "تم إبلاغ الكلمات المعدّلة", "zh-CN": "已告知文字更改", "zh-TW": "已告知文字更改" },
+  "Made with words, not faulty": { "de-DE": "Mit Beschriftung, nicht mangelhaft", "fr-FR": "Avec texte, non défectueux", "da-DK": "Med tekst, ikke fejlbehæftet", "cs-CZ": "S textem, není vadný", "ar-EG": "يحمل كلمات وغير معيب", "zh-CN": "印字且无缺陷", "zh-TW": "印字且無瑕疵" },
+  "Words changed on an order": { "de-DE": "Beschriftung einer Bestellung geändert", "fr-FR": "Texte modifié sur une commande", "da-DK": "Ændret tekst på en ordre", "cs-CZ": "Změněný text v objednávce", "ar-EG": "تغيير الكلمات في طلب", "zh-CN": "订单上的文字已更改", "zh-TW": "訂單上的文字已更改" },
   // OS-EU: the shop's country, VAT in prices, an account abroad.
   "Shop's country": { "de-DE": "Land des Shops", "fr-FR": "Pays de la boutique", "da-DK": "Butikkens land", "cs-CZ": "Země obchodu", "ar-EG": "بلد المتجر", "zh-CN": "店铺所在国家/地区", "zh-TW": "商店所在國家/地區" },
   "Country": { "de-DE": "Land", "fr-FR": "Pays", "da-DK": "Land", "cs-CZ": "Země", "ar-EG": "البلد", "zh-CN": "国家/地区", "zh-TW": "國家/地區" },

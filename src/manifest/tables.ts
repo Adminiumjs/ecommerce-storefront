@@ -67,6 +67,9 @@ export interface Table {
 /** The record of a sale and its money, kept for the tax years whoever asks to be forgotten. */
 const KEPT_FOR_TAX = { law: "tax" } as const;
 
+/** The most characters a product may let a buyer print (its own limit is at most this). */
+export const LETTERING_MOST = 40;
+
 // ── column makers ───────────────────────────────────────────────────────────
 
 const id: Column = { ref: "id", type: "int", role: "pk" };
@@ -447,6 +450,16 @@ export const TABLES: Table[] = [
       fk("size_guide_id", "size_guides", "Size guide", opt),
       // What the size picker calls its sizes ("Size", "US size", "Waist", "Length").
       text("size_name", 24, "Sizes are called", { default: "Size" }),
+      // The buyer's own words printed on it (a name on a sleeve, on a bag or a bottle): whether it takes them, how many
+      // characters at most, and what the product page asks. A product that takes words always needs them: the same item
+      // plain is a product of its own.
+      bool("takes_lettering", "Takes the buyer's words", false),
+      int("lettering_limit", "Words up to (characters)", { ...opt, rules: { validation: { min: 1, max: LETTERING_MOST }, requiredWhen: { column: "takes_lettering", in: [true] } } }),
+      text("lettering_prompt", 120, "What the page asks for", opt),
+      text("lettering_hint", 400, "A hint under it", opt),
+      // What an order line's words are held to: the limit while it takes words, else none at all (0), so words sent for a
+      // product that takes none are refused, whatever its limit says.
+      figure("lettering_max", "Words at most", { formula: { if: [{ eq: ["takes_lettering", true] }, c0("lettering_limit"), 0] } }),
       bool("featured", "Featured", false),
       // Shown as new until this day.
       date("new_until", "New until", opt),
@@ -534,6 +547,9 @@ export const TABLES: Table[] = [
       fk("category_id", "categories", "Category", { ...opt, rules: follow("product_id", "category_id") }),
       copied("product_name", 80, "Product name", follow("product_id", "name")),
       copied("product_status", 16, "Product status", follow("product_id", "status")),
+      // The product's words rule, where an order line reads it when it is written (through its variant).
+      { ref: "takes_lettering", type: "bool", nullable: true, label: l("Takes the buyer's words"), rules: follow("product_id", "takes_lettering") },
+      figure("lettering_max", "Words at most", follow("product_id", "lettering_max")),
       // What Inventory calls the item it makes for the variant.
       // (In steps: a join keeps the words between two parts only while both are there, so an empty size would take
       // both its " · " with it and run the colour into the SKU.)
@@ -826,6 +842,18 @@ export const TABLES: Table[] = [
       money("due_goods", "Left to pay for goods", { formula: { max: [0, { sub: [{ sub: [c0("total"), c0("gifts")] }, c0("paid")] }] } }),
       money("refunded", "Refunded", { rollup: { from: "payment_refunds", via: "order_id", sum: "counted" } }),
       figure("pieces", "Pieces", { rollup: { from: "order_lines", via: "order_id", sum: "qty" } }),
+      // The pieces made with the buyer's words (a name on a sleeve): made to the buyer's own specification, so outside
+      // the right of withdrawal (§ 312g(2) no. 1 BGB; product research, not legal advice), never sent back but faulty,
+      // and once paid not the customer's to cancel.
+      figure("lettered_pieces", "Pieces made with words", { rollup: { from: "order_lines", via: "order_id", sum: "kept_back" } }),
+      // Whether the customer may still cancel it themselves: not a paid order holding pieces made with their words.
+      { ref: "self_cancel", type: "int", nullable: true, label: l("The customer may cancel it"), rules: { personal: false, formula: { if: [{ and: [{ eq: ["status", "paid"] }, { gt: [c0("lettered_pieces"), 0] }] }, 0, 1] } } },
+      // The EU switch as it stood when the order was placed: what its e-mails tell the customer, whatever it says later.
+      { ref: "eu_at_order", type: "int", nullable: true, label: l("EU consumer parts at ordering"), rules: { personal: false, default: { from: setting("eu_on") } } },
+      // The e-mails' lines about the words, each there or not: 1 when the order holds pieces made with words (and, for
+      // the second, when the EU parts were shown), else empty.
+      { ref: "words_note", type: "int", nullable: true, label: l("Has pieces made with words"), rules: { personal: false, formula: { if: [{ gt: [c0("lettered_pieces"), 0] }, 1, { div: [0, 0] }] } } },
+      { ref: "words_note_eu", type: "int", nullable: true, label: l("Has pieces made with words, EU"), rules: { personal: false, formula: { if: [{ and: [{ gt: [c0("lettered_pieces"), 0] }, { eq: ["eu_at_order", 1] }] }, 1, { div: [0, 0] }] } } },
       figure("weight_g", "Weight (g)", { rollup: { from: "order_lines", via: "order_id", sum: "line_weight_g" } }),
       // ── clocks ──
       at("placed_at", "Placed", { ...opt, rules: stamp("now", onCreate) }),
@@ -866,6 +894,8 @@ export const TABLES: Table[] = [
       text("label_tracking", 64, "Label tracking number", { ...opt, rules: { personal: false } }),
       // Set when staff press to tell the customer about a carrier's new number: that press is what sends the e-mail.
       at("new_number_at", "New number told", opt),
+      // Set by the desk when the owner changes the words on a line (the customer asked): that is what sends the e-mail.
+      at("words_changed_at", "Changed words told", opt),
       at("cancelled_at", "Cancelled", { ...opt, rules: stamp("now", onState("status", "cancelled")) }),
       text("cancelled_by", 80, "Cancelled by", { ...opt, rules: stamp({ byOrigin: { public: "customer", staff: "user-name" } }, onState("status", "cancelled")) }),
       choice("cancel_reason", "Why it was cancelled", CANCEL_REASONS, opt),
@@ -886,8 +916,11 @@ export const TABLES: Table[] = [
     label: l("Order line"),
     labelPlural: l("Order lines"),
     keyField: "sku",
-    // One line per variant on an order: two of the same are one line of two.
-    unique: [["order_id", "variant_id"]],
+    // No unique set (0.2.13): a line is its variant AND its words, so two hoodies in one size with two names are two
+    // lines. The words cannot be part of a database key (an empty text is a value; MySQL folds case and accents), so the
+    // shop merges equal lines itself, and the pieces stay capped by `max_pieces` and ten a line. A shop installed
+    // before keeps the old (order_id, variant_id) key until an update drops it (an engine change, or the owner's own
+    // schema edit).
     postings: [
       // Its stock is held when the order is written, taken when it is packed, and let go on every cancel before that.
       {
@@ -938,6 +971,23 @@ export const TABLES: Table[] = [
       copied("colour", 40, "Colour", frozen("variant_id", "colour_label")),
       copied("size", 40, "Size", frozen("variant_id", "size_label")),
       copied("variant_label", 90, "Colour and size", { formula: { join: ["colour", " · ", "size"] } }),
+      // The buyer's words, exactly as printed, trimmed; none on a product that takes none (the door holds it to the
+      // product's limit, `lettering_max`). Plain text for every writer: letters of any script, spaces, simple
+      // punctuation, four digits at most, never a link. A child's name: personal, never in a review or to a carrier.
+      text("lettering", LETTERING_MOST, "Words printed on it", { ...opt, rules: { normalize: "trim", plainText: { digits: 4, max: LETTERING_MOST } } }),
+      // The words as the buyer typed them, kept when the owner changes them on the buyer's word.
+      copied("lettering_as_ordered", LETTERING_MOST, "Words as ordered", { stamp: { set: { copy: "lettering" }, on: onCreate, strict: true } }),
+      // Why the owner changed the words (the buyer asked): written with the change, which the customer is told of by
+      // e-mail. Who changed them and when is the history's; what was ordered stays in `lettering_as_ordered`.
+      text("lettering_change_reason", 200, "Why the words changed", { ...opt, rules: { plainText: { digits: 12, max: 200 } } }),
+      // The words between quotes and isolated, so a name in another script reads right in any language.
+      copied("lettering_shown", LETTERING_MOST + 8, "Words, as shown", { formula: { join: ["\u2068\u201c", "lettering", "\u201d\u2069"] } }),
+      // Colour, size and the words: what the packing slip and the e-mails print. `variant_label` stays without the
+      // words: a review shows it to every visitor.
+      copied("line_label", 140, "Colour, size and words", { formula: { join: ["variant_label", " · ", "lettering_shown"] } }),
+      // The pieces made with the buyer's words: all of the line's, or none. They never come back but faulty, and a
+      // paid order holding any is not the customer's to cancel.
+      figure("kept_back", "Pieces made with words", { formula: { if: [{ or: [{ isNull: "lettering" }, { eq: ["lettering", ""] }] }, 0, "qty"] } }),
       figure("weight_g", "Weight a piece (g)", frozen("variant_id", "weight_g")),
       figure("line_weight_g", "Weight (g)", { formula: { mul: [c0("weight_g"), "qty"] } }),
       money("each", "Price", frozen("variant_id", "price")),
@@ -1183,6 +1233,12 @@ export const TABLES: Table[] = [
       copied("sku", 40, "SKU", frozen("line_id", "sku")),
       copied("product_name", 80, "Product", frozen("line_id", "product_name")),
       copied("variant_label", 90, "Colour and size", frozen("line_id", "variant_label")),
+      copied("line_label", 140, "Colour, size and words", frozen("line_id", "line_label")),
+      // A piece made with the buyer's words comes back only as faulty: the line's pieces made so, the return's reason, and
+      // whether this piece is refused for it (the shop's return doors hold it to 0).
+      figure("line_kept_back", "Pieces made with words", frozen("line_id", "kept_back")),
+      copied("return_reason", 16, "Why", frozen("return_id", "reason")),
+      figure("refused_words", "Made with words, not faulty", { formula: { if: [{ and: [{ gt: [c0("line_kept_back"), 0] }, { neq: ["return_reason", "faulty"] }] }, 1, 0] } }),
       // What the customer paid a piece: the price, less its share of the reductions, plus its tax.
       figure("line_qty", "Pieces bought", frozen("line_id", "qty")),
       money("line_paid", "Paid for the line", frozen("line_id", "line")),

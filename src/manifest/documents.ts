@@ -75,7 +75,9 @@ export const DOCUMENTS = [
           table: "order_lines",
           via: "order_id",
           orderBy: "id",
-          columns: { desc: "product_name", variant: "variant_label", sku: "sku", qty: "qty" },
+          // Colour, size and the buyer's words: whoever packs or prints sees every name. (The receipt keeps colour and size
+          // only: a tax record kept for years needs what was sold, not a child's name.)
+          columns: { desc: "product_name", variant: "line_label", sku: "sku", qty: "qty" },
         },
       },
     },

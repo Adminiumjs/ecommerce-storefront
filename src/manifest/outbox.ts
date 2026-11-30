@@ -55,6 +55,7 @@ export const KINDS = [
   "order-cancelled-by-us",
   "order-shipped",
   "order-new-number",
+  "order-words-changed",
   "gift-sent",
   "return-asked",
   "return-approved",
@@ -87,6 +88,7 @@ export const KIND_NAMES: Record<Kind, string> = {
   "order-cancelled-by-us": "Cancelled by the shop",
   "order-shipped": "Order shipped",
   "order-new-number": "Your parcel has a new tracking number",
+  "order-words-changed": "Words changed on an order",
   "gift-sent": "Gift cards sent",
   "return-asked": "Return asked",
   "return-approved": "Return approved",
@@ -179,6 +181,8 @@ export const OUTBOX = {
     { kind: "order-shipped", link: "order_id", ...onOrder("shipped") },
     // Never by a carrier's word alone: staff press to tell the customer, and that press stamps this column.
     { kind: "order-new-number", link: "order_id", onChange: { table: "orders", columns: ["new_number_at"], changed: true, where: { column: "new_number_at", isNull: false } } },
+    // The owner changed the words on a line, as the customer asked: the desk stamps the order, and that sends this.
+    { kind: "order-words-changed", link: "order_id", onChange: { table: "orders", columns: ["words_changed_at"], changed: true, where: { column: "words_changed_at", isNull: false } } },
     // A gift-cards-only order is sent once it is paid; each card's code goes from Offers & gift cards to its person.
     { kind: "gift-sent", link: "order_id", gate: { feature: "gift-cards" }, ...onOrder("sent") },
     { kind: "return-asked", link: "return_id", onCreate: { table: "returns" }, holdSeconds: ONCE_ITS_PIECES_ARE_IN },

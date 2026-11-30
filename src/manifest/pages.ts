@@ -68,6 +68,7 @@ const SPECS: PageSpec[] = [
       [
         rows("order_lines", [
           { column: "variant_id", control: "reference", width: "2fr" },
+          { column: "lettering", width: "1.5fr" },
           { column: "qty", width: "80px" },
           { column: "each", control: "currency", width: "110px" },
           { column: "line", control: "currency", width: "110px" },
@@ -87,7 +88,7 @@ const SPECS: PageSpec[] = [
     icon: "list",
     order: 2,
     table: "order_lines",
-    config: form([ref("order_id"), ref("variant_id"), f("sku"), f("product_name"), f("variant_label"), f("qty", { control: "stepper" }), money("each"), money("line"), money("discount"), f("returned_qty"), when("reviewed_at")]),
+    config: form([ref("order_id"), ref("variant_id"), f("sku"), f("product_name"), f("variant_label"), f("lettering"), f("lettering_as_ordered"), f("lettering_change_reason"), f("qty", { control: "stepper" }), money("each"), money("line"), money("discount"), f("returned_qty"), when("reviewed_at")]),
   },
   {
     ref: "ecommerce-returns",
@@ -117,6 +118,8 @@ const SPECS: PageSpec[] = [
       [title("name"), f("slug"), ref("category_id"), money("price"), f("status", { control: "segmented" })],
       [wide("blurb", "text"), wide("description"), f("size_name"), ref("size_guide_id")],
       [toggle("featured"), day("new_until"), f("position", { control: "stepper" })],
+      // The buyer's words printed on it: on or off, how many characters, what the page asks.
+      [toggle("takes_lettering"), f("lettering_limit", { control: "stepper" }), wide("lettering_prompt", "text"), wide("lettering_hint", "text")],
       [rows("variants", [{ column: "sku", width: "1fr" }, { column: "colour_id", control: "reference", width: "1fr" }, { column: "size_id", control: "reference", width: "1fr" }, { column: "price_delta", control: "currency", width: "110px" }, { column: "active", width: "90px" }, { column: "sold_out", width: "90px" }])],
     ),
   },

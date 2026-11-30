@@ -27,7 +27,7 @@
  * Inventory's figures (only its words), the order's link code and retry key.
  */
 import { NEWS_TICK } from "./people.ts";
-import { setting } from "./tables.ts";
+import { LETTERING_MOST, setting } from "./tables.ts";
 
 export const LINK_KEY = "link";
 export const PUBLIC_KEYS = { [LINK_KEY]: {} };
@@ -68,6 +68,8 @@ export const ORDER_SELECT = [
   "due",
   "refunded",
   "pieces",
+  "lettered_pieces",
+  "self_cancel",
   "placed_at",
   "pay_by",
   "transfer_by",
@@ -89,17 +91,20 @@ export const ORDER_SELECT = [
   "customer_proved",
 ];
 
+/** A line's words, as the buyer's own order shows them (never in the answer to placing it, which goes to whoever placed it). */
+export const LINE_WORDS = ["lettering", "line_label", "kept_back"];
+
 /** What placing an order answers: its figures and progress, never the shopper's own details back. */
 export const PLACED_SELECT = ORDER_SELECT.filter((c) => !["name", "email", "ship_name", "address_line1", "address_line2", "city", "zip", "transfer_note"].includes(c));
 /** A bank-transfer order's answer adds the bank details to pay into: the customer's own, for their own order. */
 export const PLACED_TRANSFER_SELECT = [...PLACED_SELECT, "transfer_note"];
 
-export const LINE_SELECT = ["id", "order_id", "variant_id", "qty", "sku", "product_id", "product_name", "colour", "size", "variant_label", "each", "line", "discount", "returned_qty", "returnable", "reviewed_at"];
+export const LINE_SELECT = ["id", "order_id", "variant_id", "qty", "sku", "product_id", "product_name", "colour", "size", "variant_label", "each", "line", "discount", "returned_qty", "returnable", "reviewed_at", ...LINE_WORDS];
 export const GIFT_SELECT = ["id", "order_id", "amount_id", "amount", "to_name", "to_email", "message", "sender"];
 export const PAYMENT_SELECT = ["id", "order_id", "method", "amount", "returned", "kept", "card_last4", "paid_at", "provider"];
 export const REFUND_SELECT = ["id", "payment_id", "order_id", "return_id", "method", "amount", "refund_state", "made_at"];
 export const RETURN_SELECT = ["id", "number", "order_id", "order_number", "status", "reason", "note", "tracking", "staff_reason", "refund_goods", "shipping_refund", "refund_amount", "refunded_total", "asked_at", "approved_at", "declined_at", "received_at", "refunded_at"];
-export const RETURN_LINE_SELECT = ["id", "return_id", "line_id", "qty", "sku", "product_name", "variant_label", "refund"];
+export const RETURN_LINE_SELECT = ["id", "return_id", "line_id", "qty", "sku", "product_name", "variant_label", "refund", "line_label"];
 
 /**
  * The customer's own moves: a cancel while the order is not packed, with their own reason; and "paid" once a gift
@@ -109,7 +114,8 @@ export const RETURN_LINE_SELECT = ["id", "return_id", "line_id", "qty", "sku", "
 const OWN_MOVES = {
   writable: ["status", "cancel_reason"],
   writableValues: { status: ["cancelled", "paid"], cancel_reason: ["customer"] },
-  writableWhen: { status: ["paying", "paid", "awaiting_transfer"] },
+  // Never a paid order holding pieces made with the customer's words: those may be printed the moment it is paid.
+  writableWhen: { status: ["paying", "paid", "awaiting_transfer"], self_cancel: [1] },
 };
 
 /** The rows under an order, read where the order is. */
@@ -139,7 +145,7 @@ function underOrder(key?: string) {
 
 const ON_SALE = [{ column: "product_status", op: "eq", value: "active" }];
 
-export const PRODUCT_SELECT = ["id", "name", "slug", "category_id", "category_name", "price", "blurb", "description", "specs", "size_guide_id", "size_name", "featured", "new_until", "position", "created_at", "variants_count"];
+export const PRODUCT_SELECT = ["id", "name", "slug", "category_id", "category_name", "price", "blurb", "description", "specs", "size_guide_id", "size_name", "featured", "new_until", "position", "created_at", "variants_count", "takes_lettering", "lettering_max", "lettering_prompt", "lettering_hint"];
 export const VARIANT_SELECT = ["id", "product_id", "colour_id", "size_id", "colour_code", "size_code", "colour_label", "size_label", "sku", "price_delta", "price", "active", "sold_out", "category_id"];
 export const OPTION_SELECT = ["id", "product_id", "kind", "code", "label", "hex", "position"];
 export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt", "position"];
@@ -196,15 +202,25 @@ const CATALOGUE = [
 
 // ── placing an order ─────────────────────────────────────────────────────────
 
-/** A line's limits: one variant a line, ten of it at most, thirty pieces an order (a setting). */
+/**
+ * A line's limits: a variant and its words a line, ten of it at most, so many pieces an order (a setting). The words
+ * are plain text (letters of any script, spaces, simple punctuation, four digits at most, never a link) and no longer
+ * than the product allows: none at all on a product that takes none (its `lettering_max` is 0). Forty lines: a club's
+ * named shirts are a line each.
+ */
+export const LETTERING_FITS = { column: "lettering", length: true, lte: { via: "variant_id", column: "lettering_max" } };
 const LINES = {
   via: "order_id",
-  writable: ["variant_id", "qty"],
+  writable: ["variant_id", "qty", "lettering"],
   requires: ["variant_id"],
-  select: LINE_SELECT.filter((c) => c !== "order_id"),
-  max: 20,
+  select: LINE_SELECT.filter((c) => c !== "order_id" && !LINE_WORDS.includes(c)),
+  max: 40,
   sumMax: { column: "qty", max: setting("max_pieces") },
+  plainText: [{ column: "lettering", digits: 4, max: LETTERING_MOST }],
+  agrees: [LETTERING_FITS],
 };
+/** A returned piece made with the buyer's words comes back only as faulty (its `refused_words` is then 0). */
+const FAULTY_IF_WORDS = { column: "refused_words", eq: { value: 0 } };
 /** A gift card bought: its amount the shop's own, a message of plain text; five an order at most. */
 const GIFTS = {
   via: "order_id",
@@ -283,6 +299,7 @@ function askReturn() {
       return_lines: {
         via: "return_id",
         writable: ["line_id", "qty"],
+        agrees: [FAULTY_IF_WORDS],
         select: RETURN_LINE_SELECT.filter((c) => c !== "return_id"),
         min: 1,
         max: 20,
@@ -410,5 +427,6 @@ export const PUBLIC_ACCESS = [
     select: RETURN_LINE_SELECT,
     writable: ["return_id", "line_id", "qty"],
     requires: ["return_id", "line_id", "qty"],
+    agrees: [FAULTY_IF_WORDS],
   },
 ];

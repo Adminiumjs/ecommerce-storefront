@@ -122,6 +122,7 @@ describe("the private link", () => {
       "order-cancelled-by-us",
       "order-shipped",
       "order-new-number",
+      "order-words-changed",
       "gift-sent",
       "return-asked",
       "return-approved",

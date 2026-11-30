@@ -31,6 +31,7 @@ import type { Tag } from "./labels.ts";
 import { EMAIL_TRANSLATIONS } from "./emails-i18n.ts";
 import { EU_EMAIL_WORDS, type EuEmailWords } from "./emails-eu.ts";
 import { LEGAL_EMAIL_WORDS, type LegalEmailWords, type LegalKind } from "./emails-legal.ts";
+import { LETTERING_EMAIL_WORDS, type LetteringEmailWords, type LetteringKind } from "./emails-lettering.ts";
 import { KINDS, TO_SHOP, type Kind } from "./outbox.ts";
 
 /** One e-mail's sentences. */
@@ -46,7 +47,7 @@ export interface Words {
 }
 
 /** OS-L: the kinds whose words are in `emails-legal.ts` (the cancellation's receipt) are not in this record. */
-export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
+export type EmailWords = Record<Exclude<Kind, LegalKind | LetteringKind>, Words> & {
   /** Under every button that opens the order's own link (N3-F15). */
   justForYou: string;
   yourOrder: string;
@@ -352,7 +353,8 @@ const LINES: Block = {
   id: "lines",
   data: {
     from: { link: "order", table: "order_lines", via: "order_id", orderBy: "id", limit: 20 },
-    row: { title: "{{row.product_name}}", meta: "{{row.variant_label}} · {{row.sku}}", amount: "{{row.line}}", note: "{{row.qty}} × {{row.each}}" },
+    // Colour, size and the buyer's words (`line_label`): the customer reads back what will be printed.
+    row: { title: "{{row.product_name}}", meta: "{{row.line_label}} · {{row.sku}}", amount: "{{row.line}}", note: "{{row.qty}} × {{row.each}}" },
   },
 };
 /** The gift cards an order sells: who each is for, and its amount. Never its code. */
@@ -383,7 +385,7 @@ const RETURN_LINES: Block = {
   id: "return-lines",
   data: {
     from: { link: "return", table: "return_lines", via: "return_id", orderBy: "id", limit: 20 },
-    row: { title: "{{row.product_name}} × {{row.qty}}", meta: "{{row.variant_label}} · {{row.sku}}", amount: "{{row.refund}}" },
+    row: { title: "{{row.product_name}} × {{row.qty}}", meta: "{{row.line_label}} · {{row.sku}}", amount: "{{row.refund}}" },
   },
 };
 
@@ -465,8 +467,11 @@ const receiptFacts = (all: AllWords): Block[] => [
   only(quote("which", all.whichItems, "{{withdrawal.which}}"), "withdrawal.which"),
 ];
 
-/** Every e-mail's words in one language: the e-mails' own and the legal duties' (OS-L). */
-type AllWords = EmailWords & LegalEmailWords;
+/** Every e-mail's words in one language: the e-mails' own, the legal duties' (OS-L) and the buyer's words'. */
+type AllWords = EmailWords & LegalEmailWords & LetteringEmailWords;
+
+/** An order holding pieces made with the buyer's words: they never come back but faulty, and (EU) no withdrawal. */
+const wordsLines = (all: AllWords): Block[] => [only(text("words", all.madeWithWords), "order.words_note"), only(text("words-eu", all.noWithdrawal), "order.words_note_eu")];
 
 function layout(kind: Kind, all: AllWords, eu: EuEmailWords = EU_EMAIL_WORDS["en-US"]) {
   const w = all[kind];
@@ -479,12 +484,12 @@ function layout(kind: Kind, all: AllWords, eu: EuEmailWords = EU_EMAIL_WORDS["en
       blocks.push(facts("when", [row(all.paid, "{{order.paid}}"), row(all.shipsBy, "{{order.ships_by}}")]), arrival(all));
       blocks.push(...orderLines(all), ...totals(all, all.total, eu));
       blocks.push(yourOrder(all));
-      blocks.push(text("return-days", all.returnDays));
+      blocks.push(text("return-days", all.returnDays), ...wordsLines(all));
       break;
     case "order-transfer":
       blocks.push(text("meta", all.orderMeta), only(text("keep-it", all.keepIt), "practice.eu_on"), ...body, ...bankDetails(all, eu), text("pay-by", all.payBy));
       blocks.push(...orderLines(all), ...totals(all, all.toPay, eu));
-      blocks.push(yourOrder(all));
+      blocks.push(yourOrder(all), ...wordsLines(all));
       break;
     case "transfer-reminder":
       blocks.push(...body, ...bankDetails(all, eu), text("pay-by", all.payBy), yourOrder(all));
@@ -510,6 +515,9 @@ function layout(kind: Kind, all: AllWords, eu: EuEmailWords = EU_EMAIL_WORDS["en
       // One parcel and one number an order; a carrier with no number (the DHL demo fills none) shows the carrier alone.
       blocks.push(only(facts("tracking", [row(all.tracking, "{{order.tracking}}")]), "order.tracking"));
       blocks.push(yourOrder(all), LINES);
+      break;
+    case "order-words-changed":
+      blocks.push(text("meta", all.orderMeta), ...body, LINES, yourOrder(all));
       break;
     case "order-new-number":
       blocks.push(...body, facts("carrier", [row(all.carrier, "{{order.carrier}}"), row(all.tracking, "{{order.tracking}}")]), yourOrder(all));
@@ -608,7 +616,7 @@ function layout(kind: Kind, all: AllWords, eu: EuEmailWords = EU_EMAIL_WORDS["en
 /** Every language's words: English here, the others in `emails-i18n.ts`, and the legal duties' in `emails-legal.ts`. */
 export function emailWords(): Record<Tag, AllWords> {
   const own: Record<Tag, EmailWords> = { "en-US": EMAIL_EN, ...EMAIL_TRANSLATIONS };
-  return Object.fromEntries(Object.entries(own).map(([tag, w]) => [tag, { ...w, ...LEGAL_EMAIL_WORDS[tag as Tag] }])) as Record<Tag, AllWords>;
+  return Object.fromEntries(Object.entries(own).map(([tag, w]) => [tag, { ...w, ...LEGAL_EMAIL_WORDS[tag as Tag], ...LETTERING_EMAIL_WORDS[tag as Tag] }])) as Record<Tag, AllWords>;
 }
 
 /** Every kind's template in one language: what a test reads. */

@@ -2291,6 +2291,114 @@
             "default": "Size"
           },
           {
+            "ref": "takes_lettering",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Takes the buyer's words",
+              "de-DE": "Mit Beschriftung des Käufers",
+              "fr-FR": "Personnalisable avec un texte",
+              "da-DK": "Kan få købers tekst",
+              "cs-CZ": "S textem kupujícího",
+              "ar-EG": "يقبل كلمات المشتري",
+              "zh-CN": "可印买家文字",
+              "zh-TW": "可印買家文字"
+            }
+          },
+          {
+            "ref": "lettering_limit",
+            "type": "int",
+            "label": {
+              "en-US": "Words up to (characters)",
+              "de-DE": "Beschriftung bis (Zeichen)",
+              "fr-FR": "Texte jusqu’à (caractères)",
+              "da-DK": "Tekst op til (tegn)",
+              "cs-CZ": "Text až do (znaků)",
+              "ar-EG": "الكلمات حتى (حرف)",
+              "zh-CN": "文字上限（字符）",
+              "zh-TW": "文字上限（字元）"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 40
+              },
+              "requiredWhen": {
+                "column": "takes_lettering",
+                "in": [
+                  true
+                ]
+              }
+            }
+          },
+          {
+            "ref": "lettering_prompt",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "What the page asks for",
+              "de-DE": "Was die Seite erfragt",
+              "fr-FR": "Ce que la page demande",
+              "da-DK": "Hvad siden spørger om",
+              "cs-CZ": "Na co se stránka ptá",
+              "ar-EG": "ما تطلبه الصفحة",
+              "zh-CN": "页面提示的内容",
+              "zh-TW": "頁面提示的內容"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "lettering_hint",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "A hint under it",
+              "de-DE": "Hinweis darunter",
+              "fr-FR": "Une aide en dessous",
+              "da-DK": "En hjælpetekst under",
+              "cs-CZ": "Nápověda pod tím",
+              "ar-EG": "تلميح أسفله",
+              "zh-CN": "下方提示",
+              "zh-TW": "下方提示"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "lettering_max",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Words at most",
+              "de-DE": "Höchstens Zeichen",
+              "fr-FR": "Texte au plus",
+              "da-DK": "Højst tegn",
+              "cs-CZ": "Nejvýše znaků",
+              "ar-EG": "أقصى عدد للكلمات",
+              "zh-CN": "文字最多",
+              "zh-TW": "文字最多"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "takes_lettering",
+                      true
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "lettering_limit",
+                      0
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "featured",
             "type": "bool",
             "default": false,
@@ -3252,6 +3360,52 @@
               "copy": {
                 "via": "product_id",
                 "from": "status",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "takes_lettering",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Takes the buyer's words",
+              "de-DE": "Mit Beschriftung des Käufers",
+              "fr-FR": "Personnalisable avec un texte",
+              "da-DK": "Kan få købers tekst",
+              "cs-CZ": "S textem kupujícího",
+              "ar-EG": "يقبل كلمات المشتري",
+              "zh-CN": "可印买家文字",
+              "zh-TW": "可印買家文字"
+            },
+            "rules": {
+              "copy": {
+                "via": "product_id",
+                "from": "takes_lettering",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "lettering_max",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Words at most",
+              "de-DE": "Höchstens Zeichen",
+              "fr-FR": "Texte au plus",
+              "da-DK": "Højst tegn",
+              "cs-CZ": "Nejvýše znaků",
+              "ar-EG": "أقصى عدد للكلمات",
+              "zh-CN": "文字最多",
+              "zh-TW": "文字最多"
+            },
+            "rules": {
+              "copy": {
+                "via": "product_id",
+                "from": "lettering_max",
                 "mode": "always",
                 "follow": true
               }
@@ -6070,6 +6224,187 @@
             }
           },
           {
+            "ref": "lettered_pieces",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Pieces made with words",
+              "de-DE": "Stücke mit Beschriftung",
+              "fr-FR": "Articles avec texte",
+              "da-DK": "Varer med tekst",
+              "cs-CZ": "Kusy s textem",
+              "ar-EG": "قطع تحمل كلمات",
+              "zh-CN": "印字商品件数",
+              "zh-TW": "印字商品件數"
+            },
+            "rules": {
+              "rollup": {
+                "from": "order_lines",
+                "via": "order_id",
+                "sum": "kept_back"
+              }
+            }
+          },
+          {
+            "ref": "self_cancel",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "The customer may cancel it",
+              "de-DE": "Kunde darf stornieren",
+              "fr-FR": "Le client peut l’annuler",
+              "da-DK": "Kunden må annullere",
+              "cs-CZ": "Zákazník smí zrušit",
+              "ar-EG": "يمكن للزبون إلغاؤه",
+              "zh-CN": "顾客可取消",
+              "zh-TW": "顧客可取消"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "status",
+                          "paid"
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "lettered_pieces",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "eu_at_order",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "EU consumer parts at ordering",
+              "de-DE": "EU-Verbraucherteile bei Bestellung",
+              "fr-FR": "Mentions consommateurs UE à la commande",
+              "da-DK": "EU-forbrugerdele ved bestilling",
+              "cs-CZ": "Spotřebitelské části EU při objednání",
+              "ar-EG": "أجزاء المستهلك الأوروبي عند الطلب",
+              "zh-CN": "下单时的欧盟消费者内容",
+              "zh-TW": "下單時的歐盟消費者內容"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "eu_on"
+                }
+              }
+            }
+          },
+          {
+            "ref": "words_note",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Has pieces made with words",
+              "de-DE": "Enthält Stücke mit Beschriftung",
+              "fr-FR": "Contient des articles avec texte",
+              "da-DK": "Har varer med tekst",
+              "cs-CZ": "Obsahuje kusy s textem",
+              "ar-EG": "يحتوي قطعًا تحمل كلمات",
+              "zh-CN": "含印字商品",
+              "zh-TW": "含印字商品"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      {
+                        "coalesce": [
+                          "lettered_pieces",
+                          0
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "words_note_eu",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Has pieces made with words, EU",
+              "de-DE": "Enthält Stücke mit Beschriftung, EU",
+              "fr-FR": "Contient des articles avec texte, UE",
+              "da-DK": "Har varer med tekst, EU",
+              "cs-CZ": "Obsahuje kusy s textem, EU",
+              "ar-EG": "يحتوي قطعًا تحمل كلمات، الاتحاد الأوروبي",
+              "zh-CN": "含印字商品（欧盟）",
+              "zh-TW": "含印字商品（歐盟）"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "lettered_pieces",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "eu_at_order",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "weight_g",
             "type": "int",
             "nullable": true,
@@ -6758,6 +7093,21 @@
             "nullable": true
           },
           {
+            "ref": "words_changed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Changed words told",
+              "de-DE": "Geänderte Beschriftung mitgeteilt",
+              "fr-FR": "Texte modifié communiqué",
+              "da-DK": "Ændret tekst meddelt",
+              "cs-CZ": "Změněný text oznámen",
+              "ar-EG": "تم إبلاغ الكلمات المعدّلة",
+              "zh-CN": "已告知文字更改",
+              "zh-TW": "已告知文字更改"
+            },
+            "nullable": true
+          },
+          {
             "ref": "cancelled_at",
             "type": "timestamptz",
             "label": {
@@ -7025,12 +7375,6 @@
           "zh-TW": "訂單明細"
         },
         "keyField": "sku",
-        "unique": [
-          [
-            "order_id",
-            "variant_id"
-          ]
-        ],
         "postings": [
           {
             "id": "stock",
@@ -7342,6 +7686,162 @@
                   "colour",
                   " · ",
                   "size"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "lettering",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Words printed on it",
+              "de-DE": "Aufgedruckte Beschriftung",
+              "fr-FR": "Texte imprimé",
+              "da-DK": "Påtrykt tekst",
+              "cs-CZ": "Natištěný text",
+              "ar-EG": "الكلمات المطبوعة",
+              "zh-CN": "印上的文字",
+              "zh-TW": "印上的文字"
+            },
+            "nullable": true,
+            "rules": {
+              "normalize": "trim",
+              "plainText": {
+                "digits": 4,
+                "max": 40
+              }
+            }
+          },
+          {
+            "ref": "lettering_as_ordered",
+            "type": "text",
+            "maxLength": 40,
+            "nullable": true,
+            "label": {
+              "en-US": "Words as ordered",
+              "de-DE": "Beschriftung wie bestellt",
+              "fr-FR": "Texte tel que commandé",
+              "da-DK": "Tekst som bestilt",
+              "cs-CZ": "Text podle objednávky",
+              "ar-EG": "الكلمات كما طُلبت",
+              "zh-CN": "下单时的文字",
+              "zh-TW": "下單時的文字"
+            },
+            "rules": {
+              "stamp": {
+                "set": {
+                  "copy": "lettering"
+                },
+                "on": "create",
+                "strict": true
+              }
+            }
+          },
+          {
+            "ref": "lettering_change_reason",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Why the words changed",
+              "de-DE": "Warum die Beschriftung geändert wurde",
+              "fr-FR": "Pourquoi le texte a changé",
+              "da-DK": "Hvorfor teksten blev ændret",
+              "cs-CZ": "Proč se text změnil",
+              "ar-EG": "سبب تغيير الكلمات",
+              "zh-CN": "文字更改原因",
+              "zh-TW": "文字更改原因"
+            },
+            "nullable": true,
+            "rules": {
+              "plainText": {
+                "digits": 12,
+                "max": 200
+              }
+            }
+          },
+          {
+            "ref": "lettering_shown",
+            "type": "text",
+            "maxLength": 48,
+            "nullable": true,
+            "label": {
+              "en-US": "Words, as shown",
+              "de-DE": "Beschriftung, wie angezeigt",
+              "fr-FR": "Texte, tel qu’affiché",
+              "da-DK": "Tekst, som vist",
+              "cs-CZ": "Text, jak se zobrazuje",
+              "ar-EG": "الكلمات كما تُعرض",
+              "zh-CN": "显示的文字",
+              "zh-TW": "顯示的文字"
+            },
+            "rules": {
+              "formula": {
+                "join": [
+                  "⁨“",
+                  "lettering",
+                  "”⁩"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "line_label",
+            "type": "text",
+            "maxLength": 140,
+            "nullable": true,
+            "label": {
+              "en-US": "Colour, size and words",
+              "de-DE": "Farbe, Größe und Beschriftung",
+              "fr-FR": "Couleur, taille et texte",
+              "da-DK": "Farve, størrelse og tekst",
+              "cs-CZ": "Barva, velikost a text",
+              "ar-EG": "اللون والمقاس والكلمات",
+              "zh-CN": "颜色、尺码和文字",
+              "zh-TW": "顏色、尺寸和文字"
+            },
+            "rules": {
+              "formula": {
+                "join": [
+                  "variant_label",
+                  " · ",
+                  "lettering_shown"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "kept_back",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Pieces made with words",
+              "de-DE": "Stücke mit Beschriftung",
+              "fr-FR": "Articles avec texte",
+              "da-DK": "Varer med tekst",
+              "cs-CZ": "Kusy s textem",
+              "ar-EG": "قطع تحمل كلمات",
+              "zh-CN": "印字商品件数",
+              "zh-TW": "印字商品件數"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "isNull": "lettering"
+                      },
+                      {
+                        "eq": [
+                          "lettering",
+                          ""
+                        ]
+                      }
+                    ]
+                  },
+                  0,
+                  "qty"
                 ]
               }
             }
@@ -9946,6 +10446,118 @@
             }
           },
           {
+            "ref": "line_label",
+            "type": "text",
+            "maxLength": 140,
+            "nullable": true,
+            "label": {
+              "en-US": "Colour, size and words",
+              "de-DE": "Farbe, Größe und Beschriftung",
+              "fr-FR": "Couleur, taille et texte",
+              "da-DK": "Farve, størrelse og tekst",
+              "cs-CZ": "Barva, velikost a text",
+              "ar-EG": "اللون والمقاس والكلمات",
+              "zh-CN": "颜色、尺码和文字",
+              "zh-TW": "顏色、尺寸和文字"
+            },
+            "rules": {
+              "copy": {
+                "via": "line_id",
+                "from": "line_label",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "line_kept_back",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Pieces made with words",
+              "de-DE": "Stücke mit Beschriftung",
+              "fr-FR": "Articles avec texte",
+              "da-DK": "Varer med tekst",
+              "cs-CZ": "Kusy s textem",
+              "ar-EG": "قطع تحمل كلمات",
+              "zh-CN": "印字商品件数",
+              "zh-TW": "印字商品件數"
+            },
+            "rules": {
+              "copy": {
+                "via": "line_id",
+                "from": "kept_back",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "return_reason",
+            "type": "text",
+            "maxLength": 16,
+            "nullable": true,
+            "label": {
+              "en-US": "Why",
+              "de-DE": "Warum",
+              "fr-FR": "Motif",
+              "da-DK": "Hvorfor",
+              "cs-CZ": "Důvod",
+              "ar-EG": "السبب",
+              "zh-CN": "原因",
+              "zh-TW": "原因"
+            },
+            "rules": {
+              "copy": {
+                "via": "return_id",
+                "from": "reason",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "refused_words",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Made with words, not faulty",
+              "de-DE": "Mit Beschriftung, nicht mangelhaft",
+              "fr-FR": "Avec texte, non défectueux",
+              "da-DK": "Med tekst, ikke fejlbehæftet",
+              "cs-CZ": "S textem, není vadný",
+              "ar-EG": "يحمل كلمات وغير معيب",
+              "zh-CN": "印字且无缺陷",
+              "zh-TW": "印字且無瑕疵"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "line_kept_back",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "return_reason",
+                          "faulty"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "line_qty",
             "type": "int",
             "nullable": true,
@@ -11355,6 +11967,7 @@
               "order-cancelled-by-us",
               "order-shipped",
               "order-new-number",
+              "order-words-changed",
               "gift-sent",
               "return-asked",
               "return-approved",
@@ -11470,6 +12083,16 @@
                     "ar-EG": "لطردك رقم تتبع جديد",
                     "zh-CN": "您的包裹有新的运单号",
                     "zh-TW": "您的包裹有新的追蹤號碼"
+                  },
+                  "order-words-changed": {
+                    "en-US": "Words changed on an order",
+                    "de-DE": "Beschriftung einer Bestellung geändert",
+                    "fr-FR": "Texte modifié sur une commande",
+                    "da-DK": "Ændret tekst på en ordre",
+                    "cs-CZ": "Změněný text v objednávce",
+                    "ar-EG": "تغيير الكلمات في طلب",
+                    "zh-CN": "订单上的文字已更改",
+                    "zh-TW": "訂單上的文字已更改"
                   },
                   "gift-sent": {
                     "en-US": "Gift cards sent",
@@ -12865,6 +13488,10 @@
                       "width": "2fr"
                     },
                     {
+                      "column": "lettering",
+                      "width": "1.5fr"
+                    },
+                    {
                       "column": "qty",
                       "width": "80px"
                     },
@@ -13069,6 +13696,15 @@
                 },
                 {
                   "column": "variant_label"
+                },
+                {
+                  "column": "lettering"
+                },
+                {
+                  "column": "lettering_as_ordered"
+                },
+                {
+                  "column": "lettering_change_reason"
                 },
                 {
                   "column": "qty",
@@ -13349,6 +13985,29 @@
             },
             {
               "id": "s4",
+              "fields": [
+                {
+                  "column": "takes_lettering",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "lettering_limit",
+                  "control": "stepper"
+                },
+                {
+                  "column": "lettering_prompt",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "lettering_hint",
+                  "control": "text",
+                  "span": 2
+                }
+              ]
+            },
+            {
+              "id": "s5",
               "fields": [
                 {
                   "relation": "variants",
@@ -14685,11 +15344,13 @@
             "region_id",
             "language",
             "offer_id",
+            "eu_at_order",
             "transfer_days",
             "shop_bank_details",
             "carrier",
             "tracking",
             "new_number_at",
+            "words_changed_at",
             "cancel_reason",
             "staff_note",
             "link_stopped",
@@ -14707,11 +15368,13 @@
             "region_id",
             "language",
             "offer_id",
+            "eu_at_order",
             "transfer_days",
             "shop_bank_details",
             "carrier",
             "tracking",
             "new_number_at",
+            "words_changed_at",
             "cancel_reason",
             "staff_note",
             "link_stopped"
@@ -14991,7 +15654,10 @@
             "variant_label",
             "weight_g",
             "line_weight_g",
-            "returned_qty"
+            "returned_qty",
+            "lettering",
+            "line_label",
+            "kept_back"
           ]
         },
         "products": {
@@ -15088,7 +15754,9 @@
             "restock",
             "void_at",
             "received",
-            "received_at"
+            "received_at",
+            "line_label",
+            "line_kept_back"
           ],
           "writable": [
             "restock",
@@ -15267,6 +15935,8 @@
         "due",
         "refunded",
         "pieces",
+        "lettered_pieces",
+        "self_cancel",
         "placed_at",
         "pay_by",
         "transfer_by",
@@ -15308,6 +15978,9 @@
           "paying",
           "paid",
           "awaiting_transfer"
+        ],
+        "self_cancel": [
+          1
         ]
       }
     },
@@ -15337,7 +16010,10 @@
         "discount",
         "returned_qty",
         "returnable",
-        "reviewed_at"
+        "reviewed_at",
+        "lettering",
+        "line_label",
+        "kept_back"
       ]
     },
     {
@@ -15462,7 +16138,8 @@
         "sku",
         "product_name",
         "variant_label",
-        "refund"
+        "refund",
+        "line_label"
       ]
     },
     {
@@ -15522,6 +16199,14 @@
             "line_id",
             "qty"
           ],
+          "agrees": [
+            {
+              "column": "refused_words",
+              "eq": {
+                "value": 0
+              }
+            }
+          ],
           "select": [
             "id",
             "line_id",
@@ -15529,7 +16214,8 @@
             "sku",
             "product_name",
             "variant_label",
-            "refund"
+            "refund",
+            "line_label"
           ],
           "min": 1,
           "max": 20
@@ -15584,7 +16270,11 @@
         "new_until",
         "position",
         "created_at",
-        "variants_count"
+        "variants_count",
+        "takes_lettering",
+        "lettering_max",
+        "lettering_prompt",
+        "lettering_hint"
       ],
       "filters": [
         {
@@ -15996,6 +16686,8 @@
         "due",
         "refunded",
         "pieces",
+        "lettered_pieces",
+        "self_cancel",
         "placed_at",
         "pay_by",
         "transfer_by",
@@ -16091,7 +16783,8 @@
           "via": "order_id",
           "writable": [
             "variant_id",
-            "qty"
+            "qty",
+            "lettering"
           ],
           "requires": [
             "variant_id"
@@ -16113,7 +16806,7 @@
             "returnable",
             "reviewed_at"
           ],
-          "max": 20,
+          "max": 40,
           "sumMax": {
             "column": "qty",
             "max": {
@@ -16121,6 +16814,23 @@
               "column": "max_pieces"
             }
           },
+          "plainText": [
+            {
+              "column": "lettering",
+              "digits": 4,
+              "max": 40
+            }
+          ],
+          "agrees": [
+            {
+              "column": "lettering",
+              "length": true,
+              "lte": {
+                "via": "variant_id",
+                "column": "lettering_max"
+              }
+            }
+          ],
           "min": 1
         },
         "gift_lines": {
@@ -16214,6 +16924,8 @@
         "due",
         "refunded",
         "pieces",
+        "lettered_pieces",
+        "self_cancel",
         "placed_at",
         "pay_by",
         "transfer_by",
@@ -16382,6 +17094,8 @@
         "due",
         "refunded",
         "pieces",
+        "lettered_pieces",
+        "self_cancel",
         "placed_at",
         "pay_by",
         "transfer_by",
@@ -16473,7 +17187,8 @@
           "via": "order_id",
           "writable": [
             "variant_id",
-            "qty"
+            "qty",
+            "lettering"
           ],
           "requires": [
             "variant_id"
@@ -16495,7 +17210,7 @@
             "returnable",
             "reviewed_at"
           ],
-          "max": 20,
+          "max": 40,
           "sumMax": {
             "column": "qty",
             "max": {
@@ -16503,6 +17218,23 @@
               "column": "max_pieces"
             }
           },
+          "plainText": [
+            {
+              "column": "lettering",
+              "digits": 4,
+              "max": 40
+            }
+          ],
+          "agrees": [
+            {
+              "column": "lettering",
+              "length": true,
+              "lte": {
+                "via": "variant_id",
+                "column": "lettering_max"
+              }
+            }
+          ],
           "min": 1
         },
         "gift_lines": {
@@ -16595,6 +17327,8 @@
         "due",
         "refunded",
         "pieces",
+        "lettered_pieces",
+        "self_cancel",
         "placed_at",
         "pay_by",
         "transfer_by",
@@ -16890,6 +17624,8 @@
         "due",
         "refunded",
         "pieces",
+        "lettered_pieces",
+        "self_cancel",
         "placed_at",
         "pay_by",
         "transfer_by",
@@ -16939,6 +17675,9 @@
           "paying",
           "paid",
           "awaiting_transfer"
+        ],
+        "self_cancel": [
+          1
         ]
       }
     },
@@ -16969,7 +17708,10 @@
         "discount",
         "returned_qty",
         "returnable",
-        "reviewed_at"
+        "reviewed_at",
+        "lettering",
+        "line_label",
+        "kept_back"
       ]
     },
     {
@@ -17099,7 +17841,8 @@
         "sku",
         "product_name",
         "variant_label",
-        "refund"
+        "refund",
+        "line_label"
       ]
     },
     {
@@ -17186,7 +17929,8 @@
         "sku",
         "product_name",
         "variant_label",
-        "refund"
+        "refund",
+        "line_label"
       ],
       "writable": [
         "return_id",
@@ -17197,6 +17941,14 @@
         "return_id",
         "line_id",
         "qty"
+      ],
+      "agrees": [
+        {
+          "column": "refused_words",
+          "eq": {
+            "value": 0
+          }
+        }
       ]
     }
   ],
@@ -17659,7 +18411,7 @@
             "orderBy": "id",
             "columns": {
               "desc": "product_name",
-              "variant": "variant_label",
+              "variant": "line_label",
               "sku": "sku",
               "qty": "qty"
             }
@@ -17755,6 +18507,7 @@
       "order-cancelled-by-us": "ecommerce-shop-order-cancelled-by-us",
       "order-shipped": "ecommerce-shop-order-shipped",
       "order-new-number": "ecommerce-shop-order-new-number",
+      "order-words-changed": "ecommerce-shop-order-words-changed",
       "gift-sent": "ecommerce-shop-gift-sent",
       "return-asked": "ecommerce-shop-return-asked",
       "return-approved": "ecommerce-shop-return-approved",
@@ -17778,6 +18531,7 @@
       "order-cancelled-by-us": "service",
       "order-shipped": "service",
       "order-new-number": "service",
+      "order-words-changed": "service",
       "gift-sent": "service",
       "return-asked": "service",
       "return-approved": "service",
@@ -17936,6 +18690,21 @@
           "changed": true,
           "where": {
             "column": "new_number_at",
+            "isNull": false
+          }
+        }
+      },
+      {
+        "kind": "order-words-changed",
+        "link": "order_id",
+        "onChange": {
+          "table": "orders",
+          "columns": [
+            "words_changed_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "words_changed_at",
             "isNull": false
           }
         }
@@ -18191,7 +18960,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -18311,6 +19080,26 @@
                 "paras": [
                   "{{practice.return_days}} days to send it back. You can start a return from your order."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Pieces made with your words can't be sent back unless they're faulty."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Pieces made with your words are made to your own specification, so there is no right of withdrawal for them. Your rights if a piece is faulty stay as they are."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -18453,7 +19242,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -18573,6 +19362,26 @@
                 "paras": [
                   "Du hast {{practice.return_days}} Tage Zeit für eine Rücksendung. Du kannst sie über deine Bestellung starten."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Stücke mit Ihrer Beschriftung können nicht zurückgegeben werden, außer sie sind mangelhaft."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Stücke mit Ihrer Beschriftung werden nach Ihren Vorgaben angefertigt; für sie besteht kein Widerrufsrecht. Ihre Rechte bei Mängeln bleiben bestehen."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -18715,7 +19524,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -18835,6 +19644,26 @@
                 "paras": [
                   "Vous avez {{practice.return_days}} jours pour nous renvoyer un article. Vous pouvez lancer un retour depuis votre commande."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Les articles portant votre texte ne peuvent pas être renvoyés, sauf s'ils sont défectueux."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Les articles portant votre texte sont confectionnés selon vos spécifications : ils ne bénéficient pas du droit de rétractation. Vos droits en cas de défaut restent inchangés."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -18977,7 +19806,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -19097,6 +19926,26 @@
                 "paras": [
                   "Du har {{practice.return_days}} dage til at sende noget retur. Du kan starte en returnering fra din ordre."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Varer med din tekst kan ikke sendes retur, medmindre de er fejlbehæftede."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Varer med din tekst fremstilles efter dine specifikationer, så der er ingen fortrydelsesret for dem. Dine rettigheder ved fejl er uændrede."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -19239,7 +20088,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -19359,6 +20208,26 @@
                 "paras": [
                   "Na vrácení máte {{practice.return_days}} dní. Vrácení můžete zahájit ze své objednávky."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Kusy s vaším textem nelze vrátit, pokud nejsou vadné."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Kusy s vaším textem se vyrábějí podle vašich požadavků, proto se na ně nevztahuje právo odstoupit od smlouvy. Vaše práva z vad zůstávají zachována."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -19501,7 +20370,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -19621,6 +20490,26 @@
                 "paras": [
                   "لديك {{practice.return_days}} يومًا لإرجاع ما لا يناسبك. يمكنك بدء الإرجاع من صفحة طلبك."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "لا يمكن إرجاع القطع التي تحمل كلماتك إلا إذا كانت معيبة."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "تُصنع القطع التي تحمل كلماتك وفق مواصفاتك، لذلك لا ينطبق عليها حق الانسحاب. تبقى حقوقك في حال وجود عيب كما هي."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -19763,7 +20652,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -19883,6 +20772,26 @@
                 "paras": [
                   "你有 {{practice.return_days}} 天时间退货。可在订单页面发起退货。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "印有您文字的商品不能退回，除非存在质量问题。"
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "印有您文字的商品按您的要求定制，因此不适用撤回权。商品有缺陷时您的权利不受影响。"
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -20025,7 +20934,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -20145,6 +21054,26 @@
                 "paras": [
                   "你有 {{practice.return_days}} 天可以退貨。可在訂單頁面申請退貨。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "印有您文字的商品不能退回，除非有瑕疵。"
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "印有您文字的商品依您的要求訂製，因此不適用撤回權。商品有瑕疵時，您的權利不受影響。"
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -20388,7 +21317,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -20499,6 +21428,26 @@
                 "paras": [
                   "This link is just for you — don't forward it."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Pieces made with your words can't be sent back unless they're faulty."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Pieces made with your words are made to your own specification, so there is no right of withdrawal for them. Your rights if a piece is faulty stay as they are."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -20707,7 +21656,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -20818,6 +21767,26 @@
                 "paras": [
                   "Dieser Link ist nur für dich. Bitte leite ihn nicht weiter."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Stücke mit Ihrer Beschriftung können nicht zurückgegeben werden, außer sie sind mangelhaft."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Stücke mit Ihrer Beschriftung werden nach Ihren Vorgaben angefertigt; für sie besteht kein Widerrufsrecht. Ihre Rechte bei Mängeln bleiben bestehen."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -21026,7 +21995,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -21137,6 +22106,26 @@
                 "paras": [
                   "Ce lien n'est que pour vous — ne le transférez pas."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Les articles portant votre texte ne peuvent pas être renvoyés, sauf s'ils sont défectueux."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Les articles portant votre texte sont confectionnés selon vos spécifications : ils ne bénéficient pas du droit de rétractation. Vos droits en cas de défaut restent inchangés."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -21345,7 +22334,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -21456,6 +22445,26 @@
                 "paras": [
                   "Linket er kun til dig — send det ikke videre."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Varer med din tekst kan ikke sendes retur, medmindre de er fejlbehæftede."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Varer med din tekst fremstilles efter dine specifikationer, så der er ingen fortrydelsesret for dem. Dine rettigheder ved fejl er uændrede."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -21664,7 +22673,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -21775,6 +22784,26 @@
                 "paras": [
                   "Tento odkaz je jen váš — nikomu ho nepřeposílejte."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "Kusy s vaším textem nelze vrátit, pokud nejsou vadné."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "Kusy s vaším textem se vyrábějí podle vašich požadavků, proto se na ně nevztahuje právo odstoupit od smlouvy. Vaše práva z vad zůstávají zachována."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -21983,7 +23012,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -22094,6 +23123,26 @@
                 "paras": [
                   "هذا الرابط لك وحدك. لا تُعِد توجيهه إلى أحد."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "لا يمكن إرجاع القطع التي تحمل كلماتك إلا إذا كانت معيبة."
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "تُصنع القطع التي تحمل كلماتك وفق مواصفاتك، لذلك لا ينطبق عليها حق الانسحاب. تبقى حقوقك في حال وجود عيب كما هي."
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -22302,7 +23351,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -22413,6 +23462,26 @@
                 "paras": [
                   "此链接仅供你本人使用，请勿转发。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "印有您文字的商品不能退回，除非存在质量问题。"
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "印有您文字的商品按您的要求定制，因此不适用撤回权。商品有缺陷时您的权利不受影响。"
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -22621,7 +23690,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -22732,6 +23801,26 @@
                 "paras": [
                   "此連結僅供你本人使用，請勿轉寄。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words",
+              "data": {
+                "paras": [
+                  "印有您文字的商品不能退回，除非有瑕疵。"
+                ],
+                "onlyWith": "order.words_note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "words-eu",
+              "data": {
+                "paras": [
+                  "印有您文字的商品依您的要求訂製，因此不適用撤回權。商品有瑕疵時，您的權利不受影響。"
+                ],
+                "onlyWith": "order.words_note_eu"
               }
             },
             {
@@ -23910,7 +24999,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -23988,7 +25077,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24066,7 +25155,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24144,7 +25233,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24222,7 +25311,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24300,7 +25389,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24378,7 +25467,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24456,7 +25545,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24576,7 +25665,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24661,7 +25750,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24746,7 +25835,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24831,7 +25920,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -24916,7 +26005,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -25001,7 +26090,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -25086,7 +26175,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -25171,7 +26260,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -25295,7 +26384,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -25472,7 +26561,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -25649,7 +26738,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -25826,7 +26915,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -26003,7 +27092,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -26180,7 +27269,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -26357,7 +27446,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -26534,7 +27623,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -26756,7 +27845,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -26942,7 +28031,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -27128,7 +28217,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -27314,7 +28403,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -27500,7 +28589,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -27686,7 +28775,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -27872,7 +28961,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -28058,7 +29147,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -28306,7 +29395,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -28416,7 +29505,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -28526,7 +29615,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -28636,7 +29725,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -28746,7 +29835,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -28856,7 +29945,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -28966,7 +30055,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -29076,7 +30165,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -29547,6 +30636,576 @@
                     "amount": "{{order.tracking}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "order",
+              "data": {
+                "label": "你的訂單",
+                "url": "{{manage_url}}#{{order.link_token}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "just-for-you",
+              "data": {
+                "paras": [
+                  "此連結僅供你本人使用，請勿轉寄。"
+                ]
+              }
+            }
+          ],
+          "footer": "有疑問嗎？直接回覆此郵件，或寫信至 {{practice.email}}。\n你收到此郵件，是因為你的訂單 {{order.number}}。\n{{appName}} · {{practice.address_line1}} · {{practice.city}}, {{practice.state_code}} {{practice.zip}}"
+        }
+      }
+    },
+    {
+      "key": "ecommerce-shop-order-words-changed",
+      "name": {
+        "en-US": "Words changed on an order",
+        "de-DE": "Beschriftung einer Bestellung geändert",
+        "fr-FR": "Texte modifié sur une commande",
+        "da-DK": "Ændret tekst på en ordre",
+        "cs-CZ": "Změněný text v objednávce",
+        "ar-EG": "تغيير الكلمات في طلب",
+        "zh-CN": "订单上的文字已更改",
+        "zh-TW": "訂單上的文字已更改"
+      },
+      "vars": [
+        "appName",
+        "manage_url",
+        "order.link_token",
+        "order.number",
+        "order.placed_at",
+        "practice.city",
+        "practice.email",
+        "practice.state_code",
+        "practice.zip"
+      ],
+      "locales": {
+        "en-US": {
+          "subject": "We changed the words on order {{order.number}}",
+          "preheader": "As you asked: here is what we'll print.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "We changed the words, as you asked"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "meta",
+              "data": {
+                "paras": [
+                  "Order {{order.number}} · placed {{order.placed_at}}"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Here is order {{order.number}} with the words we'll print. If anything is wrong, reply to this e-mail before we pack it."
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "order_lines",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "limit": 20
+                },
+                "row": {
+                  "title": "{{row.product_name}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
+                  "amount": "{{row.line}}",
+                  "note": "{{row.qty}} × {{row.each}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "order",
+              "data": {
+                "label": "Your order",
+                "url": "{{manage_url}}#{{order.link_token}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "just-for-you",
+              "data": {
+                "paras": [
+                  "This link is just for you — don't forward it."
+                ]
+              }
+            }
+          ],
+          "footer": "Questions? Reply to this e-mail, or write to {{practice.email}}.\nYou're getting this e-mail because of your order {{order.number}}.\n{{appName}} · {{practice.address_line1}} · {{practice.city}}, {{practice.state_code}} {{practice.zip}}"
+        },
+        "de-DE": {
+          "subject": "Wir haben die Beschriftung in Bestellung {{order.number}} geändert",
+          "preheader": "Wie gewünscht: Das drucken wir.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Wir haben die Beschriftung geändert, wie gewünscht"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "meta",
+              "data": {
+                "paras": [
+                  "Bestellung {{order.number}} · aufgegeben am {{order.placed_at}}"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hier ist Bestellung {{order.number}} mit der Beschriftung, die wir drucken. Stimmt etwas nicht, antworten Sie bitte auf diese E-Mail, bevor wir packen."
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "order_lines",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "limit": 20
+                },
+                "row": {
+                  "title": "{{row.product_name}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
+                  "amount": "{{row.line}}",
+                  "note": "{{row.qty}} × {{row.each}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "order",
+              "data": {
+                "label": "Deine Bestellung",
+                "url": "{{manage_url}}#{{order.link_token}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "just-for-you",
+              "data": {
+                "paras": [
+                  "Dieser Link ist nur für dich. Bitte leite ihn nicht weiter."
+                ]
+              }
+            }
+          ],
+          "footer": "Fragen? Antworte auf diese E-Mail oder schreib an {{practice.email}}.\nDu bekommst diese E-Mail wegen deiner Bestellung {{order.number}}.\n{{appName}} · {{practice.address_line1}} · {{practice.city}}, {{practice.state_code}} {{practice.zip}}"
+        },
+        "fr-FR": {
+          "subject": "Nous avons modifié le texte de la commande {{order.number}}",
+          "preheader": "Comme demandé : voici ce que nous imprimerons.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Nous avons modifié le texte, comme demandé"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "meta",
+              "data": {
+                "paras": [
+                  "Commande {{order.number}} · passée le {{order.placed_at}}"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Voici la commande {{order.number}} avec le texte que nous imprimerons. Si quelque chose ne va pas, répondez à cet e-mail avant que nous l'emballions."
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "order_lines",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "limit": 20
+                },
+                "row": {
+                  "title": "{{row.product_name}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
+                  "amount": "{{row.line}}",
+                  "note": "{{row.qty}} × {{row.each}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "order",
+              "data": {
+                "label": "Votre commande",
+                "url": "{{manage_url}}#{{order.link_token}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "just-for-you",
+              "data": {
+                "paras": [
+                  "Ce lien n'est que pour vous — ne le transférez pas."
+                ]
+              }
+            }
+          ],
+          "footer": "Une question ? Répondez à cet e-mail ou écrivez à {{practice.email}}.\nVous recevez cet e-mail au sujet de votre commande {{order.number}}.\n{{appName}} · {{practice.address_line1}} · {{practice.city}}, {{practice.state_code}} {{practice.zip}}"
+        },
+        "da-DK": {
+          "subject": "Vi har ændret teksten på ordre {{order.number}}",
+          "preheader": "Som du bad om: det her trykker vi.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vi har ændret teksten, som du bad om"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "meta",
+              "data": {
+                "paras": [
+                  "Ordre {{order.number}} · afgivet {{order.placed_at}}"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Her er ordre {{order.number}} med den tekst, vi trykker. Hvis noget er forkert, så svar på denne e-mail, før vi pakker den."
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "order_lines",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "limit": 20
+                },
+                "row": {
+                  "title": "{{row.product_name}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
+                  "amount": "{{row.line}}",
+                  "note": "{{row.qty}} × {{row.each}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "order",
+              "data": {
+                "label": "Din ordre",
+                "url": "{{manage_url}}#{{order.link_token}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "just-for-you",
+              "data": {
+                "paras": [
+                  "Linket er kun til dig — send det ikke videre."
+                ]
+              }
+            }
+          ],
+          "footer": "Spørgsmål? Svar på denne e-mail, eller skriv til {{practice.email}}.\nDu får denne e-mail på grund af din ordre {{order.number}}.\n{{appName}} · {{practice.address_line1}} · {{practice.city}}, {{practice.state_code}} {{practice.zip}}"
+        },
+        "cs-CZ": {
+          "subject": "Změnili jsme text v objednávce {{order.number}}",
+          "preheader": "Podle vašeho přání: tohle vytiskneme.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Text jsme změnili, jak jste si přáli"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "meta",
+              "data": {
+                "paras": [
+                  "Objednávka {{order.number}} · zadána {{order.placed_at}}"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Zde je objednávka {{order.number}} s textem, který vytiskneme. Pokud něco nesedí, odpovězte na tento e-mail dřív, než ji zabalíme."
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "order_lines",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "limit": 20
+                },
+                "row": {
+                  "title": "{{row.product_name}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
+                  "amount": "{{row.line}}",
+                  "note": "{{row.qty}} × {{row.each}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "order",
+              "data": {
+                "label": "Vaše objednávka",
+                "url": "{{manage_url}}#{{order.link_token}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "just-for-you",
+              "data": {
+                "paras": [
+                  "Tento odkaz je jen váš — nikomu ho nepřeposílejte."
+                ]
+              }
+            }
+          ],
+          "footer": "Máte otázku? Odpovězte na tento e-mail nebo napište na {{practice.email}}.\nTento e-mail dostáváte kvůli své objednávce {{order.number}}.\n{{appName}} · {{practice.address_line1}} · {{practice.city}}, {{practice.state_code}} {{practice.zip}}"
+        },
+        "ar-EG": {
+          "subject": "غيّرنا الكلمات في الطلب {{order.number}}",
+          "preheader": "كما طلبت: هذا ما سنطبعه.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "غيّرنا الكلمات كما طلبت"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "meta",
+              "data": {
+                "paras": [
+                  "الطلب {{order.number}} · أُرسل في {{order.placed_at}}"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "إليك الطلب {{order.number}} مع الكلمات التي سنطبعها. إن كان هناك خطأ، فرُدّ على هذه الرسالة قبل أن نغلّف الطلب."
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "order_lines",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "limit": 20
+                },
+                "row": {
+                  "title": "{{row.product_name}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
+                  "amount": "{{row.line}}",
+                  "note": "{{row.qty}} × {{row.each}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "order",
+              "data": {
+                "label": "طلبك",
+                "url": "{{manage_url}}#{{order.link_token}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "just-for-you",
+              "data": {
+                "paras": [
+                  "هذا الرابط لك وحدك. لا تُعِد توجيهه إلى أحد."
+                ]
+              }
+            }
+          ],
+          "footer": "لديك سؤال؟ رُدّ على هذه الرسالة أو اكتب إلى {{practice.email}}.\nتصلك هذه الرسالة بسبب طلبك {{order.number}}.\n{{appName}} · {{practice.address_line1}} · {{practice.city}}, {{practice.state_code}} {{practice.zip}}"
+        },
+        "zh-CN": {
+          "subject": "我们已更改订单 {{order.number}} 上的文字",
+          "preheader": "按您的要求：我们将印这些文字。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "已按您的要求更改文字"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "meta",
+              "data": {
+                "paras": [
+                  "订单 {{order.number}} · 下单时间 {{order.placed_at}}"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "这是订单 {{order.number}}，以及我们将印上的文字。如有不对，请在我们打包前回复此邮件。"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "order_lines",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "limit": 20
+                },
+                "row": {
+                  "title": "{{row.product_name}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
+                  "amount": "{{row.line}}",
+                  "note": "{{row.qty}} × {{row.each}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "order",
+              "data": {
+                "label": "你的订单",
+                "url": "{{manage_url}}#{{order.link_token}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "just-for-you",
+              "data": {
+                "paras": [
+                  "此链接仅供你本人使用，请勿转发。"
+                ]
+              }
+            }
+          ],
+          "footer": "有疑问？直接回复此邮件，或写信至 {{practice.email}}。\n你收到此邮件，是因为你的订单 {{order.number}}。\n{{appName}} · {{practice.address_line1}} · {{practice.city}}, {{practice.state_code}} {{practice.zip}}"
+        },
+        "zh-TW": {
+          "subject": "我們已更改訂單 {{order.number}} 上的文字",
+          "preheader": "依您的要求：我們會印上這些文字。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "已依您的要求更改文字"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "meta",
+              "data": {
+                "paras": [
+                  "訂單 {{order.number}} · 下單時間 {{order.placed_at}}"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "這是訂單 {{order.number}}，以及我們會印上的文字。如有錯誤，請在我們包裝前回覆此郵件。"
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "order_lines",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "limit": 20
+                },
+                "row": {
+                  "title": "{{row.product_name}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
+                  "amount": "{{row.line}}",
+                  "note": "{{row.qty}} × {{row.each}}"
+                }
               }
             },
             {
@@ -30259,7 +31918,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -30342,7 +32001,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -30425,7 +32084,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -30508,7 +32167,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -30591,7 +32250,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -30674,7 +32333,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -30757,7 +32416,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -30840,7 +32499,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -30951,7 +32610,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31050,7 +32709,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31149,7 +32808,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31248,7 +32907,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31347,7 +33006,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31446,7 +33105,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31545,7 +33204,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31644,7 +33303,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31771,7 +33430,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31838,7 +33497,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31905,7 +33564,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -31972,7 +33631,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32039,7 +33698,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32106,7 +33765,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32173,7 +33832,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32240,7 +33899,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32344,7 +34003,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32411,7 +34070,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32478,7 +34137,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32545,7 +34204,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32612,7 +34271,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32679,7 +34338,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32746,7 +34405,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32813,7 +34472,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32899,7 +34558,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -32984,7 +34643,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -33069,7 +34728,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -33154,7 +34813,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -33239,7 +34898,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -33324,7 +34983,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -33409,7 +35068,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -33494,7 +35153,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -35170,7 +36829,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -35259,7 +36918,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -35348,7 +37007,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -35437,7 +37096,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -35526,7 +37185,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -35615,7 +37274,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -35704,7 +37363,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -35793,7 +37452,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.line}}",
                   "note": "{{row.qty}} × {{row.each}}"
                 }
@@ -35902,7 +37561,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -35975,7 +37634,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -36048,7 +37707,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -36121,7 +37780,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -36194,7 +37853,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -36267,7 +37926,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -36340,7 +37999,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
@@ -36413,7 +38072,7 @@
                 },
                 "row": {
                   "title": "{{row.product_name}} × {{row.qty}}",
-                  "meta": "{{row.variant_label}} · {{row.sku}}",
+                  "meta": "{{row.line_label}} · {{row.sku}}",
                   "amount": "{{row.refund}}"
                 }
               }
