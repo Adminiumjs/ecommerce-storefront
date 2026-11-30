@@ -143,3 +143,30 @@ describe("the manifest", () => {
     for (const t of manifest.emailTemplates) expect(t.vars.length, t.key).toBeLessThanOrEqual(60);
   });
 });
+
+describe("pieces made with the buyer's words (plan 84 §1b)", () => {
+  const blocks = (kind: Kind, tag = "en-US") => templateOf(kind, tag as never).blocks as { id: string; block: string; data: Record<string, unknown> }[];
+  it("prints each line's words with its colour and size, never in the review's label", () => {
+    const lines = blocks("order-paid").find((b) => b.id === "lines")!;
+    expect(JSON.stringify(lines.data)).toContain("{{row.line_label}}");
+    expect(JSON.stringify(lines.data)).not.toContain("{{row.variant_label}}");
+  });
+  it("says they don't come back, and (EU) no withdrawal, only on an order that holds them", () => {
+    for (const kind of ["order-paid", "order-transfer"] as const) {
+      const words = blocks(kind).find((b) => b.id === "words")!;
+      const eu = blocks(kind).find((b) => b.id === "words-eu")!;
+      expect(words.data["onlyWith"], kind).toBe("order.words_note");
+      expect(eu.data["onlyWith"], kind).toBe("order.words_note_eu");
+      expect(JSON.stringify(eu.data)).toContain("no right of withdrawal");
+    }
+    expect(blocks("order-shipped").some((b) => b.id === "words")).toBe(false);
+  });
+  it("tells the customer of the shop's change, with the lines as they will be printed, in every language", () => {
+    for (const tag of LOCALES) {
+      const changed = templateOf("order-words-changed", tag as never);
+      expect(changed.subject, tag).toContain("{{order.number}}");
+      expect(JSON.stringify(changed.blocks), tag).toContain("{{row.line_label}}");
+    }
+    expect(OUTBOX.producers.find((p) => p.kind === "order-words-changed")).toMatchObject({ onChange: { table: "orders", columns: ["words_changed_at"] } });
+  });
+});

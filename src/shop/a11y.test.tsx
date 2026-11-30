@@ -98,6 +98,28 @@ const ROWS: Row[] = [
   },
   { name: "the size guide", drive: () => run(async () => { go({ view: "product", slug: "basalt-shell" }); await vi.advanceTimersByTimeAsync(500); useShop.setState({ guideOpen: true }); }), proof: "#guide-title" },
   { name: "a product with no options and no reviews", drive: () => run(() => go({ view: "product", slug: "ember-2" })), proof: ".nl-buy" },
+  {
+    // Plan 84 §1b: a product that takes the buyer's words, its field refusing words too long for it.
+    name: "a product that takes words, too many typed",
+    drive: async () => {
+      await run(() => go({ view: "product", slug: "insulated-750" }));
+      await run(() => choose({ words: "Maximiliane Berger" }));
+    },
+    proof: "#nl-words-err",
+  },
+  {
+    name: "the basket with two names in one size",
+    drive: async () => {
+      await run(() => go({ view: "product", slug: "insulated-750" }));
+      const s = useShop.getState();
+      const product = s.product.product!;
+      const variant = s.product.detail!.variants[0]!;
+      await run(() => addToBasket(product, variant, 1, null, null, "Lena"));
+      await run(() => addToBasket(product, variant, 1, null, null, "Tom"));
+      await run(() => openDrawer(true));
+    },
+    proof: ".nl-line-words",
+  },
   { name: "the basket drawer", drive: async () => { await basket(); await run(() => openDrawer(true)); }, proof: ".nl-drawer" },
   {
     name: "the basket page with a code refused and a gift card used",
