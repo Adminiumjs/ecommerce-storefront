@@ -120,3 +120,12 @@ footer moved.
 The help pages' side nav shows "Legal notice" (OS-L, `8fded4e`). It came after
 these baselines and stayed under the 0.2 % tolerance; the new baselines carry it.
 Remade in `mcr.microsoft.com/playwright:v1.62.1-noble`.
+
+## 0.2.13: menus, the price range and the newsletter words
+
+Every drop-down draws its own arrow set in from the edge (the footer's language
+menu, the contact form's topic, the sort menu). The price filter has two handles
+and says its range in the text's face. The newsletter box offers new items ("Never
+miss a new item in the shop", "Tell me about new items"): one line shorter, so
+phone screens are 1 px shorter. Size chips centre their words (no visible move in
+the demo). Remade in `mcr.microsoft.com/playwright:v1.62.1-noble`.
