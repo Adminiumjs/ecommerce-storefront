@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -1405,6 +1405,36 @@
               "ar-EG": "الشروط والأحكام",
               "zh-CN": "条款",
               "zh-TW": "條款"
+            }
+          },
+          {
+            "ref": "shipping_text",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Shipping page text (replaces the shop's own words)",
+              "de-DE": "Text der Versandseite (ersetzt die Worte des Shops)",
+              "fr-FR": "Texte de la page Livraison (remplace les mots de la boutique)",
+              "da-DK": "Tekst på leveringssiden (erstatter butikkens egne ord)",
+              "cs-CZ": "Text stránky Doprava (nahrazuje slova obchodu)",
+              "ar-EG": "نص صفحة الشحن (يحل محل كلمات المتجر)",
+              "zh-CN": "配送页面文字（替换商店自带文字）",
+              "zh-TW": "配送頁面文字（取代商店內建文字）"
+            }
+          },
+          {
+            "ref": "returns_text",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Returns text (replaces the shop's own words)",
+              "de-DE": "Text zu Rücksendungen (ersetzt die Worte des Shops)",
+              "fr-FR": "Texte des retours (remplace les mots de la boutique)",
+              "da-DK": "Tekst om returnering (erstatter butikkens egne ord)",
+              "cs-CZ": "Text o vrácení (nahrazuje slova obchodu)",
+              "ar-EG": "نص الإرجاع (يحل محل كلمات المتجر)",
+              "zh-CN": "退货文字（替换商店自带文字）",
+              "zh-TW": "退貨文字（取代商店內建文字）"
             }
           },
           {
@@ -13994,6 +14024,16 @@
                 {
                   "column": "refund_shipping_faulty",
                   "control": "toggle-row"
+                },
+                {
+                  "column": "shipping_text",
+                  "control": "textarea",
+                  "span": 2
+                },
+                {
+                  "column": "returns_text",
+                  "control": "textarea",
+                  "span": 2
                 }
               ]
             },
@@ -15898,6 +15938,8 @@
         "about",
         "privacy",
         "terms",
+        "shipping_text",
+        "returns_text",
         "review_link",
         "logo",
         "tab_icon",

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.14 (2026-11-30)
+
+- The shipping page of a shop outside the US says where it ships by
+  country ("We ship to Germany and Austria.") and its VAT ("All prices
+  include 19% VAT", or with no VAT charged, that no VAT is shown), not
+  the 50 states and their sales tax.
+- Settings: "Shipping page text" and "Returns text". Set, each replaces
+  what the shipping page says on its own (delivery, where it ships, tax;
+  the returns part). The shipping table and any closures still show.
+  Updating asks to widen the public read by the two new settings.
+
 ## 0.2.13 (2026-11-30)
 
 - Skin contract 1.2: the footer may place the `legal` host, the shop's own
