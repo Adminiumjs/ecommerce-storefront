@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -1200,6 +1200,34 @@
               "ar-EG": "الشعار",
               "zh-CN": "标志",
               "zh-TW": "標誌"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "maxBytes": 5242880
+              },
+              "personal": false
+            }
+          },
+          {
+            "ref": "tab_icon",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "semantic": "image",
+            "label": {
+              "en-US": "Browser tab icon",
+              "de-DE": "Symbol im Browser-Tab",
+              "fr-FR": "Icône de l’onglet du navigateur",
+              "da-DK": "Ikon i browserfanen",
+              "cs-CZ": "Ikona na kartě prohlížeče",
+              "ar-EG": "أيقونة تبويب المتصفح",
+              "zh-CN": "浏览器标签页图标",
+              "zh-TW": "瀏覽器分頁圖示"
             },
             "rules": {
               "file": {
@@ -13977,6 +14005,10 @@
                   "control": "image"
                 },
                 {
+                  "column": "tab_icon",
+                  "control": "image"
+                },
+                {
                   "column": "home_title"
                 },
                 {
@@ -15868,6 +15900,7 @@
         "terms",
         "review_link",
         "logo",
+        "tab_icon",
         "home_title",
         "home_sub",
         "shop_language",
@@ -15882,7 +15915,8 @@
         "withdrawal_info"
       ],
       "pictures": [
-        "logo"
+        "logo",
+        "tab_icon"
       ]
     },
     {

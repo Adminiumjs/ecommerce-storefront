@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.12 (2026-11-30)
+
+- New setting, "Browser tab icon" (Settings, beside the logo): a small square
+  picture the browser tab shows. Without one the tab shows the logo, and
+  without that the icon the build ships. The picture is public like the logo,
+  so updating asks once to allow the wider public read (`tab_icon`).
+
 ## 0.2.11 (2026-11-30)
 
 - The browser tab's icon is the shop's logo from Settings, as the tab's title
