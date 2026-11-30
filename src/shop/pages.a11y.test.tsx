@@ -138,6 +138,8 @@ const STATES: State[] = [
     state: "signed up",
     path: "/",
     go: async () => {
+      // Signed in with the code as this address: the newsletter takes a yes only from them.
+      await act(async () => useShop.setState({ customer: { name: "New Walker", email: "new.walker@example.com", news: false } }));
       await type("#nl-news-email", "new.walker@example.com");
       await click("#nl-news-tick");
       await submit(".nl-news form");

@@ -51,24 +51,10 @@ export function NewsBox() {
     focusNext.current = null;
   });
 
-  const signUp = async () => {
-    // Not signed in with this address: the sign-in code proves it first, and the yes follows.
-    if (signedInEmail === null || signedInEmail.toLowerCase() !== email.trim().toLowerCase()) {
-      pending.current = true;
-      useAfter.setState((s) => ({ flows: { ...s.flows, sheet: { ...s.flows.sheet, email: email.trim() } } }));
-      openSignIn(true);
-      return;
-    }
-    await signUp();
-  };
+  const sameAddress = (signedIn: string | null) => signedIn !== null && signedIn.toLowerCase() === email.trim().toLowerCase();
 
-  // Signed in with the address the yes was for: send it.
-  useEffect(() => {
-    if (!pending.current || signedInEmail === null) return;
-    pending.current = false;
-    if (signedInEmail.toLowerCase() === email.trim().toLowerCase()) void signUp();
-  });
-
+  // The address and the tick first; then, not signed in with this address, the sign-in code proves it, and the
+  // yes follows once the code is in. The newsletter's door takes a yes only from somebody signed in.
   const submit = async () => {
     const found: typeof errors = {};
     if (!looksLikeEmail(email)) found.email = t("pages.emailBad");
@@ -78,6 +64,24 @@ export function NewsBox() {
       focusNext.current = found.email !== undefined ? "nl-news-email" : "nl-news-tick";
       return;
     }
+    if (!sameAddress(signedInEmail)) {
+      pending.current = true;
+      useAfter.setState((s) => ({ flows: { ...s.flows, sheet: { ...s.flows.sheet, email: email.trim() } } }));
+      openSignIn(true);
+      return;
+    }
+    await send();
+  };
+
+  // Signed in with the address the yes was for: send it.
+  useEffect(() => {
+    // (Signed in as somebody else, it waits: the sheet signs in with this address.)
+    if (!pending.current || !sameAddress(signedInEmail)) return;
+    pending.current = false;
+    if (tick) void send();
+  });
+
+  const send = async () => {
     const port = useShop.getState().port;
     if (port === null) return;
     key.current ??= newClientKey();
