@@ -100,3 +100,11 @@ The pay step's own button ("Order and pay") and the block above it (the main
 points, the links; the guarantee box with EU on) are not a state of this run:
 the jsdom suites (`src/shop/legal.test.tsx`, `src/shop/legal.a11y.test.tsx`)
 hold them, EU on and off, in English and Arabic.
+
+## 4. The Linux baselines made again at the merge (skins, EU checkout and legal duties together)
+
+Made in the PC's Playwright image (`offload-runner:pw1.62.1`) with `--update-snapshots=changed`, then the whole
+run again against them: **191 passed**, axe included. 54 baselines moved (those whose change passed the diff
+threshold: the band's new links, the checkout's start lines, the refusal dialog's button), and the 15 new states
+(`legal-notice`, `withdrawal`, `withdraw`, five looks each) got their first. The EU checkout moved nothing in the
+US-shaped demo.
