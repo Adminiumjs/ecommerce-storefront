@@ -321,7 +321,8 @@ describe.skipIf(why !== null)(`the shop's e-mails on a built Adminium${why === n
             const reminder = (await of("order_id", order["id"])()).find((m) => m["kind"] === "transfer-reminder");
             return reminder?.["status"] === "skipped" ? reminder : undefined;
           }, "the reminder dropped", 120_000);
-        });
+          // The drop waits for the outbox's next sweep: room for the wait above, not the 60 s default.
+        }, 150_000);
       });
 
       it("hands a message from the contact form to the shop", async () => {
