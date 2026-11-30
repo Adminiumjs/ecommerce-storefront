@@ -60,6 +60,16 @@ describe.skipIf(why !== null)(`the buyer's words on a built Adminium${why === nu
           return row["status"] === "paid" ? row : undefined;
         }, "the order paid", 60_000);
       };
+      /** A kind's one e-mail about an order, once it left the outbox: sent with no error, and the mail the sink holds. */
+      const sentMail = async (kind: string, orderId: unknown, number: string) => {
+        const message = await until(async () => {
+          const rows = (await stand.rows("messages")).filter((m) => m["kind"] === kind && String(m["order_id"]) === String(orderId));
+          return rows.some((m) => m["status"] !== "queued") ? rows : undefined;
+        }, `the ${kind} e-mail to leave the outbox`, 120_000);
+        expect(message.map((m) => [m["status"], m["error"] ?? null]), kind).toEqual([["sent", null]]);
+        // A rehearsal's mail goes to the person rehearsing, its subject marked so: found by the order's number.
+        return until(async () => (await inbox(stand.server)).filter((m) => m.subject.includes(number)).find((m) => (kind === "order-paid" ? /paid/i.test(m.subject) : /changed the words/i.test(m.subject))), `the ${kind} mail`, 60_000);
+      };
       const linesOf = async (orderId: unknown) => (await stand.rows("order_lines")).filter((l) => String(l["order_id"]) === String(orderId)).sort((a, b) => num(a["id"]) - num(b["id"]));
 
       beforeAll(async () => {
@@ -90,7 +100,7 @@ describe.skipIf(why !== null)(`the buyer's words on a built Adminium${why === nu
         named = await paid(made);
         expect(num(named["lettered_pieces"])).toBe(3);
         expect(num(named["self_cancel"])).toBe(0);
-        const confirmation = await until(async () => (await inbox(stand.server)).find((m) => m.to.includes(lena.who.email) && m.subject.includes(String(named["number"])) && /paid/i.test(m.subject)), "the order-paid e-mail", 90_000);
+        const confirmation = await sentMail("order-paid", named["id"], String(named["number"]));
         expect(confirmation.text).toContain("“Lena”");
         expect(confirmation.text).toContain("“Tom”");
         expect(confirmation.text).toContain("can't be sent back unless they're faulty");
@@ -128,7 +138,7 @@ describe.skipIf(why !== null)(`the buyer's words on a built Adminium${why === nu
         const after = await stand.row("order_lines", first!["id"]);
         expect([after["lettering"], after["lettering_as_ordered"]]).toEqual(["Lena M", "Lena"]);
         expect(String(after["line_label"])).toContain("“Lena M”");
-        const told = await until(async () => (await inbox(stand.server)).find((m) => m.to.includes(lena.who.email) && m.subject.includes("changed the words")), "the words-changed e-mail", 90_000);
+        const told = await sentMail("order-words-changed", named["id"], String(named["number"]));
         expect(told.text).toContain("“Lena M”");
       }, 180_000);
 
