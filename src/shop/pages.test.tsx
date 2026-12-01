@@ -394,22 +394,23 @@ describe("the newsletter box", () => {
     await click(byText("button", "Sign me up"));
     expect(useShop.getState().signInSheet).toBe(false);
     expect(port.signups).toEqual(["new.walker@example.com"]);
-    expect(words(box()?.querySelector(".nl-done") ?? null)).toBe("You’re on the list — check your inbox to confirm");
+    expect(words(box()?.querySelector(".nl-done") ?? null)).toBe("You’re on the list");
   });
 
-  it("signs up with the yes, and with Forms says to confirm from the inbox", async () => {
+  it("signs up with the yes, and says to confirm from the inbox when Adminium holds it for the mail's click", async () => {
+    port.newsWaits = true;
     await mount("/");
     await signedInAs("new.walker@example.com");
     await type("#nl-news-email", "new.walker@example.com");
     await click($("#nl-news-tick"));
     await click(byText("button", "Sign me up"));
     expect(port.signups).toEqual(["new.walker@example.com"]);
-    expect(words(box()?.querySelector(".nl-done") ?? null)).toBe("You’re on the list — check your inbox to confirm");
-    expect(useShop.getState().announce).toBe("You’re on the list — check your inbox to confirm");
+    expect(words(box()?.querySelector(".nl-done") ?? null)).toBe("Almost there — check your inbox to confirm");
+    expect(useShop.getState().announce).toBe("Almost there — check your inbox to confirm");
     expect($("#nl-news-email")).toBeNull();
   });
 
-  it("says only that they are on the list without Forms (C13)", async () => {
+  it("says only that they are on the list where the yes counts at once, Forms or not (C13)", async () => {
     port.featureSet.forms = false;
     await mount("/");
     await signedInAs("new.walker@example.com");
@@ -436,6 +437,7 @@ describe("the newsletter box", () => {
         throw new ShopError({ code: "PUBLIC_RATE_LIMITED", status: 429, column: null, child: null, index: null, reason: null, changed: null, retryAfter: 60, params: {} }, "slow down");
       }
       port.signups.push(email);
+      return { waiting: false };
     };
     await mount("/");
     await signedInAs("new.walker@example.com");

@@ -221,6 +221,8 @@ export interface FakePort extends ShopPort {
   payState: PayState;
   restocks: Id[];
   signups: string[];
+  /** Whether a newsletter yes waits for the click in Adminium's confirm mail (a shop in the EU or the EEA). */
+  newsWaits: boolean;
   enquiries: Row[];
   /** OS-L: every "Cancel a contract" sent, as typed; `refuseWithdrawal` makes the next one a refusal. */
   withdrawals: (WithdrawalValues & { clientKey: string })[];
@@ -411,6 +413,7 @@ export function fakePort(): FakePort {
     payState: "none",
     restocks: [],
     signups: [],
+    newsWaits: false,
     enquiries: [],
     withdrawals: [],
     refuseWithdrawal: null,
@@ -495,6 +498,7 @@ export function fakePort(): FakePort {
     },
     newsSignup: async (email) => {
       port.signups.push(email);
+      return { waiting: port.newsWaits };
     },
     enquiry: async (values) => {
       port.enquiries.push(values);

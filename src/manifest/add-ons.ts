@@ -6,8 +6,9 @@
  * variant's stock (`stock`); Offers & gift cards takes codes and gift cards
  * and sells e-gift cards (`codes`, `gift-cards`); Invoices & Receipts draws
  * the receipt and the packing slip (`receipts`, `packing-slips`); Forms &
- * surveys keeps the customers' reviews and confirms a newsletter sign-up
- * (`reviews`, `news-confirm`). Without one, its feature is off and the rest
+ * surveys keeps the customers' reviews (`reviews`). A newsletter yes is
+ * confirmed by Adminium's own mail where the shop is in the EU or the EEA,
+ * with or without Forms (`people.ts`). Without one, its feature is off and the rest
  * of the shop works as before. Shipping labels buys real labels on the shop's
  * own Shippo account (`shipping-labels`). DHL stays a demo of the dispatch flow
  * (`labels`). Without either, staff type the carrier and tracking number.
@@ -26,7 +27,7 @@ export const ADD_ONS = {
     { key: "inventory", range: ADD_ONS_RANGE, checked: true, reason: l("Count each size and colour, hold what is ordered, and show shoppers \"Only 3 left\".") },
     { key: "offers", range: ADD_ONS_RANGE, checked: true, reason: l("Take discount codes and gift cards at checkout, and sell e-gift cards.") },
     { key: "invoices", range: ADD_ONS_RANGE, checked: true, reason: l("Give customers a receipt, and print packing slips for a day's orders.") },
-    { key: "forms", range: ADD_ONS_RANGE, checked: true, reason: l("Take reviews from customers who bought, and confirm newsletter sign-ups.") },
+    { key: "forms", range: ADD_ONS_RANGE, checked: true, reason: l("Take reviews from customers who bought.") },
     { key: "shipping-dhl", range: ADD_ONS_RANGE, reason: l("Try DHL's dispatch flow on the desk (a demo carrier this release).") },
     { key: "shipping-shippo", range: "^1.0.36", reason: l("Buy shipping labels on your own Shippo account.") },
     { key: "barcode-labels", range: ADD_ONS_RANGE, reason: l("Print SKU labels for the stockroom.") },
@@ -39,7 +40,6 @@ export const ADD_ONS = {
     { id: "receipts", label: l("Receipts"), requires: ["invoices"] },
     { id: "packing-slips", label: l("Packing slips"), requires: ["invoices"] },
     { id: "reviews", label: l("Customer reviews"), requires: ["forms"] },
-    { id: "news-confirm", label: l("Confirm newsletter sign-ups by e-mail"), requires: ["forms"] },
     { id: "labels", label: l("DHL dispatch (demo carrier)"), requires: ["shipping-dhl"] },
     { id: "shipping-labels", label: l("Shipping labels"), requires: ["shipping-shippo"] },
     { id: "sku-labels", label: l("SKU labels"), requires: ["barcode-labels"] },

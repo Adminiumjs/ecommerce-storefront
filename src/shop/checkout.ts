@@ -20,7 +20,7 @@ import { hasStates, postcodeOk, tidyPostcode } from "../address.ts";
 import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
 import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
-import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type StockWord } from "./port.ts";
+import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type ShopPort, type StockWord } from "./port.ts";
 import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
@@ -446,23 +446,26 @@ async function send(expect: string): Promise<void> {
     await refused(error, kind, pay, values);
     return;
   }
-  await afterPlaced(placed, values, pay);
-  await newsAfterPlacing(port);
+  // The news yes first: the confirmation (here, or back from the pay page) says when it waits for the mail's click.
+  const newsWaits = await newsAfterPlacing(port);
+  await afterPlaced(placed, values, pay, newsWaits);
   set({ checking: false });
 }
 
 /**
  * A signed-in customer's yes to news, given at checkout: logged for them after the order is placed, through the
  * newsletter's own door, which takes it only from somebody signed in. A guest is never shown the tick — an order
- * typed in somebody's address must never sign that somebody up.
+ * typed in somebody's address must never sign that somebody up. True when Adminium holds the yes for the click in
+ * its confirm mail (a shop in the EU or the EEA).
  */
-async function newsAfterPlacing(port: { newsSignup(email: string, language: string, clientKey: string): Promise<void> }): Promise<void> {
+async function newsAfterPlacing(port: Pick<ShopPort, "newsSignup">): Promise<boolean> {
   const customer = shop().customer;
-  if (customer === null || customer.news || !get().news) return;
+  if (customer === null || customer.news || !get().news) return false;
   try {
-    await port.newsSignup(customer.email, documentLanguage(), newClientKey());
+    return (await port.newsSignup(customer.email, documentLanguage(), newClientKey())).waiting;
   } catch {
     // the order stands; the account's own "News e-mails" switch is there to try again
+    return false;
   }
 }
 
@@ -650,7 +653,7 @@ export function closeRefusal(): void {
 
 const PAID_STATUSES = new Set(["paid", "packed", "shipped", "sent"]);
 
-async function afterPlaced(placed: Placed, values: Row, pay: PayMethod): Promise<void> {
+async function afterPlaced(placed: Placed, values: Row, pay: PayMethod, newsWaits: boolean): Promise<void> {
   const port = shop().port;
   const card = shop().card;
   const offer = orderKind() === "goods" ? chosenOffer() : null;
@@ -668,6 +671,7 @@ async function afterPlaced(placed: Placed, values: Row, pay: PayMethod): Promise
     icons: orderableLines().map((l) => l.categoryIcon),
     pictures: orderableLines().map((l) => linePicture(l, useShop.getState().cardPicture)),
     words: orderableLines().map((l) => l.words ?? null),
+    ...(newsWaits ? { newsWaits } : {}),
   };
   emptyBasket();
   const status = String(placed.order["status"] ?? "");

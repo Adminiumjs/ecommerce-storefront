@@ -28,6 +28,7 @@ import {
   type Applied,
   type Category,
   type Id,
+  type NewsSaid,
   type OptionValue,
   type OrderBody,
   type OrderKind,
@@ -712,9 +713,11 @@ export class AdminiumShop implements ShopPort {
     });
   }
 
-  newsSignup(email: string, language: string, clientKey: string): Promise<void> {
+  newsSignup(email: string, language: string, clientKey: string): Promise<NewsSaid> {
     return answer(async () => {
-      await this.client.create(this.refs.news, { email, language, news: true, client_key: clientKey });
+      const row = await this.client.create<Row>(this.refs.news, { email, language, news: true, client_key: clientKey });
+      // A yes sent and stored off is held for the click in Adminium's confirm mail (`NEWS_TICK.confirm`).
+      return { waiting: row["news"] === false || row["news"] === 0 };
     });
   }
 
