@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.26 (unreleased: built for one shop's server)
+
+- Merges main's 0.2.18 release: the buyer's words leave with the customer,
+  and main's double opt-in (one sentence for the checkout and the footer
+  box, wording version 2; the box reads whether a yes waits from Adminium's
+  answer). This branch's own box tick is gone.
+- A guest may place ten orders a day from one e-mail address (it was
+  three). Every order counts, an unpaid or abandoned one too, so three
+  locked out a real buyer who had left the pay page twice. Six an hour per
+  visitor and the human check stay.
+- That limit, when reached, is said: "We can't take another order from this
+  e-mail address online right now. Write to us at …", with the shop's
+  address. It read "That didn't go through. Try again in a moment.", and
+  trying again never works.
+
 ## 0.2.25 (unreleased: built for one shop's server)
 
 - The checkout wears the shop's own announcement, header and footer, as

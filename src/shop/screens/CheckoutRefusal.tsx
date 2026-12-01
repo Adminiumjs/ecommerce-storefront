@@ -37,7 +37,16 @@ function Title({ refusal }: { refusal: Refusal }) {
       return <>{t("words.line.refused")}</>;
     case "giftNotSold":
       return <>{t("pay.ref.giftNotSold")}</>;
+    case "limit":
+      return <LimitWords />;
   }
+}
+
+/** The shop's own address to write to, where Settings gives one. */
+function LimitWords() {
+  const { t } = useI18n();
+  const email = useShop((s) => s.base?.settings.email ?? null);
+  return <>{email === null || email.trim() === "" ? t("pay.ref.limitNoMail") : t("pay.ref.limit", { email: email.trim() })}</>;
 }
 
 function Rows({ refusal }: { refusal: Refusal }) {

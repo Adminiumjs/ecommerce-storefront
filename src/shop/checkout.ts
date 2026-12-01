@@ -53,7 +53,9 @@ export type Refusal =
   /** A line's words Adminium won't print on it (longer than the item takes now, a mark, none taken any more). */
   | { kind: "words"; key: string }
   /** A gift card the basket sells that Offers won't make (its amount outside the shop's least and most, cards paused). */
-  | { kind: "giftNotSold" };
+  | { kind: "giftNotSold" }
+  /** As many orders as Adminium takes online from this address (a day's, or a signed-in customer's unpaid ones). */
+  | { kind: "limit" };
 
 export interface CheckoutState {
   step: StepId;
@@ -511,6 +513,10 @@ async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: 
       return;
     case "PUBLIC_RATE_LIMITED":
       set({ refusal: { kind: "tooMany" } });
+      return;
+    case "PUBLIC_LIMIT_REACHED":
+      // Said, with the shop's address: it read "That didn't work, try again", and trying again never works.
+      set({ refusal: { kind: "limit" } });
       return;
     case "PUBLIC_SWITCHED_OFF":
     case "PUBLIC_PAY_REFUSED":
