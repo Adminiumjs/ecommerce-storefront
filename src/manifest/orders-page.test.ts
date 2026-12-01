@@ -8,8 +8,8 @@ import { describe, expect, it } from "vitest";
 import { pages } from "./pages.ts";
 
 describe("the Orders list", () => {
-  it("opens on the number, the date, the name, the state, the kind, the total, what is paid and what is due", () => {
+  it("opens on the number, the date, the name, the e-mail and phone, the state, the kind, the total, what is paid and what is due", () => {
     const orders = (pages() as { ref: string; config: { columns?: string[] } }[]).find((page) => page.ref === "ecommerce-orders");
-    expect(orders?.config.columns).toEqual(["number", "placed_at", "name", "status", "kind", "total", "paid", "due"]);
+    expect(orders?.config.columns).toEqual(["number", "placed_at", "name", "email", "phone", "status", "kind", "total", "paid", "due"]);
   });
 });
