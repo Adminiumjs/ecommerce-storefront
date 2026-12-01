@@ -390,7 +390,20 @@ describe("your account", () => {
     await click(byText("button", "Send me news e-mails"));
     expect(port.signups).toEqual(["priya.r@example.com"]);
     expect(document.querySelector(".nl-acc-news-state")?.textContent).toBe("News e-mails: On");
-    expect(main()).toContain("You’re on the list — check your inbox to confirm.");
+    expect(main()).not.toContain("check your inbox");
+  });
+
+  it("keeps news off and says to confirm from the inbox while the yes waits for the mail's click", async () => {
+    signedInAsPriya();
+    port.newsWaits = true;
+    await mount("/account");
+    await click(byText("button", "Stop news e-mails"));
+    await click(byText("button", "Send me news e-mails"));
+    expect(port.signups).toEqual(["priya.r@example.com"]);
+    expect(document.querySelector(".nl-acc-news-state")?.textContent).toBe("News e-mails: Off");
+    expect(main()).toContain("Almost there — check your inbox to confirm.");
+    expect(useShop.getState().announce).toBe("Almost there — check your inbox to confirm.");
+    expect(useShop.getState().customer?.news ?? false).toBe(false);
   });
 
   it("says what stays before deleting the details, asks a fresh code when Adminium wants one, and goes home", async () => {

@@ -20,16 +20,34 @@ import { LOCALES } from "./labels.ts";
 /** The columns of an order line that hold the buyer's words (`tables.ts`): what erasing a customer blanks on their lines. */
 export const WORDS_ON_A_LINE = ["lettering", "lettering_as_ordered", "lettering_shown", "line_label", "lettering_change_reason"] as const;
 
-/** The tick's words: one version, the same sentence in every language until the shop's words are translated. */
-const NEWS_TEXT: Record<string, string> = Object.fromEntries(
-  LOCALES.map((tag) => [tag, "Send me news and offers from Northline. You can stop them from any e-mail."]),
-);
+/**
+ * The tick's words, as the consent log keeps them with a yes. The shop's own words, naming no shop: Adminium stores
+ * this text as it stands, and every install's customers read it (version 1 named the sample's shop). The checkout and
+ * the footer box show the shop's own name beside the box; the log keeps this sentence in the language ticked in.
+ */
+const NEWS_TEXT: Record<(typeof LOCALES)[number], string> = {
+  "en-US": "Send me news and offers from this shop. You can stop them from any e-mail.",
+  "de-DE": "Schickt mir Neuigkeiten und Angebote aus diesem Shop. Sie können sie in jeder E-Mail abbestellen.",
+  "fr-FR": "Envoyez-moi les nouveautés et les offres de cette boutique. Vous pouvez les arrêter depuis n’importe quel e-mail.",
+  "da-DK": "Send mig nyheder og tilbud fra denne butik. Du kan stoppe dem fra enhver e-mail.",
+  "cs-CZ": "Posílejte mi novinky a nabídky z tohoto obchodu. Můžete je zastavit z kteréhokoli e-mailu.",
+  "ar-EG": "أرسلوا لي أخبار هذا المتجر وعروضه. يمكنك إيقافها من أي رسالة بريد إلكتروني.",
+  "zh-CN": "给我发送本店的新闻和优惠。您可以在任何一封邮件中退订。",
+  "zh-TW": "寄給我本店的最新消息和優惠。您可以在任何一封郵件中取消訂閱。",
+};
 
-/** The checkout's and the footer's tick, as the consent log keeps it. A new wording is a new version. */
+/**
+ * The checkout's and the footer's tick (the newsletter box's create and the customer's own change), as the consent log
+ * keeps it. A new wording is a new version. Where the shop is in the EU or the EEA (`by-country`: the pay page's shop
+ * country, else the database's time zone) a yes waits for a click in the mail Adminium sends (double opt-in): until
+ * then nothing is logged and `news` stays off, so the welcome goes on the click (`outbox.ts`). Elsewhere it counts at
+ * once.
+ */
 export const NEWS_TICK = {
   column: "news",
   purpose: "newsletter",
-  wording: { version: 1, text: NEWS_TEXT },
+  confirm: "by-country",
+  wording: { version: 2, text: NEWS_TEXT },
 };
 
 export const PEOPLE = [

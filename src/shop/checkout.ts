@@ -20,7 +20,7 @@ import { hasStates, postcodeOk, tidyPostcode } from "../address.ts";
 import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
 import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
-import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type StockWord } from "./port.ts";
+import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type ShopPort, type StockWord } from "./port.ts";
 import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
@@ -415,7 +415,7 @@ async function send(expect: string): Promise<void> {
  * newsletter's own door, which takes it only from somebody signed in. A guest is never shown the tick — an order
  * typed in somebody's address must never sign that somebody up.
  */
-async function newsAfterPlacing(port: { newsSignup(email: string, language: string, clientKey: string): Promise<void> }): Promise<void> {
+async function newsAfterPlacing(port: Pick<ShopPort, "newsSignup">): Promise<void> {
   const customer = shop().customer;
   if (customer === null || customer.news || !get().news) return;
   try {

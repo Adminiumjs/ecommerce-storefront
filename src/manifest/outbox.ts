@@ -196,7 +196,11 @@ export const OUTBOX = {
       link: "request_id",
       onChange: { table: "restock_requests", columns: ["notified_at"], changed: true, where: { column: "notified_at", isNull: false } },
     },
-    // The newsletter box said yes: welcome, once. The consent log is what lets it go.
+    // The newsletter box said yes: welcome, once (one message a sign-up, whichever of the two hears it). The consent
+    // log is what lets it go. Where the yes waits for the click in Adminium's confirm mail (`NEWS_TICK.confirm`), the
+    // sign-up is made with `news` off and the click turns it on as a change of the row: the welcome goes then. Where
+    // the yes counts at once, the sign-up is made with `news` on: the welcome goes on the create.
+    { kind: "news-welcome", link: "signup_id", onChange: { table: "news_signups", column: "news", to: true } },
     { kind: "news-welcome", link: "signup_id", onCreate: { table: "news_signups", where: { column: "news", eq: true } } },
     // OS-L: "Cancel a contract" was sent. The receipt goes at once to the address typed, whatever was typed: the same
     // e-mail whether an order of that number exists or not (D9).

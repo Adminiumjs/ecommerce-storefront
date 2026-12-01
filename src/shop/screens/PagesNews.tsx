@@ -5,9 +5,10 @@
  * shopper, and without it nothing is sent (R1). Adminium finds or makes the
  * customer for the address and logs the yes (ACC-10), so the page never asks
  * whether an address is known, and never asks for a sign-in code first (owner,
- * 2026-11-30). With Forms & surveys the shop sends a confirm mail (double
- * opt-in) and the box says so; without it the yes counts at once and the box
- * says only "You're on the list" (C13).
+ * 2026-11-30). Where the shop is in the EU or the EEA the yes waits for the
+ * Confirm button in the mail Adminium sends (double opt-in) and the box says
+ * to check the inbox; elsewhere the yes counts at once and the box says only
+ * "You're on the list" (C13). Adminium's answer tells which.
  *
  * One retry key per attempt: a second press after a failure reuses it, so a
  * sign-up that reached Adminium but whose answer was lost is not made twice;
@@ -67,11 +68,10 @@ export function NewsBox() {
     key.current ??= newClientKey();
     setState({ step: "busy" });
     try {
-      await port.newsSignup(email.trim(), documentLanguage(), key.current);
+      const said = await port.newsSignup(email.trim(), documentLanguage(), key.current);
       key.current = null;
-      const confirm = port.features().forms;
-      setState({ step: "done", confirm });
-      announce(t(confirm ? "pages.news.done" : "pages.news.doneNoForms"));
+      setState({ step: "done", confirm: said.waiting });
+      announce(t(said.waiting ? "pages.news.done" : "pages.news.doneNow"));
     } catch (error) {
       setState({ step: "form" });
       if (refusedColumn(error, "email")) {
@@ -95,7 +95,7 @@ export function NewsBox() {
       {state.step === "done" ? (
         <div className="nl-done nl-done--sm">
           <CircleCheck size={17} aria-hidden="true" />
-          <span>{t(state.confirm ? "pages.news.done" : "pages.news.doneNoForms")}</span>
+          <span>{t(state.confirm ? "pages.news.done" : "pages.news.doneNow")}</span>
         </div>
       ) : (
         <form

@@ -426,23 +426,27 @@ export async function forget(): Promise<"done" | "code" | "failed"> {
   return "done";
 }
 
-/** "Stop news e-mails" and "Send me news e-mails". Turning news on goes through the newsletter's own door. */
+/**
+ * "Stop news e-mails" and "Send me news e-mails". Turning news on goes through the newsletter's own door; where that
+ * yes waits for the Confirm button in Adminium's mail, the switch stays off and the account says to check the inbox.
+ */
 export async function setNews(on: boolean): Promise<boolean> {
   const d = door();
   const shop = useShop.getState();
   const me = get().me;
   if (d === null || shop.port === null || me === null || get().news.busy) return false;
   set({ news: { busy: true, failed: null, confirm: false } });
+  let waiting = false;
   try {
-    if (on) await shop.port.newsSignup(me.email, documentLanguage(), newClientKey());
+    if (on) waiting = (await shop.port.newsSignup(me.email, documentLanguage(), newClientKey())).waiting;
     else await d.stopNews(me);
   } catch {
     set({ news: { busy: false, failed: on ? "start" : "stop", confirm: false } });
     return false;
   }
-  const next = { ...me, news: on };
-  set({ me: next, news: { busy: false, failed: null, confirm: on && shop.port.features().forms } });
-  if (shop.customer !== null) useShop.setState({ customer: { ...shop.customer, news: on } });
+  const now = on && !waiting;
+  set({ me: { ...me, news: now }, news: { busy: false, failed: null, confirm: waiting } });
+  if (shop.customer !== null) useShop.setState({ customer: { ...shop.customer, news: now } });
   return true;
 }
 

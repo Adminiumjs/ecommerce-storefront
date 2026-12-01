@@ -165,7 +165,7 @@ function News() {
   const on = me?.news ?? customerNews;
   const toggle = async () => {
     const done = await setNews(!on);
-    if (done) announce(t(!on ? "after.news.on" : "after.news.off"));
+    if (done) announce(t(useAfter.getState().news.confirm ? "after.news.confirm" : !on ? "after.news.on" : "after.news.off"));
   };
   return (
     <section className="nl-panel nl-acc-news" aria-labelledby="nl-acc-news">
