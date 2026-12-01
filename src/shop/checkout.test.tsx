@@ -281,7 +281,7 @@ describe("the checkout's steps", () => {
 function addPickup(): void {
   const id = port.world.base.services.length + 1;
   port.world.base.services.push({ id, code: "pickup", label: "Pickup in Portland", transitMin: 0, transitMax: 0, position: id });
-  port.world.offers.push({ id: 100, serviceId: id, zoneId: 1, price: "0.00", freeFrom: null, serviceLabel: "Pickup in Portland · Contiguous", transitMin: 0, transitMax: 0, pickup: true, pickupNote: "We'll call you to arrange a time." });
+  port.world.offers.push({ id: 100, serviceId: id, zoneId: 1, price: "0.00", freeFrom: null, serviceLabel: "Pickup in Portland · Contiguous", transitMin: 0, transitMax: 0, pickup: true, pickupNote: "We'll call you to arrange a time.", emailOptional: false });
 }
 
 describe("pickup, and the phone number", () => {
@@ -328,6 +328,58 @@ describe("pickup, and the phone number", () => {
     const sent = places()[0]!;
     expect(sent.body.values["phone"]).toBe("+1 503 555 0100");
     expect(sent.body.values["pickup"]).toBeUndefined();
+  });
+});
+
+describe("an order without an e-mail address", () => {
+  it("left out where the shop allows it for every order: asked as optional, sent through the door that takes none", async () => {
+    port.world.base.settings.emailOptional = true;
+    await mount();
+    await priyasBasket();
+    await visit({ view: "checkout" });
+    expect($("label[for=co-email]")?.textContent).toBe("E-mail (optional)");
+    expect(text()).toContain("Without it we can't send you a confirmation or a link to your order.");
+    await next();
+    await address("OR");
+    await next();
+    expect($(".nl-co-review")!.textContent).toContain("No e-mail address");
+    await pay();
+    const sent = places()[0]!;
+    expect(sent.body.values["no_email"]).toBe(true);
+    expect(sent.body.values["email"]).toBeUndefined();
+    expect(useCheckout.getState().held?.noEmail).toBe(true);
+  });
+
+  it("left out where only one service allows it: optional with that service, asked again when another is chosen", async () => {
+    addPickup();
+    port.world.offers.find((o) => o.id === 100)!.emailOptional = true;
+    await mount();
+    await priyasBasket();
+    await visit({ view: "checkout" });
+    expect($("label[for=co-email]")?.textContent).toBe("E-mail (optional)");
+    expect(text()).toContain("Optional with Pickup in Portland.");
+    await next();
+    await address("OR");
+    // Standard is chosen: it needs the address, so the contact step comes back with it marked.
+    await next();
+    expect($("#co-email")?.getAttribute("aria-invalid")).toBe("true");
+    expect(text()).toContain("Enter your e-mail address: we need it for Standard.");
+    await next();
+    await click(byText("label", /Pickup in Portland/)?.querySelector("input") ?? null);
+    await type("#co-phone", "+1 503 555 0100");
+    await next();
+    expect($(".nl-co-review")!.textContent).toContain("No e-mail address");
+    await pay();
+    expect(places()[0]!.body.values).toMatchObject({ no_email: true, pickup: true, phone: "+1 503 555 0100" });
+  });
+
+  it("is never offered where the shop allows it nowhere: the e-mail stays required", async () => {
+    await mount();
+    await priyasBasket();
+    await visit({ view: "checkout" });
+    expect($("label[for=co-email]")?.textContent).toBe("E-mail");
+    await next();
+    expect(text()).toContain("Enter an e-mail address, like name@example.com.");
   });
 });
 

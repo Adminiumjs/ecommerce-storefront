@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.28 (unreleased: built for one shop's server)
+
+- A guest's goods may go without an e-mail address where the shop allows
+  it: for every order (Settings, "E-mail optional at checkout") or with a
+  shipping service that says so ("E-mail optional with this service"). Both
+  are off to begin with. The checkout asks the e-mail as optional there,
+  says what a buyer misses without one, and asks for it again when the
+  service chosen needs it.
+- Adminium holds the order to it: `orders.email` is required while the
+  order's `email_needed` is 1, worked out from the shop's setting and the
+  service when it is placed. Such an order comes through a door of its own
+  (`_verified_8` parcel, `_verified_9` pickup), online only, that takes no
+  e-mail and so finds and makes no customer. Its e-mails are logged as
+  skipped; the confirmation tells the buyer to keep the order's link. Gift
+  cards and bank transfers still need an e-mail.
+- Updating: `orders.email` may be empty in the database (the rule above
+  still asks it); new columns on settings, shipping services, shipping
+  offers and orders; two new order doors.
+
 ## 0.2.27 (unreleased: built for one shop's server)
 
 - The Orders list shows the buyer's e-mail and phone after the name.

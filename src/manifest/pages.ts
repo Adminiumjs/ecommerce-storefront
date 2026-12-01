@@ -220,7 +220,7 @@ const SPECS: PageSpec[] = [
       [title("shop_name"), f("email", { control: "email" }), f("phone", { control: "phone" })],
       [f("address_line1"), f("address_line2"), f("city"), f("state_code"), f("zip"), f("home_country")],
       [f("tax_mode", { control: "select" }), f("vat_rate", { control: "number" })],
-      [f("ref_prefix"), f("first_number", { control: "number" }), toggle("taking_orders"), f("pay_hold_minutes", { control: "stepper" }), f("max_pieces", { control: "stepper" })],
+      [f("ref_prefix"), f("first_number", { control: "number" }), toggle("taking_orders"), toggle("email_optional"), f("pay_hold_minutes", { control: "stepper" }), f("max_pieces", { control: "stepper" })],
       [toggle("transfer_on"), f("transfer_name"), f("transfer_bank"), f("transfer_routing"), f("transfer_account"), f("transfer_iban"), f("transfer_bic"), f("transfer_days", { control: "stepper" })],
       [f("return_days", { control: "stepper" }), toggle("refund_shipping_faulty"), wide("shipping_text"), wide("returns_text")],
       [f("logo", { control: "image" }), f("tab_icon", { control: "image" }), f("home_title"), wide("home_sub"), f("shop_language")],
@@ -238,7 +238,7 @@ const SPECS: PageSpec[] = [
     icon: "truck",
     order: 2,
     table: "shipping_services",
-    config: form([title("label"), f("code"), f("transit_min", { control: "stepper" }), f("transit_max", { control: "stepper" }), f("dhl_product"), toggle("pickup"), f("pickup_note"), toggle("active"), f("position", { control: "stepper" })]),
+    config: form([title("label"), f("code"), f("transit_min", { control: "stepper" }), f("transit_max", { control: "stepper" }), f("dhl_product"), toggle("pickup"), f("pickup_note"), toggle("email_optional"), toggle("active"), f("position", { control: "stepper" })]),
   },
   {
     ref: "ecommerce-shipping-prices",

@@ -315,7 +315,8 @@ export function OrderScreen() {
               {t("desk.move.markPaid")}
             </button>
           )}
-          {owner && confirmation !== undefined && (
+          {/* An order placed with no e-mail address has nobody to send it to again. */}
+          {owner && confirmation !== undefined && text(order["email"]) !== null && (
             <button type="button" className="dk-btn" disabled={busy} onClick={() => void run(async (d) => (await d.resend(confirmation), t("desk.toast.resent", { email: text(order["email"]) ?? "" })))}>
               <Send size={16} aria-hidden="true" />
               {t("desk.move.resend")}
