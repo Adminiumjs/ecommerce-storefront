@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.25 (unreleased: built for one shop's server)
+
+- The checkout wears the shop's own announcement, header and footer, as
+  every other page: skin contract 1.3 makes it a rules screen (it was
+  bare, with the shop's own reduced header, "Secure checkout" and "Back to
+  basket", and no footer). Its main content stays the shop's own. A skin
+  written for 1.0 to 1.2 fits 1.3 unchanged.
+
 ## 0.2.24 (unreleased: built for one shop's server)
 
 - Fixes 0.2.23, which refused every basket and checkout dry run ("That

@@ -167,5 +167,5 @@ export const SLOT_HOSTS: Partial<Record<SlotId, readonly HostId[]>> = {
   "product.info": ["gallery", "buy", "stock", "rating"],
 };
 
-/** Screens where only these slots draw (the rules screens, N4); the checkout draws none (N3). */
+/** Screens where only these slots draw (the rules screens, N4; the checkout among them since contract 1.3). */
 export const RULES_SLOTS = ["header", "announcement", "footer"] as const satisfies readonly SlotId[];
