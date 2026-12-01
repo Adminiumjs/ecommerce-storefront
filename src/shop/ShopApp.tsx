@@ -12,7 +12,7 @@ import "./shop.css";
 
 import { useI18n } from "../i18n/index.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
-import { drawnView, go, goView, loadShop, onShopNavigate, useShop, type DrawnView, type ShopView } from "./store.ts";
+import { drawnView, go, goView, loadShop, onShopNavigate, useShop, type DrawnView } from "./store.ts";
 import { LegalBand } from "./LegalBand.tsx";
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
