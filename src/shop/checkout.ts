@@ -141,6 +141,35 @@ export function stepsOf(kind: OrderKind): StepId[] {
   return kind === "goods" ? ["contact", "delivery", "pay"] : ["contact", "pay"];
 }
 
+// ── the e-mail a guest may leave out ─────────────────────────────────────────
+
+/**
+ * Whether a guest may order without an e-mail address with this service: goods paid online, where the shop lets every
+ * order go without one or the service does (owner, 2026-12-01). Adminium holds the order to the same
+ * (`orders.email_needed`); a signed-in customer always has their address.
+ */
+export function emailOptionalFor(offer: ShippingOffer | null): boolean {
+  if (orderKind() !== "goods" || payMethod() !== "online") return false;
+  return shop().base?.settings.emailOptional === true || offer?.emailOptional === true;
+}
+
+/** Whether the e-mail may be left out with any service the shop has: the contact step then asks it as optional. */
+export function emailOptionalSomewhere(): boolean {
+  if (orderKind() !== "goods" || payMethod() !== "online") return false;
+  const base = shop().base;
+  return base?.settings.emailOptional === true || (base?.offers ?? []).some((o) => o.emailOptional);
+}
+
+/** The services an order may go without an e-mail by, where the shop doesn't let every order: named under the field. */
+export function emailOptionalServices(): string[] {
+  const base = shop().base;
+  if (base === null || base.settings.emailOptional) return [];
+  const ids = new Set(base.offers.filter((o) => o.emailOptional).map((o) => String(o.serviceId)));
+  return base.services.filter((s) => ids.has(String(s.id))).map((s) => s.label);
+}
+
+const looksLikeAnEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
 /** The fields each step asks, in the order they are drawn. */
 function invalid(step: StepId): FieldId[] {
   const s = get();
@@ -148,7 +177,9 @@ function invalid(step: StepId): FieldId[] {
   const out: FieldId[] = [];
   if (step === "contact") {
     if (!signedIn && orderKind() === "gift" && s.name.trim() === "") out.push("name");
-    if (!signedIn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim())) out.push("email");
+    // Left out where some service may go without it (the delivery step asks again once the service is chosen); typed, it is checked.
+    const left = s.email.trim() === "";
+    if (!signedIn && (left ? !emailOptionalSomewhere() : !looksLikeAnEmail(s.email))) out.push("email");
   }
   if (step === "delivery") {
     const a = s.address;
@@ -159,6 +190,8 @@ function invalid(step: StepId): FieldId[] {
     if (regionOf(a) === "") out.push("region");
     if (!pickup && !postcodeOk(countryOf(a), a.zip)) out.push("zip");
     if (pickup ? !phoneOk(s.phone) : s.phone.trim() !== "" && !phoneOk(s.phone)) out.push("phone");
+    // The service chosen needs an address the contact step let go: said there.
+    if (!signedIn && s.email.trim() === "" && !emailOptionalFor(chosenOffer(s))) out.push("email");
   }
   return out;
 }
@@ -168,6 +201,11 @@ export function nextStep(): FieldId | null {
   const s = get();
   const wrong = invalid(s.step);
   if (wrong.length > 0) {
+    // An e-mail the chosen service needs is typed on the contact step: back there, the field marked.
+    if (s.step === "delivery" && wrong.length === 1 && wrong[0] === "email") {
+      set({ step: "contact", errors: { email: true } });
+      return "email";
+    }
     set({ errors: Object.fromEntries(wrong.map((f) => [f, true])) });
     return wrong[0]!;
   }
@@ -329,11 +367,14 @@ export function orderValues(): Row {
   const offer = chosenOffer(s);
   const region = regionOf(a);
   const phone = tidyPhone(s.phone);
+  // A guest who left the e-mail out goes through a door that takes none (`no_email`, never sent: it picks the door).
+  const noEmail = customer === null && email === "";
+  const mail: Row = noEmail ? { no_email: true } : { email };
   if (offer?.pickup === true) {
     // Collected, not sent: the name to hand it to, the region the offer is for, and a number to ring when it is ready.
     return {
       name: customer?.name || a.shipName.trim(),
-      email,
+      ...mail,
       ship_name: a.shipName.trim(),
       region_id: region === "" ? null : idOf(region),
       offer_id: offer.id,
@@ -344,7 +385,7 @@ export function orderValues(): Row {
   // No country is sent: Adminium copies the region's (`orders.ship_country`).
   return {
     name: customer?.name || a.shipName.trim(),
-    email,
+    ...mail,
     ship_name: a.shipName.trim(),
     address_line1: a.line1.trim(),
     ...(a.line2.trim() === "" ? {} : { address_line2: a.line2.trim() }),
@@ -678,6 +719,7 @@ async function afterPlaced(placed: Placed, values: Row, pay: PayMethod, newsWait
     pictures: orderableLines().map((l) => linePicture(l, useShop.getState().cardPicture)),
     words: orderableLines().map((l) => l.words ?? null),
     ...(newsWaits ? { newsWaits } : {}),
+    ...(values["no_email"] === true ? { noEmail: true } : {}),
   };
   emptyBasket();
   const status = String(placed.order["status"] ?? "");

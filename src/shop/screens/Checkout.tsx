@@ -35,6 +35,9 @@ import {
   resumePay,
   serviceName,
   setAddress,
+  emailOptionalFor,
+  emailOptionalServices,
+  emailOptionalSomewhere,
   setContact,
   setPhone,
   shippedCountries,
@@ -80,6 +83,11 @@ function initials(name: string): string {
  * it has them, and its postcode by the country's own example.
  */
 function errorText(field: FieldId, t: ReturnType<typeof useI18n>["t"]): string {
+  // Left out, where only some services go without it: the one chosen needs it.
+  if (field === "email" && useCheckout.getState().email.trim() === "" && !emailOptionalFor(chosenOffer())) {
+    const service = serviceName(chosenOffer());
+    return service === null ? t("pay.email.bad") : t("pay.email.neededFor", { service });
+  }
   const country = countryOf();
   if (country !== "US" && field === "region") return t("pay.err.region");
   if (country !== "US" && field === "zip") {
@@ -159,7 +167,11 @@ function TransferSignIn() {
 }
 
 function ContactStep({ onNext }: { onNext: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  useShop((s) => s.base);
+  // A guest may leave the address out where the shop or one of its services allows it (owner, 2026-12-01).
+  const mayLeave = emailOptionalSomewhere();
+  const services = emailOptionalServices();
   const customer = useShop((s) => s.customer);
   const shopName = useShop((s) => s.base?.settings.name ?? "");
   const email = useCheckout((s) => s.email);
@@ -186,7 +198,16 @@ function ContactStep({ onNext }: { onNext: () => void }) {
       ) : (
         <>
           {gift && <Field id="co-name" label={t("pay.name")} autoComplete="name" value={name} error={nameError} onChange={(e) => setContact({ name: e.target.value })} />}
-          <Field id="co-email" type="email" label={t("pay.email")} autoComplete="email" value={email} error={emailError} onChange={(e) => setContact({ email: e.target.value })} />
+          <Field
+            id="co-email"
+            type="email"
+            label={t(mayLeave ? "pay.emailOptional" : "pay.email")}
+            {...(mayLeave ? { hint: services.length === 0 ? t("pay.email.leaveHint") : t("pay.email.leaveHintWith", { services: new Intl.ListFormat(locale, { type: "disjunction" }).format(services) }) } : {})}
+            autoComplete="email"
+            value={email}
+            error={emailError}
+            onChange={(e) => setContact({ email: e.target.value })}
+          />
           <button type="button" className="nl-co-signin" aria-haspopup="dialog" onClick={() => openSignIn()}>
             <User size={16} aria-hidden="true" />
             {t("pay.signInFaster")}
@@ -397,7 +418,7 @@ function PayStep() {
   const region = regions.find((r) => String(r.id) === regionOf(a));
   // The country is named only where the shop ships to more than one.
   const where = shippedCountries().length > 1 ? countryName(country, locale) : "";
-  const rows: { key: StepId; label: MessageKey; value: string; to: StepId }[] = [{ key: "contact", label: "pay.review.contact", value: customer?.email ?? s.email.trim(), to: "contact" }];
+  const rows: { key: StepId; label: MessageKey; value: string; to: StepId }[] = [{ key: "contact", label: "pay.review.contact", value: customer?.email ?? (s.email.trim() === "" ? t("pay.review.noEmail") : s.email.trim()), to: "contact" }];
   if (goods) {
     const town = townLine(country, { city: a.city, state: region?.code ?? null, postcode: a.zip });
     const phone = s.phone.trim();
@@ -564,6 +585,7 @@ function useSaying(): void {
   const { t } = useI18n();
   const checking = useCheckout((s) => s.checking);
   const back = useCheckout((s) => s.back);
+  const noEmail = useCheckout((s) => s.held?.noEmail === true);
   useEffect(() => {
     if (checking) announce(t("pay.checking"));
   }, [checking, t]);
@@ -576,11 +598,11 @@ function useSaying(): void {
       notPaid: "pay.notPaid",
       paidCancelled: "pay.paidCancelled",
       startRefused: "pay.startRefused",
-      paid: "pay.emailed",
+      paid: noEmail ? "pay.noEmailed" : "pay.emailed",
     };
     const key = back === null ? undefined : words[back];
     if (key !== undefined) announce(t(key));
-  }, [back, t]);
+  }, [back, t, noEmail]);
 }
 
 export function CheckoutScreen() {
@@ -632,7 +654,10 @@ export function CheckoutScreen() {
       return;
     }
     announce(errorText(wrong, t));
-    document.getElementById(FIELDS[wrong].id)?.focus();
+    const focus = () => document.getElementById(FIELDS[wrong].id)?.focus();
+    // A field on a step the page has just gone back to is drawn after this: focused then.
+    if (document.getElementById(FIELDS[wrong].id) === null) setTimeout(focus, 0);
+    else focus();
   };
   const shut = closed();
   return (

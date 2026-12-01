@@ -138,6 +138,8 @@ export interface ShippingOffer {
   pickup: boolean;
   /** Where and when to collect it, as the shop wrote it. */
   pickupNote: string | null;
+  /** A guest may order with this service and no e-mail address. */
+  emailOptional: boolean;
 }
 
 export interface Closure {
@@ -164,6 +166,8 @@ export interface ShopSettings {
   stateCode: string | null;
   zip: string | null;
   takingOrders: boolean;
+  /** A guest may order goods with no e-mail address, whatever the service. */
+  emailOptional: boolean;
   payHoldMinutes: number | null;
   transferOn: boolean;
   transferDays: number | null;

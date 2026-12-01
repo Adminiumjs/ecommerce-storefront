@@ -15,8 +15,9 @@ const orders = (manifest.requiredSchema.tables as { ref: string; columns: Col[] 
 const entries = (manifest.publicAccess as Entry[]).filter((e) => e.table === "orders" && (e.writable ?? []).includes("offer_id"));
 
 describe("an order's service, and pickup", () => {
-  it("is written by two parcel doors and two pickup doors, each saying which it is", () => {
-    expect(entries.map((e) => e.defaults?.["pickup"])).toEqual([false, false, true, true]);
+  it("is written by three parcel doors and three pickup doors (the last of each takes no e-mail), each saying which it is", () => {
+    expect(entries.map((e) => e.defaults?.["pickup"])).toEqual([false, false, true, true, false, true]);
+    expect(entries.map((e) => (e.writable ?? []).includes("email"))).toEqual([true, true, true, true, false, false]);
   });
 
   it("gives every pair of the offer's `same` a value from the write: written, an entry default, or copied", () => {

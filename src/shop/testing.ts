@@ -124,7 +124,7 @@ export function sampleWorld() {
       const z = zones.find((x) => x.code === zone)!;
       const paid = (bands as { min: string; price: string }[]).find((b) => b.price !== "0.00") ?? bands[0]!;
       const free = (bands as { min: string; price: string }[]).find((b) => b.price === "0.00" && b.min !== "0.00");
-      return { id: 0, serviceId: i + 1, zoneId: z.id, price: paid.price, freeFrom: free?.min ?? null, serviceLabel: `${s.label} · ${z.label}`, transitMin: s.days[0]!, transitMax: s.days[1]!, pickup: false as boolean, pickupNote: null as string | null };
+      return { id: 0, serviceId: i + 1, zoneId: z.id, price: paid.price, freeFrom: free?.min ?? null, serviceLabel: `${s.label} · ${z.label}`, transitMin: s.days[0]!, transitMax: s.days[1]!, pickup: false as boolean, pickupNote: null as string | null, emailOptional: false as boolean };
     }),
   ).map((o, i) => ({ ...o, id: i + 1 }));
   const shop = data.SHOP;
@@ -139,6 +139,7 @@ export function sampleWorld() {
       stateCode: shop.state,
       zip: shop.zip,
       takingOrders: true,
+      emailOptional: false,
       payHoldMinutes: shop.payHoldMinutes,
       transferOn: true,
       transferDays: shop.transferDays,
@@ -305,6 +306,8 @@ export function fakePort(): FakePort {
     if (kind === "goods" && (offer === undefined || String(offer.zoneId) !== String(region?.zoneId))) throw refuse({ code: "PUBLIC_WRITE_REFUSED", column: "offer_id", reason: "not-offered" });
     // As Adminium's `linkable.same`: a pickup order goes with a pickup service, a parcel with one that sends.
     if (kind === "goods" && offer !== undefined && offer.pickup !== (body.values["pickup"] === true)) throw refuse({ code: "PUBLIC_WRITE_REFUSED", column: "offer_id", reason: "not-offered" });
+    // As Adminium's `orders.email_needed`: goods may go without an e-mail only where the shop or the service allows it.
+    if (body.values["no_email"] === true && (kind !== "goods" || !(world.base.settings.emailOptional || offer?.emailOptional === true))) throw refuse({ code: "PUBLIC_WRITE_REFUSED", column: "email", reason: "required" });
     const shipping = kind === "gift" || offer === undefined ? 0 : offer.freeFrom !== null && net >= cents(offer.freeFrom) ? 0 : cents(offer.price);
     // A shop whose prices include VAT adds no tax; the VAT inside the goods after reductions and the shipping is said.
     const settings = world.base.settings;

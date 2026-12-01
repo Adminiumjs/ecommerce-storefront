@@ -221,6 +221,7 @@ export function settingsOf(row: Row): ShopSettings {
     stateCode: text(row["state_code"]),
     zip: text(row["zip"]),
     takingOrders: row["taking_orders"] === undefined || row["taking_orders"] === null ? true : yes(row["taking_orders"]),
+    emailOptional: yes(row["email_optional"]),
     payHoldMinutes: num(row["pay_hold_minutes"]),
     transferOn: yes(row["transfer_on"]),
     transferDays: num(row["transfer_days"]),
@@ -274,7 +275,7 @@ export function baseFrom(rows: BaseRows): ShopBase {
       .sort((a, b) => a.name.localeCompare(b.name)),
     zones: rows.zones.map((z) => ({ id: z["id"] as Id, code: String(z["code"] ?? ""), label: String(z["label"] ?? "") })),
     services: rows.services.map((s) => ({ id: s["id"] as Id, code: String(s["code"] ?? ""), label: String(s["label"] ?? ""), transitMin: num(s["transit_min"]), transitMax: num(s["transit_max"]), position: num(s["position"]) ?? 0 })).sort(byPosition),
-    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]), pickup: o["pickup"] === true || o["pickup"] === 1, pickupNote: text(o["pickup_note"]) })),
+    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]), pickup: o["pickup"] === true || o["pickup"] === 1, pickupNote: text(o["pickup_note"]), emailOptional: o["email_optional"] === true || o["email_optional"] === 1 })),
     closures: rows.closures.map((c) => ({ id: c["id"] as Id, from: String(c["from_date"] ?? "").slice(0, 10), to: String(c["to_date"] ?? "").slice(0, 10), reason: text(c["reason"]) })),
     giftAmounts: rows.giftAmounts.map((g) => ({ id: g["id"] as Id, amount: amount(g["amount"]), position: num(g["position"]) ?? 0 })).sort(byPosition),
     sizeGuides: rows.sizeGuides.map((g) => ({
@@ -350,20 +351,24 @@ function quoteFrom(reply: { data: Row; children: Record<string, { data: Row }[]>
   };
 }
 
-/** The place-order door for an order of this kind, paid this way; goods collected at the shop have a door of their own. */
-export function placeRef(refs: ShopRefs, kind: OrderKind, pay: PayMethod, pickup = false): string {
+/**
+ * The place-order door for an order of this kind, paid this way; goods collected at the shop have a door of their own,
+ * and a guest's goods with no e-mail address (online only) one more each.
+ */
+export function placeRef(refs: ShopRefs, kind: OrderKind, pay: PayMethod, pickup = false, noEmail = false): string {
+  if (kind === "goods" && pay === "online" && noEmail) return pickup ? refs.placePickupNoEmail : refs.placeGoodsNoEmail;
   if (kind === "goods" && pickup) return pay === "online" ? refs.placePickupOnline : refs.placePickupTransfer;
   if (kind === "goods") return pay === "online" ? refs.placeGoodsOnline : refs.placeGoodsTransfer;
   return pay === "online" ? refs.placeGiftOnline : refs.placeGiftTransfer;
 }
 
 /**
- * The door an order goes through, and the values it sends: `pickup` chooses the door and is never sent, as the door
- * sets it itself (a shopper never writes it).
+ * The door an order goes through, and the values it sends: `pickup` and `no_email` choose the door and are never sent,
+ * as the door sets the one itself and the other is no column at all.
  */
 function doorFor(refs: ShopRefs, kind: OrderKind, pay: PayMethod, body: OrderBody): { ref: string; values: Row } {
-  const { pickup, ...values } = body.values;
-  return { ref: placeRef(refs, kind, pay, pickup === true), values };
+  const { pickup, no_email: noEmail, ...values } = body.values;
+  return { ref: placeRef(refs, kind, pay, pickup === true, noEmail === true), values };
 }
 
 export class AdminiumShop implements ShopPort {

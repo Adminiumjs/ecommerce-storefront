@@ -35,6 +35,9 @@ export const SHOP_REFS = {
   // goods collected at the shop: no address, a phone number (owner, 2026-12-01)
   placePickupOnline: ["orders", "_verified_6"],
   placePickupTransfer: ["orders", "_verified_7"],
+  // A guest's goods with no e-mail address, where the shop or the service allows it: online only.
+  placeGoodsNoEmail: ["orders", "_verified_8"],
+  placePickupNoEmail: ["orders", "_verified_9"],
   // the customer signed in with a code e-mailed to them
   customer: ["customers", "_claimed"],
   myOrders: ["orders", "_verified"],

@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.27",
+  "version": "0.2.28",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -794,6 +794,21 @@
               "ar-EG": "يستقبل الطلبات",
               "zh-CN": "接受订单",
               "zh-TW": "接受訂單"
+            }
+          },
+          {
+            "ref": "email_optional",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "E-mail optional at checkout",
+              "de-DE": "E-Mail an der Kasse optional",
+              "fr-FR": "E-mail facultatif à la caisse",
+              "da-DK": "E-mail valgfri ved kassen",
+              "cs-CZ": "E-mail v pokladně nepovinný",
+              "ar-EG": "البريد الإلكتروني اختياري عند الدفع",
+              "zh-CN": "结账时电子邮件可选",
+              "zh-TW": "結帳時電子郵件可選"
             }
           },
           {
@@ -3850,6 +3865,21 @@
             "nullable": true
           },
           {
+            "ref": "email_optional",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "E-mail optional with this service",
+              "de-DE": "E-Mail bei dieser Versandart optional",
+              "fr-FR": "E-mail facultatif avec ce mode de livraison",
+              "da-DK": "E-mail valgfri med denne leveringsmåde",
+              "cs-CZ": "E-mail u tohoto způsobu doručení nepovinný",
+              "ar-EG": "البريد الإلكتروني اختياري مع طريقة التوصيل هذه",
+              "zh-CN": "此配送方式下电子邮件可选",
+              "zh-TW": "此配送方式下電子郵件可選"
+            }
+          },
+          {
             "ref": "active",
             "type": "bool",
             "default": true,
@@ -4163,6 +4193,29 @@
               "copy": {
                 "via": "service_id",
                 "from": "pickup_note",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "email_optional",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "E-mail optional with this service",
+              "de-DE": "E-Mail bei dieser Versandart optional",
+              "fr-FR": "E-mail facultatif avec ce mode de livraison",
+              "da-DK": "E-mail valgfri med denne leveringsmåde",
+              "cs-CZ": "E-mail u tohoto způsobu doručení nepovinný",
+              "ar-EG": "البريد الإلكتروني اختياري مع طريقة التوصيل هذه",
+              "zh-CN": "此配送方式下电子邮件可选",
+              "zh-TW": "此配送方式下電子郵件可選"
+            },
+            "rules": {
+              "copy": {
+                "via": "service_id",
+                "from": "email_optional",
                 "mode": "always",
                 "follow": true
               }
@@ -5200,11 +5253,18 @@
               "zh-CN": "电子邮件",
               "zh-TW": "電子郵件"
             },
+            "nullable": true,
             "semantic": "email",
             "rules": {
               "normalize": "email",
               "validation": {
                 "format": "email"
+              },
+              "requiredWhen": {
+                "column": "email_needed",
+                "in": [
+                  1
+                ]
               }
             }
           },
@@ -5736,6 +5796,105 @@
                 "via": "offer_id",
                 "from": "pickup_note",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "email_optional_shop",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "E-mail optional (shop)",
+              "de-DE": "E-Mail optional (Shop)",
+              "fr-FR": "E-mail facultatif (boutique)",
+              "da-DK": "E-mail valgfri (butik)",
+              "cs-CZ": "E-mail nepovinný (obchod)",
+              "ar-EG": "البريد الإلكتروني اختياري (المتجر)",
+              "zh-CN": "电子邮件可选（店铺）",
+              "zh-TW": "電子郵件可選（商店）"
+            },
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "email_optional"
+                }
+              }
+            }
+          },
+          {
+            "ref": "email_optional_service",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "E-mail optional (service)",
+              "de-DE": "E-Mail optional (Versandart)",
+              "fr-FR": "E-mail facultatif (livraison)",
+              "da-DK": "E-mail valgfri (leveringsmåde)",
+              "cs-CZ": "E-mail nepovinný (doručení)",
+              "ar-EG": "البريد الإلكتروني اختياري (التوصيل)",
+              "zh-CN": "电子邮件可选（配送方式）",
+              "zh-TW": "電子郵件可選（配送方式）"
+            },
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "offer_id",
+                "from": "email_optional",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "email_needed",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "E-mail needed",
+              "de-DE": "E-Mail nötig",
+              "fr-FR": "E-mail requis",
+              "da-DK": "E-mail påkrævet",
+              "cs-CZ": "E-mail nutný",
+              "ar-EG": "البريد الإلكتروني مطلوب",
+              "zh-CN": "需要电子邮件",
+              "zh-TW": "需要電子郵件"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "kind",
+                      "goods"
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "email_optional_shop",
+                          true
+                        ]
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "email_optional_service",
+                              true
+                            ]
+                          },
+                          0,
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  1
+                ]
               }
             }
           },
@@ -14770,6 +14929,10 @@
                   "control": "toggle-row"
                 },
                 {
+                  "column": "email_optional",
+                  "control": "toggle-row"
+                },
+                {
                   "column": "pay_hold_minutes",
                   "control": "stepper"
                 },
@@ -14985,6 +15148,10 @@
                 },
                 {
                   "column": "pickup_note"
+                },
+                {
+                  "column": "email_optional",
+                  "control": "toggle-row"
                 },
                 {
                   "column": "active",
@@ -15490,6 +15657,7 @@
             "language",
             "pickup",
             "offer_id",
+            "email_optional_shop",
             "eu_at_order",
             "transfer_days",
             "shop_bank_details",
@@ -15516,6 +15684,7 @@
             "language",
             "pickup",
             "offer_id",
+            "email_optional_shop",
             "eu_at_order",
             "transfer_days",
             "shop_bank_details",
@@ -16667,7 +16836,8 @@
         "transit_min",
         "transit_max",
         "pickup",
-        "pickup_note"
+        "pickup_note",
+        "email_optional"
       ],
       "filters": [
         {
@@ -16797,6 +16967,7 @@
         "home_country",
         "tax_mode",
         "vat_rate",
+        "email_optional",
         "eu_on",
         "legal_notice",
         "withdrawal_info"
@@ -18086,6 +18257,448 @@
       "expect": "total",
       "clientKey": "client_key",
       "requirePayments": "off"
+    },
+    {
+      "table": "orders",
+      "methods": [
+        "POST"
+      ],
+      "humanCheck": true,
+      "level": "verified",
+      "select": [
+        "id",
+        "number",
+        "status",
+        "kind",
+        "pay_method",
+        "pickup",
+        "pickup_note",
+        "region_id",
+        "state_code",
+        "ship_country",
+        "offer_id",
+        "service_id",
+        "tax_rate",
+        "tax_mode",
+        "vat_rate",
+        "free_from",
+        "goods",
+        "discount",
+        "net",
+        "shipping",
+        "before_tax",
+        "tax",
+        "vat",
+        "gifts",
+        "total",
+        "paid",
+        "due",
+        "refunded",
+        "pieces",
+        "lettered_pieces",
+        "self_cancel",
+        "placed_at",
+        "pay_by",
+        "transfer_by",
+        "paid_at",
+        "ships_by",
+        "arrives_from",
+        "arrives_to",
+        "est_ships_by",
+        "est_from",
+        "est_to",
+        "packed_at",
+        "shipped_at",
+        "carrier",
+        "tracking",
+        "cancelled_at",
+        "cancel_reason",
+        "link_expires",
+        "customer_proved"
+      ],
+      "writable": [
+        "name",
+        "language",
+        "client_key",
+        "ship_name",
+        "address_line1",
+        "address_line2",
+        "city",
+        "zip",
+        "region_id",
+        "offer_id",
+        "phone"
+      ],
+      "requires": [
+        "name",
+        "ship_name",
+        "address_line1",
+        "city",
+        "zip",
+        "region_id",
+        "offer_id"
+      ],
+      "defaults": {
+        "kind": "goods",
+        "pay_method": "online",
+        "pickup": false
+      },
+      "requireSetting": [
+        {
+          "table": "settings",
+          "column": "taking_orders"
+        }
+      ],
+      "claimedBy": {
+        "table": "customers",
+        "column": "customer_id",
+        "optional": true
+      },
+      "shareLink": "link_token",
+      "anonymous": {
+        "perIpHour": 6,
+        "perKeyHour": 300,
+        "plainText": [
+          "name",
+          "ship_name",
+          "city"
+        ]
+      },
+      "maxOpen": {
+        "column": "status",
+        "values": [
+          "paying",
+          "awaiting_transfer"
+        ],
+        "n": 2
+      },
+      "children": {
+        "order_lines": {
+          "via": "order_id",
+          "writable": [
+            "variant_id",
+            "qty",
+            "lettering"
+          ],
+          "requires": [
+            "variant_id"
+          ],
+          "select": [
+            "id",
+            "variant_id",
+            "qty",
+            "sku",
+            "product_id",
+            "product_name",
+            "colour",
+            "size",
+            "variant_label",
+            "each",
+            "line",
+            "discount",
+            "returned_qty",
+            "returnable",
+            "reviewed_at"
+          ],
+          "max": 40,
+          "sumMax": {
+            "column": "qty",
+            "max": {
+              "table": "settings",
+              "column": "max_pieces"
+            }
+          },
+          "plainText": [
+            {
+              "column": "lettering",
+              "digits": 4,
+              "max": 40
+            }
+          ],
+          "agrees": [
+            {
+              "column": "lettering",
+              "length": true,
+              "lte": {
+                "via": "variant_id",
+                "column": "lettering_max"
+              }
+            }
+          ],
+          "min": 1
+        },
+        "gift_lines": {
+          "via": "order_id",
+          "writable": [
+            "amount_id",
+            "to_name",
+            "to_email",
+            "message"
+          ],
+          "requires": [
+            "amount_id",
+            "to_email"
+          ],
+          "select": [
+            "id",
+            "amount_id",
+            "amount",
+            "to_name",
+            "to_email",
+            "message",
+            "sender"
+          ],
+          "max": 5,
+          "plainText": [
+            "to_name"
+          ]
+        },
+        "order_codes": {
+          "via": "order_id",
+          "writable": [
+            "typed"
+          ],
+          "select": [
+            "id",
+            "typed"
+          ],
+          "max": 4
+        },
+        "payments": {
+          "via": "order_id",
+          "writable": [
+            "card_code"
+          ],
+          "select": [
+            "id",
+            "amount",
+            "card_last4"
+          ],
+          "max": 1
+        }
+      },
+      "dryRun": true,
+      "expect": "total",
+      "clientKey": "client_key",
+      "requirePayments": "on",
+      "pay": true
+    },
+    {
+      "table": "orders",
+      "methods": [
+        "POST"
+      ],
+      "humanCheck": true,
+      "level": "verified",
+      "select": [
+        "id",
+        "number",
+        "status",
+        "kind",
+        "pay_method",
+        "pickup",
+        "pickup_note",
+        "region_id",
+        "state_code",
+        "ship_country",
+        "offer_id",
+        "service_id",
+        "tax_rate",
+        "tax_mode",
+        "vat_rate",
+        "free_from",
+        "goods",
+        "discount",
+        "net",
+        "shipping",
+        "before_tax",
+        "tax",
+        "vat",
+        "gifts",
+        "total",
+        "paid",
+        "due",
+        "refunded",
+        "pieces",
+        "lettered_pieces",
+        "self_cancel",
+        "placed_at",
+        "pay_by",
+        "transfer_by",
+        "paid_at",
+        "ships_by",
+        "arrives_from",
+        "arrives_to",
+        "est_ships_by",
+        "est_from",
+        "est_to",
+        "packed_at",
+        "shipped_at",
+        "carrier",
+        "tracking",
+        "cancelled_at",
+        "cancel_reason",
+        "link_expires",
+        "customer_proved"
+      ],
+      "writable": [
+        "name",
+        "language",
+        "client_key",
+        "ship_name",
+        "region_id",
+        "offer_id",
+        "phone"
+      ],
+      "requires": [
+        "name",
+        "region_id",
+        "offer_id",
+        "phone"
+      ],
+      "defaults": {
+        "kind": "goods",
+        "pay_method": "online",
+        "pickup": true
+      },
+      "requireSetting": [
+        {
+          "table": "settings",
+          "column": "taking_orders"
+        }
+      ],
+      "claimedBy": {
+        "table": "customers",
+        "column": "customer_id",
+        "optional": true
+      },
+      "shareLink": "link_token",
+      "anonymous": {
+        "perIpHour": 6,
+        "perKeyHour": 300,
+        "plainText": [
+          "name",
+          "ship_name"
+        ]
+      },
+      "maxOpen": {
+        "column": "status",
+        "values": [
+          "paying",
+          "awaiting_transfer"
+        ],
+        "n": 2
+      },
+      "children": {
+        "order_lines": {
+          "via": "order_id",
+          "writable": [
+            "variant_id",
+            "qty",
+            "lettering"
+          ],
+          "requires": [
+            "variant_id"
+          ],
+          "select": [
+            "id",
+            "variant_id",
+            "qty",
+            "sku",
+            "product_id",
+            "product_name",
+            "colour",
+            "size",
+            "variant_label",
+            "each",
+            "line",
+            "discount",
+            "returned_qty",
+            "returnable",
+            "reviewed_at"
+          ],
+          "max": 40,
+          "sumMax": {
+            "column": "qty",
+            "max": {
+              "table": "settings",
+              "column": "max_pieces"
+            }
+          },
+          "plainText": [
+            {
+              "column": "lettering",
+              "digits": 4,
+              "max": 40
+            }
+          ],
+          "agrees": [
+            {
+              "column": "lettering",
+              "length": true,
+              "lte": {
+                "via": "variant_id",
+                "column": "lettering_max"
+              }
+            }
+          ],
+          "min": 1
+        },
+        "gift_lines": {
+          "via": "order_id",
+          "writable": [
+            "amount_id",
+            "to_name",
+            "to_email",
+            "message"
+          ],
+          "requires": [
+            "amount_id",
+            "to_email"
+          ],
+          "select": [
+            "id",
+            "amount_id",
+            "amount",
+            "to_name",
+            "to_email",
+            "message",
+            "sender"
+          ],
+          "max": 5,
+          "plainText": [
+            "to_name"
+          ]
+        },
+        "order_codes": {
+          "via": "order_id",
+          "writable": [
+            "typed"
+          ],
+          "select": [
+            "id",
+            "typed"
+          ],
+          "max": 4
+        },
+        "payments": {
+          "via": "order_id",
+          "writable": [
+            "card_code"
+          ],
+          "select": [
+            "id",
+            "amount",
+            "card_last4"
+          ],
+          "max": 1
+        }
+      },
+      "dryRun": true,
+      "expect": "total",
+      "clientKey": "client_key",
+      "requirePayments": "on",
+      "pay": true
     },
     {
       "table": "enquiries",

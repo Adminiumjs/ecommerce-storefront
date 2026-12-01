@@ -47,6 +47,8 @@ export interface Held {
   words?: (string | null)[];
   /** The newsletter yes ticked at checkout waits for the click in Adminium's confirm mail: the confirmation says so. */
   newsWaits?: boolean;
+  /** Placed with no e-mail address (where the shop allows it): nothing is sent, and the confirmation says to keep its link. */
+  noEmail?: boolean;
 }
 
 /** The order this tab placed, while at the pay page: one per install on a shared host (`../browser-keys.ts`). */
