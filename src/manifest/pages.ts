@@ -67,8 +67,8 @@ const SPECS: PageSpec[] = [
       columns: ["number", "placed_at", "name", "status", "kind", "total", "paid", "due"],
       ...form(
         [title("number"), f("status", { control: "segmented" }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented" })],
-        [f("name"), f("email", { control: "email" }), ref("customer_id"), f("language")],
-        [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), f("ship_country"), ref("offer_id")],
+        [f("name"), f("email", { control: "email" }), f("phone", { control: "phone" }), ref("customer_id"), f("language")],
+        [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), f("ship_country"), ref("offer_id"), toggle("pickup"), f("pickup_note")],
         [
           rows("order_lines", [
             { column: "variant_id", control: "reference", width: "2fr" },
@@ -235,7 +235,7 @@ const SPECS: PageSpec[] = [
     icon: "truck",
     order: 2,
     table: "shipping_services",
-    config: form([title("label"), f("code"), f("transit_min", { control: "stepper" }), f("transit_max", { control: "stepper" }), f("dhl_product"), toggle("active"), f("position", { control: "stepper" })]),
+    config: form([title("label"), f("code"), f("transit_min", { control: "stepper" }), f("transit_max", { control: "stepper" }), f("dhl_product"), toggle("pickup"), f("pickup_note"), toggle("active"), f("position", { control: "stepper" })]),
   },
   {
     ref: "ecommerce-shipping-prices",

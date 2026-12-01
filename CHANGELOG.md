@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.23 (unreleased: built for one shop's server)
+
+- Pickup: a shipping service can be collected, not sent (its new "Pickup"
+  switch, and a note the checkout shows under its name). Choosing it asks no
+  street, city or postcode; the order goes through two new doors (goods
+  paid online, and by bank transfer) that set `orders.pickup` and take the
+  name, the region, the service and a phone number. An order and its offer
+  must agree on pickup (`linkable.same`). The order keeps the note it was
+  placed with.
+- A phone number: asked with a pickup, optional with a parcel, checked as
+  Adminium checks `format: "phone"` (a slash is read as a space). It shows
+  on the order's form, as a call link on the desk's order, and as a row in
+  the staff "new order" e-mail when one was given. Packers see whether an
+  order is a pickup.
+- The delivery step lists the services before the street where one of them
+  is a pickup.
+
 ## 0.2.22 (unreleased: built for one shop's server)
 
 - The Orders list opens on the number, the date, the name, the status, the

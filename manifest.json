@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.22",
+  "version": "0.2.23",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -3835,6 +3835,37 @@
             "nullable": true
           },
           {
+            "ref": "pickup",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Pickup, not sent",
+              "de-DE": "Abholung, kein Versand",
+              "fr-FR": "Retrait, sans envoi",
+              "da-DK": "Afhentning, sendes ikke",
+              "cs-CZ": "Vyzvednutí, bez odeslání",
+              "ar-EG": "استلام من المتجر، بلا شحن",
+              "zh-CN": "到店自取，不发货",
+              "zh-TW": "到店自取，不寄送"
+            }
+          },
+          {
+            "ref": "pickup_note",
+            "type": "text",
+            "maxLength": 280,
+            "label": {
+              "en-US": "Pickup note",
+              "de-DE": "Hinweis zur Abholung",
+              "fr-FR": "Note pour le retrait",
+              "da-DK": "Note om afhentning",
+              "cs-CZ": "Poznámka k vyzvednutí",
+              "ar-EG": "ملاحظة الاستلام",
+              "zh-CN": "自取说明",
+              "zh-TW": "自取說明"
+            },
+            "nullable": true
+          },
+          {
             "ref": "active",
             "type": "bool",
             "default": true,
@@ -4101,6 +4132,53 @@
               "copy": {
                 "via": "service_id",
                 "from": "transit_max",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "pickup",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Pickup, not sent",
+              "de-DE": "Abholung, kein Versand",
+              "fr-FR": "Retrait, sans envoi",
+              "da-DK": "Afhentning, sendes ikke",
+              "cs-CZ": "Vyzvednutí, bez odeslání",
+              "ar-EG": "استلام من المتجر، بلا شحن",
+              "zh-CN": "到店自取，不发货",
+              "zh-TW": "到店自取，不寄送"
+            },
+            "rules": {
+              "copy": {
+                "via": "service_id",
+                "from": "pickup",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "pickup_note",
+            "type": "text",
+            "maxLength": 280,
+            "nullable": true,
+            "label": {
+              "en-US": "Pickup note",
+              "de-DE": "Hinweis zur Abholung",
+              "fr-FR": "Note pour le retrait",
+              "da-DK": "Note om afhentning",
+              "cs-CZ": "Poznámka k vyzvednutí",
+              "ar-EG": "ملاحظة الاستلام",
+              "zh-CN": "自取说明",
+              "zh-TW": "自取說明"
+            },
+            "rules": {
+              "copy": {
+                "via": "service_id",
+                "from": "pickup_note",
                 "mode": "always",
                 "follow": true
               }
@@ -5147,6 +5225,27 @@
             }
           },
           {
+            "ref": "phone",
+            "type": "text",
+            "maxLength": 32,
+            "label": {
+              "en-US": "Phone",
+              "de-DE": "Telefon",
+              "fr-FR": "Téléphone",
+              "da-DK": "Telefon",
+              "cs-CZ": "Telefon",
+              "ar-EG": "الهاتف",
+              "zh-CN": "电话",
+              "zh-TW": "電話"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "format": "phone"
+              }
+            }
+          },
+          {
             "ref": "ship_name",
             "type": "text",
             "maxLength": 80,
@@ -5537,6 +5636,21 @@
             "unique": true
           },
           {
+            "ref": "pickup",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Pickup, not sent",
+              "de-DE": "Abholung, kein Versand",
+              "fr-FR": "Retrait, sans envoi",
+              "da-DK": "Afhentning, sendes ikke",
+              "cs-CZ": "Vyzvednutí, bez odeslání",
+              "ar-EG": "استلام من المتجر، بلا شحن",
+              "zh-CN": "到店自取，不发货",
+              "zh-TW": "到店自取，不寄送"
+            }
+          },
+          {
             "ref": "offer_id",
             "type": "fk",
             "references": "shipping_offers",
@@ -5563,6 +5677,10 @@
                   {
                     "column": "zone_id",
                     "as": "zone_id"
+                  },
+                  {
+                    "column": "pickup",
+                    "as": "pickup"
                   }
                 ]
               }
@@ -5610,6 +5728,29 @@
               "copy": {
                 "via": "offer_id",
                 "from": "service_label",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "pickup_note",
+            "type": "text",
+            "maxLength": 280,
+            "nullable": true,
+            "label": {
+              "en-US": "Pickup note",
+              "de-DE": "Hinweis zur Abholung",
+              "fr-FR": "Note pour le retrait",
+              "da-DK": "Note om afhentning",
+              "cs-CZ": "Poznámka k vyzvednutí",
+              "ar-EG": "ملاحظة الاستلام",
+              "zh-CN": "自取说明",
+              "zh-TW": "自取說明"
+            },
+            "rules": {
+              "copy": {
+                "via": "offer_id",
+                "from": "pickup_note",
                 "mode": "always"
               }
             }
@@ -13445,6 +13586,10 @@
                   "control": "email"
                 },
                 {
+                  "column": "phone",
+                  "control": "phone"
+                },
+                {
                   "column": "customer_id",
                   "control": "reference"
                 },
@@ -13481,6 +13626,13 @@
                 {
                   "column": "offer_id",
                   "control": "reference"
+                },
+                {
+                  "column": "pickup",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "pickup_note"
                 }
               ]
             },
@@ -14853,6 +15005,13 @@
                   "column": "dhl_product"
                 },
                 {
+                  "column": "pickup",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "pickup_note"
+                },
+                {
                   "column": "active",
                   "control": "toggle-row"
                 },
@@ -15346,6 +15505,7 @@
             "customer_id",
             "name",
             "email",
+            "phone",
             "ship_name",
             "address_line1",
             "address_line2",
@@ -15353,6 +15513,7 @@
             "zip",
             "region_id",
             "language",
+            "pickup",
             "offer_id",
             "eu_at_order",
             "transfer_days",
@@ -15370,6 +15531,7 @@
             "customer_id",
             "name",
             "email",
+            "phone",
             "ship_name",
             "address_line1",
             "address_line2",
@@ -15377,6 +15539,7 @@
             "zip",
             "region_id",
             "language",
+            "pickup",
             "offer_id",
             "eu_at_order",
             "transfer_days",
@@ -15611,6 +15774,8 @@
             "offer_id",
             "service_id",
             "service_label",
+            "pickup",
+            "pickup_note",
             "pieces",
             "weight_g",
             "placed_at",
@@ -15919,6 +16084,8 @@
         "pay_method",
         "name",
         "email",
+        "pickup",
+        "pickup_note",
         "ship_name",
         "address_line1",
         "address_line2",
@@ -16523,7 +16690,9 @@
         "free_from",
         "service_label",
         "transit_min",
-        "transit_max"
+        "transit_max",
+        "pickup",
+        "pickup_note"
       ],
       "filters": [
         {
@@ -16675,6 +16844,8 @@
         "status",
         "kind",
         "pay_method",
+        "pickup",
+        "pickup_note",
         "region_id",
         "state_code",
         "ship_country",
@@ -16729,7 +16900,8 @@
         "city",
         "zip",
         "region_id",
-        "offer_id"
+        "offer_id",
+        "phone"
       ],
       "requires": [
         "name",
@@ -16913,6 +17085,8 @@
         "status",
         "kind",
         "pay_method",
+        "pickup",
+        "pickup_note",
         "region_id",
         "state_code",
         "ship_country",
@@ -17083,6 +17257,8 @@
         "status",
         "kind",
         "pay_method",
+        "pickup",
+        "pickup_note",
         "region_id",
         "state_code",
         "ship_country",
@@ -17138,7 +17314,8 @@
         "city",
         "zip",
         "region_id",
-        "offer_id"
+        "offer_id",
+        "phone"
       ],
       "requires": [
         "name",
@@ -17316,6 +17493,8 @@
         "status",
         "kind",
         "pay_method",
+        "pickup",
+        "pickup_note",
         "region_id",
         "state_code",
         "ship_country",
@@ -17438,6 +17617,469 @@
             "to_name"
           ],
           "min": 1
+        },
+        "order_codes": {
+          "via": "order_id",
+          "writable": [
+            "typed"
+          ],
+          "select": [
+            "id",
+            "typed"
+          ],
+          "max": 4
+        },
+        "payments": {
+          "via": "order_id",
+          "writable": [
+            "card_code"
+          ],
+          "select": [
+            "id",
+            "amount",
+            "card_last4"
+          ],
+          "max": 1
+        }
+      },
+      "dryRun": true,
+      "expect": "total",
+      "clientKey": "client_key",
+      "requirePayments": "off"
+    },
+    {
+      "table": "orders",
+      "methods": [
+        "POST"
+      ],
+      "humanCheck": true,
+      "level": "verified",
+      "select": [
+        "id",
+        "number",
+        "status",
+        "kind",
+        "pay_method",
+        "pickup",
+        "pickup_note",
+        "region_id",
+        "state_code",
+        "ship_country",
+        "offer_id",
+        "service_id",
+        "tax_rate",
+        "tax_mode",
+        "vat_rate",
+        "free_from",
+        "goods",
+        "discount",
+        "net",
+        "shipping",
+        "before_tax",
+        "tax",
+        "vat",
+        "gifts",
+        "total",
+        "paid",
+        "due",
+        "refunded",
+        "pieces",
+        "lettered_pieces",
+        "self_cancel",
+        "placed_at",
+        "pay_by",
+        "transfer_by",
+        "paid_at",
+        "ships_by",
+        "arrives_from",
+        "arrives_to",
+        "est_ships_by",
+        "est_from",
+        "est_to",
+        "packed_at",
+        "shipped_at",
+        "carrier",
+        "tracking",
+        "cancelled_at",
+        "cancel_reason",
+        "link_expires",
+        "customer_proved"
+      ],
+      "writable": [
+        "name",
+        "email",
+        "language",
+        "client_key",
+        "ship_name",
+        "region_id",
+        "offer_id",
+        "phone"
+      ],
+      "requires": [
+        "name",
+        "email",
+        "region_id",
+        "offer_id",
+        "phone"
+      ],
+      "defaults": {
+        "kind": "goods",
+        "pay_method": "online",
+        "pickup": true
+      },
+      "requireSetting": [
+        {
+          "table": "settings",
+          "column": "taking_orders"
+        }
+      ],
+      "claimedBy": {
+        "table": "customers",
+        "column": "customer_id",
+        "optional": true
+      },
+      "identity": {
+        "table": "customers",
+        "email": "email",
+        "link": "customer_id",
+        "fill": {
+          "name": "name",
+          "language": "language"
+        }
+      },
+      "shareLink": "link_token",
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 3
+        },
+        "perIpHour": 6,
+        "perKeyHour": 300,
+        "plainText": [
+          "name",
+          "ship_name"
+        ]
+      },
+      "maxOpen": {
+        "column": "status",
+        "values": [
+          "paying",
+          "awaiting_transfer"
+        ],
+        "n": 2
+      },
+      "children": {
+        "order_lines": {
+          "via": "order_id",
+          "writable": [
+            "variant_id",
+            "qty",
+            "lettering"
+          ],
+          "requires": [
+            "variant_id"
+          ],
+          "select": [
+            "id",
+            "variant_id",
+            "qty",
+            "sku",
+            "product_id",
+            "product_name",
+            "colour",
+            "size",
+            "variant_label",
+            "each",
+            "line",
+            "discount",
+            "returned_qty",
+            "returnable",
+            "reviewed_at"
+          ],
+          "max": 40,
+          "sumMax": {
+            "column": "qty",
+            "max": {
+              "table": "settings",
+              "column": "max_pieces"
+            }
+          },
+          "plainText": [
+            {
+              "column": "lettering",
+              "digits": 4,
+              "max": 40
+            }
+          ],
+          "agrees": [
+            {
+              "column": "lettering",
+              "length": true,
+              "lte": {
+                "via": "variant_id",
+                "column": "lettering_max"
+              }
+            }
+          ],
+          "min": 1
+        },
+        "gift_lines": {
+          "via": "order_id",
+          "writable": [
+            "amount_id",
+            "to_name",
+            "to_email",
+            "message"
+          ],
+          "requires": [
+            "amount_id",
+            "to_email"
+          ],
+          "select": [
+            "id",
+            "amount_id",
+            "amount",
+            "to_name",
+            "to_email",
+            "message",
+            "sender"
+          ],
+          "max": 5,
+          "plainText": [
+            "to_name"
+          ]
+        },
+        "order_codes": {
+          "via": "order_id",
+          "writable": [
+            "typed"
+          ],
+          "select": [
+            "id",
+            "typed"
+          ],
+          "max": 4
+        },
+        "payments": {
+          "via": "order_id",
+          "writable": [
+            "card_code"
+          ],
+          "select": [
+            "id",
+            "amount",
+            "card_last4"
+          ],
+          "max": 1
+        }
+      },
+      "dryRun": true,
+      "expect": "total",
+      "clientKey": "client_key",
+      "requirePayments": "on",
+      "pay": true
+    },
+    {
+      "table": "orders",
+      "methods": [
+        "POST"
+      ],
+      "humanCheck": true,
+      "level": "verified",
+      "select": [
+        "id",
+        "number",
+        "status",
+        "kind",
+        "pay_method",
+        "pickup",
+        "pickup_note",
+        "region_id",
+        "state_code",
+        "ship_country",
+        "offer_id",
+        "service_id",
+        "tax_rate",
+        "tax_mode",
+        "vat_rate",
+        "free_from",
+        "goods",
+        "discount",
+        "net",
+        "shipping",
+        "before_tax",
+        "tax",
+        "vat",
+        "gifts",
+        "total",
+        "paid",
+        "due",
+        "refunded",
+        "pieces",
+        "lettered_pieces",
+        "self_cancel",
+        "placed_at",
+        "pay_by",
+        "transfer_by",
+        "paid_at",
+        "ships_by",
+        "arrives_from",
+        "arrives_to",
+        "est_ships_by",
+        "est_from",
+        "est_to",
+        "packed_at",
+        "shipped_at",
+        "carrier",
+        "tracking",
+        "cancelled_at",
+        "cancel_reason",
+        "link_expires",
+        "customer_proved",
+        "transfer_note"
+      ],
+      "writable": [
+        "name",
+        "email",
+        "language",
+        "client_key",
+        "ship_name",
+        "region_id",
+        "offer_id",
+        "phone"
+      ],
+      "requires": [
+        "name",
+        "email",
+        "region_id",
+        "offer_id",
+        "phone"
+      ],
+      "defaults": {
+        "kind": "goods",
+        "pay_method": "transfer",
+        "pickup": true,
+        "status": "awaiting_transfer"
+      },
+      "requireSetting": [
+        {
+          "table": "settings",
+          "column": "taking_orders"
+        },
+        {
+          "table": "settings",
+          "column": "transfer_on"
+        }
+      ],
+      "claimedBy": {
+        "table": "customers",
+        "column": "customer_id"
+      },
+      "shareLink": "link_token",
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 3
+        },
+        "perIpHour": 6,
+        "perKeyHour": 300,
+        "plainText": [
+          "name",
+          "ship_name"
+        ]
+      },
+      "maxOpen": {
+        "column": "status",
+        "values": [
+          "paying",
+          "awaiting_transfer"
+        ],
+        "n": 1
+      },
+      "children": {
+        "order_lines": {
+          "via": "order_id",
+          "writable": [
+            "variant_id",
+            "qty",
+            "lettering"
+          ],
+          "requires": [
+            "variant_id"
+          ],
+          "select": [
+            "id",
+            "variant_id",
+            "qty",
+            "sku",
+            "product_id",
+            "product_name",
+            "colour",
+            "size",
+            "variant_label",
+            "each",
+            "line",
+            "discount",
+            "returned_qty",
+            "returnable",
+            "reviewed_at"
+          ],
+          "max": 40,
+          "sumMax": {
+            "column": "qty",
+            "max": {
+              "table": "settings",
+              "column": "max_pieces"
+            }
+          },
+          "plainText": [
+            {
+              "column": "lettering",
+              "digits": 4,
+              "max": 40
+            }
+          ],
+          "agrees": [
+            {
+              "column": "lettering",
+              "length": true,
+              "lte": {
+                "via": "variant_id",
+                "column": "lettering_max"
+              }
+            }
+          ],
+          "min": 1
+        },
+        "gift_lines": {
+          "via": "order_id",
+          "writable": [
+            "amount_id",
+            "to_name",
+            "to_email",
+            "message"
+          ],
+          "requires": [
+            "amount_id",
+            "to_email"
+          ],
+          "select": [
+            "id",
+            "amount_id",
+            "amount",
+            "to_name",
+            "to_email",
+            "message",
+            "sender"
+          ],
+          "max": 5,
+          "plainText": [
+            "to_name"
+          ]
         },
         "order_codes": {
           "via": "order_id",
@@ -17628,6 +18270,8 @@
         "pay_method",
         "name",
         "email",
+        "pickup",
+        "pickup_note",
         "ship_name",
         "address_line1",
         "address_line2",
@@ -36801,6 +37445,7 @@
         "order.name",
         "order.number",
         "order.paid",
+        "order.phone",
         "order.placed_at",
         "order.service.label",
         "order.ships_by",
@@ -36845,6 +37490,19 @@
                     "amount": "{{order.ships_by}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "phone",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Phone",
+                    "amount": "{{order.phone}}"
+                  }
+                ],
+                "onlyWith": "order.phone"
               }
             },
             {
@@ -36937,6 +37595,19 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "phone",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Telefon",
+                    "amount": "{{order.phone}}"
+                  }
+                ],
+                "onlyWith": "order.phone"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "lines",
               "data": {
@@ -37023,6 +37694,19 @@
                     "amount": "{{order.ships_by}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "phone",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Téléphone",
+                    "amount": "{{order.phone}}"
+                  }
+                ],
+                "onlyWith": "order.phone"
               }
             },
             {
@@ -37115,6 +37799,19 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "phone",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Telefon",
+                    "amount": "{{order.phone}}"
+                  }
+                ],
+                "onlyWith": "order.phone"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "lines",
               "data": {
@@ -37201,6 +37898,19 @@
                     "amount": "{{order.ships_by}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "phone",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Telefon",
+                    "amount": "{{order.phone}}"
+                  }
+                ],
+                "onlyWith": "order.phone"
               }
             },
             {
@@ -37293,6 +38003,19 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "phone",
+              "data": {
+                "lines": [
+                  {
+                    "label": "الهاتف",
+                    "amount": "{{order.phone}}"
+                  }
+                ],
+                "onlyWith": "order.phone"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "lines",
               "data": {
@@ -37382,6 +38105,19 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "phone",
+              "data": {
+                "lines": [
+                  {
+                    "label": "电话",
+                    "amount": "{{order.phone}}"
+                  }
+                ],
+                "onlyWith": "order.phone"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "lines",
               "data": {
@@ -37468,6 +38204,19 @@
                     "amount": "{{order.ships_by}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "phone",
+              "data": {
+                "lines": [
+                  {
+                    "label": "電話",
+                    "amount": "{{order.phone}}"
+                  }
+                ],
+                "onlyWith": "order.phone"
               }
             },
             {

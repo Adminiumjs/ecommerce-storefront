@@ -134,6 +134,10 @@ export interface ShippingOffer {
   serviceLabel: string;
   transitMin: number | null;
   transitMax: number | null;
+  /** Collected at the shop, not sent: the checkout asks for no address, and for a phone number. */
+  pickup: boolean;
+  /** Where and when to collect it, as the shop wrote it. */
+  pickupNote: string | null;
 }
 
 export interface Closure {

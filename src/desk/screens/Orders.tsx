@@ -465,7 +465,19 @@ export function OrderScreen() {
                   <Latin>{text(order["email"])}</Latin>
                 </span>
               )}
+              {text(order["phone"]) !== null && (
+                <a className="dk-muted" href={`tel:${text(order["phone"])!.replace(/[^\d+]/g, "")}`}>
+                  <Latin>{text(order["phone"])}</Latin>
+                </a>
+              )}
             </div>
+            {order["pickup"] === true && (
+              <div className="dk-stack dk-address">
+                <div className="dk-label">{t("desk.order.pickup")}</div>
+                <Latin>{text(order["ship_name"]) ?? text(order["name"])}</Latin>
+                {text(order["pickup_note"]) !== null && <span>{text(order["pickup_note"])}</span>}
+              </div>
+            )}
             {text(order["address_line1"]) !== null && (
               <div className="dk-stack dk-address">
                 <div className="dk-label">{t("desk.order.shipTo")}</div>

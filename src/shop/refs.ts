@@ -32,6 +32,9 @@ export const SHOP_REFS = {
   placeGiftOnline: ["orders", "_verified_3"],
   placeGoodsTransfer: ["orders", "_verified_4"],
   placeGiftTransfer: ["orders", "_verified_5"],
+  // goods collected at the shop: no address, a phone number (owner, 2026-12-01)
+  placePickupOnline: ["orders", "_verified_6"],
+  placePickupTransfer: ["orders", "_verified_7"],
   // the customer signed in with a code e-mailed to them
   customer: ["customers", "_claimed"],
   myOrders: ["orders", "_verified"],

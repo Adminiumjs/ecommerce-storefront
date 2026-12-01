@@ -601,6 +601,10 @@ export const TABLES: Table[] = [
       int("transit_max", "Days on the way, at most", { default: 5, rules: { validation: { min: 0, max: 30 } } }),
       // DHL's own product for the service, when DHL books the parcel.
       text("dhl_product", 16, "DHL product", opt),
+      // Collected at the shop rather than sent: the checkout asks for no address and a phone number instead, and the
+      // note says where and when (owner, 2026-12-01).
+      bool("pickup", "Pickup, not sent", false),
+      text("pickup_note", 280, "Pickup note", opt),
       bool("active", "Offered", true),
       int("position", "Position", { default: 0 }),
     ],
@@ -624,6 +628,8 @@ export const TABLES: Table[] = [
       copied("label", 110, "Name", { formula: { join: ["service_label", " · ", "zone_label"] } }),
       figure("transit_min", "Days on the way, at least", follow("service_id", "transit_min")),
       figure("transit_max", "Days on the way, at most", follow("service_id", "transit_max")),
+      { ref: "pickup", type: "bool", nullable: true, label: l("Pickup, not sent"), rules: follow("service_id", "pickup") },
+      copied("pickup_note", 280, "Pickup note", follow("service_id", "pickup_note")),
     ],
   },
   {
@@ -767,6 +773,8 @@ export const TABLES: Table[] = [
       { ref: "customer_proved", type: "bool", nullable: true, label: l("Signed in when ordering") },
       text("name", 80, "Name", { semantic: "name" }),
       text("email", 254, "E-mail", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
+      // So the shop can call about the order: asked at the checkout, needed for a pickup (owner, 2026-12-01).
+      text("phone", 32, "Phone", { ...opt, rules: { validation: { format: "phone" } } }),
       // Where it ships: the address, its region (a state, or a whole country) and its country. A gift-cards-only order has none.
       text("ship_name", 80, "Ship to", { ...opt, semantic: "name" }),
       text("address_line1", 120, "Address", opt),
@@ -788,13 +796,26 @@ export const TABLES: Table[] = [
       language("language"),
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
       // ── delivery ──
+      // An order collected or sent, as the door it came through says (a pickup door has no address): its shipping is
+      // one of the same kind.
+      { ref: "pickup", type: "bool", default: false, label: l("Pickup, not sent") },
       fk("offer_id", "shipping_offers", "Shipping", {
         ...opt,
-        rules: { linkable: { where: [{ column: "active", eq: true }], same: [{ column: "zone_id", as: "zone_id" }] } },
+        rules: {
+          linkable: {
+            where: [{ column: "active", eq: true }],
+            same: [
+              { column: "zone_id", as: "zone_id" },
+              { column: "pickup", as: "pickup" },
+            ],
+          },
+        },
       }),
       fk("service_id", "shipping_services", "Service", { ...opt, rules: frozen("offer_id", "service_id") }),
       // How it goes, by name, as the packing slip prints it.
       copied("service_label", 40, "Shipping service", frozen("offer_id", "service_label")),
+      // Where and when to collect it, as the service said when the order was placed.
+      copied("pickup_note", 280, "Pickup note", frozen("offer_id", "pickup_note")),
       money("ship_price", "Shipping price", frozen("offer_id", "price")),
       money("free_from", "Free shipping from", frozen("offer_id", "free_from")),
       figure("transit_min", "Days on the way, at least", frozen("offer_id", "transit_min")),

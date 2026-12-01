@@ -108,6 +108,8 @@ export type EmailWords = Record<Exclude<Kind, LegalKind | LetteringKind>, Words>
   sent: string;
   asked: string;
   message: string;
+  /** The number the customer gave (asked with a pickup), so the shop can ring them. */
+  phone: string;
   /** The footers: a question, why it came, and the shop's own. */
   help: string;
   whyOrder: string;
@@ -168,6 +170,7 @@ export const EMAIL_EN: EmailWords = {
   sent: "Sent",
   asked: "Asked",
   message: "Message",
+  phone: "Phone",
   help: "Questions? Reply to this e-mail, or write to {{practice.email}}.",
   whyOrder: "You're getting this e-mail because of your order {{order.number}}.",
   whyReturn: "You're getting this e-mail because of your return {{return.number}}.",
@@ -579,6 +582,7 @@ function layout(kind: Kind, all: AllWords, eu: EuEmailWords = EU_EMAIL_WORDS["en
       break;
     case "staff-new-order":
       blocks.push(...body, facts("order", [row(all.placed, "{{order.placed_at}}"), row(all.service, "{{order.service.label}}"), row(all.shipsBy, "{{order.ships_by}}")]));
+      blocks.push(only(facts("phone", [row(all.phone, "{{order.phone}}")]), "order.phone"));
       blocks.push(...orderLines(all), button("desk", all.openInDesk, "{{staff_url}}orders"));
       break;
     case "staff-return":

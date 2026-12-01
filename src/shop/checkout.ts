@@ -24,7 +24,7 @@ import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type
 import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
-export type FieldId = "email" | "name" | "shipName" | "line1" | "city" | "region" | "zip";
+export type FieldId = "email" | "name" | "shipName" | "line1" | "city" | "region" | "zip" | "phone";
 
 export interface Address {
   shipName: string;
@@ -62,6 +62,8 @@ export interface CheckoutState {
   name: string;
   news: boolean;
   address: Address;
+  /** A number the shop can ring about the order: asked with a pickup, optional with a parcel. */
+  phone: string;
   /** The service the shopper picked, by its offer's id; the first offered when it is not offered to the state. */
   offerId: string | null;
   errors: Partial<Record<FieldId, true>>;
@@ -86,6 +88,7 @@ const initial = (): CheckoutState => ({
   name: "",
   news: false,
   address: EMPTY_ADDRESS,
+  phone: "",
   offerId: null,
   errors: {},
   quotes: {},
@@ -147,11 +150,13 @@ function invalid(step: StepId): FieldId[] {
   }
   if (step === "delivery") {
     const a = s.address;
+    const pickup = chosenOffer(s)?.pickup === true;
     if (a.shipName.trim() === "") out.push("shipName");
-    if (a.line1.trim() === "") out.push("line1");
-    if (a.city.trim() === "") out.push("city");
+    if (!pickup && a.line1.trim() === "") out.push("line1");
+    if (!pickup && a.city.trim() === "") out.push("city");
     if (regionOf(a) === "") out.push("region");
-    if (!postcodeOk(countryOf(a), a.zip)) out.push("zip");
+    if (!pickup && !postcodeOk(countryOf(a), a.zip)) out.push("zip");
+    if (pickup ? !phoneOk(s.phone) : s.phone.trim() !== "" && !phoneOk(s.phone)) out.push("phone");
   }
   return out;
 }
@@ -181,6 +186,23 @@ export function setContact(patch: Partial<Pick<CheckoutState, "email" | "name" |
   if (patch.email !== undefined) delete errors.email;
   if (patch.name !== undefined) delete errors.name;
   set({ ...patch, errors });
+}
+
+/** The phone number as it is sent: trimmed, a slash ("02381/12345") read as a space. */
+export function tidyPhone(phone: string): string {
+  return phone.trim().replace(/\//g, " ").replace(/\s+/g, " ");
+}
+
+/** A number Adminium takes (`format: "phone"` on `orders.phone`): digits, spaces, a leading +, brackets, dots and dashes. */
+export function phoneOk(phone: string): boolean {
+  const tidy = tidyPhone(phone);
+  return tidy.length <= 32 && /^\+?\(?[0-9][0-9\s().-]{4,}$/.test(tidy) && tidy.replace(/\D/g, "").length >= 6;
+}
+
+export function setPhone(phone: string): void {
+  const errors = { ...get().errors };
+  delete errors.phone;
+  set({ phone, errors });
 }
 
 const ADDRESS_FIELD: Partial<Record<keyof Address, FieldId>> = { shipName: "shipName", line1: "line1", city: "city", regionId: "region", zip: "zip" };
@@ -254,7 +276,10 @@ export function prefillAddress(): void {
 }
 
 export function pickOffer(offerId: Id): void {
-  set({ offerId: String(offerId) });
+  // A pickup asks no address and a parcel no phone: their marks go with the choice.
+  const errors = { ...get().errors };
+  for (const f of ["line1", "city", "zip", "phone"] as const) delete errors[f];
+  set({ offerId: String(offerId), errors });
 }
 
 // ── the services offered, and their dry runs ────────────────────────────────
@@ -301,6 +326,19 @@ export function orderValues(): Row {
   const a = s.address;
   const offer = chosenOffer(s);
   const region = regionOf(a);
+  const phone = tidyPhone(s.phone);
+  if (offer?.pickup === true) {
+    // Collected, not sent: the name to hand it to, the region the offer is for, and a number to ring when it is ready.
+    return {
+      name: customer?.name || a.shipName.trim(),
+      email,
+      ship_name: a.shipName.trim(),
+      region_id: region === "" ? null : idOf(region),
+      offer_id: offer.id,
+      phone,
+      pickup: true,
+    };
+  }
   // No country is sent: Adminium copies the region's (`orders.ship_country`).
   return {
     name: customer?.name || a.shipName.trim(),
@@ -312,6 +350,7 @@ export function orderValues(): Row {
     zip: tidyPostcode(countryOf(a), a.zip),
     region_id: region === "" ? null : idOf(region),
     offer_id: offer?.id ?? null,
+    ...(phone === "" ? {} : { phone }),
   };
 }
 
@@ -346,7 +385,7 @@ export async function requoteOffers(): Promise<void> {
     offers.map(async (offer) => {
       let next: OfferQuote;
       try {
-        next = { state: "ok", quote: await port.quote("goods", pay, orderBody({ region_id: region, offer_id: offer.id })) };
+        next = { state: "ok", quote: await port.quote("goods", pay, orderBody({ region_id: region, offer_id: offer.id, ...(offer.pickup ? { pickup: true } : {}) })) };
       } catch {
         // A refused code is taken off by the basket's own dry run, which asks this again once the basket changes.
         next = { state: "failed", quote: null };
@@ -439,7 +478,7 @@ async function withBusyRetry<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-const ADDRESS_COLUMNS: Record<string, FieldId> = { ship_name: "shipName", address_line1: "line1", city: "city", region_id: "region", zip: "zip", email: "email", name: "name" };
+const ADDRESS_COLUMNS: Record<string, FieldId> = { ship_name: "shipName", address_line1: "line1", city: "city", region_id: "region", zip: "zip", email: "email", name: "name", phone: "phone" };
 
 async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: Row): Promise<void> {
   const port = shop().port;

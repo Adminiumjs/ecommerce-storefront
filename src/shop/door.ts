@@ -273,7 +273,7 @@ export function baseFrom(rows: BaseRows): ShopBase {
       .sort((a, b) => a.name.localeCompare(b.name)),
     zones: rows.zones.map((z) => ({ id: z["id"] as Id, code: String(z["code"] ?? ""), label: String(z["label"] ?? "") })),
     services: rows.services.map((s) => ({ id: s["id"] as Id, code: String(s["code"] ?? ""), label: String(s["label"] ?? ""), transitMin: num(s["transit_min"]), transitMax: num(s["transit_max"]), position: num(s["position"]) ?? 0 })).sort(byPosition),
-    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]) })),
+    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]), pickup: o["pickup"] === true || o["pickup"] === 1, pickupNote: text(o["pickup_note"]) })),
     closures: rows.closures.map((c) => ({ id: c["id"] as Id, from: String(c["from_date"] ?? "").slice(0, 10), to: String(c["to_date"] ?? "").slice(0, 10), reason: text(c["reason"]) })),
     giftAmounts: rows.giftAmounts.map((g) => ({ id: g["id"] as Id, amount: amount(g["amount"]), position: num(g["position"]) ?? 0 })).sort(byPosition),
     sizeGuides: rows.sizeGuides.map((g) => ({
@@ -349,10 +349,20 @@ function quoteFrom(reply: { data: Row; children: Record<string, { data: Row }[]>
   };
 }
 
-/** The place-order door for an order of this kind, paid this way. */
-export function placeRef(refs: ShopRefs, kind: OrderKind, pay: PayMethod): string {
+/** The place-order door for an order of this kind, paid this way; goods collected at the shop have a door of their own. */
+export function placeRef(refs: ShopRefs, kind: OrderKind, pay: PayMethod, pickup = false): string {
+  if (kind === "goods" && pickup) return pay === "online" ? refs.placePickupOnline : refs.placePickupTransfer;
   if (kind === "goods") return pay === "online" ? refs.placeGoodsOnline : refs.placeGoodsTransfer;
   return pay === "online" ? refs.placeGiftOnline : refs.placeGiftTransfer;
+}
+
+/**
+ * The door an order goes through, and the values it sends: `pickup` chooses the door and is never sent, as the door
+ * sets it itself (a shopper never writes it).
+ */
+function doorFor(refs: ShopRefs, kind: OrderKind, pay: PayMethod, body: OrderBody): { ref: string; values: Row } {
+  const { pickup, ...values } = body.values;
+  return { ref: placeRef(refs, kind, pay, pickup === true), values };
 }
 
 export class AdminiumShop implements ShopPort {
@@ -650,13 +660,15 @@ export class AdminiumShop implements ShopPort {
   }
 
   quote(kind: OrderKind, pay: PayMethod, body: OrderBody): Promise<Quote> {
-    return answer(async () => quoteFrom(await this.client.quote<Row>(placeRef(this.refs, kind, pay), { values: body.values, children: body.children as never })));
+    const { ref, values } = doorFor(this.refs, kind, pay, body);
+    return answer(async () => quoteFrom(await this.client.quote<Row>(ref, { values, children: body.children as never })));
   }
 
   place(kind: OrderKind, pay: PayMethod, body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed> {
+    const { ref, values } = doorFor(this.refs, kind, pay, body);
     return answer(async () => {
-      const made = await this.client.createTree<Row>(placeRef(this.refs, kind, pay), {
-        values: { ...body.values, client_key: clientKey },
+      const made = await this.client.createTree<Row>(ref, {
+        values: { ...values, client_key: clientKey },
         children: body.children as never,
         expect: { total: expectTotal },
       });
