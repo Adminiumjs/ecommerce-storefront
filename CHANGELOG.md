@@ -15,6 +15,32 @@ Needs Adminium 0.3.83.
   shop's catalogue, basket and checkout on such a surface stay closed as
   before.
 
+### The shop's gate on a closed or members-only surface
+
+- On a customer surface the owner keeps for signed-in or invited customers,
+  or has switched off, the shop now says so instead of "We can't reach the
+  shop just now" on every page. It reads which surface it is on from Adminium
+  (0.3.83) and draws one of three pages in place of the screen:
+  - "This shop is closed": the owner switched this surface off.
+  - "Sign in to open this shop": the shop's own sign-in, by an e-mailed code
+    (or the link in the same e-mail). The page says when the shop is for
+    invited customers only. Once signed in, the shop opens where the
+    customer was.
+  - "This shop is for invited customers": signed in with an address the
+    owner has not invited. It offers "Write to the shop" (the shop's
+    e-mail) and "Sign in with another address".
+- Each says that the legal pages, and "Cancel a contract" where the EU parts
+  are on, open without signing in. The legal band stays under it, and those
+  pages and the sign-in page stay open. The search, the categories, the
+  account, the basket, the menu and the newsletter box are hidden while the
+  gate is up. The owner's name for the surface shows above the heading.
+- A sign-in link or code for another of the shop's surfaces takes the
+  customer to that surface's address. Adminium spends nothing on it here, so
+  the same link still works there.
+- A surface Adminium closed outright (its key taken back) shows only "This
+  shop is closed".
+- In all eight languages.
+
 ### "Cancel a contract" takes fewer digits
 
 - The order number takes at most eight digits and "Which items" at most
