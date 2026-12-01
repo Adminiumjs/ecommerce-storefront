@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.27 (unreleased: built for one shop's server)
+
+- The Orders list shows the buyer's e-mail and phone after the name.
+  Adminium 0.3.83's page for one order shows only the list's columns, so
+  neither could be seen there without opening the form, and the shop rings
+  a pickup's buyer.
+
 ## 0.2.26 (unreleased: built for one shop's server)
 
 - Merges main's 0.2.18 release: the buyer's words leave with the customer,
