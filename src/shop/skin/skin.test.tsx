@@ -231,19 +231,22 @@ describe("the hosts' pop-ups", () => {
     expect(hrefs.slice(-2)).toEqual(["/gift-cards", "/help/shipping"]);
   });
 
-  it("shows the search as an icon on a wide screen, whose field opens under it and closes on Escape", async () => {
+  it("shows the search as an icon on a wide screen, whose field opens outside the header slot and closes on Escape", async () => {
     await mount();
     const button = document.querySelector<HTMLButtonElement>(".nl-search-host > button");
     expect(slotOf(button)).toBe("header");
     expect(button?.getAttribute("aria-label")).toBe("Search");
-    expect(document.querySelector(".nl-search-host form")).toBeNull();
+    expect(document.querySelector(".nl-search-layer")).toBeNull();
     await run(() => button!.click());
-    const field = document.querySelector<HTMLInputElement>('.nl-search-host form[role="search"] input');
+    const layer = document.querySelector(".nl-search-layer");
+    // Outside every slot, as the menu sheet and the basket drawer: a skin's header neither clips it nor stacks over it.
+    expect(slotOf(layer)).toBeNull();
+    const field = layer?.querySelector<HTMLInputElement>('form[role="search"] input') ?? null;
     expect(field).not.toBeNull();
     expect(document.activeElement).toBe(field);
     expect(button?.getAttribute("aria-expanded")).toBe("true");
     await run(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
-    expect(document.querySelector(".nl-search-host form")).toBeNull();
+    expect(document.querySelector(".nl-search-layer")).toBeNull();
     expect(document.activeElement).toBe(button);
   });
 
