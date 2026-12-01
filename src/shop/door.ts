@@ -440,10 +440,12 @@ export class AdminiumShop implements ShopPort {
 
   private async all(ref: string, options: ListOptions = {}): Promise<Row[]> {
     const rows: Row[] = [];
-    let cursor: string | undefined;
+    // Adminium pages by cursor only when a cursor is sent: the first page asks with an empty one, or the reply is
+    // an offset page with no next, and a table past one page (110 size options) was read only to its first.
+    let cursor = "";
     const limit = await this.pageSize(ref);
     for (let i = 0; i < 20; i += 1) {
-      const page = await this.client.list<Row>(ref, { ...options, limit, ...(cursor === undefined ? {} : { cursor }) });
+      const page = await this.client.list<Row>(ref, { ...options, limit, cursor });
       rows.push(...page.data);
       const next = page.cursor?.next ?? null;
       if (next === null || next === "" || page.data.length === 0) break;
@@ -499,7 +501,9 @@ export class AdminiumShop implements ShopPort {
       if (q.length >= 2) p.set("q", q);
       p.set("order", SORT_ORDER[query.sort ?? "featured"]);
       p.set("limit", String(query.limit ?? 12));
-      if (query.cursor) p.set("cursor", query.cursor);
+      // Always a cursor, empty for the first page: without one Adminium answers an offset page with no next, and
+      // the listing never offers more than its first page.
+      p.set("cursor", query.cursor ?? "");
       const reply = await this.raw<{ data: Row[]; cursor?: { next: string | null }; count?: { rows: number; atLeast: boolean } }>(this.client, this.served.publishableKey, `/api/v1/public/records/${this.refs.products}?${p.toString()}`);
       return { products: reply.data.map(productOf), next: reply.cursor?.next ?? null, count: reply.count ?? null };
     });
@@ -513,14 +517,15 @@ export class AdminiumShop implements ShopPort {
   async allProducts(): Promise<Row[]> {
     const limit = await this.pageSize(this.refs.products);
     const rows: Row[] = [];
-    let cursor: string | null = null;
+    let cursor = "";
     for (let i = 0; i < 20; i += 1) {
-      const p = new URLSearchParams({ limit: String(limit) });
-      if (cursor !== null) p.set("cursor", cursor);
+      // An empty cursor asks for the first page by cursor, so the reply names the next (see `all`).
+      const p = new URLSearchParams({ limit: String(limit), cursor });
       const reply: { data: Row[]; cursor?: { next: string | null } } = await this.raw(this.client, this.served.publishableKey, `/api/v1/public/records/${this.refs.products}?${p.toString()}`);
       rows.push(...reply.data);
-      cursor = reply.cursor?.next ?? null;
-      if (cursor === null || cursor === "" || reply.data.length === 0) break;
+      const next = reply.cursor?.next ?? null;
+      if (next === null || next === "" || reply.data.length === 0) break;
+      cursor = next;
     }
     return rows;
   }

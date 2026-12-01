@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.19 (unreleased: built for one shop's server)
+
+- A list past one page is read to its end: the shop asks every list by
+  cursor, the first page with an empty one, as Adminium names a next page
+  only then. Before, a list of more than 100 rows stopped at its first page
+  (110 size options showed 100 in the filters), and the listing never
+  offered more than its first twelve.
+- The listing shows twelve, then six more each time its last row comes into
+  view; "Load more" stays for a keyboard.
+- A product with one picture, or none, shows it alone: the thumbnails show
+  only when there are two or more to choose between.
+- The header's search is an icon on a wide screen, whose field opens in a
+  panel under it (Escape, a press outside or a search closes it); signing in
+  is the user icon alone, its words for a reader.
+
 ## 0.2.18 (unreleased: built for one shop's server)
 
 - Needs Adminium 0.3.83. A newsletter yes, from the footer's box or a

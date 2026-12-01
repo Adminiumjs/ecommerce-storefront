@@ -231,6 +231,30 @@ describe("the hosts' pop-ups", () => {
     expect(hrefs.slice(-2)).toEqual(["/gift-cards", "/help/shipping"]);
   });
 
+  it("shows the search as an icon on a wide screen, whose field opens under it and closes on Escape", async () => {
+    await mount();
+    const button = document.querySelector<HTMLButtonElement>(".nl-search-host > button");
+    expect(slotOf(button)).toBe("header");
+    expect(button?.getAttribute("aria-label")).toBe("Search");
+    expect(document.querySelector(".nl-search-host form")).toBeNull();
+    await run(() => button!.click());
+    const field = document.querySelector<HTMLInputElement>('.nl-search-host form[role="search"] input');
+    expect(field).not.toBeNull();
+    expect(document.activeElement).toBe(field);
+    expect(button?.getAttribute("aria-expanded")).toBe("true");
+    await run(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    expect(document.querySelector(".nl-search-host form")).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("shows sign-in as the user icon alone, its words for a reader", async () => {
+    await mount();
+    const link = document.querySelector<HTMLAnchorElement>('a.nl-icon-btn[href="/sign-in"]');
+    expect(slotOf(link)).toBe("header");
+    expect(link?.getAttribute("aria-label")).toBe("Sign in");
+    expect(link?.textContent).toBe("");
+  });
+
   it("opens the basket drawer outside the header slot", async () => {
     await mount();
     const button = document.querySelector<HTMLElement>(".nl-basket-btn");
