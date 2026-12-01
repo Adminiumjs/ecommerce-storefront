@@ -986,8 +986,11 @@ export const TABLES: Table[] = [
       // words: a review shows it to every visitor.
       copied("line_label", 140, "Colour, size and words", { formula: { join: ["variant_label", " · ", "lettering_shown"] } }),
       // The pieces made with the buyer's words: all of the line's, or none. They never come back but faulty, and a
-      // paid order holding any is not the customer's to cancel.
-      figure("kept_back", "Pieces made with words", { formula: { if: [{ or: [{ isNull: "lettering" }, { eq: ["lettering", ""] }] }, 0, "qty"] } }),
+      // paid order holding any is not the customer's to cancel. Taken once, when the line first holds words (its
+      // create, as a rule), and kept: erasing a customer blanks the words on their kept orders, and a later save of
+      // such a line must not count its pieces as plain (and so reopen a cancel or a return the words had closed).
+      // Empty on a line made without words, which counts as none. Only Adminium writes it.
+      figure("kept_back", "Pieces made with words", { stamp: { set: { copy: "qty" }, on: { column: "lettering", filled: true }, strict: true } }),
       figure("weight_g", "Weight a piece (g)", frozen("variant_id", "weight_g")),
       figure("line_weight_g", "Weight (g)", { formula: { mul: [c0("weight_g"), "qty"] } }),
       money("each", "Price", frozen("variant_id", "price")),

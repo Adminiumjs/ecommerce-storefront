@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.82",
+    "minAdminiumVersion": "0.3.83",
     "engines": [
       "sqlite",
       "postgres",
@@ -7825,24 +7825,15 @@
               "zh-TW": "印字商品件數"
             },
             "rules": {
-              "formula": {
-                "if": [
-                  {
-                    "or": [
-                      {
-                        "isNull": "lettering"
-                      },
-                      {
-                        "eq": [
-                          "lettering",
-                          ""
-                        ]
-                      }
-                    ]
-                  },
-                  0,
-                  "qty"
-                ]
+              "stamp": {
+                "set": {
+                  "copy": "qty"
+                },
+                "on": {
+                  "column": "lettering",
+                  "filled": true
+                },
+                "strict": true
               }
             }
           },
@@ -18039,6 +18030,67 @@
           "column": "email",
           "holds": "email",
           "via": "customer_id"
+        },
+        {
+          "table": "order_lines",
+          "column": "lettering",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "order_lines",
+          "column": "lettering_as_ordered",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "order_lines",
+          "column": "lettering_shown",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "order_lines",
+          "column": "line_label",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "order_lines",
+          "column": "lettering_change_reason",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "return_lines",
+          "column": "line_label",
+          "holds": "details",
+          "via": [
+            "return_id",
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
         }
       ]
     }

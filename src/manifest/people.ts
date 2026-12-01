@@ -17,6 +17,9 @@
  */
 import { LOCALES } from "./labels.ts";
 
+/** The columns of an order line that hold the buyer's words (`tables.ts`): what erasing a customer blanks on their lines. */
+export const WORDS_ON_A_LINE = ["lettering", "lettering_as_ordered", "lettering_shown", "line_label", "lettering_change_reason"] as const;
+
 /** The tick's words: one version, the same sentence in every language until the shop's words are translated. */
 const NEWS_TEXT: Record<string, string> = Object.fromEntries(
   LOCALES.map((tag) => [tag, "Send me news and offers from Northline. You can stop them from any e-mail."]),
@@ -49,6 +52,13 @@ export const PEOPLE = [
       { table: "enquiries", column: "name", holds: "name" },
       { table: "enquiries", column: "email", holds: "email" },
       { table: "news_signups", column: "email", holds: "email", via: "customer_id" },
+      // The words a customer had printed, and every column that holds them: not personal (the e-mails and the packing
+      // slip print them), so reached through the order the line belongs to, and erased even from a kept order.
+      // `lettering_shown` and `line_label` are stored formulas, written on a save: the erasure is no save, so they go
+      // themselves. The owner's reason for a change may quote the words ("asked for Mila, not Mia"). A return asked
+      // through the order's own link has no customer of its own: its lines are reached through the order.
+      ...WORDS_ON_A_LINE.map((column) => ({ table: "order_lines", column, holds: "details", via: ["order_id", "customer_id"], evenIfKept: true })),
+      { table: "return_lines", column: "line_label", holds: "details", via: ["return_id", "order_id", "customer_id"], evenIfKept: true },
     ],
   },
 ];
