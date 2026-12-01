@@ -470,6 +470,49 @@ describe("payments off, and the shop closed", () => {
     expect(left).toEqual([]);
   });
 
+  /** Signed in with news off, her news ticked at checkout, ordered by bank transfer: the confirmation. */
+  const tickedAndOrdered = async () => {
+    port.offer = { online: false, test: false };
+    port.signedIn = true;
+    await mount();
+    await act(async () => useShop.setState({ customer: { name: "Priya Raman", email: "priya.r@example.com", news: false, address: { shipName: "Priya Raman", line1: "3410 Fir Ave", line2: "", city: "Portland", zip: "97214", regionId: Number(regionId("OR")) } } }));
+    await priyasBasket();
+    await visit({ view: "checkout" });
+    await click($('.nl-co-news input[type="checkbox"]'));
+    await next();
+    await next();
+    await pay();
+    expect(port.signups).toEqual(["priya.r@example.com"]);
+    expect($("h1")?.textContent).toBe("Thank you, Priya — NL-1067");
+  };
+
+  it("says to confirm the newsletter from the inbox when Adminium holds her yes for the mail's click", async () => {
+    port.newsWaits = true;
+    await tickedAndOrdered();
+    expect($(".nl-co-news-confirm")?.textContent).toBe("Check your inbox to confirm your newsletter sign-up.");
+  });
+
+  it("keeps the held yes with the order while she is at the pay page, for the confirmation when she is back", async () => {
+    port.newsWaits = true;
+    port.signedIn = true;
+    await mount();
+    await act(async () => useShop.setState({ customer: { name: "Priya Raman", email: "priya.r@example.com", news: false, address: { shipName: "Priya Raman", line1: "3410 Fir Ave", line2: "", city: "Portland", zip: "97214", regionId: Number(regionId("OR")) } } }));
+    await priyasBasket();
+    await visit({ view: "checkout" });
+    await click($('.nl-co-news input[type="checkbox"]'));
+    await next();
+    await next();
+    await pay();
+    expect(left).toHaveLength(1);
+    expect(keptHeld()?.newsWaits).toBe(true);
+  });
+
+  it("says nothing of the newsletter when her yes counted at once", async () => {
+    await tickedAndOrdered();
+    expect($(".nl-co-news-confirm")).toBeNull();
+    expect(text()).not.toContain("confirm your newsletter");
+  });
+
   it("no way to pay: 'We can't take orders right now'", async () => {
     port.offer = { online: false, test: false };
     port.world.base.settings.transferOn = false;

@@ -16,7 +16,8 @@
  *   - in it (the time zone moved to Berlin) it waits for the click: the
  *     answer says the news is off, nothing is on and no welcome goes until
  *     the visitor presses Confirm on the page Adminium's mail links to; then
- *     both are on and the welcome goes, once.
+ *     both are on and the welcome goes, once. A signed-in customer's yes,
+ *     sent after an order as the checkout sends it, is held the same way.
  *
  * It runs with `CONTRACT=1` where a built Adminium and a built add-ons
  * checkout are, and says why it skipped otherwise.
@@ -119,6 +120,18 @@ describe.skipIf(why !== null)(`the newsletter box on a built Adminium${why === n
           // Pressed again: nothing more.
           expect((await page("POST", token)).status).toBe(200);
           expect(await welcomes(signupId)).toHaveLength(1);
+
+          // A signed-in customer's yes ticked at checkout goes through the same door after the order: held alike, and
+          // the answer says so, which the order's confirmation reads ("Check your inbox to confirm …").
+          const priya = `priya.${engine}@northline-shoppers.dev`;
+          await stand.create("customers", { name: "Priya Raman", email: priya, language: "en-US" });
+          const tab = stand.shopper();
+          await tab.signIn(stand.server, priya);
+          const ticked = await tab.create(ref, { values: { email: priya, language: "en-US", news: true, client_key: retryKey("nw") } });
+          expect(ticked.status, JSON.stringify(ticked.body).slice(0, 600)).toBe(201);
+          expect(yes(ticked.body.data["news"])).toBe(false);
+          expect(yes((await customerOf(priya))!["news"])).toBe(false);
+          await confirmLink(priya);
         } finally {
           ok(await stand.staff.patch(`/api/v1/connections/${stand.connectionId}`, { timezone: "America/Los_Angeles" }));
         }
