@@ -379,6 +379,15 @@ export interface WithdrawalReceipt {
   receivedAt: string | null;
 }
 
+/**
+ * What a newsletter yes became: `waiting` while it counts only once the person confirms it from the mail Adminium
+ * sends them (the sign-up's `news` stays off until the click); otherwise it counted at once. The same for any address:
+ * whether a yes waits is the shop's, by its country, never the address's.
+ */
+export interface NewsSaid {
+  waiting: boolean;
+}
+
 /** A refusal, as the pages read it. */
 export interface Refused {
   code: string;
@@ -432,8 +441,11 @@ export interface ShopPort {
   payments(): ShopPayments;
   /** "Tell me when it's back", for a signed-in customer. */
   restock(variantId: Id): Promise<void>;
-  /** The newsletter box: a customer found or made, with their yes. */
-  newsSignup(email: string, language: string, clientKey: string): Promise<void>;
+  /**
+   * The newsletter box: a customer found or made, with their yes. `waiting` when the yes counts only once the person
+   * presses Confirm in the mail Adminium sends them (double opt-in, where the shop is in the EU or the EEA).
+   */
+  newsSignup(email: string, language: string, clientKey: string): Promise<NewsSaid>;
   /** A message to the shop. */
   enquiry(values: Row, clientKey: string): Promise<void>;
   /** OS-L: "Cancel a contract", as typed. No lookup: the answer is the same whatever was typed. */

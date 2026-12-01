@@ -26,7 +26,7 @@
  * desk's notes, the bank details (only on the customer's own transfer order),
  * Inventory's figures (only its words), the order's link code and retry key.
  */
-import { BOX_TICK, NEWS_TICK } from "./people.ts";
+import { NEWS_TICK } from "./people.ts";
 import { LETTERING_MOST, setting } from "./tables.ts";
 
 export const LINK_KEY = "link";
@@ -392,16 +392,18 @@ export const PUBLIC_ACCESS = [
     methods: ["POST"],
     humanCheck: true,
     level: "verified",
-    select: ["id"],
+    // `news` read back: off after a yes means it waits for the click in Adminium's confirm mail, and the box says so.
+    select: ["id", "news"],
     writable: ["email", "language", "news", "client_key"],
     requires: ["email"],
     // Anybody may say yes from the box, no sign-in code first (owner, 2026-11-30: the code was one step too many,
     // and a sign-in code reaches only an address that is already a customer's). Adminium finds or makes the
-    // customer for the address; in the EU and the EEA Adminium mails a confirm link and logs the yes only once it is
-    // pressed (double opt-in, `confirm`). A signed-in customer's yes is theirs.
+    // customer for the address; where the shop is in the EU or the EEA it mails the address a confirm button and
+    // logs the yes on the click (double opt-in, `NEWS_TICK.confirm`), elsewhere at once. A signed-in customer's yes
+    // is theirs.
     claimedBy: { table: "customers", column: "customer_id", optional: true },
     identity: { table: "customers", email: "email", link: "customer_id", fill: { language: "language" } },
-    consent: BOX_TICK,
+    consent: NEWS_TICK,
     anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 5, perKeyHour: 120 },
     clientKey: "client_key",
   },

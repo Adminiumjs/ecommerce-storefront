@@ -16,40 +16,38 @@
  * sale, which the law keeps (`keep` on their tables).
  */
 import { LOCALES } from "./labels.ts";
-import { pages } from "../i18n/strings/pages.ts";
 
-/** The tick's words: one version, the same sentence in every language until the shop's words are translated. */
-const NEWS_TEXT: Record<string, string> = Object.fromEntries(
-  LOCALES.map((tag) => [tag, "Send me news and offers from Northline. You can stop them from any e-mail."]),
-);
+/** The columns of an order line that hold the buyer's words (`tables.ts`): what erasing a customer blanks on their lines. */
+export const WORDS_ON_A_LINE = ["lettering", "lettering_as_ordered", "lettering_shown", "line_label", "lettering_change_reason"] as const;
 
 /**
- * Where the shop's business is in the EU or the EEA, a newsletter yes counts only once the person confirms it by a
- * click in an e-mail (double opt-in, needs Adminium 0.3.83): until then nothing is logged and `news` stays off.
- * Elsewhere it counts at once.
+ * The tick's words, as the consent log keeps them with a yes. The shop's own words, naming no shop: Adminium stores
+ * this text as it stands, and every install's customers read it (version 1 named the sample's shop). The checkout and
+ * the footer box show the shop's own name beside the box; the log keeps this sentence in the language ticked in.
  */
-const CONFIRM = "by-country" as const;
-
-/** The checkout's and the account's tick, as the consent log keeps it. A new wording is a new version. */
-export const NEWS_TICK = {
-  column: "news",
-  purpose: "newsletter",
-  confirm: CONFIRM,
-  wording: { version: 1, text: NEWS_TEXT },
+const NEWS_TEXT: Record<(typeof LOCALES)[number], string> = {
+  "en-US": "Send me news and offers from this shop. You can stop them from any e-mail.",
+  "de-DE": "Schickt mir Neuigkeiten und Angebote aus diesem Shop. Sie können sie in jeder E-Mail abbestellen.",
+  "fr-FR": "Envoyez-moi les nouveautés et les offres de cette boutique. Vous pouvez les arrêter depuis n’importe quel e-mail.",
+  "da-DK": "Send mig nyheder og tilbud fra denne butik. Du kan stoppe dem fra enhver e-mail.",
+  "cs-CZ": "Posílejte mi novinky a nabídky z tohoto obchodu. Můžete je zastavit z kteréhokoli e-mailu.",
+  "ar-EG": "أرسلوا لي أخبار هذا المتجر وعروضه. يمكنك إيقافها من أي رسالة بريد إلكتروني.",
+  "zh-CN": "给我发送本店的新闻和优惠。您可以在任何一封邮件中退订。",
+  "zh-TW": "寄給我本店的最新消息和優惠。您可以在任何一封郵件中取消訂閱。",
 };
 
 /**
- * The footer box's tick: the log keeps the sentence the box shows beside it and the line under it, in each
- * language, so a confirmed yes proves what was asked (version 2; version 1 was the checkout's English sentence).
+ * The checkout's and the footer's tick (the newsletter box's create and the customer's own change), as the consent log
+ * keeps it. A new wording is a new version. Where the shop is in the EU or the EEA (`by-country`: the pay page's shop
+ * country, else the database's time zone) a yes waits for a click in the mail Adminium sends (double opt-in): until
+ * then nothing is logged and `news` stays off, so the welcome goes on the click (`outbox.ts`). Elsewhere it counts at
+ * once.
  */
-export const BOX_TICK = {
+export const NEWS_TICK = {
   column: "news",
   purpose: "newsletter",
-  confirm: CONFIRM,
-  wording: {
-    version: 2,
-    text: Object.fromEntries(LOCALES.map((tag) => [tag, `${pages[tag]["pages.news.tick"]} — ${pages[tag]["pages.news.line"]}`])),
-  },
+  confirm: "by-country",
+  wording: { version: 2, text: NEWS_TEXT },
 };
 
 export const PEOPLE = [
@@ -72,6 +70,13 @@ export const PEOPLE = [
       { table: "enquiries", column: "name", holds: "name" },
       { table: "enquiries", column: "email", holds: "email" },
       { table: "news_signups", column: "email", holds: "email", via: "customer_id" },
+      // The words a customer had printed, and every column that holds them: not personal (the e-mails and the packing
+      // slip print them), so reached through the order the line belongs to, and erased even from a kept order.
+      // `lettering_shown` and `line_label` are stored formulas, written on a save: the erasure is no save, so they go
+      // themselves. The owner's reason for a change may quote the words ("asked for Mila, not Mia"). A return asked
+      // through the order's own link has no customer of its own: its lines are reached through the order.
+      ...WORDS_ON_A_LINE.map((column) => ({ table: "order_lines", column, holds: "details", via: ["order_id", "customer_id"], evenIfKept: true })),
+      { table: "return_lines", column: "line_label", holds: "details", via: ["return_id", "order_id", "customer_id"], evenIfKept: true },
     ],
   },
 ];

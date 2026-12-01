@@ -45,6 +45,8 @@ export interface Held {
   pictures?: (string | null)[];
   /** Each line's words as printed, or null (the lines' order): the answer to placing it carries none back. */
   words?: (string | null)[];
+  /** The newsletter yes ticked at checkout waits for the click in Adminium's confirm mail: the confirmation says so. */
+  newsWaits?: boolean;
 }
 
 /** The order this tab placed, while at the pay page: one per install on a shared host (`../browser-keys.ts`). */

@@ -33,8 +33,10 @@ export const VERSION = "0.2.25";
  * only an order placed signed in), counts only proved orders toward a first
  * order, lets a returned piece name the variant Adminium copied onto it
  * through the order's own link, filters a catalogue through variants that
- * also answer stock words, and bundles the 1.0.33 add-ons. 0.3.83 holds a newsletter tick until its e-mail is
- * confirmed (`confirm`, double opt-in).
+ * also answer stock words, and bundles the 1.0.33 add-ons. 0.3.83 reaches a
+ * person's copy through its row's parents (the buyer's words on the lines of
+ * their orders and returns, erased with them) and holds a newsletter yes for
+ * the click in a confirm mail where the shop is in the EU or the EEA.
  */
 export const MIN_ADMINIUM = "0.3.83";
 
