@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.2.24 (unreleased)
+
+Needs Adminium 0.3.83.
+
+### The legal pages and "Cancel a contract" on every customer surface
+
+- The shop's settings, which carry the legal notice, the terms, the privacy
+  text and the withdrawal information, and "Cancel a contract" now stay open
+  on every customer surface. On a surface the owner keeps for invited
+  customers or for signed-in customers, or one switched off, a visitor who
+  is not signed in can still read the legal pages and send a cancellation.
+  Until now Adminium refused them there and asked them to sign in. The
+  shop's catalogue, basket and checkout on such a surface stay closed as
+  before.
+
+### "Cancel a contract" takes fewer digits
+
+- The order number takes at most eight digits and "Which items" at most
+  six (they took twenty). The receipt repeats what was typed to whatever
+  address was given, so it must never carry a phone number. The form says so
+  on the field before step 2: "That's more numbers than this box takes. Leave
+  out any phone number."
+- The form also says on its field what Adminium refuses in the name, the
+  order number or the items (a web or e-mail address, or one of
+  `/ # @ < > = %`), instead of failing at step 2. A field Adminium refuses
+  anyway takes the form back to step 1, with the message on that field.
+  "Which items" is sent on one line.
+
+### Who sees the legal parts of Today
+
+- The warnings about an empty legal page now show to whoever may change the
+  shop's settings, and "Cancellations to check" to whoever may check a
+  cancellation. Before, both went by the role's name and showed only to the
+  Owner role. A role the admin makes with those permissions now sees them,
+  and the Packer still sees neither.
+
 ## 0.2.18 (1 December 2026)
 
 Needs Adminium 0.3.83.
