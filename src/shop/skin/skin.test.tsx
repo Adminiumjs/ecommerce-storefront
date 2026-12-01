@@ -213,6 +213,24 @@ describe("the hosts' pop-ups", () => {
     expect(slotOf(sheet)).toBeNull();
   });
 
+  it("shuts the menu sheet when one of its links changes the screen", async () => {
+    await mount(true);
+    await run(() => document.querySelector<HTMLElement>('.nl-narrow[aria-haspopup="dialog"]')!.click());
+    const gift = [...document.querySelectorAll<HTMLAnchorElement>(".nl-menu a")].find((a) => a.getAttribute("href") === "/gift-cards");
+    expect(gift).toBeDefined();
+    await run(() => gift!.click());
+    expect(document.querySelector(".nl-menu")).toBeNull();
+    expect(location.pathname).toBe("/gift-cards");
+  });
+
+  it("offers gift cards and help after the categories on a wide screen too, as the phone's menu does", async () => {
+    await mount();
+    const nav = document.querySelector(".nl-nav");
+    expect(slotOf(nav)).toBe("header");
+    const hrefs = [...nav!.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs.slice(-2)).toEqual(["/gift-cards", "/help/shipping"]);
+  });
+
   it("opens the basket drawer outside the header slot", async () => {
     await mount();
     const button = document.querySelector<HTMLElement>(".nl-basket-btn");

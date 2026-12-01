@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.82",
+    "minAdminiumVersion": "0.3.83",
     "engines": [
       "sqlite",
       "postgres",
@@ -15860,6 +15860,7 @@
       "consent": {
         "column": "news",
         "purpose": "newsletter",
+        "confirm": "by-country",
         "wording": {
           "version": 1,
           "text": {
@@ -17533,17 +17534,18 @@
       "consent": {
         "column": "news",
         "purpose": "newsletter",
+        "confirm": "by-country",
         "wording": {
-          "version": 1,
+          "version": 2,
           "text": {
-            "en-US": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "de-DE": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "fr-FR": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "da-DK": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "cs-CZ": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "ar-EG": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "zh-CN": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "zh-TW": "Send me news and offers from Northline. You can stop them from any e-mail."
+            "en-US": "Tell me about new items — You can say no at any time — every news e-mail has a link.",
+            "de-DE": "Benachrichtige mich bei neuen Artikeln — Sie können jederzeit Nein sagen – jede Newsletter-E-Mail enthält einen Abmeldelink.",
+            "fr-FR": "Prévenez-moi des nouveautés — Vous pouvez dire non à tout moment : chaque e-mail d’actualités contient un lien pour cela.",
+            "da-DK": "Giv mig besked om nye varer — Du kan sige nej når som helst — hver nyhedsmail har et link til det.",
+            "cs-CZ": "Upozorněte mě na nové zboží — Kdykoli můžete říct ne — každý e-mail s novinkami obsahuje odkaz.",
+            "ar-EG": "أعلموني بالمنتجات الجديدة — يمكنك الرفض في أي وقت — في كل رسالة إخبارية رابط لذلك.",
+            "zh-CN": "有新品时通知我 — 你可以随时拒绝——每封新闻邮件都附有退订链接。",
+            "zh-TW": "有新品時通知我 — 你可以隨時拒絕——每封消息郵件都附有取消訂閱連結。"
           }
         }
       },

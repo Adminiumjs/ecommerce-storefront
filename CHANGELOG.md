@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.18 (unreleased: built for one shop's server)
+
+- Needs Adminium 0.3.83. A newsletter yes, from the footer's box or a
+  customer's account, waits for a click in an e-mail where the shop's
+  business is in the EU or the EEA (double opt-in): Adminium mails the
+  confirm link and logs the yes only once it is pressed. Elsewhere it counts
+  at once, as before. The box says "check your inbox" wherever that applies.
+- The box's consent log keeps the words the box shows, in each language
+  (wording version 2); version 1 was the checkout's English sentence.
+- The phone's menu closes when one of its links is pressed.
+- Gift cards and Help follow the categories in the header on a wide screen
+  too, as they do in the phone's menu. In a skin's own row the links wrap,
+  centred, rather than run off the page; the shop's own header shows the two
+  from 1200 px.
+
 ## 0.2.17 (unreleased: built for one shop's server)
 
 - The footer's newsletter box takes a yes from anybody again, with no

@@ -55,7 +55,10 @@
  *    app's own link into that table (`order_lines.design_id`), on a table of
  *    the app that reaches the person (the people table itself, one of the
  *    entry's copy tables, or a table linking to one of those): the rows the
- *    person's own rows name through it are theirs;
+ *    person's own rows name through it are theirs. On a table of the app's
+ *    own, `via` may be a chain of links through one or two parent rows
+ *    (`["order_id", "customer_id"]`: an order line is theirs because its
+ *    order is);
  *  - `customer`: a yes/no or number column that says the person is a customer
  *    (a count of won deals), for "existing customers";
  *  - `optOutMark`: the moment the app's own screen showed the person the line
@@ -111,6 +114,9 @@ export type KeptByLawReason = (typeof KEPT_BY_LAW_REASONS)[number];
 /** The longest consent sentence, in characters, and the highest version it may have. */
 export const CONSENT_WORDING_MAX = 500;
 
+/** A consent tick's `confirm` that asks only where the business's country expects a confirmed yes. */
+export const CONFIRM_BY_COUNTRY = 'by-country';
+
 /** A public entry's consent tick: the row's bool, the purpose, and the sentence shown with its version (see `public-access.ts`). */
 export const publicConsentSchema = z
   .object({
@@ -122,6 +128,14 @@ export const publicConsentSchema = z
      * yes is not: it can only stop mail, and the person may switch it back on where they are signed in.
      */
     means: z.enum(['yes', 'no']).optional(),
+    /**
+     * A ticked yes counts only once the person confirms it by a click in a
+     * mail (double opt-in). `true`: always. `by-country`: where the business
+     * is in the EU or the EEA, by the country its owner set, else by the
+     * database's time zone, else always. Until the click nothing is logged
+     * and the tick's column stays off.
+     */
+    confirm: z.union([z.literal(true), z.literal(CONFIRM_BY_COUNTRY)]).optional(),
     wording: z
       .object({
         version: z.number().int().min(1).max(9999),
@@ -262,11 +276,24 @@ export function leadTextColumns(lead: PeopleLead): { column: string; path: strin
 /** An app's link column, as `table.column`. */
 export const LINK_PATH = /^([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)$/;
 
+/** The fewest and the most links a copy's chain follows: one or two parent rows, then the person. */
+export const COPY_CHAIN_MIN = 2;
+export const COPY_CHAIN_MAX = 3;
+
 /**
  * A copy of a person on another table. On a table of the app's own, `via`
  * is a link column of that table back to the person, when it has one. On a
  * table of an add-on the app requires (`addOn`), `via` is the app's own link
  * into that table, as `table.column`, and is always said.
+ *
+ * On a table of the app's own, `via` may instead be a chain of links, read in
+ * order (`["order_id", "customer_id"]`): the first a link of the copy's table,
+ * each next one a link of the table the one before points at, the last a
+ * link to the person. The row is theirs when its parent row (or its parent's
+ * parent) is linked to them: an order line's words are theirs because their
+ * order is. Two or three links; a table is passed once, and the person's own
+ * table only at the end. Only the chained copies of such a row are theirs,
+ * nothing else of it: a row with no link of its own names nobody by itself.
  *
  * `from` (an add-on's table only) reaches rows one or two links further into
  * the add-on: the copy's table's own links, followed back to the table the
@@ -282,7 +309,7 @@ const copySchema = z
     table: refSchema,
     column: refSchema,
     holds: z.enum(COPY_HOLDS),
-    via: z.string().min(1).max(129).optional(),
+    via: z.union([z.string().min(1).max(129), z.array(refSchema).min(COPY_CHAIN_MIN).max(COPY_CHAIN_MAX)]).optional(),
     from: z.array(refSchema).min(1).max(2).optional(),
     /**
      * Erased with the person even on a table the law keeps: a detail the record
@@ -294,9 +321,9 @@ const copySchema = z
   .strict()
   .superRefine((copy, ctx) => {
     if (copy.addOn === undefined) {
-      if (copy.via !== undefined && !refSchema.safeParse(copy.via).success) ctx.addIssue({ code: 'custom', path: ['via'], message: 'a link column of the copy\'s table, back to the person' });
+      if (typeof copy.via === 'string' && !refSchema.safeParse(copy.via).success) ctx.addIssue({ code: 'custom', path: ['via'], message: 'a link column of the copy\'s table, back to the person' });
       if (copy.from !== undefined) ctx.addIssue({ code: 'custom', path: ['from'], message: 'a copy follows the add-on\'s own links ("from") only on a table of an add-on' });
-    } else if (copy.via === undefined || !LINK_PATH.test(copy.via)) {
+    } else if (typeof copy.via !== 'string' || !LINK_PATH.test(copy.via)) {
       ctx.addIssue({ code: 'custom', path: ['via'], message: 'a copy on an add-on\'s table is reached through the app\'s link into it, as "table.column" (order_lines.design_id)' });
     }
   });
@@ -305,6 +332,9 @@ export type PeopleAddOnCopy = PeopleCopy & { addOn: string; via: string };
 
 /** Whether a copy sits on a table of an add-on. */
 export const isAddOnCopy = (copy: PeopleCopy): copy is PeopleAddOnCopy => copy.addOn !== undefined;
+
+/** The links a copy reaches the person through, parent by parent, when its `via` is a chain; null for a copy with one link or none. */
+export const copyChain = (copy: Pick<PeopleCopy, 'addOn' | 'via'>): readonly string[] | null => (copy.addOn === undefined && Array.isArray(copy.via) ? copy.via : null);
 
 export const peopleEntrySchema = z
   .object({
@@ -500,9 +530,35 @@ export function peopleIssues<C extends PeopleColumn>(
       seen.add(id);
       // Details may be kept as JSON (a design's words); an address, a name or a number is text, which a search reads.
       col(copy.table, copy.column, copy.holds === 'details' ? ['text', 'json'] : ['text'], here('column'), copy.holds === 'details' ? 'a text or json column (their details)' : `a text column (${copy.holds === 'email' ? 'an address' : copy.holds === 'phone' ? 'a phone number' : 'a name'})`);
-      if (copy.via !== undefined) {
-        const link = col(copy.table, copy.via, ['fk'], here('via'), `a link to "${entry.table}"`);
-        if (link?.type === 'fk' && link.references !== entry.table) out.push({ path: here('via'), message: `"${copy.table}.${copy.via}" links to "${link.references ?? ''}", not to "${entry.table}"` });
+      const chain = copyChain(copy);
+      if (chain !== null) {
+        // Parent by parent: each a link of the table reached so far, the last to the person, and no table passed twice.
+        let at = copy.table;
+        const passed = new Set([copy.table]);
+        for (const [k, column] of chain.entries()) {
+          const last = k === chain.length - 1;
+          const link = col(at, column, ['fk'], here('via', k), last ? `a link to "${entry.table}"` : 'a link to the row it belongs to');
+          if (link?.type !== 'fk' || link.references === undefined) break;
+          const to = link.references;
+          if (last) {
+            if (to !== entry.table) out.push({ path: here('via', k), message: `"${at}.${column}" links to "${to}", not to "${entry.table}": the last link of "via" leads to the person` });
+            break;
+          }
+          if (to === entry.table) {
+            out.push({ path: here('via', k), message: `"${at}.${column}" links to "${entry.table}" already: end "via" there, or the chain reaches the rows of the person that one names` });
+            break;
+          }
+          if (passed.has(to)) {
+            out.push({ path: here('via', k), message: `"${at}.${column}" leads back to "${to}": a chain passes each table once` });
+            break;
+          }
+          passed.add(to);
+          at = to;
+        }
+      } else if (copy.via !== undefined) {
+        const via = copy.via as string;
+        const link = col(copy.table, via, ['fk'], here('via'), `a link to "${entry.table}"`);
+        if (link?.type === 'fk' && link.references !== entry.table) out.push({ path: here('via'), message: `"${copy.table}.${via}" links to "${link.references ?? ''}", not to "${entry.table}"` });
       }
     });
 
@@ -577,8 +633,14 @@ export function publicConsentIssues<C extends PeopleColumn>(
     if (consent.means === 'no' && entry.table === person && (m.people ?? []).some((declared) => declared.table === person && declared.consent?.column === consent.column)) {
       out.push({ path: at('column'), message: `"${entry.table}.${consent.column}" says yes to "${consent.purpose}" for this person, so it cannot also be a box that says no: give the box a column of its own` });
     }
-    if (!(m.people ?? []).some((declared) => declared.table === person && declared.kind === 'people')) {
+    const declared = (m.people ?? []).find((one) => one.table === person && one.kind === 'people');
+    if (declared === undefined) {
       out.push({ path: at(), message: `a tick is kept for a person: "${person}" is not one of the app's people tables (people), and the entry finds no other (identity, claimedBy)` });
+    }
+    if (consent.confirm !== undefined) {
+      // Confirmed by a click in a mail: only a yes, and only for a person with an address to mail.
+      if (consent.means === 'no') out.push({ path: at('confirm'), message: 'a box that says no is never confirmed: a no can only stop mail' });
+      else if (declared !== undefined && declared.email === undefined) out.push({ path: at('confirm'), message: `the confirmation is mailed to the person: "${person}" names no address ("email" in people)` });
     }
   });
   return out;

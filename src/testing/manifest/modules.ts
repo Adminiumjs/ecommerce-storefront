@@ -339,6 +339,16 @@ export function withoutModules<T>(manifest: T, gone: readonly string[]): T {
       const copies = list(entry['copies']).filter((copy) => {
         if (!isDoc(copy)) return true;
         if (onGoneTable(copy['table'])) return false;
+        if (Array.isArray(copy['via'])) {
+          // A chain goes when one of its links went with a table left out: walked through the tables as declared.
+          let at = text(copy['table']) ?? '';
+          for (const link of copy['via']) {
+            if (typeof link !== 'string' || (lostColumns.get(at) ?? new Set<string>()).has(link)) return false;
+            const column = list(tablesOf(out).find((table) => table['ref'] === at)?.['columns']).find((one) => isDoc(one) && one['ref'] === link);
+            at = isDoc(column) ? (text(column['references']) ?? '') : '';
+          }
+          return true;
+        }
         return !(typeof copy['via'] === 'string' && (lostColumns.get(text(copy['table']) ?? '') ?? new Set<string>()).has(copy['via']));
       });
       if (copies.length === 0) delete entry['copies'];
