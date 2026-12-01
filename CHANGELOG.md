@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.18 (1 December 2026)
 
 Needs Adminium 0.3.83.
 
