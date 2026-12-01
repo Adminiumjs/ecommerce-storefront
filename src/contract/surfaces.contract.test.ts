@@ -16,7 +16,15 @@
  *   (product research, not legal advice);
  * - an order number with more than eight digits, or "which items" with more
  *   than six, is refused on its column and nothing is stored: the receipt
- *   quotes what was typed to any address, so it never carries a phone number.
+ *   quotes what was typed to any address, so it never carries a phone number;
+ * - through the shop's own door, as its pages ask: the config names the
+ *   surface; the stranger's first page is refused and heard as the sign-in
+ *   gate, and what every surface keeps open still reads; an address not on
+ *   the list signs in by the e-mailed code and is heard as not invited; an
+ *   invited one signs in the same way and the shop opens;
+ * - a surface the owner switched off, on its own domain, is still served to
+ *   the shop (it keeps something open everywhere): its config says closed,
+ *   its first page is refused `SURFACE_CLOSED`, and its legal texts read.
  *
  * It runs with `CONTRACT=1` where a built Adminium is, and says why it skipped
  * otherwise. Its ports start at `CONTRACT_PORT_BASE` (5560), three an engine.
@@ -29,7 +37,11 @@ import { join } from "node:path";
 import { createPublicClient, newClientKey, PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { AdminiumShop } from "../shop/door.ts";
+import type { SurfaceGate } from "../shop/port.ts";
+import { readShop } from "../shop/served.ts";
+import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { sinkMail } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
 const why = missing();
@@ -41,8 +53,11 @@ const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", p
 const CLOCK = Date.parse("2026-08-18T18:40:00Z");
 /** The members' shop's own domain: a made-up one, never resolved (the request names it as its `Host`). */
 const MEMBERS = "members.northline-shop.dev";
+/** A surface the owner switched off, on a domain of its own. */
+const SHUT = "closed.northline-shop.dev";
 /** Made-up addresses on a domain not kept for examples: the mail goes to the sink. */
 const MEMBER = "ana.member@northline-shoppers.dev";
+const OUTSIDER = "olu.walkin@northline-shoppers.dev";
 const TEXTS = {
   legal_notice: "Northline Outdoor LLC, 1400 NW Kearney St, Portland",
   terms: "Our terms of sale, as the shop wrote them.",
@@ -106,6 +121,26 @@ describe.skipIf(why !== null)(`the legal pages and 'Cancel a contract' on every 
         return { status: res.status, code: body?.error?.code ?? null, data: body?.data ?? [] };
       }
 
+      /** The shop as its pages open it on `host`: its config read there, its own door speaking there, every gate heard. */
+      async function shopOn(host: string) {
+        const fetchImpl = on(server.base, host);
+        const served = await readShop({ hosted: true, base: "/", baked: {}, origin: server.base, fetchImpl });
+        if (served === null || served === "closed") throw new Error(`the shop is not served on ${host}: ${String(served)}`);
+        const shop = new AdminiumShop({ ...served, baseUrl: server.base }, { fetch: fetchImpl });
+        const heard: SurfaceGate[] = [];
+        shop.onSurfaceRefused((gate) => heard.push(gate));
+        return { shop, surface: served.surface, heard };
+      }
+
+      /** Sign in through the shop's door, as its sign-in asks: the address, then the code the e-mail carries. */
+      async function signIn(shop: AdminiumShop, address: string): Promise<void> {
+        const before = (await sinkMail(server.sink)).length;
+        await shop.after().requestCode(address, "en-US");
+        const mail = await until(async () => (await sinkMail(server.sink)).slice(before).find((m) => m.to.includes(address) && /\b\d{6}\b/.test(m.text)), `the sign-in e-mail to ${address}`, 90_000);
+        const code = /\b(\d{6})\b/.exec(mail.text)![1]!;
+        expect(await shop.after().verifyCode(address, code)).toEqual({ ok: true });
+      }
+
       /** "Cancel a contract" sent by the stranger on the members' domain: the reply, or the refusal. */
       async function withdraw(values: Row): Promise<Row | PublicApiError> {
         try {
@@ -143,9 +178,12 @@ describe.skipIf(why !== null)(`the legal pages and 'Cancel a contract' on every 
         await create("settings", { shop_name: "Northline", email: "desk@northline-mail.dev", address_line1: "1400 NW Kearney St, Suite 210", city: "Portland", state_code: "OR", zip: "97209", sells_eu: true, ...TEXTS });
 
         // The owner's members' shop beside the shop's own, on a domain of its own, one address invited.
-        ok(await staff.put("/api/v1/surfaces/ecommerce-shop/customer-surfaces", { surfaces: [{ id: "main" }, { id: "members", name: "Members", audience: "group" }] }));
-        ok(await staff.put("/api/v1/surfaces/domains", { domains: { [MEMBERS]: { appKey: "ecommerce-shop", side: "customer", surface: "members" } } }));
+        ok(await staff.put("/api/v1/surfaces/ecommerce-shop/customer-surfaces", { surfaces: [{ id: "main" }, { id: "members", name: "Members", audience: "group" }, { id: "shut", name: "Shut", open: false }] }));
+        ok(await staff.put("/api/v1/surfaces/domains", { domains: { [MEMBERS]: { appKey: "ecommerce-shop", side: "customer", surface: "members" }, [SHUT]: { appKey: "ecommerce-shop", side: "customer", surface: "shut" } } }));
         ok(await staff.post("/api/v1/surfaces/ecommerce-shop/customer-surfaces/members/members", { email: MEMBER }));
+        // Two customers the shop has on file: one invited to the members' shop, one not.
+        await create("customers", { name: "Ana Member", email: MEMBER });
+        await create("customers", { name: "Olu Walkin", email: OUTSIDER });
 
         const served = ok(await new Caller(server.base).get<{ publishableKey: string }>("/apps/ecommerce-shop/customer/surface-config.json"));
         key = served.publishableKey;
@@ -192,6 +230,42 @@ describe.skipIf(why !== null)(`the legal pages and 'Cancel a contract' on every 
         const eight = await withdraw({ name: "Omar Haddad", order_ref: "NL-1043 5678", email: "omar.h@northline-shoppers.dev" });
         if (eight instanceof PublicApiError) throw new Error(`eight digits refused: ${eight.status} ${eight.code} ${JSON.stringify(eight.params)}`);
         expect(eight["number"]).toMatch(/^WD-\d+$/);
+      });
+
+      it("through the shop's own door: names the surface, hears the sign-in gate, and still reads the legal texts", async () => {
+        const { shop, surface, heard } = await shopOn(MEMBERS);
+        expect(surface).toEqual({ id: "members", name: "Members", audience: "group", open: true, primary: MEMBERS });
+        await expect(shop.base()).rejects.toThrow();
+        expect(heard).toContain("sign-in");
+        const open = await shop.essentials();
+        expect(open.settings).toMatchObject({ name: "Northline", euOn: true, legalNotice: TEXTS.legal_notice, terms: TEXTS.terms, privacy: TEXTS.privacy, withdrawalInfo: TEXTS.withdrawal_info });
+        expect(open.categories).toEqual([]);
+      });
+
+      it("signs in an address not on the list by the e-mailed code, and hears it as not invited", { timeout: 240_000 }, async () => {
+        const { shop, heard } = await shopOn(MEMBERS);
+        await signIn(shop, OUTSIDER);
+        await expect(shop.base()).rejects.toThrow();
+        expect(heard).toContain("not-member");
+        expect(heard).not.toContain("sign-in");
+      });
+
+      it("signs in an invited address by the e-mailed code, and the shop opens", { timeout: 240_000 }, async () => {
+        const { shop, heard } = await shopOn(MEMBERS);
+        await signIn(shop, MEMBER);
+        const base = await shop.base();
+        expect(base.settings.name).toBe("Northline");
+        expect(heard).toEqual([]);
+      });
+
+      it("serves a switched-off surface to the shop, says it is closed, and keeps its legal texts open", async () => {
+        const { shop, surface, heard } = await shopOn(SHUT);
+        expect(surface).toMatchObject({ id: "shut", name: "Shut", open: false });
+        expect(await readOn(SHUT, table("products"))).toMatchObject({ status: 403, code: "SURFACE_CLOSED" });
+        await expect(shop.base()).rejects.toThrow();
+        expect(heard).toContain("closed");
+        const open = await shop.essentials();
+        expect(open.settings).toMatchObject({ terms: TEXTS.terms, legalNotice: TEXTS.legal_notice });
       });
 
       it("refuses 'which items' with more than six digits on its column", { timeout: 120_000 }, async () => {
