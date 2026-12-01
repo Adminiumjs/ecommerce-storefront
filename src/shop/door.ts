@@ -52,7 +52,9 @@ import {
   type ShopPayments,
   type ShopPort,
   type ShopSettings,
+  type ShopSurface,
   type SortKey,
+  type SurfaceGate,
   type Spec,
   type StockWord,
   type Variant,
@@ -73,6 +75,8 @@ export interface ShopServed {
   addOns?: Record<string, { present?: boolean }>;
   /** This install's own skin package, as `surface-config.json` hands it: read by the skin kit, never here (`skin/kit.tsx`). */
   skin?: unknown;
+  /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
+  surface?: ShopSurface;
 }
 
 export interface ShopDoorOptions {
@@ -311,6 +315,58 @@ export function productFilters(query: ProductQuery): { where: PublicFilter | nul
 }
 
 /** The client's refusal as the pages read one. */
+/** The public API's refusals for a customer surface's own reasons, and what the shop draws for each. */
+export const SURFACE_REFUSALS: Readonly<Record<string, SurfaceGate>> = {
+  SURFACE_SIGN_IN_REQUIRED: "sign-in",
+  SURFACE_NOT_MEMBER: "not-member",
+  SURFACE_CLOSED: "closed",
+};
+
+/** The address of a request, however it was asked for. */
+function addressOf(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
+/** What the shop hears of its surface from Adminium's answers. */
+export interface SurfaceEars {
+  /** A request refused for the surface's own reason. */
+  refused(gate: SurfaceGate): void;
+  /**
+   * A sign-in link (or its code) for another customer surface, refused here having spent nothing
+   * (`409 SURFACE_ELSEWHERE` of `/public/claim/link/verify`): that surface's address, where the same link opens.
+   */
+  elsewhere(home: string): void;
+}
+
+/**
+ * The shop's fetch, listening for what Adminium says of the surface: a refusal for the surface's own reason (read
+ * from the answer itself, so it is heard whatever the client makes of a code it does not know) and the address a
+ * sign-in link for another surface is refused with. The answer goes on to the client untouched.
+ */
+export function listenForSurface(base: typeof fetch, ears: SurfaceEars): typeof fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const res = await base(input, init);
+    try {
+      const copy = typeof res.clone === "function" ? res.clone() : null;
+      if (copy !== null && (res.status === 401 || res.status === 403)) {
+        const body = (await copy.json()) as { error?: { code?: unknown } } | null;
+        const code = body?.error?.code;
+        const gate = typeof code === "string" ? SURFACE_REFUSALS[code] : undefined;
+        if (gate !== undefined) ears.refused(gate);
+      } else if (copy !== null && res.status === 409 && /\/public\/claim\/link\/verify(?:[?#]|$)/.test(addressOf(input))) {
+        const body = (await copy.json()) as { error?: { code?: unknown; params?: { home?: unknown } } } | null;
+        const home = body?.error?.params?.home;
+        if (body?.error?.code === "SURFACE_ELSEWHERE" && typeof home === "string" && home !== "") ears.elsewhere(home);
+      }
+    } catch {
+      // not an answer the shop can read: the client says what it was
+    }
+    return res;
+  }) as typeof fetch;
+}
+
 export function refusalOf(error: unknown): Refused | null {
   if (!(error instanceof PublicApiError)) return null;
   const params = (error as unknown as { params?: Row }).params ?? {};
@@ -367,18 +423,28 @@ export class AdminiumShop implements ShopPort {
   readonly linkClient: PublicClient | null;
   private config$: Promise<PublicConfig> | null = null;
   private afterDoor: AfterPort | null = null;
+  /** Who is told of a refusal for the surface's own reason. */
+  private refused: ((gate: SurfaceGate) => void) | null = null;
+  /** Where the last sign-in link or code said it opens, when that is another surface; taken once. */
+  private readonly said: { elsewhere: string | null } = { elsewhere: null };
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
     this.refs = shopRefs(served.tables);
     this.linkRefs = linkRefs(served.tables);
-    this.fetchImpl = options.fetch ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args));
+    // Every answer is listened to for what it says of the surface, before the client reads it.
+    this.fetchImpl = listenForSurface(options.fetch ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args)), {
+      refused: (gate) => this.refused?.(gate),
+      elsewhere: (home) => {
+        this.said.elsewhere = home;
+      },
+    });
     const make = (publishableKey: string, humanCheck: ShopDoorOptions["humanCheck"], purpose: string) => {
       const held = keptSession(purpose);
       return createPublicClient({
         baseUrl: served.baseUrl,
         publishableKey,
-        ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+        fetch: this.fetchImpl,
         ...(humanCheck === undefined ? {} : { humanCheck }),
         ...(held === undefined ? {} : { session: held }),
         ...(served.rehearsalToken === undefined ? {} : { csrfToken: served.rehearsalToken }),
@@ -723,8 +789,36 @@ export class AdminiumShop implements ShopPort {
   }
 
   after(): AfterPort {
-    this.afterDoor ??= new AdminiumAfter(this);
+    this.afterDoor ??= new AdminiumAfter(this, this.said);
     return this.afterDoor;
+  }
+
+  surface(): ShopSurface | null {
+    return this.served.surface ?? null;
+  }
+
+  onSurfaceRefused(listener: ((gate: SurfaceGate) => void) | null): void {
+    this.refused = listener;
+  }
+
+  /**
+   * The shop's settings through the entry every surface keeps open (its name, its look, its legal texts): what the
+   * shop draws beside "closed" or "sign in", and on its legal pages. Nothing else is read; the logo's address only
+   * where the config answers (a switched-off surface answers none).
+   */
+  essentials(): Promise<ShopBase> {
+    return answer(async () => {
+      const r = this.refs;
+      const settings = await this.all(r.settings);
+      const base = baseFrom({ settings, categories: [], regions: [], zones: [], services: [], offers: [], closures: [], giftAmounts: [], sizeGuides: [], options: [] });
+      const row = settings[0];
+      const config = row === undefined ? null : await this.clientConfig().catch(() => null);
+      if (row !== undefined && config !== null) {
+        if (text(row["logo"]) !== null) base.settings.logoUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
+        if (text(row["tab_icon"]) !== null) base.settings.tabIconUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "tab_icon", row["tab_icon"]);
+      }
+      return base;
+    });
   }
 
   giftCard(code: string): Promise<{ balance: string; status: string; expiresOn: string | null } | null> {

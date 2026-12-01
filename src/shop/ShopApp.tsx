@@ -13,7 +13,7 @@ import "./shop.css";
 import { useI18n } from "../i18n/index.tsx";
 import { LockIcon, ShopLink } from "./parts.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
-import { go, goView, loadShop, onShopNavigate, useShop, type ShopView } from "./store.ts";
+import { drawnView, go, goView, loadShop, onShopNavigate, useShop, type DrawnView, type ShopView } from "./store.ts";
 import { LegalBand } from "./LegalBand.tsx";
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
@@ -28,9 +28,13 @@ import { CheckoutScreen } from "./screens/Checkout.tsx";
 import { AccountScreen, FindScreen, OrderReturnScreen, OrderScreen, SignInScreen, SignInSheet } from "./screens/After.tsx";
 import { AboutScreen, GiftBalanceScreen, GiftCardsScreen, HelpContactScreen, HelpShippingScreen, HelpSizesScreen, MissingScreen, NewsThanksScreen, PrivacyScreen, TermsScreen } from "./screens/Pages.tsx";
 import { LegalNoticeScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
+import { GateScreen } from "./screens/Gate.tsx";
 
-function Screen({ view }: { view: ShopView }): ReactNode {
+function Screen({ view }: { view: DrawnView }): ReactNode {
   switch (view) {
+    // The customer surface keeps the shop from this visitor: closed, sign in, or not invited.
+    case "gate":
+      return <GateScreen />;
     case "home":
       return <HomeScreen />;
     case "shop":
@@ -206,7 +210,8 @@ export function showTabIcon(url: string): void {
 const CHECKOUT_VIEWS: readonly ShopView[] = ["checkout"];
 
 export default function ShopApp() {
-  const view = useShop((s) => s.view);
+  // The screen the address names, or the surface's gate in its place.
+  const view = useShop(drawnView);
   const loading = useShop((s) => s.loading);
 
   useEffect(() => {
@@ -231,11 +236,14 @@ export default function ShopApp() {
     if (only !== null && locale !== only) setLocale(only);
   }, [only, locale, setLocale]);
 
-  // The tab's title is the shop's own name.
+  // The tab's title is the shop's own name; a shop closed with nothing read at all says it is closed.
   const name = useShop((s) => s.base?.settings.name ?? "");
+  const { t } = useI18n();
+  const bare = useShop((s) => s.gate !== null && s.base === null);
   useEffect(() => {
     if (name !== "") document.title = name;
-  }, [name]);
+    else if (bare) document.title = t("gate.closed.title");
+  }, [name, bare, t]);
 
   // The tab's icon is the shop's own from Settings: its tab icon, else its logo; without either, the icon the build ships.
   const tabIcon = useShop((s) => s.base?.settings.tabIconUrl ?? s.base?.settings.logoUrl ?? null);
@@ -250,7 +258,18 @@ export default function ShopApp() {
     window.scrollTo?.(0, 0);
   }, [view]);
 
-  const checkout = CHECKOUT_VIEWS.includes(view);
+  const checkout = view !== "gate" && CHECKOUT_VIEWS.includes(view);
+  // Closed by Adminium with nothing read at all (no key): no name, no look, no legal texts; only "closed".
+  if (bare) {
+    return (
+      <ShopSkin view="gate">
+        <div className="nl-app">
+          <LiveRegion />
+          <GateScreen />
+        </div>
+      </ShopSkin>
+    );
+  }
   return (
     <ShopSkin view={view}>
     <div className="nl-app">

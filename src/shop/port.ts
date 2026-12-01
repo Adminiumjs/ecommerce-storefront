@@ -412,6 +412,32 @@ export class ShopError extends Error {
 export const isShopError = (error: unknown): error is ShopError => error instanceof ShopError;
 
 /** The shop's door: everything the pages ask of Adminium, through the shop's own key. */
+/**
+ * Which of the install's customer surfaces this shop is drawn on, as Adminium
+ * hands it in `surface-config.json` (0.3.83): `main` is the shop's own and
+ * the default; another is one the owner added (a members' shop on its own
+ * domain).
+ */
+export interface ShopSurface {
+  id: string;
+  /** The owner's name for it; null for `main`, which is the app's own. */
+  name: string | null;
+  /** Who may open it: anyone, a customer who signs in, or the customers the shop invited. */
+  audience: "open" | "signed-in" | "group";
+  /** False while the owner has it switched off: only the legal pages and "Cancel a contract" answer. */
+  open: boolean;
+  /** The domain its e-mail links name, or null where it has none. */
+  primary: string | null;
+}
+
+/**
+ * Why Adminium keeps the shop from this visitor, as its public API refuses
+ * (`SURFACE_SIGN_IN_REQUIRED`, `SURFACE_NOT_MEMBER`, `SURFACE_CLOSED`): they
+ * must sign in, they signed in with an address the shop has not invited, or
+ * the surface is switched off.
+ */
+export type SurfaceGate = "sign-in" | "not-member" | "closed";
+
 export interface ShopPort {
   config(): Promise<ShopConfig>;
   base(): Promise<ShopBase>;
@@ -452,6 +478,15 @@ export interface ShopPort {
   features(): ShopFeatures;
   /** The pages after an order: signing in, an order by its link, the account, returns and reviews. */
   after(): AfterPort;
+  /** The customer surface the shop is drawn on; null (or absent) where Adminium names none (before 0.3.83, a build of its own). */
+  surface?(): ShopSurface | null;
+  /**
+   * What every surface keeps open, read when the shop itself is not: the shop's settings (its name, its look, its
+   * legal texts), so its legal pages draw beside "closed" or "sign in". Every other list is empty. Absent: none.
+   */
+  essentials?(): Promise<ShopBase>;
+  /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
+  onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
 }
 
 /** The add-ons the shop's pages change with: Forms makes the newsletter's confirm mail, Offers the codes and gift cards, Inventory the stock words. */

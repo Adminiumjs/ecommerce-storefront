@@ -10,8 +10,13 @@
  *      `surface-config.json` beside itself: the newest key bound to the app,
  *      the tables' real names and the other keys by purpose;
  *   3. neither: null, and the page says the shop is not connected.
+ *
+ * The config names the customer surface the page is on (`surface`, Adminium
+ * 0.3.83). A surface whose key was revoked, or a host whose surface is gone,
+ * answers `503 SURFACE_CLOSED`: the shop is closed there, and says so.
  */
 import type { ShopServed } from "./door.ts";
+import type { ShopSurface } from "./port.ts";
 
 /**
  * Where to ask for the config document: the app's own mount, a database's
@@ -40,6 +45,23 @@ function strings(value: unknown): Record<string, string> | null {
   return Object.keys(out).length === 0 ? null : out;
 }
 
+/** A surface id as Adminium writes one (`main`, `members`). */
+const SURFACE_ID = /^[a-z][a-z0-9-]{0,31}$/;
+const AUDIENCES: readonly ShopSurface["audience"][] = ["open", "signed-in", "group"];
+
+/**
+ * The config's `surface` entry, checked, or null for none or one the shop cannot read (it is then drawn as it
+ * always was: the one shop, open to all). Its name and primary domain are the owner's, so only text is taken.
+ */
+export function surfaceOf(value: unknown): ShopSurface | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const { id, name, audience, open, primary } = value as Record<string, unknown>;
+  if (typeof id !== "string" || !SURFACE_ID.test(id) || typeof open !== "boolean") return null;
+  if (typeof audience !== "string" || !(AUDIENCES as readonly string[]).includes(audience)) return null;
+  const words = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+  return { id, name: words(name), audience: audience as ShopSurface["audience"], open, primary: words(primary) };
+}
+
 export interface ResolveOptions {
   baked?: { baseUrl?: string; publishableKey?: string; linkKey?: string };
   hosted?: boolean;
@@ -49,7 +71,28 @@ export interface ResolveOptions {
   fetchImpl?: typeof fetch;
 }
 
+/** The shop as Adminium serves it, or null where it is not connected. A closed surface is not connected either. */
 export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed | null> {
+  const read = await readShop(opts);
+  return read === "closed" ? null : read;
+}
+
+/** Is this the config's answer for a surface Adminium closed (`503 SURFACE_CLOSED`)? */
+async function closedAnswer(res: Response): Promise<boolean> {
+  if (res.status !== 503) return false;
+  try {
+    const body = (await res.json()) as { error?: { code?: unknown } } | null;
+    return body?.error?.code === "SURFACE_CLOSED";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The shop as Adminium serves it; `"closed"` where Adminium says this surface is closed (its key was revoked, or
+ * the host's surface is gone); null where it is not connected at all.
+ */
+export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | "closed" | null> {
   const env = import.meta.env as Record<string, string | undefined>;
   const baked = opts.baked ?? {
     baseUrl: env["VITE_ADMINIUM_API_BASE_URL"],
@@ -65,7 +108,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
   const base = opts.base ?? configBase(import.meta.env.BASE_URL, opts.pathname ?? window.location.pathname);
   try {
     const res = await (opts.fetchImpl ?? fetch)(`${base}surface-config.json`, { cache: "no-store" });
-    if (!res.ok) return null;
+    if (!res.ok) return (await closedAnswer(res)) ? "closed" : null;
     const doc = (await res.json()) as Record<string, unknown> | null;
     if (doc === null || typeof doc !== "object") return null;
     const key = doc["publishableKey"];
@@ -78,6 +121,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
     // Someone who manages payments, rehearsing the checkout here: their writes carry their own token.
     const rehearsal = doc["rehearsal"] as { csrfToken?: unknown } | null | undefined;
     const rehearsalToken = typeof rehearsal?.csrfToken === "string" && rehearsal.csrfToken !== "" ? rehearsal.csrfToken : undefined;
+    const surface = surfaceOf(doc["surface"]);
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
       publishableKey: key,
@@ -88,6 +132,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
       ...(addOns !== null && typeof addOns === "object" && !Array.isArray(addOns) ? { addOns: addOns as Record<string, { present?: boolean }> } : {}),
       // This install's own skin package: the skin kit reads and checks it (plan 83 OS-C3).
       ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
+      ...(surface === null ? {} : { surface }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

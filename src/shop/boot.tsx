@@ -13,7 +13,7 @@ import { createRoot } from "react-dom/client";
 import { I18nProvider } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
 import type { ShopPort } from "./port.ts";
-import { resolveShop } from "./served.ts";
+import { readShop, resolveShop } from "./served.ts";
 import { bootSkin } from "./skin/kit.tsx";
 import ShopApp from "./ShopApp.tsx";
 import { useShop } from "./store.ts";
@@ -44,9 +44,22 @@ export function mountShop(mount: HTMLElement, port: ShopPort): void {
 }
 
 export async function bootShop(mount: HTMLElement): Promise<void> {
-  const served = await resolveShop();
+  const served = await readShop();
   if (served === null) {
     notConnected(mount);
+    return;
+  }
+  // Adminium closed this surface (its key was taken back, or its domain names a surface that is gone): the shop
+  // says so to the shopper, in their language, with nothing else to read.
+  if (served === "closed") {
+    useShop.setState({ gate: "closed", loading: "ok" });
+    createRoot(mount).render(
+      <StrictMode>
+        <I18nProvider>
+          <ShopApp />
+        </I18nProvider>
+      </StrictMode>,
+    );
     return;
   }
   // This install's own skin, within its budget or not at all; the shop draws Northline meanwhile and never swaps in late (D16).

@@ -37,8 +37,26 @@ const yes = (value: unknown): boolean => value === true || value === 1 || value 
 
 export class AdminiumAfter implements AfterPort {
   readonly shop: AdminiumShop;
-  constructor(shop: AdminiumShop) {
+  /** What the shop's fetch heard of a link for another surface (`listenForSurface`), shared with the door. */
+  private readonly said: { elsewhere: string | null };
+  constructor(shop: AdminiumShop, said: { elsewhere: string | null } = { elsewhere: null }) {
     this.shop = shop;
+    this.said = said;
+  }
+
+  /**
+   * A refusal of a link for another surface, as the client says it: one that knows `SURFACE_ELSEWHERE` hands
+   * `error.elsewhere`; with one that does not, the shop's fetch heard the answer itself.
+   */
+  private heardElsewhere(error: unknown): void {
+    const home = (error as { elsewhere?: { home?: unknown } | null } | null)?.elsewhere?.home;
+    if (typeof home === "string" && home !== "") this.said.elsewhere = home;
+  }
+
+  linkElsewhere(): string | null {
+    const home = this.said.elsewhere;
+    this.said.elsewhere = null;
+    return home;
   }
 
   private on(via: Via): PublicClient {
@@ -70,6 +88,7 @@ export class AdminiumAfter implements AfterPort {
       } catch (error) {
         if (error instanceof PublicApiError && error.code === "PUBLIC_CODE_EXPIRED") return { ok: false, reason: "spent" };
         if (error instanceof PublicApiError && (error.code === "PUBLIC_CLAIM_LOCKED" || error.code === "PUBLIC_CODE_LOCKED")) return { ok: false, reason: "locked" };
+        this.heardElsewhere(error);
         throw error;
       }
     });
@@ -80,7 +99,15 @@ export class AdminiumAfter implements AfterPort {
   }
 
   openSignInLink(token: string): Promise<boolean> {
-    return answer(() => this.shop.client.openLink(token));
+    return answer(async () => {
+      try {
+        // False for a link used, expired or taken back; the surface it opened on otherwise (a boolean before 0.3.83).
+        return ((await this.shop.client.openLink(token)) as unknown) !== false;
+      } catch (error) {
+        this.heardElsewhere(error);
+        throw error;
+      }
+    });
   }
 
   signedIn(): boolean {

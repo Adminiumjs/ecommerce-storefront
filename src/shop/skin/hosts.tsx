@@ -20,6 +20,11 @@
  * `legal` (contract 1.2, footer only) is the legal band's links: while a skin's
  * footer shows it, the band after the footer steps aside (`LegalBand.tsx`).
  *
+ * While the customer surface keeps the shop from the visitor (closed, sign
+ * in, not invited) the search, the categories, the account, the basket, the
+ * menu and the newsletter box draw nothing: there is nothing behind them to
+ * open. The theme and language menus and the legal links stay.
+ *
  * A product's page (contract 1.1) adds four, for `product.info` only: its
  * pictures (`gallery`), its choices and Add to basket (`buy`), Inventory's
  * words (`stock`) and the link to its reviews (`rating`, empty with none).
@@ -79,10 +84,14 @@ function SearchForm({ inMenu }: { inMenu: boolean }) {
   );
 }
 
+/** Whether the surface's gate is up: the shop's own places are not the visitor's to open. */
+const useGated = () => useShop((s) => s.gate !== null);
+
 /** The search box: in the header on a wide screen, in the menu sheet on a narrow one. */
 function SearchHost() {
   const narrow = useNarrow(WIDE);
-  return narrow ? null : <SearchForm inMenu={false} />;
+  const gated = useGated();
+  return narrow || gated ? null : <SearchForm inMenu={false} />;
 }
 
 /** The categories, the current one marked: in the header on a wide screen, in the menu sheet on a narrow one. */
@@ -92,7 +101,8 @@ function NavHost() {
   const view = useShop((s) => s.view);
   const place = useShop((s) => s.place);
   const categories = useShop((s) => s.base?.categories ?? NONE);
-  if (narrow) return null;
+  const gated = useGated();
+  if (narrow || gated) return null;
   const current = (slug: string | null) => (view === "shop" && (place.slug ?? null) === slug ? "page" : undefined);
   return (
     <nav aria-label={t("shop.home.categories")} className="nl-nav nl-wide">
@@ -118,6 +128,7 @@ export function initials(name: string): string {
 function AccountHost() {
   const { t } = useI18n();
   const customer = useShop((s) => s.customer);
+  if (useGated()) return null;
   if (customer === null) {
     return (
       <ShopLink to={{ view: "signIn" }} className="nl-btn nl-btn--quiet nl-btn--sm">
@@ -137,6 +148,7 @@ function AccountHost() {
 function BasketHost() {
   const { t, locale } = useI18n();
   const pieces = useShop((s) => basketPieces(s));
+  if (useGated()) return null;
   return (
     <button type="button" className="nl-icon-btn nl-basket-btn" aria-label={t("shop.nav.basketAria", { count: count(pieces, locale) }, pieces)} aria-haspopup="dialog" onClick={() => openDrawer(true)}>
       <ShoppingBasket size={18} aria-hidden="true" />
@@ -153,7 +165,8 @@ function BasketHost() {
 function MenuHost() {
   const { t } = useI18n();
   const narrow = useNarrow(WIDE);
-  if (!narrow) return null;
+  const gated = useGated();
+  if (!narrow || gated) return null;
   return (
     <button type="button" className="nl-icon-btn nl-narrow" data-host-opener="menu" aria-label={t("shop.nav.openMenu")} aria-haspopup="dialog" onClick={() => useHosts.setState({ menu: true })}>
       <Menu size={18} aria-hidden="true" />
@@ -162,7 +175,7 @@ function MenuHost() {
 }
 
 function NewsHost() {
-  return <NewsBox />;
+  return useGated() ? null : <NewsBox />;
 }
 
 /** Every host, by its id: the one registry a slot's `<Host>` reads. */

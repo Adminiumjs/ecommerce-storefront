@@ -19,10 +19,23 @@ import { browserKey, KEYS } from "../browser-keys.ts";
 import type { MessageKey } from "../i18n/index.tsx";
 import { documentLanguage } from "./door.ts";
 import { lineKeyOf, wordsToSend } from "./lettering.ts";
-import { isShopError, type Id, type LineValues, type OrderBody, type OrderKind, type PayMethod, type PayOffer, type Product, type ProductDetail, type Quote, type Reviews, type Row, type ShippingOffer, type ShopBase, type ShopConfig, type ShopPort, type SortKey, type StockWord, type Variant } from "./port.ts";
+import { isShopError, type Id, type LineValues, type OrderBody, type OrderKind, type PayMethod, type PayOffer, type Product, type ProductDetail, type Quote, type Reviews, type Row, type ShippingOffer, type ShopBase, type ShopConfig, type ShopPort, type ShopSurface, type SortKey, type StockWord, type SurfaceGate, type Variant } from "./port.ts";
 import type { Place, ShopView } from "./route.ts";
 
 export type { ShopView } from "./route.ts";
+
+/** What the page draws: the screen the address names, or the surface's gate in its place (`drawnView`). */
+export type DrawnView = ShopView | "gate";
+
+/**
+ * The screens a gated shop still draws: the legal pages and "Cancel a contract" on every surface, a switched-off
+ * one too; and where the visitor may yet sign in, the sign-in page (the e-mailed link lands there, `/c#…`).
+ */
+export const OPEN_PAST_GATE: Readonly<Record<SurfaceGate, readonly ShopView[]>> = {
+  closed: ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"],
+  "sign-in": ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "signIn"],
+  "not-member": ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "signIn"],
+};
 
 /** One variant in the basket: what the shopper chose, and the price it had when they added it ("Was"). */
 export interface BasketLine {
@@ -101,6 +114,10 @@ export interface Listing {
 
 export interface ShopState {
   port: ShopPort | null;
+  /** The customer surface the shop is drawn on, as Adminium named it (null: the one shop, open to all). */
+  surface: ShopSurface | null;
+  /** Why Adminium keeps the shop from this visitor, while it does: the gate is drawn in place of the screen. */
+  gate: SurfaceGate | null;
   config: ShopConfig;
   base: ShopBase | null;
   loading: "loading" | "ok" | "failed";
@@ -190,6 +207,8 @@ const NO_LISTING: Listing = { categorySlug: null, colour: null, size: null, pric
 function initial(): Omit<ShopState, "port"> {
   const kept = readBasket();
   return {
+    surface: null,
+    gate: null,
     config: { timezone: "UTC", currency: "USD", now: null },
     base: null,
     loading: "loading",
@@ -289,17 +308,60 @@ export function isNew(product: Product): boolean {
 
 // ── loading ───────────────────────────────────────────────────────────────
 
+/** Adminium refused a request for the surface's own reason: the gate, in place of the screen. A closed surface stays closed. */
+export function surfaceRefused(gate: SurfaceGate): void {
+  if (get().gate === "closed") return;
+  set({ gate });
+}
+
+/**
+ * The screen the page draws: the one the address names, or the gate while the visitor may not see it. A gated shop
+ * that could read nothing at all (no key for it) has no legal texts to show either: the gate alone.
+ */
+export function drawnView(s: Pick<ShopState, "view" | "gate" | "base">): DrawnView {
+  if (s.gate === null) return s.view;
+  return s.base !== null && OPEN_PAST_GATE[s.gate].includes(s.view) ? s.view : "gate";
+}
+
+/**
+ * What every surface keeps open, read for a gated shop: its name, look and legal texts, so its legal pages draw
+ * beside the gate, and the config's zone and currency where it answers. Never throws: a shop that cannot read them
+ * draws the gate on its own.
+ */
+async function loadEssentials(port: ShopPort): Promise<void> {
+  const [base, config] = await Promise.all([port.essentials?.().catch(() => null) ?? Promise.resolve(null), port.config().catch(() => null)]);
+  set({ base: base ?? get().base, ...(config === null ? {} : { config }), loading: "ok" });
+  openPlace(get().place);
+}
+
+/** The shop read again from the start, its gate lifted: after the visitor signed in. */
+export async function reopenShop(): Promise<void> {
+  set({ gate: null });
+  await loadShop();
+}
+
 export async function loadShop(): Promise<void> {
   const port = get().port;
   if (port === null) return;
-  set({ loading: "loading" });
+  // Every refusal for the surface's own reason, wherever it comes from, draws the gate.
+  port.onSurfaceRefused?.(surfaceRefused);
+  const surface = port.surface?.() ?? null;
+  set({ loading: "loading", surface });
+  // Switched off by the owner: nothing but what every surface keeps open is asked for.
+  if (surface !== null && !surface.open) {
+    set({ gate: "closed" });
+    await loadEssentials(port);
+    return;
+  }
   try {
     const [config, base, offer] = await Promise.all([port.config(), port.base(), port.payments().available()]);
     set({ config, base, offer, loading: "ok" });
     openPlace(get().place);
     void requoteBasket();
   } catch {
-    set({ loading: "failed" });
+    // Refused for the surface's own reason (sign in, not invited, closed): the gate, beside what stays open.
+    if (get().gate !== null) await loadEssentials(port);
+    else set({ loading: "failed" });
   }
 }
 
@@ -340,6 +402,8 @@ export const goView = (view: ShopView): void => go({ view });
 
 function openPlace(place: Place): void {
   if (get().loading !== "ok") return;
+  // Behind the gate a screen's reads would only be refused: nothing is asked for but what the open screens draw from.
+  if (drawnView({ view: place.view, gate: get().gate, base: get().base }) === "gate") return;
   switch (place.view) {
     case "home":
       void loadHome();
