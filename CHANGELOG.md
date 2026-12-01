@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.24 (unreleased: built for one shop's server)
+
+- Fixes 0.2.23, which refused every basket and checkout dry run ("That
+  didn't work"). A parcel order now says it is not a pickup (`pickup: false`
+  in its door's defaults), as a pickup order says it is one: Adminium judges
+  `orders.offer_id`'s `linkable.same` on the values a write carries, with
+  its entry's defaults, never on the column's database default, so an order
+  that left `pickup` out matched no service. A test now checks that every
+  door writing `offer_id` gives each `same` pair a value.
+
 ## 0.2.23 (unreleased: built for one shop's server)
 
 - Pickup: a shipping service can be collected, not sent (its new "Pickup"

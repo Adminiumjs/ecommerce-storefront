@@ -263,7 +263,9 @@ function placeOrder(kind: Kind, pay: Pay, pickup = false) {
       ...(pickup ? ["ship_name", "region_id", "offer_id", "phone"] : []),
     ],
     requires: sent ? ["name", "email", "ship_name", "address_line1", "city", "zip", "region_id", "offer_id"] : pickup ? ["name", "email", "region_id", "offer_id", "phone"] : ["name", "email"],
-    defaults: { kind, pay_method: pay, ...(pickup ? { pickup: true } : {}), ...(online ? {} : { status: "awaiting_transfer" }) },
+    // Every goods order says whether it is collected: Adminium's `linkable.same` on offer_id reads the written values, not
+    // the column's default, so an order that left `pickup` out matched no service at all (0.2.23, owner 2026-12-01).
+    defaults: { kind, pay_method: pay, ...(goods ? { pickup } : {}), ...(online ? {} : { status: "awaiting_transfer" }) },
     requireSetting: [setting("taking_orders"), ...(online ? [] : [setting("transfer_on")])],
     // A guest may pay online; a bank transfer is a signed-in customer's, two unpaid at most.
     ...(online

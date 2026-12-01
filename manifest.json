@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.23",
+  "version": "0.2.24",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -16915,7 +16915,8 @@
       ],
       "defaults": {
         "kind": "goods",
-        "pay_method": "online"
+        "pay_method": "online",
+        "pickup": false
       },
       "requireSetting": [
         {
@@ -17330,6 +17331,7 @@
       "defaults": {
         "kind": "goods",
         "pay_method": "transfer",
+        "pickup": false,
         "status": "awaiting_transfer"
       },
       "requireSetting": [
