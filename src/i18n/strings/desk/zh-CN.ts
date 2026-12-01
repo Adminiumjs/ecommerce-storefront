@@ -140,6 +140,7 @@ export const deskZhCn: Record<keyof typeof deskEn, string> = {
   "desk.order.refund": "退款",
   "desk.order.customer": "客户",
   "desk.order.shipTo": "收货人",
+  "desk.order.pickup": "自取",
   "desk.order.note": "员工备注",
   "desk.order.notePh": "仅员工可见。",
   "desk.order.saveNote": "保存备注",

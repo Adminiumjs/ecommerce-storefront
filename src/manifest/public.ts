@@ -41,6 +41,8 @@ export const ORDER_SELECT = [
   "pay_method",
   "name",
   "email",
+  "pickup",
+  "pickup_note",
   "ship_name",
   "address_line1",
   "address_line2",
@@ -184,7 +186,7 @@ const CATALOGUE = [
   // Whether a variant is in: Inventory's own words, and how many are left only as its owner set it.
   { table: "variants", kind: "availability", methods: ["GET"], words: "inventory:stock" },
   { table: "shipping_services", methods: ["GET"], select: ["id", "code", "label", "transit_min", "transit_max", "position"], filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "shipping_offers", methods: ["GET"], select: ["id", "service_id", "zone_id", "price", "free_from", "service_label", "transit_min", "transit_max"], filters: [{ column: "active", op: "eq", value: true }] },
+  { table: "shipping_offers", methods: ["GET"], select: ["id", "service_id", "zone_id", "price", "free_from", "service_label", "transit_min", "transit_max", "pickup", "pickup_note"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "regions", methods: ["GET"], select: ["id", "code", "name", "zone_id", "tax_rate", "country"], filters: [{ column: "active", op: "eq", value: true }], pagination: { defaultLimit: 60, maxLimit: 60, order: "name.asc" } },
   { table: "zones", methods: ["GET"], select: ["id", "code", "label"] },
   {
@@ -237,9 +239,15 @@ const CARD = { via: "order_id", writable: ["card_code"], select: ["id", "amount"
 type Kind = "goods" | "gift";
 type Pay = "online" | "transfer";
 
-function placeOrder(kind: Kind, pay: Pay) {
+/**
+ * An order's door. A pickup order (goods collected at the shop, owner 2026-12-01) is a door of its own: no address,
+ * a phone number instead, and `pickup` set by the door, never by the shopper, so its shipping must be a pickup one
+ * (`orders.offer_id`'s `same`).
+ */
+function placeOrder(kind: Kind, pay: Pay, pickup = false) {
   const goods = kind === "goods";
   const online = pay === "online";
+  const sent = goods && !pickup;
   return {
     table: "orders",
     methods: ["POST"],
@@ -251,10 +259,11 @@ function placeOrder(kind: Kind, pay: Pay) {
       "email",
       "language",
       "client_key",
-      ...(goods ? ["ship_name", "address_line1", "address_line2", "city", "zip", "region_id", "offer_id"] : []),
+      ...(sent ? ["ship_name", "address_line1", "address_line2", "city", "zip", "region_id", "offer_id", "phone"] : []),
+      ...(pickup ? ["ship_name", "region_id", "offer_id", "phone"] : []),
     ],
-    requires: goods ? ["name", "email", "ship_name", "address_line1", "city", "zip", "region_id", "offer_id"] : ["name", "email"],
-    defaults: { kind, pay_method: pay, ...(online ? {} : { status: "awaiting_transfer" }) },
+    requires: sent ? ["name", "email", "ship_name", "address_line1", "city", "zip", "region_id", "offer_id"] : pickup ? ["name", "email", "region_id", "offer_id", "phone"] : ["name", "email"],
+    defaults: { kind, pay_method: pay, ...(pickup ? { pickup: true } : {}), ...(online ? {} : { status: "awaiting_transfer" }) },
     requireSetting: [setting("taking_orders"), ...(online ? [] : [setting("transfer_on")])],
     // A guest may pay online; a bank transfer is a signed-in customer's, two unpaid at most.
     ...(online
@@ -265,9 +274,7 @@ function placeOrder(kind: Kind, pay: Pay) {
       perValue: { columns: ["email"], n: 3 },
       perIpHour: 6,
       perKeyHour: 300,
-      plainText: goods
-        ? ["name", "ship_name", "city"]
-        : ["name"],
+      plainText: sent ? ["name", "ship_name", "city"] : pickup ? ["name", "ship_name"] : ["name"],
     },
     // One unpaid order at a time for a signed-in customer paying by transfer (its stock is held for days); two online.
     maxOpen: { column: "status", values: ["paying", "awaiting_transfer"], n: online ? 2 : 1 },
@@ -363,6 +370,9 @@ export const PUBLIC_ACCESS = [
   placeOrder("gift", "online"),
   placeOrder("goods", "transfer"),
   placeOrder("gift", "transfer"),
+  // Last, so the doors above keep their names (`_verified_2` … `_verified_5`): these are `_verified_6` and `_verified_7`.
+  placeOrder("goods", "online", true),
+  placeOrder("goods", "transfer", true),
 
   // ── a message to the shop, and the newsletter box ────────────────────────────
   {

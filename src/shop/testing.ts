@@ -124,7 +124,7 @@ export function sampleWorld() {
       const z = zones.find((x) => x.code === zone)!;
       const paid = (bands as { min: string; price: string }[]).find((b) => b.price !== "0.00") ?? bands[0]!;
       const free = (bands as { min: string; price: string }[]).find((b) => b.price === "0.00" && b.min !== "0.00");
-      return { id: 0, serviceId: i + 1, zoneId: z.id, price: paid.price, freeFrom: free?.min ?? null, serviceLabel: `${s.label} · ${z.label}`, transitMin: s.days[0]!, transitMax: s.days[1]! };
+      return { id: 0, serviceId: i + 1, zoneId: z.id, price: paid.price, freeFrom: free?.min ?? null, serviceLabel: `${s.label} · ${z.label}`, transitMin: s.days[0]!, transitMax: s.days[1]!, pickup: false as boolean, pickupNote: null as string | null };
     }),
   ).map((o, i) => ({ ...o, id: i + 1 }));
   const shop = data.SHOP;
@@ -301,6 +301,8 @@ export function fakePort(): FakePort {
     if (kind === "goods" && region === undefined) throw refuse({ code: "PUBLIC_WRITE_REFUSED", column: "region_id", reason: "required" });
     const offer = world.offers.find((o) => String(o.id) === String(body.values["offer_id"]));
     if (kind === "goods" && (offer === undefined || String(offer.zoneId) !== String(region?.zoneId))) throw refuse({ code: "PUBLIC_WRITE_REFUSED", column: "offer_id", reason: "not-offered" });
+    // As Adminium's `linkable.same`: a pickup order goes with a pickup service, a parcel with one that sends.
+    if (kind === "goods" && offer !== undefined && offer.pickup !== (body.values["pickup"] === true)) throw refuse({ code: "PUBLIC_WRITE_REFUSED", column: "offer_id", reason: "not-offered" });
     const shipping = kind === "gift" || offer === undefined ? 0 : offer.freeFrom !== null && net >= cents(offer.freeFrom) ? 0 : cents(offer.price);
     // A shop whose prices include VAT adds no tax; the VAT inside the goods after reductions and the shipping is said.
     const settings = world.base.settings;
@@ -325,7 +327,8 @@ export function fakePort(): FakePort {
       payment = { amount: fixed(amount), due: fixed(total - amount) };
     }
     const service = world.base.services.find((s) => String(s.id) === String(offer?.serviceId));
-    const est = EST[service?.code ?? "standard"]!;
+    // A service the sample has no dates for (a pickup a test adds) reads as Standard.
+    const est = EST[service?.code ?? "standard"] ?? EST["standard"]!;
     return {
       order: {
         status: pay === "online" ? "paying" : "awaiting_transfer",

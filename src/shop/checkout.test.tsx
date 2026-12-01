@@ -277,6 +277,60 @@ describe("the checkout's steps", () => {
   });
 });
 
+/** A free pickup in Portland next to the parcels, offered to the contiguous states. */
+function addPickup(): void {
+  const id = port.world.base.services.length + 1;
+  port.world.base.services.push({ id, code: "pickup", label: "Pickup in Portland", transitMin: 0, transitMax: 0, position: id });
+  port.world.offers.push({ id: 100, serviceId: id, zoneId: 1, price: "0.00", freeFrom: null, serviceLabel: "Pickup in Portland · Contiguous", transitMin: 0, transitMax: 0, pickup: true, pickupNote: "We'll call you to arrange a time." });
+}
+
+describe("pickup, and the phone number", () => {
+  it("a pickup asks no street but a phone, and goes through the pickup door with the number", async () => {
+    addPickup();
+    await mount();
+    await priyasBasket();
+    await toDelivery();
+    await type("#co-ship-name", "Priya Raman");
+    await type("#co-region", regionId("OR"));
+    await settle();
+    expect(text()).toContain("We'll call you to arrange a time.");
+    await click(byText("label", /Pickup in Portland/)?.querySelector("input") ?? null);
+    expect($("#co-line1")).toBeNull();
+    expect($("#co-zip")).toBeNull();
+    expect($("label[for=co-phone]")?.textContent).toBe("Phone");
+    await next();
+    expect(text()).toContain("Enter a phone number with at least 6 digits.");
+    expect(document.activeElement?.id).toBe("co-phone");
+    await type("#co-phone", "0503/123 456");
+    await next();
+    const review = $(".nl-co-review")!.textContent ?? "";
+    expect(review).toContain("Collected by");
+    expect(review).toContain("Priya Raman, 0503/123 456");
+    expect(review).toContain("Pickup in Portland · We'll call you to arrange a time.");
+    await pay();
+    const sent = places()[0]!;
+    expect(sent.body.values).toEqual({ language: "en-US", name: "Priya Raman", email: "priya.r@example.com", ship_name: "Priya Raman", region_id: Number(regionId("OR")), offer_id: 100, phone: "0503 123 456", pickup: true });
+  });
+
+  it("a parcel takes a phone number only if one is given, and checks it when it is", async () => {
+    await mount();
+    await priyasBasket();
+    await toDelivery();
+    await address("OR");
+    expect($("label[for=co-phone]")?.textContent).toBe("Phone (optional)");
+    await type("#co-phone", "12");
+    await next();
+    expect(text()).toContain("Enter a phone number with at least 6 digits.");
+    await type("#co-phone", "+1 503 555 0100");
+    await next();
+    expect($(".nl-co-review")!.textContent).toContain("Portland, OR 97214, +1 503 555 0100");
+    await pay();
+    const sent = places()[0]!;
+    expect(sent.body.values["phone"]).toBe("+1 503 555 0100");
+    expect(sent.body.values["pickup"]).toBeUndefined();
+  });
+});
+
 describe("the refusals", () => {
   it("prices changed: each moved line Was / Now, the totals of a new dry run, and Order and pay at the new total", async () => {
     await mount();

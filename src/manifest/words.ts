@@ -255,6 +255,8 @@ export const WORDS: Record<string, Translation> = {
   "Payment": { "de-DE": "Zahlung", "fr-FR": "Paiement", "da-DK": "Betaling", "cs-CZ": "Platba", "ar-EG": "الدفعة", "zh-CN": "付款", "zh-TW": "付款" },
   "Payments": { "de-DE": "Zahlungen", "fr-FR": "Paiements", "da-DK": "Betalinger", "cs-CZ": "Platby", "ar-EG": "المدفوعات", "zh-CN": "付款记录", "zh-TW": "付款紀錄" },
   "Phone": { "de-DE": "Telefon", "fr-FR": "Téléphone", "da-DK": "Telefon", "cs-CZ": "Telefon", "ar-EG": "الهاتف", "zh-CN": "电话", "zh-TW": "電話" },
+  "Pickup note": { "de-DE": "Hinweis zur Abholung", "fr-FR": "Note pour le retrait", "da-DK": "Note om afhentning", "cs-CZ": "Poznámka k vyzvednutí", "ar-EG": "ملاحظة الاستلام", "zh-CN": "自取说明", "zh-TW": "自取說明" },
+  "Pickup, not sent": { "de-DE": "Abholung, kein Versand", "fr-FR": "Retrait, sans envoi", "da-DK": "Afhentning, sendes ikke", "cs-CZ": "Vyzvednutí, bez odeslání", "ar-EG": "استلام من المتجر، بلا شحن", "zh-CN": "到店自取，不发货", "zh-TW": "到店自取，不寄送" },
   "Picture": { "de-DE": "Bild", "fr-FR": "Image", "da-DK": "Billede", "cs-CZ": "Obrázek", "ar-EG": "الصورة", "zh-CN": "图片", "zh-TW": "圖片" },
   "Pieces": { "de-DE": "Stückzahl", "fr-FR": "Articles", "da-DK": "Antal stk.", "cs-CZ": "Kusy", "ar-EG": "القطع", "zh-CN": "件数", "zh-TW": "件數" },
   "Pieces an order may hold": { "de-DE": "Stückzahl pro Bestellung, höchstens", "fr-FR": "Articles par commande, au plus", "da-DK": "Stk. pr. bestilling, højst", "cs-CZ": "Kusů na objednávku, nejvíce", "ar-EG": "أقصى عدد قطع في الطلب", "zh-CN": "每单最多件数", "zh-TW": "每筆訂單最多件數" },

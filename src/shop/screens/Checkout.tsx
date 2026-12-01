@@ -36,6 +36,7 @@ import {
   serviceName,
   setAddress,
   setContact,
+  setPhone,
   shippedCountries,
   stepsOf,
   stopPay,
@@ -64,6 +65,7 @@ const FIELDS: Record<FieldId, { id: string; error: MessageKey }> = {
   city: { id: "co-city", error: "pay.err.city" },
   region: { id: "co-region", error: "pay.err.state" },
   zip: { id: "co-zip", error: "pay.err.zip" },
+  phone: { id: "co-phone", error: "pay.err.phone" },
 };
 
 /** Two letters for the contact card: the customer's initials. */
@@ -233,7 +235,11 @@ function Speeds() {
               <input type="radio" name="co-speed" checked={on} onChange={() => pickOffer(offer.id)} />
               <span className="nl-co-speed-text">
                 <span className="nl-co-speed-name">{serviceName(offer)}</span>
-                {days !== "" && <span className="nl-co-speed-when">{t("pay.speed.arrives", { days })}</span>}
+                {offer.pickup ? (
+                  offer.pickupNote !== null && <span className="nl-co-speed-when">{offer.pickupNote}</span>
+                ) : (
+                  days !== "" && <span className="nl-co-speed-when">{t("pay.speed.arrives", { days })}</span>
+                )}
               </span>
               <span className="nl-co-speed-price">
                 {order === null ? (
@@ -270,12 +276,51 @@ function ShipsTo({ countries }: { countries: string[] }) {
 function DeliveryStep({ onNext }: { onNext: () => void }) {
   const { t, locale } = useI18n();
   const a = useCheckout((s) => s.address);
+  const phone = useCheckout((s) => s.phone);
+  const pickup = useCheckout((s) => chosenOffer(s)?.pickup === true);
   useShop((s) => s.base);
   const countries = shippedCountries();
   const country = countryOf(a);
   const us = country === "US";
   const regions = regionsIn(country);
-  const errors = { shipName: useError("shipName"), line1: useError("line1"), city: useError("city"), region: useError("region"), zip: useError("zip") };
+  // Where a service is collected, not sent, the services come before the street: a pickup asks none.
+  const collectable = offersFor(regionOf(a)).some((o) => o.pickup);
+  const errors = { shipName: useError("shipName"), line1: useError("line1"), city: useError("city"), region: useError("region"), zip: useError("zip"), phone: useError("phone") };
+  const regionField = asksState(country) && (
+    <div className="nl-field">
+      <label htmlFor="co-region" className="nl-label">
+        {t(us ? "pay.state" : "pay.region")}
+      </label>
+      <select id="co-region" className="nl-input nl-co-select" autoComplete="shipping address-level1" value={a.regionId} aria-invalid={errors.region ? true : undefined} aria-describedby={errors.region ? "co-region-err" : undefined} onChange={(e) => setAddress({ regionId: e.target.value })}>
+        <option value="">{t(us ? "pay.chooseState" : "pay.chooseRegion")}</option>
+        {regions.map((r) => (
+          <option key={String(r.id)} value={String(r.id)}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+      {errors.region !== null && <FieldError id="co-region-err">{errors.region}</FieldError>}
+    </div>
+  );
+  const street = !pickup && (
+    <>
+      <Field id="co-line1" className="nl-co-wide" label={t("pay.line1")} autoComplete="shipping address-line1" value={a.line1} error={errors.line1} onChange={(e) => setAddress({ line1: e.target.value })} />
+      <Field id="co-line2" label={t("pay.line2")} autoComplete="shipping address-line2" value={a.line2} onChange={(e) => setAddress({ line2: e.target.value })} />
+      <Field id="co-city" label={t("pay.city")} autoComplete="shipping address-level2" value={a.city} error={errors.city} onChange={(e) => setAddress({ city: e.target.value })} />
+    </>
+  );
+  const zip = !pickup && (
+    <Field
+      id="co-zip"
+      label={t(us ? "pay.zip" : "pay.postcode")}
+      inputMode={us || postcodeDigits(country) ? "numeric" : "text"}
+      autoComplete="shipping postal-code"
+      maxLength={10}
+      value={a.zip}
+      error={errors.zip}
+      onChange={(e) => setAddress({ zip: e.target.value })}
+    />
+  );
   return (
     <StepCard id="delivery">
       <ShipsTo countries={countries} />
@@ -295,37 +340,33 @@ function DeliveryStep({ onNext }: { onNext: () => void }) {
             </select>
           </div>
         )}
-        <Field id="co-line1" className="nl-co-wide" label={t("pay.line1")} autoComplete="shipping address-line1" value={a.line1} error={errors.line1} onChange={(e) => setAddress({ line1: e.target.value })} />
-        <Field id="co-line2" label={t("pay.line2")} autoComplete="shipping address-line2" value={a.line2} onChange={(e) => setAddress({ line2: e.target.value })} />
-        <Field id="co-city" label={t("pay.city")} autoComplete="shipping address-level2" value={a.city} error={errors.city} onChange={(e) => setAddress({ city: e.target.value })} />
-        {asksState(country) && (
-          <div className="nl-field">
-            <label htmlFor="co-region" className="nl-label">
-              {t(us ? "pay.state" : "pay.region")}
-            </label>
-            <select id="co-region" className="nl-input nl-co-select" autoComplete="shipping address-level1" value={a.regionId} aria-invalid={errors.region ? true : undefined} aria-describedby={errors.region ? "co-region-err" : undefined} onChange={(e) => setAddress({ regionId: e.target.value })}>
-              <option value="">{t(us ? "pay.chooseState" : "pay.chooseRegion")}</option>
-              {regions.map((r) => (
-                <option key={String(r.id)} value={String(r.id)}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-            {errors.region !== null && <FieldError id="co-region-err">{errors.region}</FieldError>}
-          </div>
-        )}
+        {collectable ? regionField : street}
+        {!collectable && regionField}
+        {!collectable && zip}
+      </div>
+      {collectable && <Speeds />}
+      {collectable && !pickup && (
+        <div className="nl-co-address">
+          {street}
+          {zip}
+        </div>
+      )}
+      <div className="nl-co-address">
         <Field
-          id="co-zip"
-          label={t(us ? "pay.zip" : "pay.postcode")}
-          inputMode={us || postcodeDigits(country) ? "numeric" : "text"}
-          autoComplete="shipping postal-code"
-          maxLength={10}
-          value={a.zip}
-          error={errors.zip}
-          onChange={(e) => setAddress({ zip: e.target.value })}
+          id="co-phone"
+          className="nl-co-wide"
+          type="tel"
+          label={t(pickup ? "pay.phone" : "pay.phoneOptional")}
+          hint={t(pickup ? "pay.phone.hintPickup" : "pay.phone.hint")}
+          autoComplete="tel"
+          inputMode="tel"
+          maxLength={32}
+          value={phone}
+          error={errors.phone}
+          onChange={(e) => setPhone(e.target.value)}
         />
       </div>
-      <Speeds />
+      {!collectable && <Speeds />}
       <NextButton onNext={onNext} />
     </StepCard>
   );
@@ -359,9 +400,15 @@ function PayStep() {
   const rows: { key: StepId; label: MessageKey; value: string; to: StepId }[] = [{ key: "contact", label: "pay.review.contact", value: customer?.email ?? s.email.trim(), to: "contact" }];
   if (goods) {
     const town = townLine(country, { city: a.city, state: region?.code ?? null, postcode: a.zip });
-    rows.push({ key: "delivery", label: "pay.review.deliverTo", value: [a.shipName, a.line1, a.line2, town, where].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
-    const days = quote === null ? "" : dayRange(quote.order["est_from"], quote.order["est_to"], locale);
-    rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), days === "" ? "" : t("pay.speed.arrives", { days })].filter(Boolean).join(" · "), to: "delivery" });
+    const phone = s.phone.trim();
+    if (offer?.pickup === true) {
+      rows.push({ key: "delivery", label: "pay.review.pickup", value: [a.shipName, phone].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
+      rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), offer.pickupNote ?? ""].filter(Boolean).join(" · "), to: "delivery" });
+    } else {
+      rows.push({ key: "delivery", label: "pay.review.deliverTo", value: [a.shipName, a.line1, a.line2, town, where, phone].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
+      const days = quote === null ? "" : dayRange(quote.order["est_from"], quote.order["est_to"], locale);
+      rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), days === "" ? "" : t("pay.speed.arrives", { days })].filter(Boolean).join(" · "), to: "delivery" });
+    }
   }
   const note = payMethod() === "transfer" ? t("pay.transferWhere") : quote !== null && isZero(quote.payment?.due ?? quote.order["total"]) ? t("pay.coveredWhere") : t("pay.payWhere");
   return (
