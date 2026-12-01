@@ -311,6 +311,10 @@
 .nl-header-tools { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
 .nl-search { position: relative; inline-size: 220px; display: flex; align-items: center; }
 .nl-search--menu { inline-size: 100%; margin-block-end: 16px; }
+/* The wide screen's search: an icon whose field opens in a panel under it, over the page, never pushing the header. */
+.nl-search-host { position: relative; display: inline-flex; }
+.nl-search--pop { position: absolute; inset-block-start: calc(100% + 8px); inset-inline-end: 0; z-index: 60; inline-size: min(360px, 80vw); padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-lg); }
+.nl-search--pop .nl-search-icon { inset-inline-start: 20px; }
 .nl-search-icon { position: absolute; inset-inline-start: 12px; color: var(--fg-subtle); }
 .nl-search-input {
   inline-size: 100%;

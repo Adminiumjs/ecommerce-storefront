@@ -582,6 +582,38 @@ describe("a product card's picture", () => {
   });
 });
 
+// ── A product page's thumbnails: only when there is a choice ────────────────
+describe("a product page's gallery", () => {
+  const FRONT = "data:image/jpeg;base64,/9j/front";
+  const BACK = "data:image/jpeg;base64,/9j/back";
+
+  it("shows one photo alone, with no thumbnails under it", async () => {
+    const shell = port.world.products.find((p) => p.slug === "basalt-shell")!;
+    port.pictures = [{ id: 1, productId: shell.id, colourId: null, url: FRONT, alt: "the front" }];
+    await mount("/p/basalt-shell");
+    expect($(".nl-gallery .nl-pic--main img")?.getAttribute("src")).toBe(FRONT);
+    expect($(".nl-gallery .nl-thumbs")).toBeNull();
+  });
+
+  it("shows no thumbnails for a product without photos either", async () => {
+    await mount("/p/basalt-shell");
+    expect($(".nl-gallery .nl-pic--main")).not.toBeNull();
+    expect($(".nl-gallery .nl-thumbs")).toBeNull();
+  });
+
+  it("shows a thumbnail per photo when there are two, and a press on one shows it", async () => {
+    const shell = port.world.products.find((p) => p.slug === "basalt-shell")!;
+    port.pictures = [
+      { id: 1, productId: shell.id, colourId: null, url: FRONT, alt: "the front" },
+      { id: 2, productId: shell.id, colourId: null, url: BACK, alt: "the back" },
+    ];
+    await mount("/p/basalt-shell");
+    expect($$(".nl-gallery .nl-thumb")).toHaveLength(2);
+    await click($$(".nl-gallery .nl-thumb")[1] ?? null);
+    expect($(".nl-gallery .nl-pic--main img")?.getAttribute("src")).toBe(BACK);
+  });
+});
+
 // ── A basket line shows the photo it was chosen by ──────────────────────────
 describe("a basket line's photo", () => {
   const PHOTO = "data:image/jpeg;base64,/9j/4AAQline";

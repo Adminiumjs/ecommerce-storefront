@@ -74,14 +74,27 @@ describe("the product list", () => {
     expect(JSON.parse(sent.at(-1)!.query.get("where")!)).toEqual({ column: "slug", op: "eq", value: "trailhead-hip" });
   });
 
-  it("reads every page of products with their ids", async () => {
+  it("reads every page of products with their ids, asking the first by an empty cursor", async () => {
+    // As Adminium answers: without a cursor, an offset page that names no next; with one, a page by cursor.
     const { shop, sent } = door((one) => ({
       body: one.query.get("cursor") === null
-        ? { data: [{ id: 1 }], cursor: { next: "c2" }, count: { rows: 2, atLeast: false } }
-        : { data: [{ id: 2 }], cursor: { next: null }, count: { rows: 2, atLeast: false } },
+        ? { data: [{ id: 1 }], page: { limit: 1, offset: 0, total: null }, count: { rows: 2, atLeast: false } }
+        : one.query.get("cursor") === ""
+          ? { data: [{ id: 1 }], cursor: { next: "c2" }, count: { rows: 2, atLeast: false } }
+          : { data: [{ id: 2 }], cursor: { next: null }, count: { rows: 2, atLeast: false } },
     }));
     expect((await shop.allProducts()).map((p) => p["id"])).toEqual([1, 2]);
-    expect(sent.filter((s) => s.path.endsWith("/ecommerce_shop_products")).map((s) => s.query.get("cursor"))).toEqual([null, "c2"]);
+    expect(sent.filter((s) => s.path.endsWith("/ecommerce_shop_products")).map((s) => s.query.get("cursor"))).toEqual(["", "c2"]);
+  });
+
+  it("asks the listing's first page by an empty cursor, so it names the next", async () => {
+    const { shop, sent } = door((one) => ({
+      body: one.query.get("cursor") === ""
+        ? { data: [{ id: 1, slug: "a" }], cursor: { next: "c2" }, count: { rows: 2, atLeast: false } }
+        : { data: [{ id: 1, slug: "a" }], page: { limit: 1, offset: 0, total: null } },
+    }));
+    expect((await shop.products({ limit: 1 })).next).toBe("c2");
+    expect(sent.at(-1)!.query.get("cursor")).toBe("");
   });
 
   it("reads a refused filter as a refusal the page can read", async () => {

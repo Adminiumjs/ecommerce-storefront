@@ -495,10 +495,16 @@ async function loadBounds(): Promise<void> {
   }
 }
 
-/** The page size the listing asks for. */
+/** The page size the listing asks for first. */
 export const LIST_PAGE = 12;
+/** How many more each further load asks for: the next rows as the shopper reaches the last (owner, 2026-12-01). */
+export const LIST_MORE = 6;
 
-export async function loadList(more = false): Promise<void> {
+/**
+ * The listing's first page, or (`more`) the next few. `goal` is how many cards should show once it is done: "In
+ * stock only" hides sold-out cards, so a load keeps asking until the goal shows or nothing is left.
+ */
+export async function loadList(more = false, goal?: number): Promise<void> {
   const s = get();
   if (s.port === null) return;
   const l = s.listing;
@@ -516,6 +522,7 @@ export async function loadList(more = false): Promise<void> {
     set({ list: { state: "ok", key, products: [], next: null, count: { rows: 0, atLeast: false } } });
     return;
   }
+  const want = goal ?? (more ? shownCards().length + LIST_MORE : LIST_PAGE);
   set({ list: { ...(more ? s.list : { products: [], next: null, count: null }), key, state: more ? "more" : "busy" } });
   try {
     const page = await s.port.products({
@@ -526,16 +533,16 @@ export async function loadList(more = false): Promise<void> {
       priceMax: l.priceMax === null ? null : String(l.priceMax),
       q: q.length >= 2 ? q : null,
       sort: l.sort,
-      limit: LIST_PAGE,
+      limit: more ? LIST_MORE : LIST_PAGE,
       cursor: more ? s.list.next : null,
     });
     if (get().list.key !== key) return;
     const products = more ? [...get().list.products, ...page.products] : page.products;
     set({ list: { state: "ok", key, products, next: page.next, count: more ? get().list.count : page.count } });
     await loadCardStock(page.products);
-    // "In stock only" hides sold-out cards among those loaded; "Load more" keeps loading until the page fills.
+    // "In stock only" hides sold-out cards among those loaded; a load keeps asking until its goal shows.
     const after = get();
-    if (after.listing.inStock && after.list.key === key && after.list.next !== null && shownCards().length < LIST_PAGE * (more ? 2 : 1)) await loadList(true);
+    if (after.listing.inStock && after.list.key === key && after.list.next !== null && shownCards().length < want) await loadList(true, want);
   } catch {
     if (get().list.key === key) set({ list: { ...get().list, state: "failed" } });
   }

@@ -26,7 +26,7 @@
  * They live in `screens/ProductParts.tsx`, beside the page.
  */
 import { Menu, Search, ShoppingBasket, User, X } from "lucide-react";
-import type { ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { create } from "zustand";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
@@ -61,16 +61,17 @@ export function resetHosts(): void {
   useHosts.setState({ menu: false, query: "" }, true);
 }
 
-function SearchForm({ inMenu }: { inMenu: boolean }) {
+function SearchForm({ inMenu, onDone }: { inMenu: boolean; onDone?: () => void }) {
   const { t } = useI18n();
   const query = useHosts((s) => s.query);
   return (
     <form
       role="search"
-      className={inMenu ? "nl-search nl-search--menu" : "nl-search nl-wide"}
+      className={inMenu ? "nl-search nl-search--menu" : "nl-search nl-search--pop"}
       onSubmit={(e) => {
         e.preventDefault();
         search();
+        onDone?.();
       }}
     >
       <Search size={inMenu ? 17 : 15} aria-hidden="true" className="nl-search-icon" />
@@ -79,10 +80,46 @@ function SearchForm({ inMenu }: { inMenu: boolean }) {
   );
 }
 
-/** The search box: in the header on a wide screen, in the menu sheet on a narrow one. */
+/**
+ * The search on a wide screen: an icon in the header that opens the search field in a small panel under it, so the
+ * header keeps its room for the shop's links (owner, 2026-12-01). Escape, a press outside or a search closes it, and
+ * the focus goes back to the icon. On a narrow screen the search lives in the menu sheet.
+ */
 function SearchHost() {
+  const { t } = useI18n();
   const narrow = useNarrow(WIDE);
-  return narrow ? null : <SearchForm inMenu={false} />;
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement | null>(null);
+  const button = useRef<HTMLButtonElement | null>(null);
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    if (refocus) button.current?.focus();
+  };
+  useEffect(() => {
+    if (!open) return;
+    box.current?.querySelector<HTMLInputElement>("input")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close(true);
+    };
+    const onPress = (e: PointerEvent) => {
+      if (box.current !== null && !box.current.contains(e.target as Node)) close(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+    };
+  }, [open]);
+  if (narrow) return null;
+  return (
+    <span ref={box} className="nl-search-host nl-wide">
+      <button ref={button} type="button" className="nl-icon-btn" aria-label={t("shop.search")} aria-expanded={open} onClick={() => setOpen((was) => !was)}>
+        <Search size={18} aria-hidden="true" />
+      </button>
+      {open && <SearchForm inMenu={false} onDone={() => close(false)} />}
+    </span>
+  );
 }
 
 /** The pages after the categories, in the header on a wide screen and in the menu sheet on a narrow one: one list, so both screens offer the same. */
@@ -132,9 +169,9 @@ function AccountHost() {
   const customer = useShop((s) => s.customer);
   if (customer === null) {
     return (
-      <ShopLink to={{ view: "signIn" }} className="nl-btn nl-btn--quiet nl-btn--sm">
-        <User size={16} aria-hidden="true" />
-        {t("shop.nav.signIn")}
+      // The icon alone, its words for a reader (owner, 2026-12-01: the header has no room for "Sign in").
+      <ShopLink to={{ view: "signIn" }} className="nl-icon-btn" aria-label={t("shop.nav.signIn")} title={t("shop.nav.signIn")}>
+        <User size={18} aria-hidden="true" />
       </ShopLink>
     );
   }
