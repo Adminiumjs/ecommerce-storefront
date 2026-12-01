@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.24",
+  "version": "0.2.25",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -94,7 +94,7 @@
       },
       "instances": true,
       "skin": {
-        "contract": "1.2"
+        "contract": "1.3"
       }
     }
   ],

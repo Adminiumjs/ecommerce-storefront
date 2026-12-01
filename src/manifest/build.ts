@@ -21,7 +21,7 @@ import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.24";
+export const VERSION = "0.2.25";
 
 /**
  * The Adminium release that first reads everything below: shoppers' filters,
@@ -39,7 +39,7 @@ export const VERSION = "0.2.24";
 export const MIN_ADMINIUM = "0.3.83";
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
-export const SKIN_CONTRACT = "1.2";
+export const SKIN_CONTRACT = "1.3";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
