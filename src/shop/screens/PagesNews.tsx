@@ -5,9 +5,10 @@
  * shopper, and without it nothing is sent (R1). Adminium finds or makes the
  * customer for the address and logs the yes (ACC-10), so the page never asks
  * whether an address is known, and never asks for a sign-in code first (owner,
- * 2026-11-30). With Forms & surveys the shop sends a confirm mail (double
- * opt-in) and the box says so; without it the yes counts at once and the box
- * says only "You're on the list" (C13).
+ * 2026-11-30). In the EU and the EEA Adminium mails a confirm link and keeps
+ * the yes only once it is pressed (double opt-in, `confirm`, 0.3.83), and the
+ * box says so; elsewhere the yes counts at once and the box says only "You're
+ * on the list" (C13).
  *
  * One retry key per attempt: a second press after a failure reuses it, so a
  * sign-up that reached Adminium but whose answer was lost is not made twice;
@@ -69,7 +70,8 @@ export function NewsBox() {
     try {
       await port.newsSignup(email.trim(), documentLanguage(), key.current);
       key.current = null;
-      const confirm = port.features().forms;
+      // In the EU and the EEA Adminium holds the yes until its e-mailed link is pressed (`confirm`, Adminium 0.3.83).
+      const confirm = useShop.getState().base?.settings.euOn === true || port.features().forms;
       setState({ step: "done", confirm });
       announce(t(confirm ? "pages.news.done" : "pages.news.doneNoForms"));
     } catch (error) {

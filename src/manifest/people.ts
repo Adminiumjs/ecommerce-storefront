@@ -16,17 +16,40 @@
  * sale, which the law keeps (`keep` on their tables).
  */
 import { LOCALES } from "./labels.ts";
+import { pages } from "../i18n/strings/pages.ts";
 
 /** The tick's words: one version, the same sentence in every language until the shop's words are translated. */
 const NEWS_TEXT: Record<string, string> = Object.fromEntries(
   LOCALES.map((tag) => [tag, "Send me news and offers from Northline. You can stop them from any e-mail."]),
 );
 
-/** The checkout's and the footer's tick, as the consent log keeps it. A new wording is a new version. */
+/**
+ * Where the shop's business is in the EU or the EEA, a newsletter yes counts only once the person confirms it by a
+ * click in an e-mail (double opt-in, needs Adminium 0.3.83): until then nothing is logged and `news` stays off.
+ * Elsewhere it counts at once.
+ */
+const CONFIRM = "by-country" as const;
+
+/** The checkout's and the account's tick, as the consent log keeps it. A new wording is a new version. */
 export const NEWS_TICK = {
   column: "news",
   purpose: "newsletter",
+  confirm: CONFIRM,
   wording: { version: 1, text: NEWS_TEXT },
+};
+
+/**
+ * The footer box's tick: the log keeps the sentence the box shows beside it and the line under it, in each
+ * language, so a confirmed yes proves what was asked (version 2; version 1 was the checkout's English sentence).
+ */
+export const BOX_TICK = {
+  column: "news",
+  purpose: "newsletter",
+  confirm: CONFIRM,
+  wording: {
+    version: 2,
+    text: Object.fromEntries(LOCALES.map((tag) => [tag, `${pages[tag]["pages.news.tick"]} — ${pages[tag]["pages.news.line"]}`])),
+  },
 };
 
 export const PEOPLE = [

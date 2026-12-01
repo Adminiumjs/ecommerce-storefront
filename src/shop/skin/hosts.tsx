@@ -85,7 +85,13 @@ function SearchHost() {
   return narrow ? null : <SearchForm inMenu={false} />;
 }
 
-/** The categories, the current one marked: in the header on a wide screen, in the menu sheet on a narrow one. */
+/** The pages after the categories, in the header on a wide screen and in the menu sheet on a narrow one: one list, so both screens offer the same. */
+const MENU_EXTRAS: [ShopView, MessageKey][] = [
+  ["giftCards", "shop.nav.giftCards"],
+  ["helpShipping", "shop.nav.help"],
+];
+
+/** The categories, the current one marked, then gift cards and help: in the header on a wide screen, in the menu sheet on a narrow one. */
 function NavHost() {
   const { t } = useI18n();
   const narrow = useNarrow(WIDE);
@@ -102,6 +108,12 @@ function NavHost() {
       {categories.map((c) => (
         <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-nav-item" aria-current={current(c.slug)}>
           {c.name}
+        </ShopLink>
+      ))}
+      <span className="nl-nav-rule nl-nav-extra" aria-hidden="true" />
+      {MENU_EXTRAS.map(([extra, key]) => (
+        <ShopLink key={extra} to={{ view: extra }} className="nl-nav-item nl-nav-extra" aria-current={view === extra ? "page" : undefined}>
+          {t(key)}
         </ShopLink>
       ))}
     </nav>
@@ -188,11 +200,6 @@ export function Host({ id }: { id: HostId }) {
   return <Draw />;
 }
 
-const MENU_EXTRAS: [ShopView, MessageKey][] = [
-  ["giftCards", "shop.nav.giftCards"],
-  ["helpShipping", "shop.nav.help"],
-];
-
 /** The phone's menu: the search, the categories with their counts, gift cards, help, and sign-in or the account. */
 function MenuSheet() {
   const { t, locale } = useI18n();
@@ -204,6 +211,8 @@ function MenuSheet() {
     useHosts.setState({ menu: false });
     document.querySelector<HTMLElement>('[data-host-opener="menu"]')?.focus();
   };
+  // A link changes the screen behind the sheet, so it shuts the sheet too, as the search does.
+  const leave = () => useHosts.setState({ menu: false });
   const ref = useDialog(open, close);
   if (!open) return null;
   return (
@@ -217,13 +226,13 @@ function MenuSheet() {
         </div>
         <SearchForm inMenu />
         <nav aria-label={t("shop.nav.menu")} className="nl-menu-nav">
-          <ShopLink to={{ view: "shop" }} className="nl-menu-item">
+          <ShopLink to={{ view: "shop" }} className="nl-menu-item" onClick={leave}>
             <CategoryIcon name="store" size={18} />
             {t("shop.nav.all")}
             <Mono className="nl-menu-count">{count(total, locale)}</Mono>
           </ShopLink>
           {categories.map((c) => (
-            <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-menu-item">
+            <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-menu-item" onClick={leave}>
               <CategoryIcon name={c.icon} size={18} />
               {c.name}
               <Mono className="nl-menu-count">{count(c.count, locale)}</Mono>
@@ -231,11 +240,11 @@ function MenuSheet() {
           ))}
           <div className="nl-rule" />
           {MENU_EXTRAS.map(([view, key]) => (
-            <ShopLink key={view} to={{ view }} className="nl-menu-item nl-menu-item--extra">
+            <ShopLink key={view} to={{ view }} className="nl-menu-item nl-menu-item--extra" onClick={leave}>
               {t(key)}
             </ShopLink>
           ))}
-          <ShopLink to={{ view: signedIn ? "account" : "signIn" }} className="nl-menu-item nl-menu-item--extra">
+          <ShopLink to={{ view: signedIn ? "account" : "signIn" }} className="nl-menu-item nl-menu-item--extra" onClick={leave}>
             {signedIn ? t("shop.nav.account") : t("shop.nav.signIn")}
           </ShopLink>
         </nav>
