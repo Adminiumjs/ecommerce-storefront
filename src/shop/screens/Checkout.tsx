@@ -9,7 +9,7 @@
  * button's amount and the total the order is sent at are the chosen one's.
  * A gift-cards-only order ships nothing: its steps are Contact → Pay.
  */
-import { ArrowRight, Gift, User } from "lucide-react";
+import { ArrowRight, CircleAlert, Gift, User } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import "../checkout.css";
@@ -35,7 +35,11 @@ import {
   resumePay,
   serviceName,
   setAddress,
+  emailOptionalFor,
+  emailOptionalServices,
+  emailOptionalSomewhere,
   setContact,
+  setPhone,
   shippedCountries,
   stepsOf,
   stopPay,
@@ -46,7 +50,7 @@ import {
 import { count, dayRange, isZero, money } from "../format.ts";
 import { Field, FieldError, LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import type { Quote } from "../port.ts";
-import { announce, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
+import { announce, giftNotSold, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { CardBox, CodeBox, Totals } from "./Basket.tsx";
 import { Confirmation, Paying } from "./CheckoutDone.tsx";
@@ -64,6 +68,7 @@ const FIELDS: Record<FieldId, { id: string; error: MessageKey }> = {
   city: { id: "co-city", error: "pay.err.city" },
   region: { id: "co-region", error: "pay.err.state" },
   zip: { id: "co-zip", error: "pay.err.zip" },
+  phone: { id: "co-phone", error: "pay.err.phone" },
 };
 
 /** Two letters for the contact card: the customer's initials. */
@@ -78,6 +83,11 @@ function initials(name: string): string {
  * it has them, and its postcode by the country's own example.
  */
 function errorText(field: FieldId, t: ReturnType<typeof useI18n>["t"]): string {
+  // Left out, where only some services go without it: the one chosen needs it.
+  if (field === "email" && useCheckout.getState().email.trim() === "" && !emailOptionalFor(chosenOffer())) {
+    const service = serviceName(chosenOffer());
+    return service === null ? t("pay.email.bad") : t("pay.email.neededFor", { service });
+  }
   const country = countryOf();
   if (country !== "US" && field === "region") return t("pay.err.region");
   if (country !== "US" && field === "zip") {
@@ -157,7 +167,11 @@ function TransferSignIn() {
 }
 
 function ContactStep({ onNext }: { onNext: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  useShop((s) => s.base);
+  // A guest may leave the address out where the shop or one of its services allows it (owner, 2026-12-01).
+  const mayLeave = emailOptionalSomewhere();
+  const services = emailOptionalServices();
   const customer = useShop((s) => s.customer);
   const shopName = useShop((s) => s.base?.settings.name ?? "");
   const email = useCheckout((s) => s.email);
@@ -184,7 +198,16 @@ function ContactStep({ onNext }: { onNext: () => void }) {
       ) : (
         <>
           {gift && <Field id="co-name" label={t("pay.name")} autoComplete="name" value={name} error={nameError} onChange={(e) => setContact({ name: e.target.value })} />}
-          <Field id="co-email" type="email" label={t("pay.email")} autoComplete="email" value={email} error={emailError} onChange={(e) => setContact({ email: e.target.value })} />
+          <Field
+            id="co-email"
+            type="email"
+            label={t(mayLeave ? "pay.emailOptional" : "pay.email")}
+            {...(mayLeave ? { hint: services.length === 0 ? t("pay.email.leaveHint") : t("pay.email.leaveHintWith", { services: new Intl.ListFormat(locale, { type: "disjunction" }).format(services) }) } : {})}
+            autoComplete="email"
+            value={email}
+            error={emailError}
+            onChange={(e) => setContact({ email: e.target.value })}
+          />
           <button type="button" className="nl-co-signin" aria-haspopup="dialog" onClick={() => openSignIn()}>
             <User size={16} aria-hidden="true" />
             {t("pay.signInFaster")}
@@ -233,7 +256,11 @@ function Speeds() {
               <input type="radio" name="co-speed" checked={on} onChange={() => pickOffer(offer.id)} />
               <span className="nl-co-speed-text">
                 <span className="nl-co-speed-name">{serviceName(offer)}</span>
-                {days !== "" && <span className="nl-co-speed-when">{t("pay.speed.arrives", { days })}</span>}
+                {offer.pickup ? (
+                  offer.pickupNote !== null && <span className="nl-co-speed-when">{offer.pickupNote}</span>
+                ) : (
+                  days !== "" && <span className="nl-co-speed-when">{t("pay.speed.arrives", { days })}</span>
+                )}
               </span>
               <span className="nl-co-speed-price">
                 {order === null ? (
@@ -270,12 +297,51 @@ function ShipsTo({ countries }: { countries: string[] }) {
 function DeliveryStep({ onNext }: { onNext: () => void }) {
   const { t, locale } = useI18n();
   const a = useCheckout((s) => s.address);
+  const phone = useCheckout((s) => s.phone);
+  const pickup = useCheckout((s) => chosenOffer(s)?.pickup === true);
   useShop((s) => s.base);
   const countries = shippedCountries();
   const country = countryOf(a);
   const us = country === "US";
   const regions = regionsIn(country);
-  const errors = { shipName: useError("shipName"), line1: useError("line1"), city: useError("city"), region: useError("region"), zip: useError("zip") };
+  // Where a service is collected, not sent, the services come before the street: a pickup asks none.
+  const collectable = offersFor(regionOf(a)).some((o) => o.pickup);
+  const errors = { shipName: useError("shipName"), line1: useError("line1"), city: useError("city"), region: useError("region"), zip: useError("zip"), phone: useError("phone") };
+  const regionField = asksState(country) && (
+    <div className="nl-field">
+      <label htmlFor="co-region" className="nl-label">
+        {t(us ? "pay.state" : "pay.region")}
+      </label>
+      <select id="co-region" className="nl-input nl-co-select" autoComplete="shipping address-level1" value={a.regionId} aria-invalid={errors.region ? true : undefined} aria-describedby={errors.region ? "co-region-err" : undefined} onChange={(e) => setAddress({ regionId: e.target.value })}>
+        <option value="">{t(us ? "pay.chooseState" : "pay.chooseRegion")}</option>
+        {regions.map((r) => (
+          <option key={String(r.id)} value={String(r.id)}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+      {errors.region !== null && <FieldError id="co-region-err">{errors.region}</FieldError>}
+    </div>
+  );
+  const street = !pickup && (
+    <>
+      <Field id="co-line1" className="nl-co-wide" label={t("pay.line1")} autoComplete="shipping address-line1" value={a.line1} error={errors.line1} onChange={(e) => setAddress({ line1: e.target.value })} />
+      <Field id="co-line2" label={t("pay.line2")} autoComplete="shipping address-line2" value={a.line2} onChange={(e) => setAddress({ line2: e.target.value })} />
+      <Field id="co-city" label={t("pay.city")} autoComplete="shipping address-level2" value={a.city} error={errors.city} onChange={(e) => setAddress({ city: e.target.value })} />
+    </>
+  );
+  const zip = !pickup && (
+    <Field
+      id="co-zip"
+      label={t(us ? "pay.zip" : "pay.postcode")}
+      inputMode={us || postcodeDigits(country) ? "numeric" : "text"}
+      autoComplete="shipping postal-code"
+      maxLength={10}
+      value={a.zip}
+      error={errors.zip}
+      onChange={(e) => setAddress({ zip: e.target.value })}
+    />
+  );
   return (
     <StepCard id="delivery">
       <ShipsTo countries={countries} />
@@ -295,37 +361,33 @@ function DeliveryStep({ onNext }: { onNext: () => void }) {
             </select>
           </div>
         )}
-        <Field id="co-line1" className="nl-co-wide" label={t("pay.line1")} autoComplete="shipping address-line1" value={a.line1} error={errors.line1} onChange={(e) => setAddress({ line1: e.target.value })} />
-        <Field id="co-line2" label={t("pay.line2")} autoComplete="shipping address-line2" value={a.line2} onChange={(e) => setAddress({ line2: e.target.value })} />
-        <Field id="co-city" label={t("pay.city")} autoComplete="shipping address-level2" value={a.city} error={errors.city} onChange={(e) => setAddress({ city: e.target.value })} />
-        {asksState(country) && (
-          <div className="nl-field">
-            <label htmlFor="co-region" className="nl-label">
-              {t(us ? "pay.state" : "pay.region")}
-            </label>
-            <select id="co-region" className="nl-input nl-co-select" autoComplete="shipping address-level1" value={a.regionId} aria-invalid={errors.region ? true : undefined} aria-describedby={errors.region ? "co-region-err" : undefined} onChange={(e) => setAddress({ regionId: e.target.value })}>
-              <option value="">{t(us ? "pay.chooseState" : "pay.chooseRegion")}</option>
-              {regions.map((r) => (
-                <option key={String(r.id)} value={String(r.id)}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-            {errors.region !== null && <FieldError id="co-region-err">{errors.region}</FieldError>}
-          </div>
-        )}
+        {collectable ? regionField : street}
+        {!collectable && regionField}
+        {!collectable && zip}
+      </div>
+      {collectable && <Speeds />}
+      {collectable && !pickup && (
+        <div className="nl-co-address">
+          {street}
+          {zip}
+        </div>
+      )}
+      <div className="nl-co-address">
         <Field
-          id="co-zip"
-          label={t(us ? "pay.zip" : "pay.postcode")}
-          inputMode={us || postcodeDigits(country) ? "numeric" : "text"}
-          autoComplete="shipping postal-code"
-          maxLength={10}
-          value={a.zip}
-          error={errors.zip}
-          onChange={(e) => setAddress({ zip: e.target.value })}
+          id="co-phone"
+          className="nl-co-wide"
+          type="tel"
+          label={t(pickup ? "pay.phone" : "pay.phoneOptional")}
+          hint={t(pickup ? "pay.phone.hintPickup" : "pay.phone.hint")}
+          autoComplete="tel"
+          inputMode="tel"
+          maxLength={32}
+          value={phone}
+          error={errors.phone}
+          onChange={(e) => setPhone(e.target.value)}
         />
       </div>
-      <Speeds />
+      {!collectable && <Speeds />}
       <NextButton onNext={onNext} />
     </StepCard>
   );
@@ -348,17 +410,26 @@ function PayStep() {
   const goods = orderKind() === "goods";
   const transferGuest = needsSignIn();
   const busy = goods && offer !== null && s.quotes[String(offer.id)]?.state === "busy";
+  // A gift card the basket sells that Offers won't make: said before the button, which waits (owner, 2026-12-01).
+  const card = useShop((x) => x.card);
+  const notSold = giftNotSold(quote, card);
   const a = s.address;
   const country = countryOf(a);
   const region = regions.find((r) => String(r.id) === regionOf(a));
   // The country is named only where the shop ships to more than one.
   const where = shippedCountries().length > 1 ? countryName(country, locale) : "";
-  const rows: { key: StepId; label: MessageKey; value: string; to: StepId }[] = [{ key: "contact", label: "pay.review.contact", value: customer?.email ?? s.email.trim(), to: "contact" }];
+  const rows: { key: StepId; label: MessageKey; value: string; to: StepId }[] = [{ key: "contact", label: "pay.review.contact", value: customer?.email ?? (s.email.trim() === "" ? t("pay.review.noEmail") : s.email.trim()), to: "contact" }];
   if (goods) {
     const town = townLine(country, { city: a.city, state: region?.code ?? null, postcode: a.zip });
-    rows.push({ key: "delivery", label: "pay.review.deliverTo", value: [a.shipName, a.line1, a.line2, town, where].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
-    const days = quote === null ? "" : dayRange(quote.order["est_from"], quote.order["est_to"], locale);
-    rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), days === "" ? "" : t("pay.speed.arrives", { days })].filter(Boolean).join(" · "), to: "delivery" });
+    const phone = s.phone.trim();
+    if (offer?.pickup === true) {
+      rows.push({ key: "delivery", label: "pay.review.pickup", value: [a.shipName, phone].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
+      rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), offer.pickupNote ?? ""].filter(Boolean).join(" · "), to: "delivery" });
+    } else {
+      rows.push({ key: "delivery", label: "pay.review.deliverTo", value: [a.shipName, a.line1, a.line2, town, where, phone].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
+      const days = quote === null ? "" : dayRange(quote.order["est_from"], quote.order["est_to"], locale);
+      rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), days === "" ? "" : t("pay.speed.arrives", { days })].filter(Boolean).join(" · "), to: "delivery" });
+    }
   }
   const note = payMethod() === "transfer" ? t("pay.transferWhere") : quote !== null && isZero(quote.payment?.due ?? quote.order["total"]) ? t("pay.coveredWhere") : t("pay.payWhere");
   return (
@@ -381,7 +452,13 @@ function PayStep() {
       ) : (
         <>
           <BeforeOrder />
-          <button type="button" className="nl-btn nl-btn--accent nl-btn--add nl-co-pay" aria-busy={s.checking} disabled={quote === null || busy} onClick={() => void placeOrder()}>
+          {notSold && (
+            <p className="nl-error nl-co-gift-refused" role="alert">
+              <CircleAlert size={14} aria-hidden="true" />
+              <span>{t("pay.ref.giftNotSold")}</span>
+            </p>
+          )}
+          <button type="button" className="nl-btn nl-btn--accent nl-btn--add nl-co-pay" aria-busy={s.checking} disabled={quote === null || busy || notSold} onClick={() => void placeOrder()}>
             {s.checking ? (
               <>
                 <Spinner size={18} />
@@ -508,6 +585,7 @@ function useSaying(): void {
   const { t } = useI18n();
   const checking = useCheckout((s) => s.checking);
   const back = useCheckout((s) => s.back);
+  const noEmail = useCheckout((s) => s.held?.noEmail === true);
   useEffect(() => {
     if (checking) announce(t("pay.checking"));
   }, [checking, t]);
@@ -520,11 +598,11 @@ function useSaying(): void {
       notPaid: "pay.notPaid",
       paidCancelled: "pay.paidCancelled",
       startRefused: "pay.startRefused",
-      paid: "pay.emailed",
+      paid: noEmail ? "pay.noEmailed" : "pay.emailed",
     };
     const key = back === null ? undefined : words[back];
     if (key !== undefined) announce(t(key));
-  }, [back, t]);
+  }, [back, t, noEmail]);
 }
 
 export function CheckoutScreen() {
@@ -576,7 +654,10 @@ export function CheckoutScreen() {
       return;
     }
     announce(errorText(wrong, t));
-    document.getElementById(FIELDS[wrong].id)?.focus();
+    const focus = () => document.getElementById(FIELDS[wrong].id)?.focus();
+    // A field on a step the page has just gone back to is drawn after this: focused then.
+    if (document.getElementById(FIELDS[wrong].id) === null) setTimeout(focus, 0);
+    else focus();
   };
   const shut = closed();
   return (

@@ -31,7 +31,7 @@
  * They live in `screens/ProductParts.tsx`, beside the page.
  */
 import { Menu, Search, ShoppingBasket, User, X } from "lucide-react";
-import type { ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { create } from "zustand";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
@@ -49,21 +49,21 @@ import type { HostId } from "./props.ts";
 /** Below this width the categories and the search live in the menu sheet: drawn once, so a reader meets one of each. */
 const WIDE = 1024;
 
-/** What the header's hosts share: whether the menu sheet is open, and the words typed in either search. */
-export const useHosts = create<{ menu: boolean; query: string }>(() => ({ menu: false, query: "" }));
+/** What the header's hosts share: whether the menu sheet and the search panel are open, and the words typed in either search. */
+export const useHosts = create<{ menu: boolean; search: boolean; query: string }>(() => ({ menu: false, search: false, query: "" }));
 
 const setQuery = (query: string) => useHosts.setState({ query });
 
 function search(): void {
   const q = useHosts.getState().query.trim();
   if (q === "") return;
-  useHosts.setState({ menu: false });
+  useHosts.setState({ menu: false, search: false });
   go({ view: "search", q });
 }
 
 /** For tests and a fresh page: the menu shut and the search empty. */
 export function resetHosts(): void {
-  useHosts.setState({ menu: false, query: "" }, true);
+  useHosts.setState({ menu: false, search: false, query: "" }, true);
 }
 
 function SearchForm({ inMenu }: { inMenu: boolean }) {
@@ -72,7 +72,7 @@ function SearchForm({ inMenu }: { inMenu: boolean }) {
   return (
     <form
       role="search"
-      className={inMenu ? "nl-search nl-search--menu" : "nl-search nl-wide"}
+      className={inMenu ? "nl-search nl-search--menu" : "nl-search nl-search--pop"}
       onSubmit={(e) => {
         e.preventDefault();
         search();
@@ -87,14 +87,87 @@ function SearchForm({ inMenu }: { inMenu: boolean }) {
 /** Whether the surface's gate is up: the shop's own places are not the visitor's to open. */
 const useGated = () => useShop((s) => s.gate !== null);
 
-/** The search box: in the header on a wide screen, in the menu sheet on a narrow one. */
+/**
+ * The search on a wide screen: an icon in the header whose field opens in a small panel under it, so the header keeps
+ * its room for the shop's links (owner, 2026-12-01). The panel draws at the app's root (`HostLayers`), like the menu
+ * sheet: a skin's header is its own paint box and stacks each host on its own, so a panel inside it hid behind the
+ * next row. On a narrow screen the search lives in the menu sheet. Behind a surface's gate there is nothing to search.
+ */
 function SearchHost() {
+  const { t } = useI18n();
   const narrow = useNarrow(WIDE);
+  const open = useHosts((s) => s.search);
   const gated = useGated();
-  return narrow || gated ? null : <SearchForm inMenu={false} />;
+  if (narrow || gated) return null;
+  return (
+    <span className="nl-search-host nl-wide">
+      <button type="button" className="nl-icon-btn" data-host-opener="search" aria-label={t("shop.search")} aria-expanded={open} aria-haspopup="dialog" onClick={() => useHosts.setState({ search: !open })}>
+        <Search size={18} aria-hidden="true" />
+      </button>
+    </span>
+  );
 }
 
-/** The categories, the current one marked: in the header on a wide screen, in the menu sheet on a narrow one. */
+/** Where the search panel sits: under its icon, its right edge on the icon's, in the window's own coordinates. */
+function anchorOfSearch(): { top: number; right: number } | null {
+  const icon = document.querySelector<HTMLElement>('[data-host-opener="search"]');
+  if (icon === null) return null;
+  const box = icon.getBoundingClientRect();
+  return { top: Math.round(box.bottom + 8), right: Math.max(8, Math.round(document.documentElement.clientWidth - box.right)) };
+}
+
+/** The search panel the header's icon opens: Escape, a press outside it or a search shuts it, the focus back on the icon. */
+function SearchPanel() {
+  const narrow = useNarrow(WIDE);
+  const gated = useGated();
+  const open = useHosts((s) => s.search) && !narrow && !gated;
+  const box = useRef<HTMLDivElement | null>(null);
+  const [at, setAt] = useState<{ top: number; right: number } | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const place = () => setAt(anchorOfSearch());
+    place();
+    const close = (refocus: boolean) => {
+      useHosts.setState({ search: false });
+      if (refocus) document.querySelector<HTMLElement>('[data-host-opener="search"]')?.focus();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close(true);
+    };
+    const onPress = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (box.current?.contains(target) === true || target?.closest('[data-host-opener="search"]') != null) return;
+      close(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, { passive: true });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (open && at !== null) box.current?.querySelector<HTMLInputElement>("input")?.focus();
+  }, [open, at !== null]);
+  if (!open || at === null) return null;
+  return (
+    <div ref={box} className="nl-search-layer" style={{ top: at.top, right: at.right }}>
+      <SearchForm inMenu={false} />
+    </div>
+  );
+}
+
+/** The pages after the categories, in the header on a wide screen and in the menu sheet on a narrow one: one list, so both screens offer the same. */
+const MENU_EXTRAS: [ShopView, MessageKey][] = [
+  ["giftCards", "shop.nav.giftCards"],
+  ["helpShipping", "shop.nav.help"],
+];
+
+/** The categories, the current one marked, then gift cards and help: in the header on a wide screen, in the menu sheet on a narrow one. */
 function NavHost() {
   const { t } = useI18n();
   const narrow = useNarrow(WIDE);
@@ -114,6 +187,12 @@ function NavHost() {
           {c.name}
         </ShopLink>
       ))}
+      <span className="nl-nav-rule nl-nav-extra" aria-hidden="true" />
+      {MENU_EXTRAS.map(([extra, key]) => (
+        <ShopLink key={extra} to={{ view: extra }} className="nl-nav-item nl-nav-extra" aria-current={view === extra ? "page" : undefined}>
+          {t(key)}
+        </ShopLink>
+      ))}
     </nav>
   );
 }
@@ -131,9 +210,9 @@ function AccountHost() {
   if (useGated()) return null;
   if (customer === null) {
     return (
-      <ShopLink to={{ view: "signIn" }} className="nl-btn nl-btn--quiet nl-btn--sm">
-        <User size={16} aria-hidden="true" />
-        {t("shop.nav.signIn")}
+      // The icon alone, its words for a reader (owner, 2026-12-01: the header has no room for "Sign in").
+      <ShopLink to={{ view: "signIn" }} className="nl-icon-btn" aria-label={t("shop.nav.signIn")} title={t("shop.nav.signIn")}>
+        <User size={18} aria-hidden="true" />
       </ShopLink>
     );
   }
@@ -201,11 +280,6 @@ export function Host({ id }: { id: HostId }) {
   return <Draw />;
 }
 
-const MENU_EXTRAS: [ShopView, MessageKey][] = [
-  ["giftCards", "shop.nav.giftCards"],
-  ["helpShipping", "shop.nav.help"],
-];
-
 /** The phone's menu: the search, the categories with their counts, gift cards, help, and sign-in or the account. */
 function MenuSheet() {
   const { t, locale } = useI18n();
@@ -217,6 +291,8 @@ function MenuSheet() {
     useHosts.setState({ menu: false });
     document.querySelector<HTMLElement>('[data-host-opener="menu"]')?.focus();
   };
+  // A link changes the screen behind the sheet, so it shuts the sheet too, as the search does.
+  const leave = () => useHosts.setState({ menu: false });
   const ref = useDialog(open, close);
   if (!open) return null;
   return (
@@ -230,13 +306,13 @@ function MenuSheet() {
         </div>
         <SearchForm inMenu />
         <nav aria-label={t("shop.nav.menu")} className="nl-menu-nav">
-          <ShopLink to={{ view: "shop" }} className="nl-menu-item">
+          <ShopLink to={{ view: "shop" }} className="nl-menu-item" onClick={leave}>
             <CategoryIcon name="store" size={18} />
             {t("shop.nav.all")}
             <Mono className="nl-menu-count">{count(total, locale)}</Mono>
           </ShopLink>
           {categories.map((c) => (
-            <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-menu-item">
+            <ShopLink key={String(c.id)} to={{ view: "shop", slug: c.slug }} className="nl-menu-item" onClick={leave}>
               <CategoryIcon name={c.icon} size={18} />
               {c.name}
               <Mono className="nl-menu-count">{count(c.count, locale)}</Mono>
@@ -244,11 +320,11 @@ function MenuSheet() {
           ))}
           <div className="nl-rule" />
           {MENU_EXTRAS.map(([view, key]) => (
-            <ShopLink key={view} to={{ view }} className="nl-menu-item nl-menu-item--extra">
+            <ShopLink key={view} to={{ view }} className="nl-menu-item nl-menu-item--extra" onClick={leave}>
               {t(key)}
             </ShopLink>
           ))}
-          <ShopLink to={{ view: signedIn ? "account" : "signIn" }} className="nl-menu-item nl-menu-item--extra">
+          <ShopLink to={{ view: signedIn ? "account" : "signIn" }} className="nl-menu-item nl-menu-item--extra" onClick={leave}>
             {signedIn ? t("shop.nav.account") : t("shop.nav.signIn")}
           </ShopLink>
         </nav>
@@ -263,5 +339,10 @@ function MenuSheet() {
  * already; the menu sheet moved here from beside the header.
  */
 export function HostLayers() {
-  return <MenuSheet />;
+  return (
+    <>
+      <MenuSheet />
+      <SearchPanel />
+    </>
+  );
 }

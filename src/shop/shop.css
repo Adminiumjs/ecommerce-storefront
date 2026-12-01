@@ -290,7 +290,9 @@
 .nl-brand-name { font-weight: var(--weight-heavy); font-size: var(--text-lg); letter-spacing: -0.02em; }
 .nl-brand-logo { block-size: 40px; inline-size: auto; max-inline-size: 160px; object-fit: contain; display: block; }
 .nl-brand-logo--xs { block-size: 22px; max-inline-size: 90px; }
-.nl-nav { display: flex; align-items: center; gap: 2px; margin-inline-start: 6px; }
+/* In a skin's own row the categories wrap, centred, rather than run off the page; the shop's own header keeps one line (its extras step aside below 1200px). */
+.nl-nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; margin-inline-start: 6px; }
+.nl-header .nl-nav { flex-wrap: nowrap; }
 .nl-nav-item {
   display: inline-flex;
   align-items: center;
@@ -303,9 +305,17 @@
 }
 .nl-nav-item[aria-current="page"] { color: var(--fg) !important; background: var(--surface-2); }
 .nl-nav-item:hover { color: var(--accent) !important; }
+.nl-nav-rule { inline-size: 1px; block-size: 18px; margin-inline: 8px; background: var(--border); }
+/* The shop's own header shares one row with the search: below 1200px gift cards and help stay in the footer and the phone's menu, so the row never scrolls sideways. A skin that gives the categories a row of their own keeps them. */
+@media (max-width: 1199.98px) { .nl-header .nl-nav-extra { display: none; } }
 .nl-header-tools { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
 .nl-search { position: relative; inline-size: 220px; display: flex; align-items: center; }
 .nl-search--menu { inline-size: 100%; margin-block-end: 16px; }
+/* The wide screen's search: an icon whose field opens in a panel under it, over the page, never pushing the header. */
+.nl-search-host { display: inline-flex; }
+/* Drawn at the app's root, over every slot: placed in the window under the header's icon (its top and right set inline). */
+.nl-search-layer { position: fixed; z-index: 70; inline-size: min(360px, calc(100vw - 16px)); padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-lg); }
+.nl-search--pop { inline-size: 100%; }
 .nl-search-icon { position: absolute; inset-inline-start: 12px; color: var(--fg-subtle); }
 .nl-search-input {
   inline-size: 100%;

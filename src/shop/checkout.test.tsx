@@ -277,6 +277,112 @@ describe("the checkout's steps", () => {
   });
 });
 
+/** A free pickup in Portland next to the parcels, offered to the contiguous states. */
+function addPickup(): void {
+  const id = port.world.base.services.length + 1;
+  port.world.base.services.push({ id, code: "pickup", label: "Pickup in Portland", transitMin: 0, transitMax: 0, position: id });
+  port.world.offers.push({ id: 100, serviceId: id, zoneId: 1, price: "0.00", freeFrom: null, serviceLabel: "Pickup in Portland · Contiguous", transitMin: 0, transitMax: 0, pickup: true, pickupNote: "We'll call you to arrange a time.", emailOptional: false });
+}
+
+describe("pickup, and the phone number", () => {
+  it("a pickup asks no street but a phone, and goes through the pickup door with the number", async () => {
+    addPickup();
+    await mount();
+    await priyasBasket();
+    await toDelivery();
+    await type("#co-ship-name", "Priya Raman");
+    await type("#co-region", regionId("OR"));
+    await settle();
+    expect(text()).toContain("We'll call you to arrange a time.");
+    await click(byText("label", /Pickup in Portland/)?.querySelector("input") ?? null);
+    expect($("#co-line1")).toBeNull();
+    expect($("#co-zip")).toBeNull();
+    expect($("label[for=co-phone]")?.textContent).toBe("Phone");
+    await next();
+    expect(text()).toContain("Enter a phone number with at least 6 digits.");
+    expect(document.activeElement?.id).toBe("co-phone");
+    await type("#co-phone", "0503/123 456");
+    await next();
+    const review = $(".nl-co-review")!.textContent ?? "";
+    expect(review).toContain("Collected by");
+    expect(review).toContain("Priya Raman, 0503/123 456");
+    expect(review).toContain("Pickup in Portland · We'll call you to arrange a time.");
+    await pay();
+    const sent = places()[0]!;
+    expect(sent.body.values).toEqual({ language: "en-US", name: "Priya Raman", email: "priya.r@example.com", ship_name: "Priya Raman", region_id: Number(regionId("OR")), offer_id: 100, phone: "0503 123 456", pickup: true });
+  });
+
+  it("a parcel takes a phone number only if one is given, and checks it when it is", async () => {
+    await mount();
+    await priyasBasket();
+    await toDelivery();
+    await address("OR");
+    expect($("label[for=co-phone]")?.textContent).toBe("Phone (optional)");
+    await type("#co-phone", "12");
+    await next();
+    expect(text()).toContain("Enter a phone number with at least 6 digits.");
+    await type("#co-phone", "+1 503 555 0100");
+    await next();
+    expect($(".nl-co-review")!.textContent).toContain("Portland, OR 97214, +1 503 555 0100");
+    await pay();
+    const sent = places()[0]!;
+    expect(sent.body.values["phone"]).toBe("+1 503 555 0100");
+    expect(sent.body.values["pickup"]).toBeUndefined();
+  });
+});
+
+describe("an order without an e-mail address", () => {
+  it("left out where the shop allows it for every order: asked as optional, sent through the door that takes none", async () => {
+    port.world.base.settings.emailOptional = true;
+    await mount();
+    await priyasBasket();
+    await visit({ view: "checkout" });
+    expect($("label[for=co-email]")?.textContent).toBe("E-mail (optional)");
+    expect(text()).toContain("Without it we can't send you a confirmation or a link to your order.");
+    await next();
+    await address("OR");
+    await next();
+    expect($(".nl-co-review")!.textContent).toContain("No e-mail address");
+    await pay();
+    const sent = places()[0]!;
+    expect(sent.body.values["no_email"]).toBe(true);
+    expect(sent.body.values["email"]).toBeUndefined();
+    expect(useCheckout.getState().held?.noEmail).toBe(true);
+  });
+
+  it("left out where only one service allows it: optional with that service, asked again when another is chosen", async () => {
+    addPickup();
+    port.world.offers.find((o) => o.id === 100)!.emailOptional = true;
+    await mount();
+    await priyasBasket();
+    await visit({ view: "checkout" });
+    expect($("label[for=co-email]")?.textContent).toBe("E-mail (optional)");
+    expect(text()).toContain("Optional with Pickup in Portland.");
+    await next();
+    await address("OR");
+    // Standard is chosen: it needs the address, so the contact step comes back with it marked.
+    await next();
+    expect($("#co-email")?.getAttribute("aria-invalid")).toBe("true");
+    expect(text()).toContain("Enter your e-mail address: we need it for Standard.");
+    await next();
+    await click(byText("label", /Pickup in Portland/)?.querySelector("input") ?? null);
+    await type("#co-phone", "+1 503 555 0100");
+    await next();
+    expect($(".nl-co-review")!.textContent).toContain("No e-mail address");
+    await pay();
+    expect(places()[0]!.body.values).toMatchObject({ no_email: true, pickup: true, phone: "+1 503 555 0100" });
+  });
+
+  it("is never offered where the shop allows it nowhere: the e-mail stays required", async () => {
+    await mount();
+    await priyasBasket();
+    await visit({ view: "checkout" });
+    expect($("label[for=co-email]")?.textContent).toBe("E-mail");
+    await next();
+    expect(text()).toContain("Enter an e-mail address, like name@example.com.");
+  });
+});
+
 describe("the refusals", () => {
   it("prices changed: each moved line Was / Now, the totals of a new dry run, and Order and pay at the new total", async () => {
     await mount();
@@ -367,6 +473,19 @@ describe("the refusals", () => {
     await click($('[role="alertdialog"] .nl-co-ref-order'));
     expect(places().at(-1)!.body.children.order_codes).toBeUndefined();
     expect(places().at(-1)!.expect).toBe("219.00");
+  });
+
+  it("as many orders as this address may place online: said with the shop's address, never 'try again'", async () => {
+    await mount();
+    await priyasBasket();
+    await toPay("OR");
+    port.refuseNext({ code: "PUBLIC_LIMIT_REACHED", status: 409 });
+    await pay();
+    const said = $('[role="alertdialog"]')?.textContent ?? "";
+    expect(said).toContain("We can't take another order from this e-mail address online right now.");
+    expect(said).toContain(`Write to us at ${port.world.base.settings.email}`);
+    expect(text()).not.toContain("That didn't go through");
+    expect(places()).toHaveLength(1);
   });
 
   it("too many tries: said in the dialog; Escape closes it and focus returns to the Pay button", async () => {
@@ -563,6 +682,37 @@ describe("gift cards", () => {
     await pay();
     expect(places()[0]!.kind).toBe("gift");
     expect(places()[0]!.body.values).toEqual({ language: "en-US", name: "Priya Raman", email: "priya.r@example.com" });
+  });
+});
+
+describe("a gift card Offers won't make", () => {
+  it("says so before the button, which waits, and never blames a gift card nobody typed in", async () => {
+    port.cardMin = 30;
+    await mount();
+    await act(async () => (await import("./store.ts")).addGift({ amountId: 1, amount: "25.00", toName: "Sam", toEmail: "sam@example.com", message: "" }));
+    await settle();
+    await visit({ view: "checkout" });
+    await type("#co-name", "Priya Raman");
+    await type("#co-email", "priya.r@example.com");
+    await next();
+    expect(text()).toContain("A gift card in your basket can’t be sold at this amount right now.");
+    expect(document.querySelector<HTMLButtonElement>(".nl-co-pay")?.disabled).toBe(true);
+    expect(text()).not.toContain("We don’t know that gift card.");
+  });
+
+  it("is told as the card the basket sells when the save refuses it, not as a gift card typed in", async () => {
+    await mount();
+    await act(async () => (await import("./store.ts")).addGift({ amountId: 1, amount: "25.00", toName: "Sam", toEmail: "sam@example.com", message: "" }));
+    await settle();
+    await visit({ view: "checkout" });
+    await type("#co-name", "Priya Raman");
+    await type("#co-email", "priya.r@example.com");
+    await next();
+    // Offers' least goes up between the quote and the save.
+    port.cardMin = 30;
+    await pay();
+    expect(text()).toContain("A gift card in your basket can’t be sold at this amount right now.");
+    expect(useShop.getState().cardNote).toBeNull();
   });
 });
 

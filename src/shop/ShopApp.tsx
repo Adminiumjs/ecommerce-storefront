@@ -11,14 +11,12 @@ import { useEffect, type ReactNode } from "react";
 import "./shop.css";
 
 import { useI18n } from "../i18n/index.tsx";
-import { LockIcon, ShopLink } from "./parts.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
 import { drawnView, go, goView, loadShop, onShopNavigate, useShop, type DrawnView, type ShopView } from "./store.ts";
 import { LegalBand } from "./LegalBand.tsx";
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
 import { isRulesScreen, ShopSkin } from "./skin/kit.tsx";
-import { BrandMark } from "./skin/northline.tsx";
 import { AnnouncementSlot, FooterSlot, HeaderSlot } from "./skin/points.tsx";
 import { BasketDrawer, BasketScreen } from "./screens/Basket.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
@@ -141,44 +139,6 @@ function LiveRegion() {
   );
 }
 
-/** The checkout's own header (N3): the shop's mark, "Secure checkout", and "Back to basket". No skin slot draws on the checkout. */
-function CheckoutHeader() {
-  const shopName = useShop((s) => s.base?.settings.name ?? "");
-  const logo = useShop((s) => s.base?.settings.logoUrl ?? null);
-  return (
-    <header className="nl-header">
-      <div className="nl-header-row">
-        <ShopLink to={{ view: "home" }} className="nl-brand">
-          <BrandMark logo={logo === null ? null : { url: logo, alt: shopName }} size="md" />
-          {/* A logo carries the name already: the name is then read, not shown twice. */}
-          <span className={logo !== null ? "nl-sr" : "nl-brand-name"}>{shopName}</span>
-        </ShopLink>
-        <CheckoutHeaderTools />
-      </div>
-    </header>
-  );
-}
-
-/** The checkout's header: "Secure checkout", and "Back to basket" while there is a basket to go back to. */
-function CheckoutHeaderTools() {
-  const { t } = useI18n();
-  const hasBasket = useShop((s) => s.basket.length + s.gifts.length > 0);
-  const paying = useShop((s) => s.view !== "checkout");
-  return (
-    <div className="nl-header-tools">
-      <span className="nl-secure">
-        <LockIcon />
-        {t("shop.checkout.secure")}
-      </span>
-      {hasBasket && !paying && (
-        <ShopLink to={{ view: "basket" }} className="nl-back">
-          {t("shop.checkout.backToBasket")}
-        </ShopLink>
-      )}
-    </div>
-  );
-}
-
 function SkipLink() {
   const { t } = useI18n();
   return (
@@ -205,9 +165,6 @@ export function showTabIcon(url: string): void {
   link.removeAttribute("type");
   if (link.getAttribute("href") !== url) link.href = url;
 }
-
-/** The checkout's own header shows on the checkout and on its paying states. */
-const CHECKOUT_VIEWS: readonly ShopView[] = ["checkout"];
 
 export default function ShopApp() {
   // The screen the address names, or the surface's gate in its place.
@@ -258,7 +215,6 @@ export default function ShopApp() {
     window.scrollTo?.(0, 0);
   }, [view]);
 
-  const checkout = view !== "gate" && CHECKOUT_VIEWS.includes(view);
   // Closed by Adminium with nothing read at all (no key): no name, no look, no legal texts; only "closed".
   if (bare) {
     return (
@@ -275,13 +231,14 @@ export default function ShopApp() {
     <div className="nl-app">
       <LiveRegion />
       <SkipLink />
-      {!checkout && <AnnouncementSlot />}
-      {checkout ? <CheckoutHeader /> : <HeaderSlot />}
+      {/* The checkout wears the shop's own header and footer too (skin contract 1.3, owner 2026-12-01). */}
+      <AnnouncementSlot />
+      <HeaderSlot />
       {/* On a rules screen the main content keeps the shop's own text faces, whatever the skin's (K-D1). */}
       <div className="nl-slot" {...(isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
         {loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}
       </div>
-      {!checkout && <FooterSlot />}
+      <FooterSlot />
       {/* The shop's own legal links, after the footer, on every screen: outside every slot (N8). */}
       <LegalBand />
       {/* What a host opens draws here, outside every slot. */}

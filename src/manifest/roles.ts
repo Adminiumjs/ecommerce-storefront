@@ -72,6 +72,8 @@ export const PACKER_ORDER_READS = [
   "offer_id",
   "service_id",
   "service_label",
+  "pickup",
+  "pickup_note",
   "pieces",
   "weight_g",
   "placed_at",

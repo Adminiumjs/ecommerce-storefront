@@ -41,6 +41,8 @@ export const ORDER_SELECT = [
   "pay_method",
   "name",
   "email",
+  "pickup",
+  "pickup_note",
   "ship_name",
   "address_line1",
   "address_line2",
@@ -154,7 +156,7 @@ export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt"
 export const LEGAL_SELECT = ["eu_on", "legal_notice", "withdrawal_info"];
 
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
-export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "home_country", "tax_mode", "vat_rate", ...LEGAL_SELECT];
+export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
 
 const CATALOGUE = [
   {
@@ -184,7 +186,7 @@ const CATALOGUE = [
   // Whether a variant is in: Inventory's own words, and how many are left only as its owner set it.
   { table: "variants", kind: "availability", methods: ["GET"], words: "inventory:stock" },
   { table: "shipping_services", methods: ["GET"], select: ["id", "code", "label", "transit_min", "transit_max", "position"], filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "shipping_offers", methods: ["GET"], select: ["id", "service_id", "zone_id", "price", "free_from", "service_label", "transit_min", "transit_max"], filters: [{ column: "active", op: "eq", value: true }] },
+  { table: "shipping_offers", methods: ["GET"], select: ["id", "service_id", "zone_id", "price", "free_from", "service_label", "transit_min", "transit_max", "pickup", "pickup_note", "email_optional"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "regions", methods: ["GET"], select: ["id", "code", "name", "zone_id", "tax_rate", "country"], filters: [{ column: "active", op: "eq", value: true }], pagination: { defaultLimit: 60, maxLimit: 60, order: "name.asc" } },
   { table: "zones", methods: ["GET"], select: ["id", "code", "label"] },
   {
@@ -239,9 +241,21 @@ const CARD = { via: "order_id", writable: ["card_code"], select: ["id", "amount"
 type Kind = "goods" | "gift";
 type Pay = "online" | "transfer";
 
-function placeOrder(kind: Kind, pay: Pay) {
+/**
+ * An order's door. A pickup order (goods collected at the shop, owner 2026-12-01) is a door of its own: no address,
+ * a phone number instead, and `pickup` set by the door, never by the shopper, so its shipping must be a pickup one
+ * (`orders.offer_id`'s `same`).
+ *
+ * A guest's goods may go without an e-mail address where the shop allows it, for every order or with a service that
+ * says so (owner, 2026-12-01): a door of its own, online only, that takes no e-mail and so finds and makes no customer
+ * (Adminium's `identity` refuses a guest's create without an address). Whether it may is the order's own
+ * `email_needed`, worked out from the shop's setting and the service: while it is 1 the e-mail stays required.
+ */
+function placeOrder(kind: Kind, pay: Pay, pickup = false, noEmail = false) {
   const goods = kind === "goods";
   const online = pay === "online";
+  const sent = goods && !pickup;
+  const email = noEmail ? [] : ["email"];
   return {
     table: "orders",
     methods: ["POST"],
@@ -250,26 +264,32 @@ function placeOrder(kind: Kind, pay: Pay) {
     select: online ? PLACED_SELECT : PLACED_TRANSFER_SELECT,
     writable: [
       "name",
-      "email",
+      ...email,
       "language",
       "client_key",
-      ...(goods ? ["ship_name", "address_line1", "address_line2", "city", "zip", "region_id", "offer_id"] : []),
+      ...(sent ? ["ship_name", "address_line1", "address_line2", "city", "zip", "region_id", "offer_id", "phone"] : []),
+      ...(pickup ? ["ship_name", "region_id", "offer_id", "phone"] : []),
     ],
-    requires: goods ? ["name", "email", "ship_name", "address_line1", "city", "zip", "region_id", "offer_id"] : ["name", "email"],
-    defaults: { kind, pay_method: pay, ...(online ? {} : { status: "awaiting_transfer" }) },
+    requires: sent ? ["name", ...email, "ship_name", "address_line1", "city", "zip", "region_id", "offer_id"] : pickup ? ["name", ...email, "region_id", "offer_id", "phone"] : ["name", ...email],
+    // Every goods order says whether it is collected: Adminium's `linkable.same` on offer_id reads the written values, not
+    // the column's default, so an order that left `pickup` out matched no service at all (0.2.23, owner 2026-12-01).
+    defaults: { kind, pay_method: pay, ...(goods ? { pickup } : {}), ...(online ? {} : { status: "awaiting_transfer" }) },
     requireSetting: [setting("taking_orders"), ...(online ? [] : [setting("transfer_on")])],
     // A guest may pay online; a bank transfer is a signed-in customer's, two unpaid at most.
     ...(online
-      ? { claimedBy: { table: "customers", column: "customer_id", optional: true as const }, identity: { table: "customers", email: "email", link: "customer_id", fill: { name: "name", language: "language" } } }
+      ? {
+          claimedBy: { table: "customers", column: "customer_id", optional: true as const },
+          ...(noEmail ? {} : { identity: { table: "customers", email: "email", link: "customer_id", fill: { name: "name", language: "language" } } }),
+        }
       : { claimedBy: { table: "customers", column: "customer_id" } }),
     shareLink: "link_token",
     anonymous: {
-      perValue: { columns: ["email"], n: 3 },
+      // Ten orders a day from one address: an unpaid or abandoned order counts too, and three a day locked out a real
+      // buyer whose pay page she had left twice (owner, 2026-12-01). The pace per visitor is still six an hour.
+      ...(noEmail ? {} : { perValue: { columns: ["email"], n: 10 } }),
       perIpHour: 6,
       perKeyHour: 300,
-      plainText: goods
-        ? ["name", "ship_name", "city"]
-        : ["name"],
+      plainText: sent ? ["name", "ship_name", "city"] : pickup ? ["name", "ship_name"] : ["name"],
     },
     // One unpaid order at a time for a signed-in customer paying by transfer (its stock is held for days); two online.
     maxOpen: { column: "status", values: ["paying", "awaiting_transfer"], n: online ? 2 : 1 },
@@ -367,6 +387,12 @@ export const PUBLIC_ACCESS = [
   placeOrder("gift", "online"),
   placeOrder("goods", "transfer"),
   placeOrder("gift", "transfer"),
+  // After these, so the doors above keep their names (`_verified_2` … `_verified_5`): these are `_verified_6` and `_verified_7`.
+  placeOrder("goods", "online", true),
+  placeOrder("goods", "transfer", true),
+  // Then the guest doors with no e-mail (`_verified_8` parcel, `_verified_9` pickup): online only.
+  placeOrder("goods", "online", false, true),
+  placeOrder("goods", "online", true, true),
 
   // ── a message to the shop, and the newsletter box ────────────────────────────
   {

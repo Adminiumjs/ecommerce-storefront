@@ -315,7 +315,8 @@ export function OrderScreen() {
               {t("desk.move.markPaid")}
             </button>
           )}
-          {owner && confirmation !== undefined && (
+          {/* An order placed with no e-mail address has nobody to send it to again. */}
+          {owner && confirmation !== undefined && text(order["email"]) !== null && (
             <button type="button" className="dk-btn" disabled={busy} onClick={() => void run(async (d) => (await d.resend(confirmation), t("desk.toast.resent", { email: text(order["email"]) ?? "" })))}>
               <Send size={16} aria-hidden="true" />
               {t("desk.move.resend")}
@@ -465,7 +466,19 @@ export function OrderScreen() {
                   <Latin>{text(order["email"])}</Latin>
                 </span>
               )}
+              {text(order["phone"]) !== null && (
+                <a className="dk-muted" href={`tel:${text(order["phone"])!.replace(/[^\d+]/g, "")}`}>
+                  <Latin>{text(order["phone"])}</Latin>
+                </a>
+              )}
             </div>
+            {order["pickup"] === true && (
+              <div className="dk-stack dk-address">
+                <div className="dk-label">{t("desk.order.pickup")}</div>
+                <Latin>{text(order["ship_name"]) ?? text(order["name"])}</Latin>
+                {text(order["pickup_note"]) !== null && <span>{text(order["pickup_note"])}</span>}
+              </div>
+            )}
             {text(order["address_line1"]) !== null && (
               <div className="dk-stack dk-address">
                 <div className="dk-label">{t("desk.order.shipTo")}</div>

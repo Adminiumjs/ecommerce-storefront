@@ -225,6 +225,7 @@ export function settingsOf(row: Row): ShopSettings {
     stateCode: text(row["state_code"]),
     zip: text(row["zip"]),
     takingOrders: row["taking_orders"] === undefined || row["taking_orders"] === null ? true : yes(row["taking_orders"]),
+    emailOptional: yes(row["email_optional"]),
     payHoldMinutes: num(row["pay_hold_minutes"]),
     transferOn: yes(row["transfer_on"]),
     transferDays: num(row["transfer_days"]),
@@ -278,7 +279,7 @@ export function baseFrom(rows: BaseRows): ShopBase {
       .sort((a, b) => a.name.localeCompare(b.name)),
     zones: rows.zones.map((z) => ({ id: z["id"] as Id, code: String(z["code"] ?? ""), label: String(z["label"] ?? "") })),
     services: rows.services.map((s) => ({ id: s["id"] as Id, code: String(s["code"] ?? ""), label: String(s["label"] ?? ""), transitMin: num(s["transit_min"]), transitMax: num(s["transit_max"]), position: num(s["position"]) ?? 0 })).sort(byPosition),
-    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]) })),
+    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]), pickup: o["pickup"] === true || o["pickup"] === 1, pickupNote: text(o["pickup_note"]), emailOptional: o["email_optional"] === true || o["email_optional"] === 1 })),
     closures: rows.closures.map((c) => ({ id: c["id"] as Id, from: String(c["from_date"] ?? "").slice(0, 10), to: String(c["to_date"] ?? "").slice(0, 10), reason: text(c["reason"]) })),
     giftAmounts: rows.giftAmounts.map((g) => ({ id: g["id"] as Id, amount: amount(g["amount"]), position: num(g["position"]) ?? 0 })).sort(byPosition),
     sizeGuides: rows.sizeGuides.map((g) => ({
@@ -406,10 +407,24 @@ function quoteFrom(reply: { data: Row; children: Record<string, { data: Row }[]>
   };
 }
 
-/** The place-order door for an order of this kind, paid this way. */
-export function placeRef(refs: ShopRefs, kind: OrderKind, pay: PayMethod): string {
+/**
+ * The place-order door for an order of this kind, paid this way; goods collected at the shop have a door of their own,
+ * and a guest's goods with no e-mail address (online only) one more each.
+ */
+export function placeRef(refs: ShopRefs, kind: OrderKind, pay: PayMethod, pickup = false, noEmail = false): string {
+  if (kind === "goods" && pay === "online" && noEmail) return pickup ? refs.placePickupNoEmail : refs.placeGoodsNoEmail;
+  if (kind === "goods" && pickup) return pay === "online" ? refs.placePickupOnline : refs.placePickupTransfer;
   if (kind === "goods") return pay === "online" ? refs.placeGoodsOnline : refs.placeGoodsTransfer;
   return pay === "online" ? refs.placeGiftOnline : refs.placeGiftTransfer;
+}
+
+/**
+ * The door an order goes through, and the values it sends: `pickup` and `no_email` choose the door and are never sent,
+ * as the door sets the one itself and the other is no column at all.
+ */
+function doorFor(refs: ShopRefs, kind: OrderKind, pay: PayMethod, body: OrderBody): { ref: string; values: Row } {
+  const { pickup, no_email: noEmail, ...values } = body.values;
+  return { ref: placeRef(refs, kind, pay, pickup === true, noEmail === true), values };
 }
 
 export class AdminiumShop implements ShopPort {
@@ -507,10 +522,12 @@ export class AdminiumShop implements ShopPort {
 
   private async all(ref: string, options: ListOptions = {}): Promise<Row[]> {
     const rows: Row[] = [];
-    let cursor: string | undefined;
+    // Adminium pages by cursor only when a cursor is sent: the first page asks with an empty one, or the reply is
+    // an offset page with no next, and a table past one page (110 size options) was read only to its first.
+    let cursor = "";
     const limit = await this.pageSize(ref);
     for (let i = 0; i < 20; i += 1) {
-      const page = await this.client.list<Row>(ref, { ...options, limit, ...(cursor === undefined ? {} : { cursor }) });
+      const page = await this.client.list<Row>(ref, { ...options, limit, cursor });
       rows.push(...page.data);
       const next = page.cursor?.next ?? null;
       if (next === null || next === "" || page.data.length === 0) break;
@@ -566,7 +583,9 @@ export class AdminiumShop implements ShopPort {
       if (q.length >= 2) p.set("q", q);
       p.set("order", SORT_ORDER[query.sort ?? "featured"]);
       p.set("limit", String(query.limit ?? 12));
-      if (query.cursor) p.set("cursor", query.cursor);
+      // Always a cursor, empty for the first page: without one Adminium answers an offset page with no next, and
+      // the listing never offers more than its first page.
+      p.set("cursor", query.cursor ?? "");
       const reply = await this.raw<{ data: Row[]; cursor?: { next: string | null }; count?: { rows: number; atLeast: boolean } }>(this.client, this.served.publishableKey, `/api/v1/public/records/${this.refs.products}?${p.toString()}`);
       return { products: reply.data.map(productOf), next: reply.cursor?.next ?? null, count: reply.count ?? null };
     });
@@ -580,14 +599,15 @@ export class AdminiumShop implements ShopPort {
   async allProducts(): Promise<Row[]> {
     const limit = await this.pageSize(this.refs.products);
     const rows: Row[] = [];
-    let cursor: string | null = null;
+    let cursor = "";
     for (let i = 0; i < 20; i += 1) {
-      const p = new URLSearchParams({ limit: String(limit) });
-      if (cursor !== null) p.set("cursor", cursor);
+      // An empty cursor asks for the first page by cursor, so the reply names the next (see `all`).
+      const p = new URLSearchParams({ limit: String(limit), cursor });
       const reply: { data: Row[]; cursor?: { next: string | null } } = await this.raw(this.client, this.served.publishableKey, `/api/v1/public/records/${this.refs.products}?${p.toString()}`);
       rows.push(...reply.data);
-      cursor = reply.cursor?.next ?? null;
-      if (cursor === null || cursor === "" || reply.data.length === 0) break;
+      const next = reply.cursor?.next ?? null;
+      if (next === null || next === "" || reply.data.length === 0) break;
+      cursor = next;
     }
     return rows;
   }
@@ -712,13 +732,15 @@ export class AdminiumShop implements ShopPort {
   }
 
   quote(kind: OrderKind, pay: PayMethod, body: OrderBody): Promise<Quote> {
-    return answer(async () => quoteFrom(await this.client.quote<Row>(placeRef(this.refs, kind, pay), { values: body.values, children: body.children as never })));
+    const { ref, values } = doorFor(this.refs, kind, pay, body);
+    return answer(async () => quoteFrom(await this.client.quote<Row>(ref, { values, children: body.children as never })));
   }
 
   place(kind: OrderKind, pay: PayMethod, body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed> {
+    const { ref, values } = doorFor(this.refs, kind, pay, body);
     return answer(async () => {
-      const made = await this.client.createTree<Row>(placeRef(this.refs, kind, pay), {
-        values: { ...body.values, client_key: clientKey },
+      const made = await this.client.createTree<Row>(ref, {
+        values: { ...values, client_key: clientKey },
         children: body.children as never,
         expect: { total: expectTotal },
       });
