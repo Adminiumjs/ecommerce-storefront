@@ -30,6 +30,10 @@ Needs Adminium 0.3.83.
   stays off. The box and the account say "Almost there — check your inbox
   to confirm"; elsewhere the yes counts at once, as before, and the box
   says "You're on the list". The box still asks for no sign-in code.
+- A yes ticked at checkout that waits for the click is named on the
+  order's confirmation: "Check your inbox to confirm your newsletter
+  sign-up." (also after paying on the pay page). A yes that counted at
+  once adds nothing there.
 - The welcome e-mail goes once the yes counts: at once, or on the click.
 - Adminium sends the confirm mail itself, with or without Forms & surveys:
   the add-on is no longer offered for it, and its feature "Confirm
