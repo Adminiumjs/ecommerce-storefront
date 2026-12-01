@@ -65,8 +65,9 @@ const SPECS: PageSpec[] = [
       // The list opens on what an order is and what it came to (owner, 2026-12-01): left to itself, Adminium showed
       // the table's first columns, shipping and goods among them and no total, so a gift card order read €0. The
       // e-mail and phone follow the name: Adminium 0.3.83's order page shows only these columns, and the shop rings a
-      // pickup's buyer (owner, 2026-12-01).
-      columns: ["number", "placed_at", "name", "email", "phone", "status", "kind", "total", "paid", "due"],
+      // pickup's buyer (owner, 2026-12-01). A list takes eight at most: the kind and what is paid gave way (the total
+      // and what is left to pay say it).
+      columns: ["number", "placed_at", "name", "email", "phone", "status", "total", "due"],
       ...form(
         [title("number"), f("status", { control: "segmented" }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented" })],
         [f("name"), f("email", { control: "email" }), f("phone", { control: "phone" }), ref("customer_id"), f("language")],

@@ -5,7 +5,8 @@
 - The Orders list shows the buyer's e-mail and phone after the name.
   Adminium 0.3.83's page for one order shows only the list's columns, so
   neither could be seen there without opening the form, and the shop rings
-  a pickup's buyer.
+  a pickup's buyer. A list takes eight columns at most: the kind and what
+  is paid gave way (the total and what is left to pay say it).
 
 ## 0.2.26 (unreleased: built for one shop's server)
 
