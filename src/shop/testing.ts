@@ -205,6 +205,8 @@ export interface FakePort extends ShopPort {
   offer: PayOffer;
   /** Whether the shopper is signed in (WELCOME10, a bank transfer). */
   signedIn: boolean;
+  /** Offers' least gift card, in the shop's money: a card sold under it is refused by the gift-card ledger. Null: none. */
+  cardMin: number | null;
   /** Photos the products have (the sample has none): what picturesOf answers. */
   pictures: Picture[];
   /** Refuse the next quote or place with this refusal. */
@@ -309,6 +311,8 @@ export function fakePort(): FakePort {
       return { amount_id: values.amount_id, amount: amount?.amount ?? "0.00", to_name: values.to_name ?? null, to_email: values.to_email, message: values.message ?? null, sender: body.values["name"] ?? null };
     });
     const gifts = giftRows.reduce((n, g) => n + cents(g.amount), 0);
+    // A card under Offers' least: the gift-card ledger says no, and a shopper is told only "not valid" (Adminium).
+    if (port.cardMin !== null && giftRows.some((g) => cents(g.amount) < port.cardMin! * 100)) postings.push({ ledger: "value", state: "refused", reason: "not-valid" } as never);
     const total = net + shipping + tax + gifts;
     const vat = included ? fixed(vatInside(net + shipping, settings.vatRate ?? "0")) : null;
     let payment: Quote["payment"] = null;
@@ -397,6 +401,7 @@ export function fakePort(): FakePort {
     after: () => afterFake,
     calls,
     offer: { online: true, test: false },
+    cardMin: null,
     signedIn: false,
     pictures: [],
     starts: [],
@@ -460,6 +465,7 @@ export function fakePort(): FakePort {
       calls.push({ call: "place", kind, pay, body, clientKey, expect });
       return answer((): Placed => {
         const made = figures(kind, pay, body);
+        if (made.postings.some((p) => p.ledger === "value" && p.state === "refused")) throw refuse({ code: "PUBLIC_CARD_REFUSED", status: 409 });
         if (made.postings.some((p) => p.state === "refused")) {
           const p = made.postings.find((x) => x.state === "refused")!;
           throw refuse({ code: "PUBLIC_OUT_OF_STOCK", status: 409, child: "order_lines", index: p.line ?? null, params: p.left === undefined ? {} : { left: p.left } });

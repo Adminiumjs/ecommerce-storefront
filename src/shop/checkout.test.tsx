@@ -523,6 +523,37 @@ describe("gift cards", () => {
   });
 });
 
+describe("a gift card Offers won't make", () => {
+  it("says so before the button, which waits, and never blames a gift card nobody typed in", async () => {
+    port.cardMin = 30;
+    await mount();
+    await act(async () => (await import("./store.ts")).addGift({ amountId: 1, amount: "25.00", toName: "Sam", toEmail: "sam@example.com", message: "" }));
+    await settle();
+    await visit({ view: "checkout" });
+    await type("#co-name", "Priya Raman");
+    await type("#co-email", "priya.r@example.com");
+    await next();
+    expect(text()).toContain("A gift card in your basket can’t be sold at this amount right now.");
+    expect(document.querySelector<HTMLButtonElement>(".nl-co-pay")?.disabled).toBe(true);
+    expect(text()).not.toContain("We don’t know that gift card.");
+  });
+
+  it("is told as the card the basket sells when the save refuses it, not as a gift card typed in", async () => {
+    await mount();
+    await act(async () => (await import("./store.ts")).addGift({ amountId: 1, amount: "25.00", toName: "Sam", toEmail: "sam@example.com", message: "" }));
+    await settle();
+    await visit({ view: "checkout" });
+    await type("#co-name", "Priya Raman");
+    await type("#co-email", "priya.r@example.com");
+    await next();
+    // Offers' least goes up between the quote and the save.
+    port.cardMin = 30;
+    await pay();
+    expect(text()).toContain("A gift card in your basket can’t be sold at this amount right now.");
+    expect(useShop.getState().cardNote).toBeNull();
+  });
+});
+
 describe("back from the pay page", () => {
   /** Priya pays online, leaves for the pay page, and comes back to a fresh page. */
   async function paidAndBack(state: FakePort["payState"]): Promise<void> {

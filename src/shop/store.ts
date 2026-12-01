@@ -876,7 +876,8 @@ export async function requoteBasket(): Promise<void> {
         keepBasket();
         return requoteBasket();
       }
-      if (r.code === "PUBLIC_CARD_REFUSED" || r.child === "payments") {
+      // A card typed in to pay that Adminium refused; with none typed in, the no is about a card the basket sells.
+      if ((r.code === "PUBLIC_CARD_REFUSED" || r.child === "payments") && get().card !== null) {
         set({ card: null, cardNote: "unknown", clientKey: newClientKey() });
         keepBasket();
         return requoteBasket();
@@ -904,6 +905,14 @@ export async function requoteBasket(): Promise<void> {
     }
     set({ basketQuote: { key: String(ask), state: "failed", quote: null } });
   }
+}
+
+/**
+ * Whether a quote says a gift card the basket sells would be refused: a no of the gift-card ledger (`value`) with no
+ * card typed in to pay, so the no is about a card being made. Adminium tells a shopper only "not valid", never which.
+ */
+export function giftNotSold(quote: Quote | null, card: string | null): boolean {
+  return card === null && (quote?.postings.some((p) => p.ledger === "value" && p.state === "refused") ?? false);
 }
 
 /** Whether a quote says some ledger cannot take the order right now (stock or gift cards unreachable). */
