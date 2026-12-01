@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.20 (unreleased: built for one shop's server)
+
+- The header's search panel draws at the app's root, under its icon, as the
+  menu sheet does. 0.2.19 drew it inside the header slot, where a skin's
+  next row (its own host, stacked after) covered it and the slot clipped it.
+
 ## 0.2.19 (unreleased: built for one shop's server)
 
 - A list past one page is read to its end: the shop asks every list by

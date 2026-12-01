@@ -312,9 +312,10 @@
 .nl-search { position: relative; inline-size: 220px; display: flex; align-items: center; }
 .nl-search--menu { inline-size: 100%; margin-block-end: 16px; }
 /* The wide screen's search: an icon whose field opens in a panel under it, over the page, never pushing the header. */
-.nl-search-host { position: relative; display: inline-flex; }
-.nl-search--pop { position: absolute; inset-block-start: calc(100% + 8px); inset-inline-end: 0; z-index: 60; inline-size: min(360px, 80vw); padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-lg); }
-.nl-search--pop .nl-search-icon { inset-inline-start: 20px; }
+.nl-search-host { display: inline-flex; }
+/* Drawn at the app's root, over every slot: placed in the window under the header's icon (its top and right set inline). */
+.nl-search-layer { position: fixed; z-index: 70; inline-size: min(360px, calc(100vw - 16px)); padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-lg); }
+.nl-search--pop { inline-size: 100%; }
 .nl-search-icon { position: absolute; inset-inline-start: 12px; color: var(--fg-subtle); }
 .nl-search-input {
   inline-size: 100%;
