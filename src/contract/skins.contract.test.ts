@@ -139,11 +139,12 @@ describe.skipIf(why !== null)(`a partner shop's own skin on a built Adminium${wh
         expect(svg.status).toBe(422);
         const climb = await upload(skinBundle("skins/fernlight", (f) => { renamed("local-climb-skin", "Climb")(f); edit(f, "manifest.json", (m) => { ((m["addOn"] as Json)["skin"] as { assets: string[] }).assets.push("../manifest.json"); }); }));
         expect(climb.status).toBe(422);
-        // A second skin on a shop that wears one: refused.
+        // A second skin on a shop that wears one (from Adminium 0.3.83, one per customer surface): attached, and the
+        // shop keeps wearing the first one attached until a surface picks the second.
         ok(await upload(skinBundle("skins/fernlight", renamed("local-second-skin", "Second"))));
         const second = await installSkin("local-second-skin", db.fern);
-        expect(second.status).toBe(422);
-        expect(second.details["code"] ?? JSON.stringify(second.body)).toContain("SKIN_ALREADY_ATTACHED");
+        expect(second.status).toBe(200);
+        expect((await config("/apps/ecommerce-shop/customer/surface-config.json")).skin?.key).toBe("local-fernlight-skin");
         // An input field in a block: the package installs on a shop of its own, and the shop never serves it.
         const third = join(tmpdir(), `northline-skins-${engine}-input-${String(PORT_BASE)}.db`);
         rmSync(third, { force: true });
