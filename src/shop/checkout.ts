@@ -51,7 +51,9 @@ export type Refusal =
   | { kind: "tooMany" }
   | { kind: "closed" }
   /** A line's words Adminium won't print on it (longer than the item takes now, a mark, none taken any more). */
-  | { kind: "words"; key: string };
+  | { kind: "words"; key: string }
+  /** A gift card the basket sells that Offers won't make (its amount outside the shop's least and most, cards paused). */
+  | { kind: "giftNotSold" };
 
 export interface CheckoutState {
   step: StepId;
@@ -480,6 +482,13 @@ async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: 
       }
       break;
     case "PUBLIC_CARD_REFUSED":
+      // Adminium says "not valid" for every no of the gift-card ledger. With a card typed in to pay, it is that card;
+      // with none, it is a card the basket sells, which Offers won't make (owner, 2026-12-01: a 5 € card under the
+      // shop's 10 € least read "we don't know this gift card", with no card typed in at all).
+      if (shop().card === null) {
+        set({ refusal: { kind: "giftNotSold" } });
+        return;
+      }
       dropCard();
       useShop.setState({ cardNote: "unknown" });
       return;

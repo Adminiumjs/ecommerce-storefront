@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.21 (unreleased: built for one shop's server)
+
+- A gift card the basket sells that Offers won't make (its amount outside
+  the shop's least and most, or cards paused) is said at the checkout before
+  the order button, which waits: "A gift card in your basket can't be sold
+  at this amount right now." Adminium tells a shopper only "not valid" for
+  any no of the gift-card ledger, and the shop said "We don't know that gift
+  card" though no card was typed in to pay. That message stays for a card
+  typed in.
+
 ## 0.2.20 (unreleased: built for one shop's server)
 
 - The header's search panel draws at the app's root, under its icon, as the

@@ -9,7 +9,7 @@
  * button's amount and the total the order is sent at are the chosen one's.
  * A gift-cards-only order ships nothing: its steps are Contact → Pay.
  */
-import { ArrowRight, Gift, User } from "lucide-react";
+import { ArrowRight, CircleAlert, Gift, User } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import "../checkout.css";
@@ -46,7 +46,7 @@ import {
 import { count, dayRange, isZero, money } from "../format.ts";
 import { Field, FieldError, LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import type { Quote } from "../port.ts";
-import { announce, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
+import { announce, giftNotSold, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { CardBox, CodeBox, Totals } from "./Basket.tsx";
 import { Confirmation, Paying } from "./CheckoutDone.tsx";
@@ -348,6 +348,9 @@ function PayStep() {
   const goods = orderKind() === "goods";
   const transferGuest = needsSignIn();
   const busy = goods && offer !== null && s.quotes[String(offer.id)]?.state === "busy";
+  // A gift card the basket sells that Offers won't make: said before the button, which waits (owner, 2026-12-01).
+  const card = useShop((x) => x.card);
+  const notSold = giftNotSold(quote, card);
   const a = s.address;
   const country = countryOf(a);
   const region = regions.find((r) => String(r.id) === regionOf(a));
@@ -381,7 +384,13 @@ function PayStep() {
       ) : (
         <>
           <BeforeOrder />
-          <button type="button" className="nl-btn nl-btn--accent nl-btn--add nl-co-pay" aria-busy={s.checking} disabled={quote === null || busy} onClick={() => void placeOrder()}>
+          {notSold && (
+            <p className="nl-error nl-co-gift-refused" role="alert">
+              <CircleAlert size={14} aria-hidden="true" />
+              <span>{t("pay.ref.giftNotSold")}</span>
+            </p>
+          )}
+          <button type="button" className="nl-btn nl-btn--accent nl-btn--add nl-co-pay" aria-busy={s.checking} disabled={quote === null || busy || notSold} onClick={() => void placeOrder()}>
             {s.checking ? (
               <>
                 <Spinner size={18} />
