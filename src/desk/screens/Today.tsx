@@ -146,8 +146,8 @@ export function TodayScreen() {
           </button>
         </div>
       )}
-      {/* OS-L: a warning for each empty page the shop needs: the owner's. Orders are never paused. */}
-      {owner && <LegalWarnings />}
+      {/* OS-L: a warning for each empty page the shop needs, for whoever may write the settings. Orders are never paused. */}
+      <LegalWarnings />
       <div className="dk-tiles">
         {tiles.map((tile) => (
           <a
@@ -174,8 +174,8 @@ export function TodayScreen() {
           </a>
         ))}
       </div>
-      {/* OS-L: "Cancel a contract" as typed, to link to an order and check: the owner's. */}
-      {owner && <CancellationsCard />}
+      {/* OS-L: "Cancel a contract" as typed, to link to an order and check, for whoever may check one. */}
+      <CancellationsCard />
       <section className="dk-card" aria-labelledby="ship-today-h">
         <div className="dk-card-head">
           <span className="dk-card-ico" aria-hidden="true">
