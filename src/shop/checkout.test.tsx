@@ -423,6 +423,19 @@ describe("the refusals", () => {
     expect(places().at(-1)!.expect).toBe("219.00");
   });
 
+  it("as many orders as this address may place online: said with the shop's address, never 'try again'", async () => {
+    await mount();
+    await priyasBasket();
+    await toPay("OR");
+    port.refuseNext({ code: "PUBLIC_LIMIT_REACHED", status: 409 });
+    await pay();
+    const said = $('[role="alertdialog"]')?.textContent ?? "";
+    expect(said).toContain("We can't take another order from this e-mail address online right now.");
+    expect(said).toContain(`Write to us at ${port.world.base.settings.email}`);
+    expect(text()).not.toContain("That didn't go through");
+    expect(places()).toHaveLength(1);
+  });
+
   it("too many tries: said in the dialog; Escape closes it and focus returns to the Pay button", async () => {
     await mount();
     await priyasBasket();

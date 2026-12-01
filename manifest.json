@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.25",
+  "version": "0.2.26",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -16919,7 +16919,7 @@
           "columns": [
             "email"
           ],
-          "n": 3
+          "n": 10
         },
         "perIpHour": 6,
         "perKeyHour": 300,
@@ -17146,7 +17146,7 @@
           "columns": [
             "email"
           ],
-          "n": 3
+          "n": 10
         },
         "perIpHour": 6,
         "perKeyHour": 300,
@@ -17329,7 +17329,7 @@
           "columns": [
             "email"
           ],
-          "n": 3
+          "n": 10
         },
         "perIpHour": 6,
         "perKeyHour": 300,
@@ -17551,7 +17551,7 @@
           "columns": [
             "email"
           ],
-          "n": 3
+          "n": 10
         },
         "perIpHour": 6,
         "perKeyHour": 300,
@@ -17730,7 +17730,7 @@
           "columns": [
             "email"
           ],
-          "n": 3
+          "n": 10
         },
         "perIpHour": 6,
         "perKeyHour": 300,
@@ -17960,7 +17960,7 @@
           "columns": [
             "email"
           ],
-          "n": 3
+          "n": 10
         },
         "perIpHour": 6,
         "perKeyHour": 300,

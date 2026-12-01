@@ -273,7 +273,9 @@ function placeOrder(kind: Kind, pay: Pay, pickup = false) {
       : { claimedBy: { table: "customers", column: "customer_id" } }),
     shareLink: "link_token",
     anonymous: {
-      perValue: { columns: ["email"], n: 3 },
+      // Ten orders a day from one address: an unpaid or abandoned order counts too, and three a day locked out a real
+      // buyer whose pay page she had left twice (owner, 2026-12-01). The pace per visitor is still six an hour.
+      perValue: { columns: ["email"], n: 10 },
       perIpHour: 6,
       perKeyHour: 300,
       plainText: sent ? ["name", "ship_name", "city"] : pickup ? ["name", "ship_name"] : ["name"],
