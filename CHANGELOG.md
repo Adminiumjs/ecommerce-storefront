@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.22 (unreleased: built for one shop's server)
+
+- The Orders list opens on the number, the date, the name, the status, the
+  kind, the total, what is paid and what is due. It showed the table's first
+  columns before (shipping, goods, no total), so a gift card order read
+  €0.
+
 ## 0.2.21 (unreleased: built for one shop's server)
 
 - A gift card the basket sells that Offers won't make (its amount outside
