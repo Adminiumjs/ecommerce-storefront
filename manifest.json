@@ -13522,9 +13522,7 @@
           "email",
           "phone",
           "status",
-          "kind",
           "total",
-          "paid",
           "due"
         ],
         "form": {
