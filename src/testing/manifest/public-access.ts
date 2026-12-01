@@ -964,6 +964,12 @@ export const publicAccessSchema = z
      * sent to a friend keeps its code from the buyer who sent it).
      */
     withhold: withholdSchema.optional(),
+    /**
+     * Open on every customer surface of the app, whatever its audience and on
+     * one switched off: what a shop must keep reachable for everyone (its
+     * legal pages, the form to cancel a contract).
+     */
+    everySurface: z.literal(true).optional(),
   })
   .strict();
 export type PublicAccess = z.infer<typeof publicAccessSchema>;
