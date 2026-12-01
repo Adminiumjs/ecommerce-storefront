@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.82",
+    "minAdminiumVersion": "0.3.83",
     "engines": [
       "sqlite",
       "postgres",
@@ -178,14 +178,14 @@
         "range": "^1.0.33",
         "checked": true,
         "reason": {
-          "en-US": "Take reviews from customers who bought, and confirm newsletter sign-ups.",
-          "de-DE": "Bewertungen von Kunden sammeln, die gekauft haben, und Newsletter-Anmeldungen bestätigen.",
-          "fr-FR": "Recueillir les avis des clients qui ont acheté et confirmer les inscriptions à la newsletter.",
-          "da-DK": "Indsaml anmeldelser fra kunder, der har købt, og bekræft tilmeldinger til nyhedsbrevet.",
-          "cs-CZ": "Sbírat recenze od zákazníků, kteří nakoupili, a potvrzovat přihlášení k newsletteru.",
-          "ar-EG": "اجمع تقييمات الزبائن الذين اشتروا، وأكّد الاشتراكات في النشرة البريدية.",
-          "zh-CN": "收集已购买顾客的评价，并确认简讯订阅。",
-          "zh-TW": "收集已購買顧客的評價，並確認電子報訂閱。"
+          "en-US": "Take reviews from customers who bought.",
+          "de-DE": "Bewertungen von Kunden sammeln, die gekauft haben.",
+          "fr-FR": "Recueillir les avis des clients qui ont acheté.",
+          "da-DK": "Indsaml anmeldelser fra kunder, der har købt.",
+          "cs-CZ": "Sbírat recenze od zákazníků, kteří nakoupili.",
+          "ar-EG": "اجمع تقييمات الزبائن الذين اشتروا.",
+          "zh-CN": "收集已购买顾客的评价。",
+          "zh-TW": "收集已購買顧客的評價。"
         }
       },
       {
@@ -337,22 +337,6 @@
           "ar-EG": "تقييمات الزبائن",
           "zh-CN": "顾客评价",
           "zh-TW": "顧客評價"
-        },
-        "requires": [
-          "forms"
-        ]
-      },
-      {
-        "id": "news-confirm",
-        "label": {
-          "en-US": "Confirm newsletter sign-ups by e-mail",
-          "de-DE": "Newsletter-Anmeldungen per E-Mail bestätigen",
-          "fr-FR": "Confirmer les inscriptions à la newsletter par e-mail",
-          "da-DK": "Bekræft tilmeldinger til nyhedsbrevet via e-mail",
-          "cs-CZ": "Potvrzovat přihlášení k newsletteru e-mailem",
-          "ar-EG": "أكّد الاشتراكات في النشرة البريدية عبر البريد الإلكتروني",
-          "zh-CN": "通过邮件确认简讯订阅",
-          "zh-TW": "透過郵件確認電子報訂閱"
         },
         "requires": [
           "forms"
@@ -7825,24 +7809,15 @@
               "zh-TW": "印字商品件數"
             },
             "rules": {
-              "formula": {
-                "if": [
-                  {
-                    "or": [
-                      {
-                        "isNull": "lettering"
-                      },
-                      {
-                        "eq": [
-                          "lettering",
-                          ""
-                        ]
-                      }
-                    ]
-                  },
-                  0,
-                  "qty"
-                ]
+              "stamp": {
+                "set": {
+                  "copy": "qty"
+                },
+                "on": {
+                  "column": "lettering",
+                  "filled": true
+                },
+                "strict": true
               }
             }
           },
@@ -15860,17 +15835,18 @@
       "consent": {
         "column": "news",
         "purpose": "newsletter",
+        "confirm": "by-country",
         "wording": {
-          "version": 1,
+          "version": 2,
           "text": {
-            "en-US": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "de-DE": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "fr-FR": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "da-DK": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "cs-CZ": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "ar-EG": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "zh-CN": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "zh-TW": "Send me news and offers from Northline. You can stop them from any e-mail."
+            "en-US": "Send me news and offers from this shop. You can stop them from any e-mail.",
+            "de-DE": "Schickt mir Neuigkeiten und Angebote aus diesem Shop. Sie können sie in jeder E-Mail abbestellen.",
+            "fr-FR": "Envoyez-moi les nouveautés et les offres de cette boutique. Vous pouvez les arrêter depuis n’importe quel e-mail.",
+            "da-DK": "Send mig nyheder og tilbud fra denne butik. Du kan stoppe dem fra enhver e-mail.",
+            "cs-CZ": "Posílejte mi novinky a nabídky z tohoto obchodu. Můžete je zastavit z kteréhokoli e-mailu.",
+            "ar-EG": "أرسلوا لي أخبار هذا المتجر وعروضه. يمكنك إيقافها من أي رسالة بريد إلكتروني.",
+            "zh-CN": "给我发送本店的新闻和优惠。您可以在任何一封邮件中退订。",
+            "zh-TW": "寄給我本店的最新消息和優惠。您可以在任何一封郵件中取消訂閱。"
           }
         }
       },
@@ -17506,7 +17482,8 @@
       "humanCheck": true,
       "level": "verified",
       "select": [
-        "id"
+        "id",
+        "news"
       ],
       "writable": [
         "email",
@@ -17533,17 +17510,18 @@
       "consent": {
         "column": "news",
         "purpose": "newsletter",
+        "confirm": "by-country",
         "wording": {
-          "version": 1,
+          "version": 2,
           "text": {
-            "en-US": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "de-DE": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "fr-FR": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "da-DK": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "cs-CZ": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "ar-EG": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "zh-CN": "Send me news and offers from Northline. You can stop them from any e-mail.",
-            "zh-TW": "Send me news and offers from Northline. You can stop them from any e-mail."
+            "en-US": "Send me news and offers from this shop. You can stop them from any e-mail.",
+            "de-DE": "Schickt mir Neuigkeiten und Angebote aus diesem Shop. Sie können sie in jeder E-Mail abbestellen.",
+            "fr-FR": "Envoyez-moi les nouveautés et les offres de cette boutique. Vous pouvez les arrêter depuis n’importe quel e-mail.",
+            "da-DK": "Send mig nyheder og tilbud fra denne butik. Du kan stoppe dem fra enhver e-mail.",
+            "cs-CZ": "Posílejte mi novinky a nabídky z tohoto obchodu. Můžete je zastavit z kteréhokoli e-mailu.",
+            "ar-EG": "أرسلوا لي أخبار هذا المتجر وعروضه. يمكنك إيقافها من أي رسالة بريد إلكتروني.",
+            "zh-CN": "给我发送本店的新闻和优惠。您可以在任何一封邮件中退订。",
+            "zh-TW": "寄給我本店的最新消息和優惠。您可以在任何一封郵件中取消訂閱。"
           }
         }
       },
@@ -18039,6 +18017,67 @@
           "column": "email",
           "holds": "email",
           "via": "customer_id"
+        },
+        {
+          "table": "order_lines",
+          "column": "lettering",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "order_lines",
+          "column": "lettering_as_ordered",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "order_lines",
+          "column": "lettering_shown",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "order_lines",
+          "column": "line_label",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "order_lines",
+          "column": "lettering_change_reason",
+          "holds": "details",
+          "via": [
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
+        },
+        {
+          "table": "return_lines",
+          "column": "line_label",
+          "holds": "details",
+          "via": [
+            "return_id",
+            "order_id",
+            "customer_id"
+          ],
+          "evenIfKept": true
         }
       ]
     }
@@ -18797,6 +18836,15 @@
             "column": "notified_at",
             "isNull": false
           }
+        }
+      },
+      {
+        "kind": "news-welcome",
+        "link": "signup_id",
+        "onChange": {
+          "table": "news_signups",
+          "column": "news",
+          "to": true
         }
       },
       {

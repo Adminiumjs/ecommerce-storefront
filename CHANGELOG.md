@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.2.18 (1 December 2026)
+
+Needs Adminium 0.3.83.
+
+### The buyer's words leave with the customer
+
+- Erasing a customer (Privacy, from the dashboard) or their own "Delete my
+  details" now empties the words they had printed on every line of their
+  orders, and on the pieces they sent back, even on orders the tax law
+  keeps: the words, the words as ordered, the words as shown, the line's
+  label and the owner's reason for changing them. Nothing else of the line
+  changes, and nobody else's lines. The erasure's preview counts the same
+  lines it empties. A return asked through the order's own link is reached
+  through its order. An order placed in the customer's address without
+  signing in is linked to them by that address, so its words go too.
+- A line made with the buyer's words keeps counting its pieces as made with
+  words after they are erased: a later save of the line no longer reopens a
+  paid order to the customer's cancel, or a piece to a return that isn't
+  faulty. The count is taken when the line first holds words (as a rule,
+  when it is ordered) and no longer follows a change of the quantity.
+
+### Newsletter sign-ups confirmed by e-mail in the EU
+
+- Where the shop is in the EU or the EEA (the shop country on the pay page,
+  else the database's time zone), a yes to news from the footer box, the
+  checkout or the account waits until the person presses Confirm in the
+  mail Adminium sends them: until then nothing is logged and their news
+  stays off. The box and the account say "Almost there — check your inbox
+  to confirm"; elsewhere the yes counts at once, as before, and the box
+  says "You're on the list". The box still asks for no sign-in code.
+- A yes ticked at checkout that waits for the click is named on the
+  order's confirmation: "Check your inbox to confirm your newsletter
+  sign-up." (also after paying on the pay page). A yes that counted at
+  once adds nothing there.
+- The welcome e-mail goes once the yes counts: at once, or on the click.
+- Adminium sends the confirm mail itself, with or without Forms & surveys:
+  the add-on is no longer offered for it, and its feature "Confirm
+  newsletter sign-ups by e-mail" is gone (it never sent one).
+- The sentence kept with a yes in the consent log is the shop's own and
+  names no shop ("Send me news and offers from this shop. You can stop
+  them from any e-mail."), in all eight languages (version 2). Version 1
+  named the sample shop on every install.
+
+### Updating
+
+- Order lines: "Pieces made with words" is no longer worked out from the
+  words; lines already there keep the count they have.
+- The newsletter box's answer now reads back whether the yes waits: the
+  update asks to widen the box's public read by its news column.
+- Adminium warns on install or update when it cannot send the confirm mail
+  yet (no mail server, or no public address): nobody in the EU is signed up
+  until it can.
+
 ## 0.2.17 (unreleased: built for one shop's server)
 
 - The footer's newsletter box takes a yes from anybody again, with no

@@ -87,6 +87,7 @@ import { fromTemplateIssues, fromTemplateSchema, type FromTemplate } from './fro
 import { expiryNoticeIssues, expiryNoticeSchema, type ExpiryNotice } from './expiry-notice.ts';
 import { recordClassIssues, recordClassesSchema } from './record-classes.ts';
 import { expireIssues, expireSchema } from './expire.ts';
+import { retiredIssues, retiredSchema } from './retired.ts';
 import { holdersIssues, holdersSchema } from './holders.ts';
 import { automationIssues, manifestAutomationsSchema, type AutomationTableShape, type ManifestAutomation } from './automations.ts';
 import { changeGuardIssues, changeGuardsSchema } from './change-guards.ts';
@@ -1396,6 +1397,8 @@ export const requiredTableSchema = z
     expire: expireSchema.optional(),
     /** Who holds a row of value, and when it stops being worth anything: what "delete my details" keeps and for how long (see `holders.ts`). */
     holders: holdersSchema.optional(),
+    /** Columns the app no longer declares, kept in the table: made optional, and turned into links, by the update that brings them (see `retired.ts`). */
+    retired: retiredSchema.optional(),
   })
   .strict()
   .refine(
@@ -1876,7 +1879,7 @@ export const frontendSchema = z
     /** The screens of a customer side a listed website may show in a frame (`embed.ts`). */
     embed: frontendEmbedSchema.optional(),
     /**
-     * The skin contract a CUSTOMER side's build speaks (plan 83 §4.2): a shop's
+     * The skin contract a CUSTOMER side's build speaks: a shop's
      * own skin package written for this contract's major, at this minor or
      * lower, can dress it. The build carries the contract's data beside its
      * index as `skin-contract.json`.
@@ -4276,6 +4279,7 @@ export const appManifestSchema = z
       ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     }
     for (const issue of appSeedIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+    for (const issue of retiredIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     for (const issue of savedAppIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     for (const issue of requiredAppIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     for (const issue of instanceIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
@@ -4348,6 +4352,7 @@ export const addOnManifestSchema = z
     for (const issue of savedAppIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     // From its floor on, an add-on's foreign keys name its own tables only; older manifests keep pointing at the database's.
     for (const issue of hostReferenceIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+    for (const issue of retiredIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     // Add-ons released before the floor keep the page refs they shipped with.
     if (m.pages !== undefined || compareSemver(m.compatibility.minAdminiumVersion, ADD_ON_INSTALL_FLOOR) >= 0) {
       for (const issue of addOnPageRefIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });

@@ -22,6 +22,7 @@ import {
   type OrderBody,
   type OptionValue,
   type OrderKind,
+  type NewsSaid,
   type PayMethod,
   type PayState,
   type Picture,
@@ -465,7 +466,7 @@ export class DemoShop implements ShopPort {
     });
   }
 
-  newsSignup(email: string, language: string, clientKey: string): Promise<void> {
+  newsSignup(email: string, language: string, clientKey: string): Promise<NewsSaid> {
     return answer(() => {
       const w = this.world;
       let customer = w.customerByEmail(email);
@@ -474,6 +475,8 @@ export class DemoShop implements ShopPort {
       w.insert("news_signups", { email: lower(email), language, news: true, customer_id: customer.id, client_key: clientKey, created_at: w.nowIso() });
       w.changed();
       w.mail("news-welcome", { to: lower(email), customerId: customer.id, language });
+      // Northline is a shop in the US: its yes counts at once, with no confirm mail first.
+      return { waiting: false };
     });
   }
 

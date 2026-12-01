@@ -427,7 +427,7 @@ export const SKIN_FILE_RE = /^(?:[a-z0-9][a-z0-9_-]{0,31}\/){0,3}[A-Za-z0-9][A-Z
 export const SKIN_FILES_MAX = 64;
 
 /**
- * A SHOP'S OWN SKIN (plan 83 §4.2, D1): data the app it skins draws, never
+ * A SHOP'S OWN SKIN: data the app it skins draws, never
  * code. `data` is its `skin.json`; `assets` every other file it serves (CSS
  * per slot, woff2 faces, raster pictures, licence texts). The kit's checks
  * (`@adminium/skin-kit`) hold the files' types and the data's shape; the

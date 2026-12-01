@@ -254,6 +254,7 @@ export function Confirmation({ held }: { held: Held }) {
         </span>
         <h1 className="nl-co-thanks-title">{name === "" ? rich(t, "pay.thanksNoName", { number }) : rich(t, "pay.thanks", { name, number })}</h1>
         <p className="nl-muted">{t("pay.emailed")}</p>
+        {held.newsWaits === true && <p className="nl-muted nl-co-news-confirm">{t("pay.newsConfirm")}</p>}
       </div>
       <div className="nl-co-facts">
         {transfer ? (
