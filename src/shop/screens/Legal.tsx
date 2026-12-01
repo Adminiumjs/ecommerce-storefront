@@ -120,12 +120,33 @@ type Errors = Partial<Record<FieldName, string>>;
 /** The `withdrawals` columns' lengths. */
 const MAX = { name: 80, order: 40, which: 200, email: 254 } as const;
 const FIELD_ID: Record<FieldName, string> = { name: "wd-name", order: "wd-order", which: "wd-which", email: "wd-email" };
+/** The column Adminium names in a refusal, as the form's field. */
+const FIELD_OF: Record<string, FieldName | undefined> = { name: "name", order_ref: "order", which: "which", email: "email" };
+/**
+ * What Adminium's plain-text rule refuses in what is typed (`plainText` on the columns): no `/ # @ < > = %`, no web
+ * address, and no more digits than the column takes (so a receipt to any address never carries a phone number).
+ * Said on the field before step 2, rather than as a refusal after it.
+ */
+const NOT_PLAIN = /[/#@<>=%]|:\/\/|www\./i;
+const DIGITS = { name: 0, order: 8, which: 6 } as const;
+const digitsIn = (s: string) => (s.match(/\p{Nd}/gu) ?? []).length;
+/** One line, as the column keeps it: a new line typed in the box is a space. */
+const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
+
+function plainError(value: string, field: "name" | "order" | "which", t: TFunction): string | undefined {
+  if (NOT_PLAIN.test(value)) return t("legal.wd.err.plain");
+  if (digitsIn(value) > DIGITS[field]) return t("legal.wd.err.digits");
+  return undefined;
+}
 
 function errorsOf(v: Typed, t: TFunction): Errors {
   const e: Errors = {};
   if (v.name.trim() === "") e.name = t("legal.wd.err.name");
+  else if (plainError(v.name, "name", t) !== undefined) e.name = plainError(v.name, "name", t);
   if (v.order.trim() === "") e.order = t("legal.wd.err.order");
+  else if (plainError(v.order, "order", t) !== undefined) e.order = plainError(v.order, "order", t);
   if (v.scope === "some" && v.which.trim() === "") e.which = t("legal.wd.err.which");
+  else if (v.scope === "some" && plainError(v.which, "which", t) !== undefined) e.which = plainError(v.which, "which", t);
   if (!looksLikeEmail(v.email)) e.email = t("legal.wd.err.email");
   return e;
 }
@@ -147,7 +168,7 @@ function Declared({ v, extra = [] }: { v: Typed; extra?: { key: string; label: s
     ...extra,
     { key: "name", label: t("legal.wd.k.name"), value: v.name.trim() },
     { key: "order", label: t("legal.wd.k.order"), value: v.order.trim(), mono: true },
-    { key: "scope", label: t("legal.wd.k.cancelling"), value: v.scope === "some" ? t("legal.wd.someOf", { which: v.which.trim() }) : t("legal.wd.all") },
+    { key: "scope", label: t("legal.wd.k.cancelling"), value: v.scope === "some" ? t("legal.wd.someOf", { which: oneLine(v.which) }) : t("legal.wd.all") },
     { key: "email", label: t("legal.wd.k.receipt"), value: v.email.trim() },
   ];
   return (
@@ -217,7 +238,7 @@ export function WithdrawScreen() {
           name: v.name.trim(),
           order_ref: v.order.trim(),
           scope: v.scope,
-          ...(v.scope === "some" ? { which: v.which.trim() } : {}),
+          ...(v.scope === "some" ? { which: oneLine(v.which) } : {}),
           email: v.email.trim(),
           language: documentLanguage(),
         },
@@ -231,6 +252,16 @@ export function WithdrawScreen() {
     } catch (error) {
       // The rate limit (429), or the caps per address and per IP (`PUBLIC_LIMIT_REACHED`): both are "too many tries".
       const tooMany = isShopError(error) && (error.refused.status === 429 || error.refused.retryAfter !== null || error.refused.code === "PUBLIC_LIMIT_REACHED");
+      // A field Adminium refused (its plain-text rule, a malformed address): back to step 1, said on that field.
+      const field = isShopError(error) && !tooMany ? FIELD_OF[error.refused.column ?? ""] : undefined;
+      if (field !== undefined) {
+        const said = t(field === "email" ? "legal.wd.err.email" : "legal.wd.err.plain");
+        setErrors({ [field]: said });
+        setStep(1);
+        focusNext.current = FIELD_ID[field];
+        announce(said);
+        return;
+      }
       setRefusal(tooMany ? "tooMany" : "failed");
       announce(t(tooMany ? "legal.wd.tooMany" : "pages.failed"));
     } finally {

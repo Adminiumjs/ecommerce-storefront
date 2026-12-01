@@ -289,9 +289,10 @@ const WITHDRAWALS: Table = {
     text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
     // What was typed, kept as typed.
     text("name", 80, "Name", { semantic: "name" }),
-    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 20, max: 40 } } }),
+    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
+    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
     choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
-    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 20, max: 200 } } }),
+    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
     text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
     language("language"),
     // The customer surface it came from: empty until an install has several (plan 83 Part F).

@@ -31,6 +31,11 @@ describe("the withdrawals table", () => {
     expect(t.keep).toEqual({ law: "contract" });
   });
 
+  it("takes few digits in what is typed: the receipt quotes it to any address, so it never carries a phone number", () => {
+    expect(column("withdrawals", "order_ref").rules).toEqual({ personal: false, plainText: { digits: 8, max: 40 } });
+    expect(column("withdrawals", "which").rules).toEqual({ personal: false, plainText: { digits: 6, max: 200 } });
+  });
+
   it("the outbox links a message to it", () => {
     expect(column("messages", "withdrawal_id")).toMatchObject({ type: "fk", references: "withdrawals" });
     expect(OUTBOX.links.withdrawal).toBe("withdrawal_id");
@@ -56,6 +61,14 @@ describe("'Cancel a contract', the public write", () => {
     expect(entry!["writable"]).toEqual(["name", "order_ref", "scope", "which", "email", "language", "client_key"]);
     expect(entry!["select"]).toEqual(["id", "number", "scope", "received_at"]);
     expect(entry!["writable"]).not.toContain("order_id");
+  });
+
+  it("stays open on every customer surface, and so do the legal texts: a closed one, or one for invited customers only", () => {
+    expect(entries[0]!["everySurface"]).toBe(true);
+    const open = (PUBLIC_ACCESS as Record<string, unknown>[]).filter((e) => e["everySurface"] === true).map((e) => `${(e["methods"] as string[]).join()} ${String(e["table"])}`);
+    expect(open.sort()).toEqual(["GET settings", "POST withdrawals"]);
+    const settings = (PUBLIC_ACCESS as Record<string, unknown>[]).find((e) => e["table"] === "settings" && e["everySurface"] === true)!;
+    expect(settings["select"]).toEqual(expect.arrayContaining(["eu_on", "legal_notice", "withdrawal_info", "terms", "privacy"]));
   });
 
   it("the shop reads its legal texts and whether its EU parts show, never the owner's own choice", () => {

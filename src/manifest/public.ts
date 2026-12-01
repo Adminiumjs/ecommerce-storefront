@@ -197,7 +197,9 @@ const CATALOGUE = [
     ],
   },
   { table: "gift_amounts", methods: ["GET"], select: ["id", "amount", "position"], filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "tab_icon"] },
+  // On every customer surface (Adminium 0.3.83), a closed one too: they carry the legal texts and whether the EU parts
+  // show, and the shop's name and look the legal pages are drawn in beside them.
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "tab_icon"], everySurface: true },
 ];
 
 // ── placing an order ─────────────────────────────────────────────────────────
@@ -319,6 +321,8 @@ const WITHDRAW = {
   table: "withdrawals",
   methods: ["POST"],
   humanCheck: true,
+  // Open on every customer surface, one switched off or for invited customers only too (Adminium 0.3.83).
+  everySurface: true,
   select: ["id", "number", "scope", "received_at"],
   writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
   requires: ["name", "order_ref", "scope", "email"],

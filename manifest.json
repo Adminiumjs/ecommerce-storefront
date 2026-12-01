@@ -11592,7 +11592,7 @@
             "rules": {
               "personal": false,
               "plainText": {
-                "digits": 20,
+                "digits": 8,
                 "max": 40
               }
             }
@@ -11660,7 +11660,7 @@
             "rules": {
               "personal": false,
               "plainText": {
-                "digits": 20,
+                "digits": 6,
                 "max": 200
               }
             }
@@ -16625,7 +16625,8 @@
       "pictures": [
         "logo",
         "tab_icon"
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "orders",
@@ -17543,6 +17544,7 @@
         "POST"
       ],
       "humanCheck": true,
+      "everySurface": true,
       "select": [
         "id",
         "number",

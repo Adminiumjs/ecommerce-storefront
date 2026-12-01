@@ -307,10 +307,51 @@ describe("cancel a contract", () => {
   it("anything else: try again, still on step 2", async () => {
     await mount("/withdraw");
     await stepOne();
-    port.refuseWithdrawal = { code: "PUBLIC_WRITE_REFUSED", status: 400, column: "email", child: null, index: null, reason: null, changed: null, retryAfter: null, params: {} };
+    port.refuseWithdrawal = { code: "PUBLIC_WRITE_REFUSED", status: 400, column: null, child: null, index: null, reason: null, changed: null, retryAfter: null, params: {} };
     await click(byText("button", "Confirm the cancellation"));
     expect(words($(".nl-legal-card [role='alert']"))).toBe("That didn’t go through. Try again.");
     expect(words($("h1"))).toBe("Check it and send it");
+  });
+
+  it("an order number with more than eight digits, or 'which' with more than six, is said on its field before step 2", async () => {
+    await mount("/withdraw");
+    // A phone number typed as the order number: the receipt goes to any address, so it never carries one.
+    await stepOne({ order: "+49 170 1234 5678", some: "the shell, call 0170 123" });
+    expect(words($("h1"))).not.toBe("Check it and send it");
+    expect(words($("#wd-order-err"))).toBe("That’s more numbers than this box takes. Leave out any phone number.");
+    expect(words($("#wd-which-err"))).toBe("That’s more numbers than this box takes. Leave out any phone number.");
+    expect(document.activeElement?.id).toBe("wd-order");
+    // Eight and six are taken.
+    await type("#wd-order", "NL-1043 5678");
+    await type("#wd-which", "2 of 3 shirts, size 44");
+    await click(byText("button", "Cancel the contract"));
+    expect(words($("h1"))).toBe("Check it and send it");
+    expect(port.withdrawals).toEqual([]);
+  });
+
+  it("an address, a link or a sign Adminium refuses is said on its field; 'which' is sent on one line", async () => {
+    await mount("/withdraw");
+    await stepOne({ name: "Priya <b>Raman</b>", order: "see www.example.com", some: "x" });
+    expect(words($("#wd-name-err"))).toBe("Use words, numbers and ordinary punctuation: no web or e-mail address, and none of / # @ < > = %.");
+    expect(words($("#wd-order-err"))).toBe("Use words, numbers and ordinary punctuation: no web or e-mail address, and none of / # @ < > = %.");
+    await type("#wd-name", "Priya Raman");
+    await type("#wd-order", "NL-1043");
+    await type("#wd-which", "the shell\nand the gloves");
+    await click(byText("button", "Cancel the contract"));
+    await click(byText("button", "Confirm the cancellation"));
+    expect(port.withdrawals[0]).toMatchObject({ order_ref: "NL-1043", which: "the shell and the gloves" });
+  });
+
+  it("a field Adminium refuses anyway takes it back to step 1, said on that field", async () => {
+    await mount("/withdraw");
+    await stepOne();
+    port.refuseWithdrawal = { code: "PUBLIC_WRITE_REFUSED", status: 400, column: "order_ref", child: null, index: null, reason: null, changed: null, retryAfter: null, params: {} };
+    await click(byText("button", "Confirm the cancellation"));
+    expect(words($(".nl-legal-step"))).toBe("Step 1 of 2");
+    expect(words($("#wd-order-err"))).toBe("Use words, numbers and ordinary punctuation: no web or e-mail address, and none of / # @ < > = %.");
+    expect(document.activeElement?.id).toBe("wd-order");
+    expect($<HTMLInputElement>("#wd-order")!.value).toBe("nl-1043 ");
+    expect(port.withdrawals).toEqual([]);
   });
 
   it("in German the two buttons are the law's: 'Vertrag widerrufen', then 'Widerruf bestätigen'", async () => {
