@@ -61,24 +61,29 @@ const SPECS: PageSpec[] = [
     icon: "receipt",
     order: 1,
     table: "orders",
-    config: form(
-      [title("number"), f("status", { control: "segmented" }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented" })],
-      [f("name"), f("email", { control: "email" }), ref("customer_id"), f("language")],
-      [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), f("ship_country"), ref("offer_id")],
-      [
-        rows("order_lines", [
-          { column: "variant_id", control: "reference", width: "2fr" },
-          { column: "lettering", width: "1.5fr" },
-          { column: "qty", width: "80px" },
-          { column: "each", control: "currency", width: "110px" },
-          { column: "line", control: "currency", width: "110px" },
-        ]),
-      ],
-      [money("goods"), money("discount"), money("net"), money("shipping"), money("tax"), money("vat"), money("gifts"), money("total"), money("paid"), money("due"), money("refunded")],
-      [when("placed_at"), when("pay_by"), day("transfer_by"), when("paid_at"), day("ships_by"), day("arrives_from"), day("arrives_to"), when("packed_at"), f("packed_by"), when("shipped_at"), f("shipped_by")],
-      [f("carrier"), f("tracking"), f("cancel_reason", { control: "select" }), when("cancelled_at"), f("cancelled_by"), wide("staff_note")],
-      [when("link_expires"), toggle("link_stopped")],
-    ),
+    config: {
+      // The list opens on what an order is and what it came to (owner, 2026-12-01): left to itself, Adminium showed
+      // the table's first columns, shipping and goods among them and no total, so a gift card order read €0.
+      columns: ["number", "placed_at", "name", "status", "kind", "total", "paid", "due"],
+      ...form(
+        [title("number"), f("status", { control: "segmented" }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented" })],
+        [f("name"), f("email", { control: "email" }), ref("customer_id"), f("language")],
+        [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), f("ship_country"), ref("offer_id")],
+        [
+          rows("order_lines", [
+            { column: "variant_id", control: "reference", width: "2fr" },
+            { column: "lettering", width: "1.5fr" },
+            { column: "qty", width: "80px" },
+            { column: "each", control: "currency", width: "110px" },
+            { column: "line", control: "currency", width: "110px" },
+          ]),
+        ],
+        [money("goods"), money("discount"), money("net"), money("shipping"), money("tax"), money("vat"), money("gifts"), money("total"), money("paid"), money("due"), money("refunded")],
+        [when("placed_at"), when("pay_by"), day("transfer_by"), when("paid_at"), day("ships_by"), day("arrives_from"), day("arrives_to"), when("packed_at"), f("packed_by"), when("shipped_at"), f("shipped_by")],
+        [f("carrier"), f("tracking"), f("cancel_reason", { control: "select" }), when("cancelled_at"), f("cancelled_by"), wide("staff_note")],
+        [when("link_expires"), toggle("link_stopped")],
+      ),
+    },
   },
   {
     ref: "ecommerce-order-lines",
