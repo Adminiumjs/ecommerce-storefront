@@ -247,6 +247,22 @@ export function ShopScreen() {
   const showing = listing.inStock || total === null || list.state === "busy" ? "" : t("shop.list.showing", { a: count(list.products.length, locale), b: total });
   const busy = list.state === "busy" || list.state === "idle";
 
+  // The next cards load by themselves once the last row comes into view (owner, 2026-12-01); the "Load more"
+  // button stays for a keyboard and for a browser without IntersectionObserver.
+  const grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // The last card, inside any wrapper that draws no box of its own (a skin's slot is `display: contents`, which an
+    // observer never sees intersect).
+    let last = grid.current?.lastElementChild ?? null;
+    while (last !== null && getComputedStyle(last).display === "contents") last = last.firstElementChild;
+    if (last === null || list.next === null || list.state !== "ok" || typeof IntersectionObserver === "undefined") return;
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && useShop.getState().list.state === "ok") void loadList(true);
+    });
+    seen.observe(last);
+    return () => seen.disconnect();
+  }, [list.next, list.state, cards.length]);
+
   // Back from the sheet, focus returns to the Filters button.
   const sheetOpen = useShop((s) => s.filterSheet);
   useEffect(() => {
@@ -325,7 +341,7 @@ export function ShopScreen() {
             </div>
           ) : (
             <>
-              <div className="nl-grid nl-grid--list">
+              <div ref={grid} className="nl-grid nl-grid--list">
                 {cards.map((p) => (
                   <ProductCard key={String(p.id)} product={p} />
                 ))}

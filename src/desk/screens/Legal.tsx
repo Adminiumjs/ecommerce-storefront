@@ -1,6 +1,7 @@
 /**
  * The desk's side of the shop's legal duties (plan 83, OS-L; P5 C, CD23,
- * CD24, D10), the owner's:
+ * CD24, D10), for whoever may write the settings (the warnings) or check a
+ * cancellation (the card), by permission and never a role's name:
  *
  *   - Today's warnings while a page the shop needs is empty: the legal notice
  *     always (CD24); the terms and the withdrawal information while the EU
@@ -20,7 +21,7 @@ import { AlertTriangle, Check, FileText, FileX, Link2, Scale } from "lucide-reac
 
 import "../legal.css";
 
-import { useData, useRun } from "../env.tsx";
+import { useData, useEnv, useRun } from "../env.tsx";
 import { useFmt } from "../format.ts";
 import { go } from "../store.ts";
 import { Card, Chip, Fig, Sheet, Switch } from "../ui.tsx";
@@ -48,10 +49,18 @@ const GAP_WORDS: Record<ReturnType<typeof legalGaps>[number], MessageKey> = {
   withdrawal: "desk.legal.missing.withdrawal",
 };
 
+/** Whether the person may write the settings (the warnings) or check a cancellation (the card): by permission, never a role's name. */
+function useMay(table: "settings" | "withdrawals"): boolean {
+  const { door } = useEnv();
+  return door.who().can(table, "update");
+}
+
 /** One warning for each empty page the shop needs, each with the way to fill it. Never a pause. */
 export function LegalWarnings() {
   const t = useT();
   const data = useData();
+  const may = useMay("settings");
+  if (!may) return null;
   return (
     <>
       {legalGaps(data.settings).map((gap) => (
@@ -244,9 +253,10 @@ function CancellationRow({ withdrawal, onLink }: { withdrawal: Row; onLink: () =
 export function CancellationsCard() {
   const t = useT();
   const data = useData();
+  const may = useMay("withdrawals");
   const [linking, setLinking] = useState<Row | null>(null);
   const rows = toCheck(data);
-  if (rows.length === 0) return null;
+  if (!may || rows.length === 0) return null;
   return (
     <Card id="wd-check-h" title={t("desk.legal.cancelTitle")} icon={<FileX size={18} />} aside={<Chip tone="warn">{String(rows.length)}</Chip>} className="dk-wd-card">
       <p className="dk-muted dk-wd-sub">{t("desk.legal.cancelSub")}</p>

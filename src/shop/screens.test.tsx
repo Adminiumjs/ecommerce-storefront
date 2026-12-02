@@ -88,12 +88,45 @@ describe("the shop's first screens", () => {
     expect(text()).not.toMatch(/TRAIL15|WELCOME10/);
   });
 
-  it("lists twelve of twenty, then loads more; a colour and a size go through one variant", async () => {
+  it("loads the next six by itself once the last card comes into view", async () => {
+    const watched: { target: Element; fire: () => void }[] = [];
+    class Seen {
+      private readonly callback: IntersectionObserverCallback;
+      constructor(callback: IntersectionObserverCallback) {
+        this.callback = callback;
+      }
+      observe(target: Element) {
+        watched.push({ target, fire: () => this.callback([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver) });
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal("IntersectionObserver", Seen);
+    try {
+      await mount();
+      await visit({ view: "shop" });
+      const cards = [...document.querySelectorAll(".nl-grid--list > *")];
+      expect(cards).toHaveLength(12);
+      // It watches the last card, and nothing loads until it is seen.
+      expect(watched.at(-1)?.target).toBe(cards.at(-1));
+      await act(async () => watched.at(-1)!.fire());
+      await settle();
+      expect(document.querySelectorAll(".nl-card").length).toBe(18);
+      expect(watched.at(-1)?.target).toBe([...document.querySelectorAll(".nl-grid--list > *")].at(-1));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("lists twelve of twenty, then loads six more at a time; a colour and a size go through one variant", async () => {
     await mount();
     await visit({ view: "shop" });
     expect(text()).toContain("Showing 12 of 20");
     await click(byText("button", "Load more"));
+    expect(document.querySelectorAll(".nl-card").length).toBe(18);
+    expect(text()).toContain("Showing 18 of 20");
+    await click(byText("button", "Load more"));
     expect(document.querySelectorAll(".nl-card").length).toBe(20);
+    expect(byText("button", "Load more")).toBeNull();
     await act(async () => useShop.getState().listing && (await import("./store.ts")).setListing({ colour: "slate", size: "m" }));
     await settle();
     expect([...document.querySelectorAll(".nl-card-name")].map((n) => n.textContent)).toEqual(["Basalt Rain Shell", "Fir Fleece Pullover", "Merino Base Layer Crew", "Camp Slide"]);

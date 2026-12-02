@@ -22,7 +22,7 @@ import { create } from "zustand";
 import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { useI18n } from "../../i18n/index.tsx";
 import { CategoryIcon } from "../parts.tsx";
-import { useShop, type ShopView } from "../store.ts";
+import { useShop, type DrawnView } from "../store.ts";
 import { languageChoice } from "../Preferences.tsx";
 import { Host } from "./hosts.tsx";
 import { BENEFIT_ICONS, SkinLink } from "./northline.tsx";
@@ -103,12 +103,20 @@ export function useWideHome(): boolean {
 }
 
 /** Whether the main content of this screen keeps the shop's own text faces (a rules or bare screen, K-D1). */
-export function isRulesScreen(view: ShopView): boolean {
-  return screenKind(CONTRACT, kebab(view)) !== "free";
+export function isRulesScreen(view: DrawnView): boolean {
+  return kindOf(view) !== "free";
+}
+
+/**
+ * A screen's kind in the skin contract. The surface's gate is not one of the contract's screens (contract 1.2 is
+ * released as it is): it is a rules screen, the shop's own, which no skin restyles.
+ */
+function kindOf(view: DrawnView): ReturnType<typeof screenKind> {
+  return view === "gate" ? "rules" : screenKind(CONTRACT, kebab(view));
 }
 
 /** Give every slot below the loaded skin, for this screen. */
-export function ShopSkin({ view, children }: { view: ShopView; children: ReactNode }) {
+export function ShopSkin({ view, children }: { view: DrawnView; children: ReactNode }) {
   const { t, locale } = useI18n();
   const skin = useLoadedSkin((s) => s.skin);
   const newer = useLoadedSkin((s) => s.newer);
@@ -125,7 +133,7 @@ export function ShopSkin({ view, children }: { view: ShopView; children: ReactNo
             contract: CONTRACT,
             base: skin.config.base,
             language: locale,
-            screen: screenKind(CONTRACT, kebab(view)),
+            screen: kindOf(view),
             words: (slot) => (WORDS as Record<string, ((tt: typeof t) => Record<string, string>) | undefined>)[slot]?.(t) ?? {},
             renderLink,
             renderIcon,

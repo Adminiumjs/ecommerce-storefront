@@ -70,6 +70,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     whyOrder: "Du bekommst diese E-Mail wegen deiner Bestellung {{order.number}}.",
     whyReturn: "Du bekommst diese E-Mail wegen deiner Rücksendung {{return.number}}.",
     whyNews: "Du bekommst diese E-Mail, weil du dich für Neuigkeiten von {{appName}} angemeldet hast.",
+    phone: "Telefon",
     staffFoot: "Gesendet an die E-Mail-Adresse des Shops in den Einstellungen.",
     "order-paid": {
       name: "Bestellung bezahlt",
@@ -276,6 +277,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     whyOrder: "Vous recevez cet e-mail au sujet de votre commande {{order.number}}.",
     whyReturn: "Vous recevez cet e-mail au sujet de votre retour {{return.number}}.",
     whyNews: "Vous recevez cet e-mail car vous vous êtes inscrit aux nouvelles de {{appName}}.",
+    phone: "Téléphone",
     staffFoot: "Envoyé à l'adresse e-mail de la boutique indiquée dans les Réglages.",
     "order-paid": {
       name: "Commande payée",
@@ -482,6 +484,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     whyOrder: "Du får denne e-mail på grund af din ordre {{order.number}}.",
     whyReturn: "Du får denne e-mail på grund af din returnering {{return.number}}.",
     whyNews: "Du får denne e-mail, fordi du har tilmeldt dig nyheder fra {{appName}}.",
+    phone: "Telefon",
     staffFoot: "Sendt til butikkens e-mailadresse i Indstillinger.",
     "order-paid": {
       name: "Ordre betalt",
@@ -688,6 +691,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     whyOrder: "Tento e-mail dostáváte kvůli své objednávce {{order.number}}.",
     whyReturn: "Tento e-mail dostáváte kvůli svému vrácení {{return.number}}.",
     whyNews: "Tento e-mail dostáváte, protože jste se přihlásili k novinkám od {{appName}}.",
+    phone: "Telefon",
     staffFoot: "Odesláno na e-mailovou adresu obchodu uvedenou v Nastavení.",
     "order-paid": {
       name: "Objednávka zaplacena",
@@ -894,6 +898,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     whyOrder: "تصلك هذه الرسالة بسبب طلبك {{order.number}}.",
     whyReturn: "تصلك هذه الرسالة بسبب طلب الإرجاع {{return.number}}.",
     whyNews: "تصلك هذه الرسالة لأنك سجّلت لتلقي أخبار {{appName}}.",
+    phone: "الهاتف",
     staffFoot: "أُرسلت إلى عنوان البريد الإلكتروني للمتجر في الإعدادات.",
     "order-paid": {
       name: "تم دفع الطلب",
@@ -1100,6 +1105,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     whyOrder: "你收到此邮件，是因为你的订单 {{order.number}}。",
     whyReturn: "你收到此邮件，是因为你的退货 {{return.number}}。",
     whyNews: "你收到此邮件，是因为你登记接收 {{appName}} 的资讯。",
+    phone: "电话",
     staffFoot: "发送至设置中店铺的电子邮件地址。",
     "order-paid": {
       name: "订单已付款",
@@ -1306,6 +1312,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     whyOrder: "你收到此郵件，是因為你的訂單 {{order.number}}。",
     whyReturn: "你收到此郵件，是因為你的退貨 {{return.number}}。",
     whyNews: "你收到此郵件，是因為你登記接收 {{appName}} 的消息。",
+    phone: "電話",
     staffFoot: "寄至設定中商店的電子郵件地址。",
     "order-paid": {
       name: "訂單已付款",

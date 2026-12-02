@@ -140,6 +140,7 @@ export const deskCs: Record<keyof typeof deskEn, string> = {
   "desk.order.refund": "Vrácení peněz",
   "desk.order.customer": "Zákazník",
   "desk.order.shipTo": "Doručit na",
+  "desk.order.pickup": "Osobní odběr",
   "desk.order.note": "Poznámka pro personál",
   "desk.order.notePh": "Vidí ji jen personál.",
   "desk.order.saveNote": "Uložit poznámku",

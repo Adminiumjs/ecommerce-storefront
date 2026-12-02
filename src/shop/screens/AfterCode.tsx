@@ -43,6 +43,7 @@ const WORDS: Record<CodeKey, { sub: MessageKey; send: MessageKey; open: MessageK
   sheet: { sub: "after.signIn.sub", send: "after.sendCode", open: "after.signIn.button" },
   find: { sub: "after.find.sub", send: "after.sendCode", open: "after.find.open" },
   confirm: { sub: "after.delete.confirm", send: "after.sendCode", open: "after.delete.yes" },
+  gate: { sub: "after.signIn.sub", send: "after.sendCode", open: "after.signIn.button" },
 };
 
 export function CodeFlow({ which, onDone }: { which: CodeKey; onDone?: () => void }) {

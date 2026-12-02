@@ -340,3 +340,12 @@
   .nl-ret-aside { position: static; }
   .nl-after-actions .nl-btn { flex: 1 1 auto; }
 }
+
+/* ── a customer surface's gate (closed, sign in, not invited) ─────────────── */
+
+.nl-gate-head { display: flex; align-items: center; gap: 12px; }
+.nl-gate-icon { flex: none; inline-size: 40px; block-size: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.nl-gate-name { display: block; font-size: var(--text-sm); color: var(--fg-muted); }
+.nl-gate-head .nl-h2 { margin: 0; }
+.nl-gate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nl-gate-legal { margin: 0; font-size: var(--text-sm); color: var(--fg-muted); line-height: 1.55; }

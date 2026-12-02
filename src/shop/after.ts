@@ -21,13 +21,14 @@ import { documentLanguage } from "./door.ts";
 import { shopDay } from "./format.ts";
 import { isShopError, type Id, type Row } from "./port.ts";
 import { lineKeyOf, wordsToSend, wordsTrouble } from "./lettering.ts";
-import { go, heldElsewhere, MAX_QTY, onOpen, openSignIn, requoteBasket, setLineQty, toast, today, useShop, wordOf, type BasketLine, type Customer } from "./store.ts";
+import { go, heldElsewhere, MAX_QTY, onOpen, openSignIn, reopenShop, requoteBasket, setLineQty, toast, today, useShop, wordOf, type BasketLine, type Customer } from "./store.ts";
+import { leaveForHome } from "./gate.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
 // ── the code: one component for Sign in, its sheet, Find your order and a fresh proof ──
 
 /** The four places the e-mailed code is asked for: each keeps its own step. */
-export type CodeKey = "find" | "signIn" | "sheet" | "confirm";
+export type CodeKey = "find" | "signIn" | "sheet" | "confirm" | "gate";
 
 export type CodeError = "short" | "wrong" | "spent" | "locked" | "unreachable";
 export type FlowError = "mismatch" | "unreachable" | "noMail";
@@ -112,7 +113,7 @@ const noReturn = (): ReturnForm => ({ pick: {}, reason: "", note: "", tried: fal
 
 function initial(): Omit<AfterState, "port"> {
   return {
-    flows: { find: NO_FLOW, signIn: NO_FLOW, sheet: NO_FLOW, confirm: NO_FLOW },
+    flows: { find: NO_FLOW, signIn: NO_FLOW, sheet: NO_FLOW, confirm: NO_FLOW, gate: NO_FLOW },
     link: null,
     opened: null,
     chosen: kept().order,
@@ -277,6 +278,8 @@ export async function checkCode(key: CodeKey): Promise<"done" | "fix" | "failed"
   try {
     answered = await d.verifyCode(normaliseEmail(flow.email), flow.digits);
   } catch {
+    // A code for another customer surface: refused here, spent nothing; the customer signs in there.
+    if (leaveForHome(d.linkElsewhere?.() ?? null)) return "failed";
     setFlow(key, { busy: false, codeErr: "unreachable" });
     return "failed";
   }
@@ -312,6 +315,9 @@ async function afterCode(key: CodeKey): Promise<"done" | "fix"> {
     case "signIn":
       go({ view: "account" });
       return "done";
+    case "gate":
+      // The shop was read again as them (`signedIn`): open on the screen they asked for, or still the gate.
+      return "done";
     case "sheet":
       openSignIn(false);
       void requoteBasket();
@@ -337,6 +343,11 @@ export function lastAddress(orders: readonly Row[]): Customer["address"] {
 async function signedIn(): Promise<void> {
   const d = door();
   if (d === null) return;
+  // A surface that asked them to sign in is read again, as them; one that still keeps them out draws its gate.
+  if (useShop.getState().gate !== null) {
+    await reopenShop();
+    if (useShop.getState().gate !== null) return;
+  }
   const [me, orders, returns] = await Promise.all([d.me(), d.myOrders(), d.myReturns().catch(() => [] as Row[])]);
   set({ me, account: { state: "ok", orders, returns } });
   useShop.setState({ customer: me === null ? null : { name: me.name, email: me.email, news: me.news, address: lastAddress(orders) } });
@@ -478,9 +489,12 @@ export async function continueSignIn(): Promise<boolean> {
     }
     set({ signInLink: { token: null, name: null, state: "idle" } });
     await signedIn();
-    go({ view: "account" });
+    // Still kept out (an address not invited): the gate says so, on the shop's first page.
+    go({ view: useShop.getState().gate === null ? "account" : "home" });
     return true;
   } catch {
+    // A link for another customer surface: refused here having spent nothing; the same link opens there.
+    if (leaveForHome(d.linkElsewhere?.() ?? null, `c#${token}`)) return true;
     set({ signInLink: { ...get().signInLink, state: "used" } });
     return false;
   }

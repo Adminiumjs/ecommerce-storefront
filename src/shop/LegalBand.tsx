@@ -94,7 +94,9 @@ export function LegalBand() {
   const euOn = useShop((s) => s.base?.settings.euOn === true);
   const here = useShop((s) => s.view);
   const placed = useLegalPlaced((s) => s.placed);
-  if (placed) return null;
+  // A shop Adminium closed without a key to read anything by has no legal texts to link to: only its "closed".
+  const nothing = useShop((s) => s.gate !== null && s.base === null);
+  if (placed || nothing) return null;
   return (
     <nav className="nl-band" data-kit-band="" data-noprint="" aria-label={t("shop.band.label")}>
       <div className="nl-band-row">

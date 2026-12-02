@@ -289,9 +289,10 @@ const WITHDRAWALS: Table = {
     text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
     // What was typed, kept as typed.
     text("name", 80, "Name", { semantic: "name" }),
-    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 20, max: 40 } } }),
+    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
+    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
     choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
-    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 20, max: 200 } } }),
+    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
     text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
     language("language"),
     // The customer surface it came from: empty until an install has several (plan 83 Part F).
@@ -340,6 +341,9 @@ export const TABLES: Table[] = [
       int("first_return_number", "First return number", { default: 1001, rules: { validation: { min: 1 } } }),
       // Taking orders at all: off, the shop shows its pages and takes no order.
       bool("taking_orders", "Taking orders", true),
+      // A guest may order goods without an e-mail address: every order, or (off here) only with a service that says so
+      // (owner, 2026-12-01). Such an order gets no e-mail at all, so the shop hands over its confirmation itself.
+      bool("email_optional", "E-mail optional at checkout", false),
       // Paying online: how long an order waits for its payment, its stock held.
       int("pay_hold_minutes", "Minutes an order waits for its payment", { default: 30, rules: { validation: { min: 5, max: 120 } } }),
       // Paying by bank transfer, only while the shop takes no payments online.
@@ -601,6 +605,12 @@ export const TABLES: Table[] = [
       int("transit_max", "Days on the way, at most", { default: 5, rules: { validation: { min: 0, max: 30 } } }),
       // DHL's own product for the service, when DHL books the parcel.
       text("dhl_product", 16, "DHL product", opt),
+      // Collected at the shop rather than sent: the checkout asks for no address and a phone number instead, and the
+      // note says where and when (owner, 2026-12-01).
+      bool("pickup", "Pickup, not sent", false),
+      text("pickup_note", 280, "Pickup note", opt),
+      // A guest may order with this service and no e-mail address (a pickup the shop rings about, say).
+      bool("email_optional", "E-mail optional with this service", false),
       bool("active", "Offered", true),
       int("position", "Position", { default: 0 }),
     ],
@@ -624,6 +634,9 @@ export const TABLES: Table[] = [
       copied("label", 110, "Name", { formula: { join: ["service_label", " · ", "zone_label"] } }),
       figure("transit_min", "Days on the way, at least", follow("service_id", "transit_min")),
       figure("transit_max", "Days on the way, at most", follow("service_id", "transit_max")),
+      { ref: "pickup", type: "bool", nullable: true, label: l("Pickup, not sent"), rules: follow("service_id", "pickup") },
+      copied("pickup_note", 280, "Pickup note", follow("service_id", "pickup_note")),
+      { ref: "email_optional", type: "bool", nullable: true, label: l("E-mail optional with this service"), rules: follow("service_id", "email_optional") },
     ],
   },
   {
@@ -766,7 +779,11 @@ export const TABLES: Table[] = [
       // Whether the customer was signed in when the order was written: a guest's typed address proves nothing.
       { ref: "customer_proved", type: "bool", nullable: true, label: l("Signed in when ordering") },
       text("name", 80, "Name", { semantic: "name" }),
-      text("email", 254, "E-mail", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
+      // Asked of every order but goods the shop or their service lets go without one (`email_needed`): a guest door
+      // with no e-mail finds and makes no customer.
+      text("email", 254, "E-mail", { ...opt, semantic: "email", rules: { normalize: "email", validation: { format: "email" }, requiredWhen: { column: "email_needed", in: [1] } } }),
+      // So the shop can call about the order: asked at the checkout, needed for a pickup (owner, 2026-12-01).
+      text("phone", 32, "Phone", { ...opt, rules: { validation: { format: "phone" } } }),
       // Where it ships: the address, its region (a state, or a whole country) and its country. A gift-cards-only order has none.
       text("ship_name", 80, "Ship to", { ...opt, semantic: "name" }),
       text("address_line1", 120, "Address", opt),
@@ -788,13 +805,37 @@ export const TABLES: Table[] = [
       language("language"),
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
       // ── delivery ──
+      // An order collected or sent, as the door it came through says (a pickup door has no address): its shipping is
+      // one of the same kind.
+      { ref: "pickup", type: "bool", default: false, label: l("Pickup, not sent") },
       fk("offer_id", "shipping_offers", "Shipping", {
         ...opt,
-        rules: { linkable: { where: [{ column: "active", eq: true }], same: [{ column: "zone_id", as: "zone_id" }] } },
+        rules: {
+          linkable: {
+            where: [{ column: "active", eq: true }],
+            same: [
+              { column: "zone_id", as: "zone_id" },
+              { column: "pickup", as: "pickup" },
+            ],
+          },
+        },
       }),
       fk("service_id", "shipping_services", "Service", { ...opt, rules: frozen("offer_id", "service_id") }),
       // How it goes, by name, as the packing slip prints it.
       copied("service_label", 40, "Shipping service", frozen("offer_id", "service_label")),
+      // Where and when to collect it, as the service said when the order was placed.
+      copied("pickup_note", 280, "Pickup note", frozen("offer_id", "pickup_note")),
+      // Whether the e-mail may be left out: the shop's setting when the order was placed, or its service's.
+      { ref: "email_optional_shop", type: "bool", nullable: true, label: l("E-mail optional (shop)"), rules: { personal: false, default: { from: setting("email_optional") } } },
+      { ref: "email_optional_service", type: "bool", nullable: true, label: l("E-mail optional (service)"), rules: { personal: false, ...frozen("offer_id", "email_optional") } },
+      // 1 while the order must carry an e-mail: always for gift cards, for goods unless the shop or the service lets it go.
+      {
+        ref: "email_needed",
+        type: "int",
+        nullable: true,
+        label: l("E-mail needed"),
+        rules: { personal: false, formula: { if: [{ eq: ["kind", "goods"] }, { if: [{ eq: ["email_optional_shop", true] }, 0, { if: [{ eq: ["email_optional_service", true] }, 0, 1] }] }, 1] } },
+      },
       money("ship_price", "Shipping price", frozen("offer_id", "price")),
       money("free_from", "Free shipping from", frozen("offer_id", "free_from")),
       figure("transit_min", "Days on the way, at least", frozen("offer_id", "transit_min")),

@@ -24,7 +24,7 @@ import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type
 import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
-export type FieldId = "email" | "name" | "shipName" | "line1" | "city" | "region" | "zip";
+export type FieldId = "email" | "name" | "shipName" | "line1" | "city" | "region" | "zip" | "phone";
 
 export interface Address {
   shipName: string;
@@ -51,7 +51,11 @@ export type Refusal =
   | { kind: "tooMany" }
   | { kind: "closed" }
   /** A line's words Adminium won't print on it (longer than the item takes now, a mark, none taken any more). */
-  | { kind: "words"; key: string };
+  | { kind: "words"; key: string }
+  /** A gift card the basket sells that Offers won't make (its amount outside the shop's least and most, cards paused). */
+  | { kind: "giftNotSold" }
+  /** As many orders as Adminium takes online from this address (a day's, or a signed-in customer's unpaid ones). */
+  | { kind: "limit" };
 
 export interface CheckoutState {
   step: StepId;
@@ -60,6 +64,8 @@ export interface CheckoutState {
   name: string;
   news: boolean;
   address: Address;
+  /** A number the shop can ring about the order: asked with a pickup, optional with a parcel. */
+  phone: string;
   /** The service the shopper picked, by its offer's id; the first offered when it is not offered to the state. */
   offerId: string | null;
   errors: Partial<Record<FieldId, true>>;
@@ -84,6 +90,7 @@ const initial = (): CheckoutState => ({
   name: "",
   news: false,
   address: EMPTY_ADDRESS,
+  phone: "",
   offerId: null,
   errors: {},
   quotes: {},
@@ -134,6 +141,35 @@ export function stepsOf(kind: OrderKind): StepId[] {
   return kind === "goods" ? ["contact", "delivery", "pay"] : ["contact", "pay"];
 }
 
+// ── the e-mail a guest may leave out ─────────────────────────────────────────
+
+/**
+ * Whether a guest may order without an e-mail address with this service: goods paid online, where the shop lets every
+ * order go without one or the service does (owner, 2026-12-01). Adminium holds the order to the same
+ * (`orders.email_needed`); a signed-in customer always has their address.
+ */
+export function emailOptionalFor(offer: ShippingOffer | null): boolean {
+  if (orderKind() !== "goods" || payMethod() !== "online") return false;
+  return shop().base?.settings.emailOptional === true || offer?.emailOptional === true;
+}
+
+/** Whether the e-mail may be left out with any service the shop has: the contact step then asks it as optional. */
+export function emailOptionalSomewhere(): boolean {
+  if (orderKind() !== "goods" || payMethod() !== "online") return false;
+  const base = shop().base;
+  return base?.settings.emailOptional === true || (base?.offers ?? []).some((o) => o.emailOptional);
+}
+
+/** The services an order may go without an e-mail by, where the shop doesn't let every order: named under the field. */
+export function emailOptionalServices(): string[] {
+  const base = shop().base;
+  if (base === null || base.settings.emailOptional) return [];
+  const ids = new Set(base.offers.filter((o) => o.emailOptional).map((o) => String(o.serviceId)));
+  return base.services.filter((s) => ids.has(String(s.id))).map((s) => s.label);
+}
+
+const looksLikeAnEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
 /** The fields each step asks, in the order they are drawn. */
 function invalid(step: StepId): FieldId[] {
   const s = get();
@@ -141,15 +177,21 @@ function invalid(step: StepId): FieldId[] {
   const out: FieldId[] = [];
   if (step === "contact") {
     if (!signedIn && orderKind() === "gift" && s.name.trim() === "") out.push("name");
-    if (!signedIn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim())) out.push("email");
+    // Left out where some service may go without it (the delivery step asks again once the service is chosen); typed, it is checked.
+    const left = s.email.trim() === "";
+    if (!signedIn && (left ? !emailOptionalSomewhere() : !looksLikeAnEmail(s.email))) out.push("email");
   }
   if (step === "delivery") {
     const a = s.address;
+    const pickup = chosenOffer(s)?.pickup === true;
     if (a.shipName.trim() === "") out.push("shipName");
-    if (a.line1.trim() === "") out.push("line1");
-    if (a.city.trim() === "") out.push("city");
+    if (!pickup && a.line1.trim() === "") out.push("line1");
+    if (!pickup && a.city.trim() === "") out.push("city");
     if (regionOf(a) === "") out.push("region");
-    if (!postcodeOk(countryOf(a), a.zip)) out.push("zip");
+    if (!pickup && !postcodeOk(countryOf(a), a.zip)) out.push("zip");
+    if (pickup ? !phoneOk(s.phone) : s.phone.trim() !== "" && !phoneOk(s.phone)) out.push("phone");
+    // The service chosen needs an address the contact step let go: said there.
+    if (!signedIn && s.email.trim() === "" && !emailOptionalFor(chosenOffer(s))) out.push("email");
   }
   return out;
 }
@@ -159,6 +201,11 @@ export function nextStep(): FieldId | null {
   const s = get();
   const wrong = invalid(s.step);
   if (wrong.length > 0) {
+    // An e-mail the chosen service needs is typed on the contact step: back there, the field marked.
+    if (s.step === "delivery" && wrong.length === 1 && wrong[0] === "email") {
+      set({ step: "contact", errors: { email: true } });
+      return "email";
+    }
     set({ errors: Object.fromEntries(wrong.map((f) => [f, true])) });
     return wrong[0]!;
   }
@@ -179,6 +226,23 @@ export function setContact(patch: Partial<Pick<CheckoutState, "email" | "name" |
   if (patch.email !== undefined) delete errors.email;
   if (patch.name !== undefined) delete errors.name;
   set({ ...patch, errors });
+}
+
+/** The phone number as it is sent: trimmed, a slash ("02381/12345") read as a space. */
+export function tidyPhone(phone: string): string {
+  return phone.trim().replace(/\//g, " ").replace(/\s+/g, " ");
+}
+
+/** A number Adminium takes (`format: "phone"` on `orders.phone`): digits, spaces, a leading +, brackets, dots and dashes. */
+export function phoneOk(phone: string): boolean {
+  const tidy = tidyPhone(phone);
+  return tidy.length <= 32 && /^\+?\(?[0-9][0-9\s().-]{4,}$/.test(tidy) && tidy.replace(/\D/g, "").length >= 6;
+}
+
+export function setPhone(phone: string): void {
+  const errors = { ...get().errors };
+  delete errors.phone;
+  set({ phone, errors });
 }
 
 const ADDRESS_FIELD: Partial<Record<keyof Address, FieldId>> = { shipName: "shipName", line1: "line1", city: "city", regionId: "region", zip: "zip" };
@@ -252,7 +316,10 @@ export function prefillAddress(): void {
 }
 
 export function pickOffer(offerId: Id): void {
-  set({ offerId: String(offerId) });
+  // A pickup asks no address and a parcel no phone: their marks go with the choice.
+  const errors = { ...get().errors };
+  for (const f of ["line1", "city", "zip", "phone"] as const) delete errors[f];
+  set({ offerId: String(offerId), errors });
 }
 
 // ── the services offered, and their dry runs ────────────────────────────────
@@ -299,10 +366,26 @@ export function orderValues(): Row {
   const a = s.address;
   const offer = chosenOffer(s);
   const region = regionOf(a);
+  const phone = tidyPhone(s.phone);
+  // A guest who left the e-mail out goes through a door that takes none (`no_email`, never sent: it picks the door).
+  const noEmail = customer === null && email === "";
+  const mail: Row = noEmail ? { no_email: true } : { email };
+  if (offer?.pickup === true) {
+    // Collected, not sent: the name to hand it to, the region the offer is for, and a number to ring when it is ready.
+    return {
+      name: customer?.name || a.shipName.trim(),
+      ...mail,
+      ship_name: a.shipName.trim(),
+      region_id: region === "" ? null : idOf(region),
+      offer_id: offer.id,
+      phone,
+      pickup: true,
+    };
+  }
   // No country is sent: Adminium copies the region's (`orders.ship_country`).
   return {
     name: customer?.name || a.shipName.trim(),
-    email,
+    ...mail,
     ship_name: a.shipName.trim(),
     address_line1: a.line1.trim(),
     ...(a.line2.trim() === "" ? {} : { address_line2: a.line2.trim() }),
@@ -310,6 +393,7 @@ export function orderValues(): Row {
     zip: tidyPostcode(countryOf(a), a.zip),
     region_id: region === "" ? null : idOf(region),
     offer_id: offer?.id ?? null,
+    ...(phone === "" ? {} : { phone }),
   };
 }
 
@@ -344,7 +428,7 @@ export async function requoteOffers(): Promise<void> {
     offers.map(async (offer) => {
       let next: OfferQuote;
       try {
-        next = { state: "ok", quote: await port.quote("goods", pay, orderBody({ region_id: region, offer_id: offer.id })) };
+        next = { state: "ok", quote: await port.quote("goods", pay, orderBody({ region_id: region, offer_id: offer.id, ...(offer.pickup ? { pickup: true } : {}) })) };
       } catch {
         // A refused code is taken off by the basket's own dry run, which asks this again once the basket changes.
         next = { state: "failed", quote: null };
@@ -440,7 +524,7 @@ async function withBusyRetry<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-const ADDRESS_COLUMNS: Record<string, FieldId> = { ship_name: "shipName", address_line1: "line1", city: "city", region_id: "region", zip: "zip", email: "email", name: "name" };
+const ADDRESS_COLUMNS: Record<string, FieldId> = { ship_name: "shipName", address_line1: "line1", city: "city", region_id: "region", zip: "zip", email: "email", name: "name", phone: "phone" };
 
 async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: Row): Promise<void> {
   const port = shop().port;
@@ -471,6 +555,10 @@ async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: 
     case "PUBLIC_RATE_LIMITED":
       set({ refusal: { kind: "tooMany" } });
       return;
+    case "PUBLIC_LIMIT_REACHED":
+      // Said, with the shop's address: it read "That didn't work, try again", and trying again never works.
+      set({ refusal: { kind: "limit" } });
+      return;
     case "PUBLIC_SWITCHED_OFF":
     case "PUBLIC_PAY_REFUSED":
       useShop.setState({ offer: await port.payments().available() });
@@ -483,6 +571,13 @@ async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: 
       }
       break;
     case "PUBLIC_CARD_REFUSED":
+      // Adminium says "not valid" for every no of the gift-card ledger. With a card typed in to pay, it is that card;
+      // with none, it is a card the basket sells, which Offers won't make (owner, 2026-12-01: a 5 € card under the
+      // shop's 10 € least read "we don't know this gift card", with no card typed in at all).
+      if (shop().card === null) {
+        set({ refusal: { kind: "giftNotSold" } });
+        return;
+      }
       dropCard();
       useShop.setState({ cardNote: "unknown" });
       return;
@@ -624,6 +719,7 @@ async function afterPlaced(placed: Placed, values: Row, pay: PayMethod, newsWait
     pictures: orderableLines().map((l) => linePicture(l, useShop.getState().cardPicture)),
     words: orderableLines().map((l) => l.words ?? null),
     ...(newsWaits ? { newsWaits } : {}),
+    ...(values["no_email"] === true ? { noEmail: true } : {}),
   };
   emptyBasket();
   const status = String(placed.order["status"] ?? "");

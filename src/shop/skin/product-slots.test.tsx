@@ -169,7 +169,7 @@ describe("a product's page drawn by a shop's own skin", () => {
     expect(info.querySelector(".sk-product-info-name")?.textContent).toBe("Basalt Rain Shell");
     expect(info.querySelector(".sk-product-info-amount .kit-figure")?.textContent).toBe("$189.00");
     // The shop's own controls, inside their hosts.
-    expect(info.querySelector('[data-kit-host="gallery"] .nl-thumbs')).not.toBeNull();
+    expect(info.querySelector('[data-kit-host="gallery"] .nl-gallery .nl-pic--main')).not.toBeNull();
     expect(info.querySelector('[data-kit-host="buy"] .nl-btn--add')).not.toBeNull();
     expect(info.querySelector('[data-kit-host="stock"] [role="status"]')).not.toBeNull();
     // A choice made in the shop's host changes the skin's price.

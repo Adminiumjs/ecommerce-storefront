@@ -13,10 +13,20 @@ import { candidates, hintsFor, legalGaps, toCheck } from "./screens/Legal.tsx";
 import { FakeDoor } from "./testing/fakeDoor.ts";
 import { ownerData } from "./testing/fixture.ts";
 import { $, $$, button, clickEl, mount, press, settle, type, unmount } from "./testing/mount.tsx";
-import type { DeskData } from "./door.ts";
+import type { DeskData, Person } from "./door.ts";
 import type { Row } from "./wire.ts";
 
 afterEach(unmount);
+
+/** A role the admin made for the desk's help: it reads, and checks cancellations; it may not write the settings. */
+class DeskHelp extends FakeDoor {
+  constructor(options: ConstructorParameters<typeof FakeDoor>[1] = {}) {
+    super("owner", options);
+  }
+  override who(): Person {
+    return { name: "Sam Reed", roles: ["desk-help"], can: (table, action) => action === "read" || (table === "withdrawals" && action === "update") };
+  }
+}
 
 const AXE: axe.RunOptions = {
   runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
@@ -89,8 +99,18 @@ describe("cancellations to check", () => {
     await mount(new FakeDoor("owner"));
     expect($("[aria-labelledby='wd-check-h']")).toBeNull();
     await unmount();
-    await mount(new FakeDoor("packer", { data: { ...withWithdrawals(), withdrawals: [] } }));
+    // The packer may not check one: none is drawn, even while some wait.
+    await mount(new FakeDoor("packer", { data: withWithdrawals() }));
     expect($("[aria-labelledby='wd-check-h']")).toBeNull();
+  });
+
+  it("goes by permission, never a role's name: a role that may check cancellations sees them, and no settings warning", async () => {
+    const data = withWithdrawals();
+    Object.assign(data.settings!, { legal_notice: null });
+    await mount(new DeskHelp({ data }));
+    const card = $("[aria-labelledby='wd-check-h']")!;
+    expect([...card.querySelectorAll<HTMLElement>("[data-withdrawal]")].map((r) => r.dataset["withdrawal"])).toEqual(["WD-1002", "WD-1003"]);
+    expect($$("[data-legal-gap]")).toEqual([]);
   });
 
   it("links one to an order: the likeliest first, with why; only the link is written", async () => {

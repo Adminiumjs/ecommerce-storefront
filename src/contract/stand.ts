@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { addOnBundle, addSample, appBundle, boot, Caller, ok, solve, until, type Engine, type Server } from "./harness.ts";
+import { SHOP_REFS } from "../shop/refs.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
 export const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
@@ -240,14 +241,14 @@ export async function standUp(engine: Engine, port: number, name: string, option
       return reply.body.data;
     };
 
-    // The four place-order entries, in the manifest's order: goods and gift cards paid online, then by bank transfer.
+    // The place-order entries by the names the shop itself uses (`src/shop/refs.ts`): goods and gift cards paid online or
+    // by bank transfer. The install must have all eight (pickups and the no-e-mail doors too), each a create-only door.
+    const PLACE = { "goods/online": SHOP_REFS.placeGoodsOnline, "gift/online": SHOP_REFS.placeGiftOnline, "goods/transfer": SHOP_REFS.placeGoodsTransfer, "gift/transfer": SHOP_REFS.placeGiftTransfer } as const;
     const placeRef = (kind: "goods" | "gift", pay: "online" | "transfer"): string => {
-      const suffix = (ref: string) => Number(/_(\d+)$/.exec(ref)?.[1] ?? 1);
-      const places = Object.keys(refs)
-        .filter((r) => r.startsWith(`${PREFIX}orders_verified`) && JSON.stringify(refs[r]?.["actions"] ?? []) === '["create"]')
-        .sort((a, b) => suffix(a) - suffix(b));
-      const ref = places[["goods/online", "gift/online", "goods/transfer", "gift/transfer"].indexOf(`${kind}/${pay}`)];
-      if (ref === undefined || places.length !== 4) throw new Error(`no place-order entry ${kind}/${pay} in ${JSON.stringify(Object.keys(refs))}`);
+      const places = Object.keys(refs).filter((r) => r.startsWith(`${PREFIX}orders_verified`) && JSON.stringify(refs[r]?.["actions"] ?? []) === '["create"]');
+      const [table, suffix] = PLACE[`${kind}/${pay}`];
+      const ref = `${PREFIX}${table}${suffix}`;
+      if (!places.includes(ref) || places.length !== 8) throw new Error(`no place-order entry ${kind}/${pay} in ${JSON.stringify(Object.keys(refs))}`);
       return ref;
     };
 

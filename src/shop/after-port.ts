@@ -84,6 +84,11 @@ export interface AfterPort {
   /** Whether the shop's key holds a verified sign-in now. */
   signedIn(): boolean;
   signOut(): Promise<void>;
+  /**
+   * Where the last sign-in link or code said it opens, when that is another customer surface's address (Adminium
+   * refused it here with `SURFACE_ELSEWHERE`, having spent nothing); taken once. Null: nothing said. Absent: never.
+   */
+  linkElsewhere?(): string | null;
   /** "Delete my details": refused `PUBLIC_CODE_STEP_UP` unless a code was typed in the last ten minutes. */
   forgetMe(): Promise<void>;
   /** The signed-in customer's own row. */

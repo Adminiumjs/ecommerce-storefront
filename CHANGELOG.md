@@ -1,5 +1,194 @@
 # Changelog
 
+## 0.2.29 (unreleased)
+
+Needs Adminium 0.3.83. The first release for everyone since 0.2.18: it also
+carries the builds 0.2.19 to 0.2.28 below, made for one shop's server.
+
+### The legal pages and "Cancel a contract" on every customer surface
+
+- The shop's settings, which carry the legal notice, the terms, the privacy
+  text and the withdrawal information, and "Cancel a contract" now stay open
+  on every customer surface. On a surface the owner keeps for invited
+  customers or for signed-in customers, or one switched off, a visitor who
+  is not signed in can still read the legal pages and send a cancellation.
+  Until now Adminium refused them there and asked them to sign in. The
+  shop's catalogue, basket and checkout on such a surface stay closed as
+  before.
+
+### The shop's gate on a closed or members-only surface
+
+- On a customer surface the owner keeps for signed-in or invited customers,
+  or has switched off, the shop now says so instead of "We can't reach the
+  shop just now" on every page. It reads which surface it is on from Adminium
+  (0.3.83) and draws one of three pages in place of the screen:
+  - "This shop is closed": the owner switched this surface off.
+  - "Sign in to open this shop": the shop's own sign-in, by an e-mailed code
+    (or the link in the same e-mail). The page says when the shop is for
+    invited customers only. Once signed in, the shop opens where the
+    customer was.
+  - "This shop is for invited customers": signed in with an address the
+    owner has not invited. It offers "Write to the shop" (the shop's
+    e-mail) and "Sign in with another address".
+- Each says that the legal pages, and "Cancel a contract" where the EU parts
+  are on, open without signing in. The legal band stays under it, and those
+  pages and the sign-in page stay open. The search, the categories, the
+  account, the basket, the menu and the newsletter box are hidden while the
+  gate is up. The owner's name for the surface shows above the heading.
+- A sign-in link or code for another of the shop's surfaces takes the
+  customer to that surface's address. Adminium spends nothing on it here, so
+  the same link still works there.
+- A surface Adminium closed outright (its key taken back) shows only "This
+  shop is closed".
+- In all eight languages.
+
+### "Cancel a contract" takes fewer digits
+
+- The order number takes at most eight digits and "Which items" at most
+  six (they took twenty). The receipt repeats what was typed to whatever
+  address was given, so it must never carry a phone number. The form says so
+  on the field before step 2: "That's more numbers than this box takes. Leave
+  out any phone number."
+- The form also says on its field what Adminium refuses in the name, the
+  order number or the items (a web or e-mail address, or one of
+  `/ # @ < > = %`), instead of failing at step 2. A field Adminium refuses
+  anyway takes the form back to step 1, with the message on that field.
+  "Which items" is sent on one line.
+
+### Who sees the legal parts of Today
+
+- The warnings about an empty legal page now show to whoever may change the
+  shop's settings, and "Cancellations to check" to whoever may check a
+  cancellation. Before, both went by the role's name and showed only to the
+  Owner role. A role the admin makes with those permissions now sees them,
+  and the Packer still sees neither.
+
+## 0.2.28 (unreleased: built for one shop's server)
+
+- A guest's goods may go without an e-mail address where the shop allows
+  it: for every order (Settings, "E-mail optional at checkout") or with a
+  shipping service that says so ("E-mail optional with this service"). Both
+  are off to begin with. The checkout asks the e-mail as optional there,
+  says what a buyer misses without one, and asks for it again when the
+  service chosen needs it.
+- Adminium holds the order to it: `orders.email` is required while the
+  order's `email_needed` is 1, worked out from the shop's setting and the
+  service when it is placed. Such an order comes through a door of its own
+  (`_verified_8` parcel, `_verified_9` pickup), online only, that takes no
+  e-mail and so finds and makes no customer. Its e-mails are logged as
+  skipped; the confirmation tells the buyer to keep the order's link. Gift
+  cards and bank transfers still need an e-mail.
+- Updating: `orders.email` may be empty in the database (the rule above
+  still asks it); new columns on settings, shipping services, shipping
+  offers and orders; two new order doors.
+
+## 0.2.27 (unreleased: built for one shop's server)
+
+- The Orders list shows the buyer's e-mail and phone after the name.
+  Adminium 0.3.83's page for one order shows only the list's columns, so
+  neither could be seen there without opening the form, and the shop rings
+  a pickup's buyer. A list takes eight columns at most: the kind and what
+  is paid gave way (the total and what is left to pay say it).
+
+## 0.2.26 (unreleased: built for one shop's server)
+
+- Merges main's 0.2.18 release: the buyer's words leave with the customer,
+  and main's double opt-in (one sentence for the checkout and the footer
+  box, wording version 2; the box reads whether a yes waits from Adminium's
+  answer). This branch's own box tick is gone.
+- A guest may place ten orders a day from one e-mail address (it was
+  three). Every order counts, an unpaid or abandoned one too, so three
+  locked out a real buyer who had left the pay page twice. Six an hour per
+  visitor and the human check stay.
+- That limit, when reached, is said: "We can't take another order from this
+  e-mail address online right now. Write to us at …", with the shop's
+  address. It read "That didn't go through. Try again in a moment.", and
+  trying again never works.
+
+## 0.2.25 (unreleased: built for one shop's server)
+
+- The checkout wears the shop's own announcement, header and footer, as
+  every other page: skin contract 1.3 makes it a rules screen (it was
+  bare, with the shop's own reduced header, "Secure checkout" and "Back to
+  basket", and no footer). Its main content stays the shop's own. A skin
+  written for 1.0 to 1.2 fits 1.3 unchanged.
+
+## 0.2.24 (unreleased: built for one shop's server)
+
+- Fixes 0.2.23, which refused every basket and checkout dry run ("That
+  didn't work"). A parcel order now says it is not a pickup (`pickup: false`
+  in its door's defaults), as a pickup order says it is one: Adminium judges
+  `orders.offer_id`'s `linkable.same` on the values a write carries, with
+  its entry's defaults, never on the column's database default, so an order
+  that left `pickup` out matched no service. A test now checks that every
+  door writing `offer_id` gives each `same` pair a value.
+
+## 0.2.23 (unreleased: built for one shop's server)
+
+- Pickup: a shipping service can be collected, not sent (its new "Pickup"
+  switch, and a note the checkout shows under its name). Choosing it asks no
+  street, city or postcode; the order goes through two new doors (goods
+  paid online, and by bank transfer) that set `orders.pickup` and take the
+  name, the region, the service and a phone number. An order and its offer
+  must agree on pickup (`linkable.same`). The order keeps the note it was
+  placed with.
+- A phone number: asked with a pickup, optional with a parcel, checked as
+  Adminium checks `format: "phone"` (a slash is read as a space). It shows
+  on the order's form, as a call link on the desk's order, and as a row in
+  the staff "new order" e-mail when one was given. Packers see whether an
+  order is a pickup.
+- The delivery step lists the services before the street where one of them
+  is a pickup.
+
+## 0.2.22 (unreleased: built for one shop's server)
+
+- The Orders list opens on the number, the date, the name, the status, the
+  kind, the total, what is paid and what is due. It showed the table's first
+  columns before (shipping, goods, no total), so a gift card order read
+  €0.
+
+## 0.2.21 (unreleased: built for one shop's server)
+
+- A gift card the basket sells that Offers won't make (its amount outside
+  the shop's least and most, or cards paused) is said at the checkout before
+  the order button, which waits: "A gift card in your basket can't be sold
+  at this amount right now." Adminium tells a shopper only "not valid" for
+  any no of the gift-card ledger, and the shop said "We don't know that gift
+  card" though no card was typed in to pay. That message stays for a card
+  typed in.
+
+## 0.2.20 (unreleased: built for one shop's server)
+
+- The header's search panel draws at the app's root, under its icon, as the
+  menu sheet does. 0.2.19 drew it inside the header slot, where a skin's
+  next row (its own host, stacked after) covered it and the slot clipped it.
+
+## 0.2.19 (unreleased: built for one shop's server)
+
+- A list past one page is read to its end: the shop asks every list by
+  cursor, the first page with an empty one, as Adminium names a next page
+  only then. Before, a list of more than 100 rows stopped at its first page
+  (110 size options showed 100 in the filters), and the listing never
+  offered more than its first twelve.
+- The listing shows twelve, then six more each time its last row comes into
+  view; "Load more" stays for a keyboard.
+- A product with one picture, or none, shows it alone: the thumbnails show
+  only when there are two or more to choose between.
+- The header's search is an icon on a wide screen, whose field opens in a
+  panel under it (Escape, a press outside or a search closes it); signing in
+  is the user icon alone, its words for a reader.
+
+## 0.2.18, one shop's build (merged into the release below)
+
+- The phone's menu closes when one of its links is pressed.
+- Gift cards and Help follow the categories in the header on a wide screen
+  too, as they do in the phone's menu. In a skin's own row the links wrap,
+  centred, rather than run off the page; the shop's own header shows the two
+  from 1200 px.
+- This build also confirmed newsletter sign-ups by e-mail in its own way;
+  the merge keeps the release's (one sentence for the checkout and the box,
+  wording version 2, and the box's answer saying whether the yes waits).
+
 ## 0.2.18 (1 December 2026)
 
 Needs Adminium 0.3.83.

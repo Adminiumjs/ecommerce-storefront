@@ -156,7 +156,7 @@ describe.skipIf(why !== null)(`who may do what at Northline's desk${why === null
           const offer = (await stand.rows("shipping_offers"))[0]!;
           const variant = (await stand.rows("variants")).find((v) => v["sku"] === "NL-MUG-MOS")!;
           const made = ok(
-            await owner.post<{ data: Row }>(orders(), { values: { name: "Ada Hale", email: "ada.hale@northline-shoppers.dev", ship_name: "Ada Hale", address_line1: "1 Elm St", city: "Bend", zip: "97701", region_id: region["id"], offer_id: offer["id"] } }),
+            await owner.post<{ data: Row }>(orders(), { values: { name: "Ada Hale", email: "ada.hale@northline-shoppers.dev", ship_name: "Ada Hale", address_line1: "1 Elm St", city: "Bend", zip: "97701", region_id: region["id"], offer_id: offer["id"], pickup: false } }),
             201,
           ).data;
           ok(await owner.post(stand.data("order_lines"), { values: { order_id: made["id"], variant_id: variant["id"], qty: 1 } }), 201);

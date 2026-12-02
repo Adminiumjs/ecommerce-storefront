@@ -178,7 +178,7 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
         });
 
         it("answers an order number that exists exactly as one that does not: nothing is looked up", async () => {
-          const order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Priya Raman", email: "priya.r@northline-shoppers.dev", language: "en-US", ship_name: "Priya Raman", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] });
+          const order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Priya Raman", email: "priya.r@northline-shoppers.dev", language: "en-US", ship_name: "Priya Raman", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"], pickup: false });
           await create("order_lines", { order_id: order["id"], variant_id: ids["variant"]!["id"], qty: 1 });
           ids["order"] = await row("orders", order["id"]);
           const real = await guest.create<Row>(withdrawRef, { name: "Priya Raman", order_ref: String(ids["order"]!["number"]), scope: "all", email: "priya.r@northline-shoppers.dev", language: "en-US", client_key: newClientKey() });
@@ -234,7 +234,7 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
         it("EU off: the terms still; no withdrawal parts", async () => {
           await change("settings", ids["settings"]!["id"], { sells_eu: false });
           expect(isOn((await row("settings", ids["settings"]!["id"]))["eu_on"])).toBe(false);
-          const order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Owen Price", email: "owen.p@northline-shoppers.dev", language: "en-US", ship_name: "Owen Price", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] });
+          const order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Owen Price", email: "owen.p@northline-shoppers.dev", language: "en-US", ship_name: "Owen Price", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"], pickup: false });
           await create("order_lines", { order_id: order["id"], variant_id: ids["variant"]!["id"], qty: 1 });
           await sent("order-transfer", "order_id", order["id"]);
           const mail = await inSink("owen.p@northline-shoppers.dev", "Here's how to pay.");

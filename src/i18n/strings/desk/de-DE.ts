@@ -140,6 +140,7 @@ export const deskDe: Record<keyof typeof deskEn, string> = {
   "desk.order.refund": "Erstattung",
   "desk.order.customer": "Kunde",
   "desk.order.shipTo": "Lieferadresse",
+  "desk.order.pickup": "Abholung",
   "desk.order.note": "Notiz fürs Team",
   "desk.order.notePh": "Nur das Team sieht das.",
   "desk.order.saveNote": "Notiz speichern",

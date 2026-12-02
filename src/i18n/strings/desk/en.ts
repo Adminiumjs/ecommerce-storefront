@@ -142,6 +142,7 @@ export const deskEn = {
   "desk.order.refund": "Refund",
   "desk.order.customer": "Customer",
   "desk.order.shipTo": "Ship to",
+  "desk.order.pickup": "Pickup",
   "desk.order.note": "Staff note",
   "desk.order.notePh": "Only staff see this.",
   "desk.order.saveNote": "Save the note",

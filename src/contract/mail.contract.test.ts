@@ -285,7 +285,7 @@ describe.skipIf(why !== null)(`the shop's e-mails on a built Adminium${why === n
         });
 
         it("tells the customer how to pay, at the address the order holds", async () => {
-          order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Priya Raman", email: "priya.r@northline-shoppers.dev", language: "en-US", ship_name: "Priya Raman", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] });
+          order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Priya Raman", email: "priya.r@northline-shoppers.dev", language: "en-US", ship_name: "Priya Raman", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"], pickup: false });
           await create("order_lines", { order_id: order["id"], variant_id: ids["variant"]!["id"], qty: 1 });
           const message = await sent("order-transfer", "order_id", order["id"]);
           expect(message["to_address"]).toBe("priya.r@northline-shoppers.dev");

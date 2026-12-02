@@ -5,8 +5,9 @@
  * Plan 83 (OS-A1) cuts the shop's chrome into slots drawn from typed props,
  * with the shop's own controls (hosts) placed in them. What this holds:
  *
- *   - every slot draws where it did, inside its `[data-slot]` wrapper, and
- *     the checkout draws none (N3);
+ *   - every slot draws where it did, inside its `[data-slot]` wrapper; the
+ *     checkout draws the header, announcement and footer, as a rules screen
+ *     (contract 1.3: it drew none before);
  *   - no host's pop-up (the menu sheet, the basket drawer, the sign-in sheet)
  *     is ever inside a slot: a skin's CSS reaches only its own slot;
  *   - the hosts' registry is the contract's list, and Northline places in
@@ -125,16 +126,16 @@ describe("the slots", () => {
     expect(slots()).not.toContain("page.text");
   });
 
-  it("draws no slot on the checkout: its own reduced header, no footer (N3)", async () => {
+  it("draws the shop's own header and footer on the checkout, and no other slot (contract 1.3)", async () => {
     await mount();
     await run(() => {
       const p = port.world.products.find((x) => x.slug === "wool-beanie")!;
       addToBasket(p, port.world.variants.find((v) => v.sku === "NL-BEA-MOS")!, 1, "shirt");
       go({ view: "checkout" });
     });
-    expect(slots()).toEqual([]);
-    expect(document.querySelector(".nl-header .nl-secure")).not.toBeNull();
-    expect(document.querySelector(".nl-footer")).toBeNull();
+    expect(slots().sort()).toEqual(["footer", "header"]);
+    expect(document.querySelector(".nl-header .nl-secure")).toBeNull();
+    expect(slotOf(document.querySelector(".nl-footer"))).toBe("footer");
   });
 });
 
@@ -181,7 +182,7 @@ describe("the announcement (N6)", () => {
     expect(document.querySelector(".nl-announce")).toBeNull();
   });
 
-  it("is not drawn on the checkout", async () => {
+  it("is drawn on the checkout too, above its header", async () => {
     announce(true, "Free shipping this weekend", null);
     await mount();
     await run(() => {
@@ -189,7 +190,7 @@ describe("the announcement (N6)", () => {
       addToBasket(p, port.world.variants.find((v) => v.sku === "NL-BEA-MOS")!, 1, "shirt");
       go({ view: "checkout" });
     });
-    expect(document.querySelector(".nl-announce")).toBeNull();
+    expect(slotOf(document.querySelector(".nl-announce"))).toBe("announcement");
   });
 
   it("is read from the settings row, its words capped and its link checked", () => {
@@ -211,6 +212,51 @@ describe("the hosts' pop-ups", () => {
     const sheet = document.querySelector(".nl-menu");
     expect(sheet).not.toBeNull();
     expect(slotOf(sheet)).toBeNull();
+  });
+
+  it("shuts the menu sheet when one of its links changes the screen", async () => {
+    await mount(true);
+    await run(() => document.querySelector<HTMLElement>('.nl-narrow[aria-haspopup="dialog"]')!.click());
+    const gift = [...document.querySelectorAll<HTMLAnchorElement>(".nl-menu a")].find((a) => a.getAttribute("href") === "/gift-cards");
+    expect(gift).toBeDefined();
+    await run(() => gift!.click());
+    expect(document.querySelector(".nl-menu")).toBeNull();
+    expect(location.pathname).toBe("/gift-cards");
+  });
+
+  it("offers gift cards and help after the categories on a wide screen too, as the phone's menu does", async () => {
+    await mount();
+    const nav = document.querySelector(".nl-nav");
+    expect(slotOf(nav)).toBe("header");
+    const hrefs = [...nav!.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs.slice(-2)).toEqual(["/gift-cards", "/help/shipping"]);
+  });
+
+  it("shows the search as an icon on a wide screen, whose field opens outside the header slot and closes on Escape", async () => {
+    await mount();
+    const button = document.querySelector<HTMLButtonElement>(".nl-search-host > button");
+    expect(slotOf(button)).toBe("header");
+    expect(button?.getAttribute("aria-label")).toBe("Search");
+    expect(document.querySelector(".nl-search-layer")).toBeNull();
+    await run(() => button!.click());
+    const layer = document.querySelector(".nl-search-layer");
+    // Outside every slot, as the menu sheet and the basket drawer: a skin's header neither clips it nor stacks over it.
+    expect(slotOf(layer)).toBeNull();
+    const field = layer?.querySelector<HTMLInputElement>('form[role="search"] input') ?? null;
+    expect(field).not.toBeNull();
+    expect(document.activeElement).toBe(field);
+    expect(button?.getAttribute("aria-expanded")).toBe("true");
+    await run(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    expect(document.querySelector(".nl-search-layer")).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("shows sign-in as the user icon alone, its words for a reader", async () => {
+    await mount();
+    const link = document.querySelector<HTMLAnchorElement>('a.nl-icon-btn[href="/sign-in"]');
+    expect(slotOf(link)).toBe("header");
+    expect(link?.getAttribute("aria-label")).toBe("Sign in");
+    expect(link?.textContent).toBe("");
   });
 
   it("opens the basket drawer outside the header slot", async () => {
@@ -257,15 +303,16 @@ describe("the legal band (N8)", () => {
     expect(footer.compareDocumentPosition(band()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("draws on the checkout too, which has no footer", async () => {
+  it("draws on the checkout too, after its footer", async () => {
     await mount();
     await run(() => {
       const p = port.world.products.find((x) => x.slug === "wool-beanie")!;
       addToBasket(p, port.world.variants.find((v) => v.sku === "NL-BEA-MOS")!, 1, "shirt");
       go({ view: "checkout" });
     });
-    expect(document.querySelector(".nl-footer")).toBeNull();
     expect(band()).not.toBeNull();
+    const footer = document.querySelector('[data-slot="footer"]')!;
+    expect(footer.compareDocumentPosition(band()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

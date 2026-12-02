@@ -52,7 +52,9 @@ import {
   type ShopPayments,
   type ShopPort,
   type ShopSettings,
+  type ShopSurface,
   type SortKey,
+  type SurfaceGate,
   type Spec,
   type StockWord,
   type Variant,
@@ -73,6 +75,8 @@ export interface ShopServed {
   addOns?: Record<string, { present?: boolean }>;
   /** This install's own skin package, as `surface-config.json` hands it: read by the skin kit, never here (`skin/kit.tsx`). */
   skin?: unknown;
+  /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
+  surface?: ShopSurface;
 }
 
 export interface ShopDoorOptions {
@@ -221,6 +225,7 @@ export function settingsOf(row: Row): ShopSettings {
     stateCode: text(row["state_code"]),
     zip: text(row["zip"]),
     takingOrders: row["taking_orders"] === undefined || row["taking_orders"] === null ? true : yes(row["taking_orders"]),
+    emailOptional: yes(row["email_optional"]),
     payHoldMinutes: num(row["pay_hold_minutes"]),
     transferOn: yes(row["transfer_on"]),
     transferDays: num(row["transfer_days"]),
@@ -274,7 +279,7 @@ export function baseFrom(rows: BaseRows): ShopBase {
       .sort((a, b) => a.name.localeCompare(b.name)),
     zones: rows.zones.map((z) => ({ id: z["id"] as Id, code: String(z["code"] ?? ""), label: String(z["label"] ?? "") })),
     services: rows.services.map((s) => ({ id: s["id"] as Id, code: String(s["code"] ?? ""), label: String(s["label"] ?? ""), transitMin: num(s["transit_min"]), transitMax: num(s["transit_max"]), position: num(s["position"]) ?? 0 })).sort(byPosition),
-    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]) })),
+    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]), pickup: o["pickup"] === true || o["pickup"] === 1, pickupNote: text(o["pickup_note"]), emailOptional: o["email_optional"] === true || o["email_optional"] === 1 })),
     closures: rows.closures.map((c) => ({ id: c["id"] as Id, from: String(c["from_date"] ?? "").slice(0, 10), to: String(c["to_date"] ?? "").slice(0, 10), reason: text(c["reason"]) })),
     giftAmounts: rows.giftAmounts.map((g) => ({ id: g["id"] as Id, amount: amount(g["amount"]), position: num(g["position"]) ?? 0 })).sort(byPosition),
     sizeGuides: rows.sizeGuides.map((g) => ({
@@ -311,6 +316,58 @@ export function productFilters(query: ProductQuery): { where: PublicFilter | nul
 }
 
 /** The client's refusal as the pages read one. */
+/** The public API's refusals for a customer surface's own reasons, and what the shop draws for each. */
+export const SURFACE_REFUSALS: Readonly<Record<string, SurfaceGate>> = {
+  SURFACE_SIGN_IN_REQUIRED: "sign-in",
+  SURFACE_NOT_MEMBER: "not-member",
+  SURFACE_CLOSED: "closed",
+};
+
+/** The address of a request, however it was asked for. */
+function addressOf(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
+/** What the shop hears of its surface from Adminium's answers. */
+export interface SurfaceEars {
+  /** A request refused for the surface's own reason. */
+  refused(gate: SurfaceGate): void;
+  /**
+   * A sign-in link (or its code) for another customer surface, refused here having spent nothing
+   * (`409 SURFACE_ELSEWHERE` of `/public/claim/link/verify`): that surface's address, where the same link opens.
+   */
+  elsewhere(home: string): void;
+}
+
+/**
+ * The shop's fetch, listening for what Adminium says of the surface: a refusal for the surface's own reason (read
+ * from the answer itself, so it is heard whatever the client makes of a code it does not know) and the address a
+ * sign-in link for another surface is refused with. The answer goes on to the client untouched.
+ */
+export function listenForSurface(base: typeof fetch, ears: SurfaceEars): typeof fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const res = await base(input, init);
+    try {
+      const copy = typeof res.clone === "function" ? res.clone() : null;
+      if (copy !== null && (res.status === 401 || res.status === 403)) {
+        const body = (await copy.json()) as { error?: { code?: unknown } } | null;
+        const code = body?.error?.code;
+        const gate = typeof code === "string" ? SURFACE_REFUSALS[code] : undefined;
+        if (gate !== undefined) ears.refused(gate);
+      } else if (copy !== null && res.status === 409 && /\/public\/claim\/link\/verify(?:[?#]|$)/.test(addressOf(input))) {
+        const body = (await copy.json()) as { error?: { code?: unknown; params?: { home?: unknown } } } | null;
+        const home = body?.error?.params?.home;
+        if (body?.error?.code === "SURFACE_ELSEWHERE" && typeof home === "string" && home !== "") ears.elsewhere(home);
+      }
+    } catch {
+      // not an answer the shop can read: the client says what it was
+    }
+    return res;
+  }) as typeof fetch;
+}
+
 export function refusalOf(error: unknown): Refused | null {
   if (!(error instanceof PublicApiError)) return null;
   const params = (error as unknown as { params?: Row }).params ?? {};
@@ -350,10 +407,24 @@ function quoteFrom(reply: { data: Row; children: Record<string, { data: Row }[]>
   };
 }
 
-/** The place-order door for an order of this kind, paid this way. */
-export function placeRef(refs: ShopRefs, kind: OrderKind, pay: PayMethod): string {
+/**
+ * The place-order door for an order of this kind, paid this way; goods collected at the shop have a door of their own,
+ * and a guest's goods with no e-mail address (online only) one more each.
+ */
+export function placeRef(refs: ShopRefs, kind: OrderKind, pay: PayMethod, pickup = false, noEmail = false): string {
+  if (kind === "goods" && pay === "online" && noEmail) return pickup ? refs.placePickupNoEmail : refs.placeGoodsNoEmail;
+  if (kind === "goods" && pickup) return pay === "online" ? refs.placePickupOnline : refs.placePickupTransfer;
   if (kind === "goods") return pay === "online" ? refs.placeGoodsOnline : refs.placeGoodsTransfer;
   return pay === "online" ? refs.placeGiftOnline : refs.placeGiftTransfer;
+}
+
+/**
+ * The door an order goes through, and the values it sends: `pickup` and `no_email` choose the door and are never sent,
+ * as the door sets the one itself and the other is no column at all.
+ */
+function doorFor(refs: ShopRefs, kind: OrderKind, pay: PayMethod, body: OrderBody): { ref: string; values: Row } {
+  const { pickup, no_email: noEmail, ...values } = body.values;
+  return { ref: placeRef(refs, kind, pay, pickup === true, noEmail === true), values };
 }
 
 export class AdminiumShop implements ShopPort {
@@ -367,18 +438,28 @@ export class AdminiumShop implements ShopPort {
   readonly linkClient: PublicClient | null;
   private config$: Promise<PublicConfig> | null = null;
   private afterDoor: AfterPort | null = null;
+  /** Who is told of a refusal for the surface's own reason. */
+  private refused: ((gate: SurfaceGate) => void) | null = null;
+  /** Where the last sign-in link or code said it opens, when that is another surface; taken once. */
+  private readonly said: { elsewhere: string | null } = { elsewhere: null };
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
     this.refs = shopRefs(served.tables);
     this.linkRefs = linkRefs(served.tables);
-    this.fetchImpl = options.fetch ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args));
+    // Every answer is listened to for what it says of the surface, before the client reads it.
+    this.fetchImpl = listenForSurface(options.fetch ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args)), {
+      refused: (gate) => this.refused?.(gate),
+      elsewhere: (home) => {
+        this.said.elsewhere = home;
+      },
+    });
     const make = (publishableKey: string, humanCheck: ShopDoorOptions["humanCheck"], purpose: string) => {
       const held = keptSession(purpose);
       return createPublicClient({
         baseUrl: served.baseUrl,
         publishableKey,
-        ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+        fetch: this.fetchImpl,
         ...(humanCheck === undefined ? {} : { humanCheck }),
         ...(held === undefined ? {} : { session: held }),
         ...(served.rehearsalToken === undefined ? {} : { csrfToken: served.rehearsalToken }),
@@ -441,10 +522,12 @@ export class AdminiumShop implements ShopPort {
 
   private async all(ref: string, options: ListOptions = {}): Promise<Row[]> {
     const rows: Row[] = [];
-    let cursor: string | undefined;
+    // Adminium pages by cursor only when a cursor is sent: the first page asks with an empty one, or the reply is
+    // an offset page with no next, and a table past one page (110 size options) was read only to its first.
+    let cursor = "";
     const limit = await this.pageSize(ref);
     for (let i = 0; i < 20; i += 1) {
-      const page = await this.client.list<Row>(ref, { ...options, limit, ...(cursor === undefined ? {} : { cursor }) });
+      const page = await this.client.list<Row>(ref, { ...options, limit, cursor });
       rows.push(...page.data);
       const next = page.cursor?.next ?? null;
       if (next === null || next === "" || page.data.length === 0) break;
@@ -500,7 +583,9 @@ export class AdminiumShop implements ShopPort {
       if (q.length >= 2) p.set("q", q);
       p.set("order", SORT_ORDER[query.sort ?? "featured"]);
       p.set("limit", String(query.limit ?? 12));
-      if (query.cursor) p.set("cursor", query.cursor);
+      // Always a cursor, empty for the first page: without one Adminium answers an offset page with no next, and
+      // the listing never offers more than its first page.
+      p.set("cursor", query.cursor ?? "");
       const reply = await this.raw<{ data: Row[]; cursor?: { next: string | null }; count?: { rows: number; atLeast: boolean } }>(this.client, this.served.publishableKey, `/api/v1/public/records/${this.refs.products}?${p.toString()}`);
       return { products: reply.data.map(productOf), next: reply.cursor?.next ?? null, count: reply.count ?? null };
     });
@@ -514,14 +599,15 @@ export class AdminiumShop implements ShopPort {
   async allProducts(): Promise<Row[]> {
     const limit = await this.pageSize(this.refs.products);
     const rows: Row[] = [];
-    let cursor: string | null = null;
+    let cursor = "";
     for (let i = 0; i < 20; i += 1) {
-      const p = new URLSearchParams({ limit: String(limit) });
-      if (cursor !== null) p.set("cursor", cursor);
+      // An empty cursor asks for the first page by cursor, so the reply names the next (see `all`).
+      const p = new URLSearchParams({ limit: String(limit), cursor });
       const reply: { data: Row[]; cursor?: { next: string | null } } = await this.raw(this.client, this.served.publishableKey, `/api/v1/public/records/${this.refs.products}?${p.toString()}`);
       rows.push(...reply.data);
-      cursor = reply.cursor?.next ?? null;
-      if (cursor === null || cursor === "" || reply.data.length === 0) break;
+      const next = reply.cursor?.next ?? null;
+      if (next === null || next === "" || reply.data.length === 0) break;
+      cursor = next;
     }
     return rows;
   }
@@ -646,13 +732,15 @@ export class AdminiumShop implements ShopPort {
   }
 
   quote(kind: OrderKind, pay: PayMethod, body: OrderBody): Promise<Quote> {
-    return answer(async () => quoteFrom(await this.client.quote<Row>(placeRef(this.refs, kind, pay), { values: body.values, children: body.children as never })));
+    const { ref, values } = doorFor(this.refs, kind, pay, body);
+    return answer(async () => quoteFrom(await this.client.quote<Row>(ref, { values, children: body.children as never })));
   }
 
   place(kind: OrderKind, pay: PayMethod, body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed> {
+    const { ref, values } = doorFor(this.refs, kind, pay, body);
     return answer(async () => {
-      const made = await this.client.createTree<Row>(placeRef(this.refs, kind, pay), {
-        values: { ...body.values, client_key: clientKey },
+      const made = await this.client.createTree<Row>(ref, {
+        values: { ...values, client_key: clientKey },
         children: body.children as never,
         expect: { total: expectTotal },
       });
@@ -723,8 +811,36 @@ export class AdminiumShop implements ShopPort {
   }
 
   after(): AfterPort {
-    this.afterDoor ??= new AdminiumAfter(this);
+    this.afterDoor ??= new AdminiumAfter(this, this.said);
     return this.afterDoor;
+  }
+
+  surface(): ShopSurface | null {
+    return this.served.surface ?? null;
+  }
+
+  onSurfaceRefused(listener: ((gate: SurfaceGate) => void) | null): void {
+    this.refused = listener;
+  }
+
+  /**
+   * The shop's settings through the entry every surface keeps open (its name, its look, its legal texts): what the
+   * shop draws beside "closed" or "sign in", and on its legal pages. Nothing else is read; the logo's address only
+   * where the config answers (a switched-off surface answers none).
+   */
+  essentials(): Promise<ShopBase> {
+    return answer(async () => {
+      const r = this.refs;
+      const settings = await this.all(r.settings);
+      const base = baseFrom({ settings, categories: [], regions: [], zones: [], services: [], offers: [], closures: [], giftAmounts: [], sizeGuides: [], options: [] });
+      const row = settings[0];
+      const config = row === undefined ? null : await this.clientConfig().catch(() => null);
+      if (row !== undefined && config !== null) {
+        if (text(row["logo"]) !== null) base.settings.logoUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
+        if (text(row["tab_icon"]) !== null) base.settings.tabIconUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "tab_icon", row["tab_icon"]);
+      }
+      return base;
+    });
   }
 
   giftCard(code: string): Promise<{ balance: string; status: string; expiresOn: string | null } | null> {

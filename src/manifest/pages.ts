@@ -61,24 +61,32 @@ const SPECS: PageSpec[] = [
     icon: "receipt",
     order: 1,
     table: "orders",
-    config: form(
-      [title("number"), f("status", { control: "segmented" }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented" })],
-      [f("name"), f("email", { control: "email" }), ref("customer_id"), f("language")],
-      [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), f("ship_country"), ref("offer_id")],
-      [
-        rows("order_lines", [
-          { column: "variant_id", control: "reference", width: "2fr" },
-          { column: "lettering", width: "1.5fr" },
-          { column: "qty", width: "80px" },
-          { column: "each", control: "currency", width: "110px" },
-          { column: "line", control: "currency", width: "110px" },
-        ]),
-      ],
-      [money("goods"), money("discount"), money("net"), money("shipping"), money("tax"), money("vat"), money("gifts"), money("total"), money("paid"), money("due"), money("refunded")],
-      [when("placed_at"), when("pay_by"), day("transfer_by"), when("paid_at"), day("ships_by"), day("arrives_from"), day("arrives_to"), when("packed_at"), f("packed_by"), when("shipped_at"), f("shipped_by")],
-      [f("carrier"), f("tracking"), f("cancel_reason", { control: "select" }), when("cancelled_at"), f("cancelled_by"), wide("staff_note")],
-      [when("link_expires"), toggle("link_stopped")],
-    ),
+    config: {
+      // The list opens on what an order is and what it came to (owner, 2026-12-01): left to itself, Adminium showed
+      // the table's first columns, shipping and goods among them and no total, so a gift card order read €0. The
+      // e-mail and phone follow the name: Adminium 0.3.83's order page shows only these columns, and the shop rings a
+      // pickup's buyer (owner, 2026-12-01). A list takes eight at most: the kind and what is paid gave way (the total
+      // and what is left to pay say it).
+      columns: ["number", "placed_at", "name", "email", "phone", "status", "total", "due"],
+      ...form(
+        [title("number"), f("status", { control: "segmented" }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented" })],
+        [f("name"), f("email", { control: "email" }), f("phone", { control: "phone" }), ref("customer_id"), f("language")],
+        [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), f("ship_country"), ref("offer_id"), toggle("pickup"), f("pickup_note")],
+        [
+          rows("order_lines", [
+            { column: "variant_id", control: "reference", width: "2fr" },
+            { column: "lettering", width: "1.5fr" },
+            { column: "qty", width: "80px" },
+            { column: "each", control: "currency", width: "110px" },
+            { column: "line", control: "currency", width: "110px" },
+          ]),
+        ],
+        [money("goods"), money("discount"), money("net"), money("shipping"), money("tax"), money("vat"), money("gifts"), money("total"), money("paid"), money("due"), money("refunded")],
+        [when("placed_at"), when("pay_by"), day("transfer_by"), when("paid_at"), day("ships_by"), day("arrives_from"), day("arrives_to"), when("packed_at"), f("packed_by"), when("shipped_at"), f("shipped_by")],
+        [f("carrier"), f("tracking"), f("cancel_reason", { control: "select" }), when("cancelled_at"), f("cancelled_by"), wide("staff_note")],
+        [when("link_expires"), toggle("link_stopped")],
+      ),
+    },
   },
   {
     ref: "ecommerce-order-lines",
@@ -212,7 +220,7 @@ const SPECS: PageSpec[] = [
       [title("shop_name"), f("email", { control: "email" }), f("phone", { control: "phone" })],
       [f("address_line1"), f("address_line2"), f("city"), f("state_code"), f("zip"), f("home_country")],
       [f("tax_mode", { control: "select" }), f("vat_rate", { control: "number" })],
-      [f("ref_prefix"), f("first_number", { control: "number" }), toggle("taking_orders"), f("pay_hold_minutes", { control: "stepper" }), f("max_pieces", { control: "stepper" })],
+      [f("ref_prefix"), f("first_number", { control: "number" }), toggle("taking_orders"), toggle("email_optional"), f("pay_hold_minutes", { control: "stepper" }), f("max_pieces", { control: "stepper" })],
       [toggle("transfer_on"), f("transfer_name"), f("transfer_bank"), f("transfer_routing"), f("transfer_account"), f("transfer_iban"), f("transfer_bic"), f("transfer_days", { control: "stepper" })],
       [f("return_days", { control: "stepper" }), toggle("refund_shipping_faulty"), wide("shipping_text"), wide("returns_text")],
       [f("logo", { control: "image" }), f("tab_icon", { control: "image" }), f("home_title"), wide("home_sub"), f("shop_language")],
@@ -230,7 +238,7 @@ const SPECS: PageSpec[] = [
     icon: "truck",
     order: 2,
     table: "shipping_services",
-    config: form([title("label"), f("code"), f("transit_min", { control: "stepper" }), f("transit_max", { control: "stepper" }), f("dhl_product"), toggle("active"), f("position", { control: "stepper" })]),
+    config: form([title("label"), f("code"), f("transit_min", { control: "stepper" }), f("transit_max", { control: "stepper" }), f("dhl_product"), toggle("pickup"), f("pickup_note"), toggle("email_optional"), toggle("active"), f("position", { control: "stepper" })]),
   },
   {
     ref: "ecommerce-shipping-prices",

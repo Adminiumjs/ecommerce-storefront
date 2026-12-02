@@ -57,26 +57,31 @@ function picturesFor(view: NonNullable<ReturnType<typeof useProductView>>) {
   return own.length > 0 ? own : detail.pictures.filter((p) => p.colourId === null);
 }
 
-/** The chosen colour's pictures (else the product's), the one shown, and the thumbnails that choose it. */
+/**
+ * The chosen colour's pictures (else the product's), the one shown, and the thumbnails that choose it. The
+ * thumbnails show only when there are two pictures or more to choose between: one picture, or none (the
+ * placeholder), is the main picture alone (owner, 2026-12-01).
+ */
 export function GalleryHost() {
   const { t, locale } = useI18n();
   const view = useProductView();
   if (view === null) return null;
   const { product, category, colour, choice } = view;
   const pictures = picturesFor(view);
-  const shots = pictures.length > 0 ? pictures : [null, null, null, null];
-  const shown = shots[Math.min(choice.picture, shots.length - 1)] ?? null;
+  const shown = pictures[Math.min(choice.picture, pictures.length - 1)] ?? null;
   const tint = colour?.hex ?? null;
   return (
     <div className="nl-gallery">
       <Picture url={shown?.url} alt={shown?.alt ?? ""} tint={tint} icon={category?.icon ?? null} size="main" />
-      <div className="nl-thumbs">
-        {shots.map((p, i) => (
-          <button key={i} type="button" className="nl-thumb" aria-pressed={i === choice.picture} aria-label={t("shop.product.picture", { n: count(i + 1, locale), name: product.name })} onClick={() => choose({ picture: i })}>
-            <Picture url={p?.url} tint={tint} icon={category?.icon ?? null} size="thumb" />
-          </button>
-        ))}
-      </div>
+      {pictures.length > 1 && (
+        <div className="nl-thumbs">
+          {pictures.map((p, i) => (
+            <button key={i} type="button" className="nl-thumb" aria-pressed={i === choice.picture} aria-label={t("shop.product.picture", { n: count(i + 1, locale), name: product.name })} onClick={() => choose({ picture: i })}>
+              <Picture url={p.url} tint={tint} icon={category?.icon ?? null} size="thumb" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

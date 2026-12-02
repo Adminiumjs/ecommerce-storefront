@@ -4200,6 +4200,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -28,
@@ -4274,6 +4275,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -28,
@@ -4348,6 +4350,7 @@
           "offer_id": {
             "@ref": "offer:express:remote"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -27,
@@ -4422,6 +4425,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -27,
@@ -4496,6 +4500,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -26,
@@ -4570,6 +4575,7 @@
           "offer_id": {
             "@ref": "offer:express:remote"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -26,
@@ -4644,6 +4650,7 @@
           "offer_id": {
             "@ref": "offer:overnight:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -25,
@@ -4718,6 +4725,7 @@
           "offer_id": {
             "@ref": "offer:overnight:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -25,
@@ -4792,6 +4800,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -24,
@@ -4866,6 +4875,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -23,
@@ -4940,6 +4950,7 @@
           "offer_id": {
             "@ref": "offer:overnight:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -23,
@@ -5014,6 +5025,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -22,
@@ -5148,6 +5160,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -22,
@@ -5222,6 +5235,7 @@
           "offer_id": {
             "@ref": "offer:express:remote"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -22,
@@ -5296,6 +5310,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -21,
@@ -5370,6 +5385,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "14.90",
           "placed_at": {
@@ -5445,6 +5461,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "20.80",
           "placed_at": {
@@ -5520,6 +5537,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -20,
@@ -5594,6 +5612,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -19,
@@ -5668,6 +5687,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -19,
@@ -5742,6 +5762,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -18,
@@ -5806,6 +5827,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -18,
@@ -5880,6 +5902,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -17,
@@ -5954,6 +5977,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "18.90",
           "placed_at": {
@@ -6029,6 +6053,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -16,
@@ -6103,6 +6128,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -15,
@@ -6177,6 +6203,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -15,
@@ -6311,6 +6338,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -15,
@@ -6385,6 +6413,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -14,
@@ -6459,6 +6488,7 @@
           "offer_id": {
             "@ref": "offer:standard:remote"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -14,
@@ -6533,6 +6563,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "42.45",
           "placed_at": {
@@ -6608,6 +6639,7 @@
           "offer_id": {
             "@ref": "offer:express:remote"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -13,
@@ -6682,6 +6714,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -12,
@@ -6756,6 +6789,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "4.80",
           "placed_at": {
@@ -6831,6 +6865,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -12,
@@ -6905,6 +6940,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -11,
@@ -6979,6 +7015,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -9,
@@ -7053,6 +7090,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -9,
@@ -7117,6 +7155,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -9,
@@ -7191,6 +7230,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -9,
@@ -7265,6 +7305,7 @@
           "offer_id": {
             "@ref": "offer:overnight:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -8,
@@ -7339,6 +7380,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -8,
@@ -7413,6 +7455,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -8,
@@ -7487,6 +7530,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -7,
@@ -7561,6 +7605,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -7,
@@ -7635,6 +7680,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "65.70",
           "placed_at": {
@@ -7710,6 +7756,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -6,
@@ -7784,6 +7831,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -5,
@@ -7858,6 +7906,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -5,
@@ -7932,6 +7981,7 @@
           "offer_id": {
             "@ref": "offer:standard:remote"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "13.50",
           "placed_at": {
@@ -8007,6 +8057,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -4,
@@ -8135,6 +8186,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -3,
@@ -8203,6 +8255,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "19.35",
           "placed_at": {
@@ -8272,6 +8325,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -2,
@@ -8340,6 +8394,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -1,
@@ -8396,6 +8451,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "19.35",
           "placed_at": {
@@ -8461,6 +8517,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -1,
@@ -8525,6 +8582,7 @@
           "offer_id": {
             "@ref": "offer:standard:remote"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -1,
@@ -8587,6 +8645,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@day": -1,
@@ -8649,6 +8708,7 @@
           "offer_id": {
             "@ref": "offer:overnight:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@ago": "PT3H10M"
@@ -8709,6 +8769,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@ago": "PT2H10M"
@@ -8769,6 +8830,7 @@
           "offer_id": {
             "@ref": "offer:express:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "discount": "32.85",
           "placed_at": {
@@ -8830,6 +8892,7 @@
           "offer_id": {
             "@ref": "offer:standard:contiguous"
           },
+          "pickup": false,
           "language": "en-US",
           "placed_at": {
             "@ago": "PT9M"

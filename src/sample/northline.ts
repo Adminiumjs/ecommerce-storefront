@@ -529,6 +529,8 @@ export function sampleBundle(): SampleBundle {
       zip: goods ? o.ship.zip : null,
       region_id: goods ? ref(`region:${o.ship.state}`) : null,
       offer_id: goods ? ref(`offer:${o.service!}:${zoneOf(o.ship.state)}`) : null,
+      // Sent, never collected: Adminium holds the offer to the order's own kind, read from what the row brings (0.2.23).
+      ...(goods ? { pickup: false } : {}),
       language: "en-US",
       // What its code took off, as Offers & gift cards decided it on the day: a sample row is written past every save,
       // so the reduction is history the row brings, as its moments are (Offers keeps the code: `offersSection`).
