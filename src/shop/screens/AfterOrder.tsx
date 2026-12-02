@@ -120,13 +120,16 @@ function OrderView({ read }: { read: OrderRead }) {
   const steps: Step[] = goods
     ? [
         { key: "paid", label: t("after.step.paid"), sub: <Mono>{day(o["paid_at"])}</Mono>, done: paid },
-        { key: "packed", label: t("after.step.packed"), sub: o["packed_at"] ? <Mono>{day(o["packed_at"])}</Mono> : paid ? t("after.step.notPacked") : "", done: o["packed_at"] != null || status === "packed" || status === "shipped" },
-        {
-          key: "shipped",
-          label: t("after.step.shipped"),
-          sub: o["shipped_at"] ? <Mono>{day(o["shipped_at"])}</Mono> : paid && o["ships_by"] ? rich(t, "after.step.ships", { date: <Mono>{day(o["ships_by"])}</Mono> }) : "",
-          done: status === "shipped",
-        },
+        { key: "packed", label: t("after.step.packed"), sub: o["packed_at"] ? <Mono>{day(o["packed_at"])}</Mono> : paid ? t("after.step.notPacked") : "", done: o["packed_at"] != null || status === "packed" || status === "shipped" || status === "handed" },
+        // Handed to them in person (a pickup, or bought at the shop's stall): no parcel went.
+        status === "handed"
+          ? { key: "handed", label: t("after.step.handed"), sub: o["handed_at"] ? <Mono>{day(o["handed_at"])}</Mono> : "", done: true }
+          : {
+              key: "shipped",
+              label: t("after.step.shipped"),
+              sub: o["shipped_at"] ? <Mono>{day(o["shipped_at"])}</Mono> : paid && o["ships_by"] ? rich(t, "after.step.ships", { date: <Mono>{day(o["ships_by"])}</Mono> }) : "",
+              done: status === "shipped",
+            },
       ]
     : [
         { key: "paid", label: t("after.step.paid"), sub: <Mono>{day(o["paid_at"])}</Mono>, done: paid },

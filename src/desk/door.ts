@@ -171,6 +171,35 @@ export interface ShippingStatus {
   shipFromMissing: string[];
 }
 
+/**
+ * An order taken at the counter or a stall, the buyer there in person, paid in cash: what they took, who they are
+ * (a name; an e-mail and a phone only if they give them), and how it reaches them.
+ */
+export interface CounterSale {
+  lines: { variantId: Id; qty: number; lettering: string | null }[];
+  name: string;
+  email: string | null;
+  phone: string | null;
+  /** The language its e-mails (if any) and its receipt are written in. */
+  language: string;
+  /** `now`: handed over at once; `later`: collected later; `ship`: sent by parcel to the address. */
+  delivery: "now" | "later" | "ship";
+  ship: { ship_name: string; address_line1: string; address_line2: string | null; zip: string; city: string; region_id: Id | null; offer_id: Id | null } | null;
+  note: string | null;
+  /** One per sale, minted when the screen opens it: sent again after a reply that never came, it makes no second order. */
+  key: string;
+}
+
+/** What Adminium works out for a sale before it is made: the figures the buyer pays. */
+export interface CounterQuote {
+  goods: string;
+  discount: string;
+  shipping: string;
+  tax: string;
+  vat: string | null;
+  total: string;
+}
+
 export interface DeskDoor {
   who(): Person;
   facts(): DeskFacts;
@@ -199,6 +228,13 @@ export interface DeskDoor {
   saveOrder(order: Row, values: Record<string, unknown>): Promise<Row>;
   /** The order's Payment panel as Adminium answers it to this person. */
   panel(order: Row): Promise<PaymentPanel | null>;
+  /** A sale at the counter, priced by Adminium and kept nowhere. */
+  quoteSale?(sale: CounterSale): Promise<CounterQuote>;
+  /**
+   * A sale at the counter made: the order, its lines and the cash paid for it in one save (refused unless it still
+   * comes to `total`), then paid, and handed over when the buyer takes it now. Answers the order as it ends.
+   */
+  sell?(sale: CounterSale, total: string): Promise<Row>;
   /** "Mark as paid": a bank transfer the owner records, as a `payments` row of method `transfer`. */
   recordTransfer(input: { order: Row; amount: string; paidOn: string; note: string | null; key: string }): Promise<Row>;
   /** Money given back for one payment: a `payment_refunds` row Adminium sends through the way it came. */

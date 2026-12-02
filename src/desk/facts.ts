@@ -69,7 +69,7 @@ export const customerOf = (data: DeskData, order: Row): Row | undefined => data.
 export const showsMoney = (order: Row): boolean => "total" in order;
 
 /** The ways an order was paid, in the order a refund gives them back: online first, then the gift card, then a transfer. */
-const METHOD_ORDER = ["online", "gift_card", "transfer"];
+const METHOD_ORDER = ["online", "gift_card", "transfer", "cash"];
 export function keptPayments(data: DeskData, order: Row): Row[] {
   return paymentsOf(data, order)
     .filter((p) => (num(p["kept"]) ?? 0) > 0)
@@ -143,7 +143,7 @@ export function shipsByOf(order: Row): string | null {
 }
 
 /** The order's moves the screen offers this person (K3), as Adminium's states and the role allow. */
-export function orderMoves(order: Row, who: Person): { packed: boolean; shipped: boolean; cancel: boolean; markPaid: boolean; unpack: boolean } {
+export function orderMoves(order: Row, who: Person): { packed: boolean; shipped: boolean; handed: boolean; cancel: boolean; markPaid: boolean; unpack: boolean } {
   const s = status(order);
   const owner = isOwner(who);
   const updates = who.can("orders", "update");
@@ -151,6 +151,8 @@ export function orderMoves(order: Row, who: Person): { packed: boolean; shipped:
     packed: updates && s === "paid" && !isGift(order),
     shipped: updates && s === "packed",
     unpack: updates && s === "packed",
+    // Goods that go by no parcel (a pickup, a sale at the counter) are handed to the buyer in person.
+    handed: updates && (s === "paid" || s === "packed") && !isGift(order) && (order["pickup"] === true || order["pickup"] === 1),
     // No cancel while the customer is paying (R3): the clock cancels it. Never once shipped. A sent gift card: its recall.
     cancel: owner && updates && ["awaiting_transfer", "paid", "sent"].includes(s),
     // A bank transfer the owner records: on an order waiting for one, or a late one on a cancelled order.

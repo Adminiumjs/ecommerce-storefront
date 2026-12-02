@@ -9,7 +9,7 @@ import { create } from "zustand";
 import type { DeskData } from "./door.ts";
 import type { Id } from "./wire.ts";
 
-export type View = "today" | "orders" | "order" | "packing" | "returns" | "products" | "product" | "reviews" | "customers" | "customer" | "settings" | "denied";
+export type View = "today" | "sell" | "orders" | "order" | "packing" | "returns" | "products" | "product" | "reviews" | "customers" | "customer" | "settings" | "denied";
 
 export type Overlay =
   | { kind: "ship"; orderId: Id }

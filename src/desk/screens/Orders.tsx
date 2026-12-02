@@ -16,7 +16,7 @@
  * transfer, the owner's.
  */
 import { useEffect, useState } from "react";
-import { ArrowLeft, Ban, Check, CircleAlert, Gift, Info, Mail, PackageCheck, Truck, Undo2, Banknote, Send } from "lucide-react";
+import { ArrowLeft, Ban, Check, CircleAlert, Gift, Info, Mail, PackageCheck, Truck, Undo2, Banknote, Send, Handshake } from "lucide-react";
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import type { PaymentPanel } from "../door.ts";
@@ -32,7 +32,7 @@ import { countryCode, countryName, townLine } from "../../address.ts";
 import { taxModeOf } from "../../vat.ts";
 import { homeCountry } from "../dispatch.tsx";
 
-const STATUSES = ["paying", "awaiting_transfer", "paid", "packed", "shipped", "sent", "cancelled"] as const;
+const STATUSES = ["paying", "awaiting_transfer", "paid", "packed", "shipped", "sent", "handed", "cancelled"] as const;
 const STATUS_KEY: Record<(typeof STATUSES)[number], MessageKey> = {
   paying: "desk.status.paying",
   awaiting_transfer: "desk.status.transfer",
@@ -40,6 +40,7 @@ const STATUS_KEY: Record<(typeof STATUSES)[number], MessageKey> = {
   packed: "desk.status.packed",
   shipped: "desk.status.shipped",
   sent: "desk.status.sent",
+  handed: "desk.status.handed",
   cancelled: "desk.status.cancelled",
 };
 
@@ -287,6 +288,7 @@ export function OrderScreen() {
             </h1>
             <Chip tone={word.tone}>{word.label}</Chip>
             {money && <Chip tone={pay.tone}>{pay.label}</Chip>}
+            {order["counter"] === true && <Chip>{t("desk.order.counter")}</Chip>}
           </div>
           <div className="dk-sub">{t("desk.order.placedBy", { when: fmt.dayTime(order["placed_at"]), name: text(order["name"]) ?? "" })}</div>
         </div>
@@ -307,6 +309,12 @@ export function OrderScreen() {
             <button type="button" className="dk-btn" disabled={busy} onClick={() => openSheet({ kind: "dispatch", orderIds: [order.id], at: 0 })}>
               <Truck size={16} aria-hidden="true" />
               {t("desk.move.label")}
+            </button>
+          )}
+          {moves.handed && (
+            <button type="button" className={`dk-btn${moves.packed ? "" : " dk-btn--primary"}`} disabled={busy} onClick={() => void run(async (d) => (await d.moveOrder(order, "handed"), t("desk.toast.handed", { number })))}>
+              <Handshake size={16} aria-hidden="true" />
+              {t("desk.move.handed")}
             </button>
           )}
           {moves.markPaid && (
