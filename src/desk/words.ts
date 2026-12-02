@@ -24,6 +24,8 @@ export function orderStatusWord(t: TFunction, order: Row): { label: string; tone
       return { label: t("desk.status.shipped"), tone: "pos" };
     case "sent":
       return { label: t("desk.status.sent"), tone: "pos" };
+    case "handed":
+      return { label: t("desk.status.handed"), tone: "pos" };
     default:
       return { label: t("desk.status.cancelled"), tone: "danger" };
   }
@@ -51,6 +53,7 @@ export function wayWord(t: TFunction, data: DeskData, order: Row): string | null
   if (way === null) return null;
   if (way.method === "transfer") return t("desk.way.transfer");
   if (way.method === "gift_card") return t("desk.way.giftCard");
+  if (way.method === "cash") return t("desk.way.cash");
   return way.provider === null ? t("desk.way.online") : t("desk.way.onlineVia", { provider: way.provider });
 }
 

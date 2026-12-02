@@ -10,10 +10,10 @@
  * refuses anyway.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ClipboardList, LayoutGrid, LogOut, Menu, PackageCheck, ReceiptText, Search, Settings, Shirt, Star, Store, Undo2, Users, X, Lock } from "lucide-react";
+import { Banknote, ClipboardList, Gift, LayoutGrid, LogOut, Menu, PackageCheck, ReceiptText, Search, Settings, Shirt, Star, Store, Undo2, Users, X, Lock } from "lucide-react";
 
 import { useData, useEnv } from "./env.tsx";
-import { isOwner, returnsIn, reviewsIn, search, toPack } from "./facts.ts";
+import { isManager, isOwner, returnsIn, reviewsIn, search, toPack } from "./facts.ts";
 import { DESK_NAV, sectionOf } from "./nav.ts";
 import { go, useDesk, type View } from "./store.ts";
 import type { DeskData, Person } from "./door.ts";
@@ -29,9 +29,14 @@ import { ReviewsScreen } from "./screens/Reviews.tsx";
 import { CustomerScreen, CustomersScreen } from "./screens/Customers.tsx";
 import { SettingsScreen } from "./screens/Settings.tsx";
 import { Sheets } from "./screens/Sheets.tsx";
+import { SellScreen } from "./screens/Sell.tsx";
+import { CardsScreen } from "./screens/Cards.tsx";
+import { DeskPrefs } from "./Prefs.tsx";
 
 const ICON: Record<string, ReactNode> = {
   "layout-grid": <LayoutGrid size={18} aria-hidden="true" />,
+  banknote: <Banknote size={18} aria-hidden="true" />,
+  gift: <Gift size={18} aria-hidden="true" />,
   "receipt-text": <ReceiptText size={18} aria-hidden="true" />,
   "package-check": <PackageCheck size={18} aria-hidden="true" />,
   "undo-2": <Undo2 size={18} aria-hidden="true" />,
@@ -51,6 +56,10 @@ export function sectionsFor(who: Person, data: DeskData): string[] {
         return who.can("customers", "read") && isOwner(who);
       case "settings":
         return isOwner(who);
+      case "sell":
+        return isOwner(who) && who.can("orders", "create") && who.can("payments", "create");
+      case "cards":
+        return isOwner(who) && (data.cards ?? null) !== null;
       default:
         return who.can("orders", "read");
     }
@@ -126,7 +135,7 @@ function Shell() {
   const section = sectionOf(view);
   const denied = DESK_NAV.some((e) => e.id === section) && !reach.includes(section);
   const initials = who.name.split(/\s+/).filter((p) => p !== "").map((p) => p.charAt(0).toUpperCase()).slice(0, 2).join("");
-  const roleWord = isOwner(who) ? t("desk.role.owner") : t("desk.role.packer");
+  const roleWord = isManager(who) ? t("desk.role.manager") : isOwner(who) ? t("desk.role.owner") : t("desk.role.packer");
 
   return (
     <div className="dk-app">
@@ -207,6 +216,7 @@ function Shell() {
             {navOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
           <SearchBox />
+          <DeskPrefs />
           <span className="dk-person">
             <span className="dk-avatar dk-avatar--solid" aria-hidden="true">
               {initials}
@@ -235,6 +245,10 @@ function Shell() {
 
 function Screen({ view }: { view: View }) {
   switch (view) {
+    case "sell":
+      return <SellScreen />;
+    case "cards":
+      return <CardsScreen />;
     case "orders":
       return <OrdersScreen />;
     case "order":

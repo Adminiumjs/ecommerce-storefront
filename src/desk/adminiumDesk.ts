@@ -25,7 +25,7 @@ import type { ShipFromValues, ShippingStatus } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
-import type { Action, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, StaffPayments, StockRows, Table } from "./door.ts";
+import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, StaffPayments, StockRows, Table } from "./door.ts";
 import { ApiError, type Id, type Row } from "./wire.ts";
 import { loadConnectedAddOns, type ConnectedProblem } from "../add-ons/connected.ts";
 import { createRegistry, type AddOnRegistry } from "../add-ons/host.ts";
@@ -59,7 +59,7 @@ export const YES_NO: Readonly<Partial<Record<Table | string, readonly string[]>>
   shipping_offers: ["active"],
   closures: ["active"],
   customers: ["news"],
-  orders: ["customer_proved", "link_stopped", "news"],
+  orders: ["customer_proved", "link_stopped", "news", "pickup", "counter"],
   payment_refunds: ["automatic"],
   return_lines: ["restock", "received"],
   items: ["active"],
@@ -254,6 +254,18 @@ export class AdminiumDesk implements DeskDoor {
     });
   }
 
+  async savePrefs(prefs: { locale?: string; theme?: "system" | "light" | "dark" }): Promise<void> {
+    // Adminium keeps a language as `de_DE`; the screens speak BCP 47 (`de-DE`).
+    const body: Record<string, string> = {};
+    if (prefs.locale !== undefined) body["locale"] = prefs.locale.replace("-", "_");
+    if (prefs.theme !== undefined) body["theme"] = prefs.theme;
+    if (Object.keys(body).length === 0) return;
+    await this.run(async () => {
+      await this.t.port.config();
+      await this.t.mutate("/api/v1/me/prefs", "PATCH", body);
+    });
+  }
+
   load(): Promise<DeskData> {
     return this.run(async () => {
       // The session's write token comes with the first read.
@@ -283,8 +295,49 @@ export class AdminiumDesk implements DeskDoor {
         this.list("messages", "id.asc"),
         this.list("withdrawals", "id.desc"),
       ]);
-      const [stock, reviews] = await Promise.all([this.stock(), this.reviews()]);
-      return { settings: settings[0] ?? null, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, withdrawals, stock, reviews };
+      const [stock, reviews, cards] = await Promise.all([this.stock(), this.reviews(), this.cards()]);
+      return { settings: settings[0] ?? null, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, withdrawals, stock, reviews, cards };
+    });
+  }
+
+  /** Offers' printed gift cards and their batches; null without Offers, before its batches, or for a role that reads none. */
+  private async cards(): Promise<CardRows | null> {
+    if (this.cfg.addOns["offers"]?.tables?.["card_batches"] === undefined && this.cfg.access !== null) return null;
+    const batches = await this.listAddOn("offers", "card_batches", { order: "id.desc" });
+    if (batches === null) return null;
+    const cards = (await this.listAddOn("offers", "gift_cards", { where: { column: "batch_id", op: "not_null" }, order: "id.asc" }).catch(() => null)) ?? [];
+    return { batches, cards, readsCodes: cards.some((c) => typeof c["code"] === "string") };
+  }
+
+  makeCards(asked: BatchAsked): Promise<{ batch: Row; print: string | null }> {
+    return this.run(async () => {
+      await this.t.port.config();
+      const reply = await this.t.mutate<{ data: Row; once?: { column: string; value?: string; print?: string }[] }>(await this.path(this.realAddOn("offers", "card_batches")), "POST", {
+        values: { count: asked.count, amount: asked.amount, active: asked.active, paid_by: asked.active ? asked.paidBy : null, ...(asked.note === null ? {} : { note: asked.note }) },
+      });
+      const print = reply.once?.find((o) => typeof o.print === "string")?.print ?? null;
+      return { batch: reply.data, print };
+    });
+  }
+
+  activateCard(code: string, paidBy: "cash" | "card" | "other"): Promise<Row> {
+    return this.run(async () => {
+      await this.t.port.config();
+      return (await this.t.mutate<{ data: Row }>(await this.path(this.realAddOn("offers", "card_activations")), "POST", { values: { card_code: code, paid_by: paidBy } })).data;
+    });
+  }
+
+  printCards(what: { batchId: Id; once: string | null } | { cardId: Id; position: number }): Promise<string> {
+    return this.run(async () => {
+      await this.t.port.config();
+      const body =
+        "batchId" in what
+          ? { kind: "gift-card-sheet", table: "card_batches", key: what.batchId, ...(what.once === null ? {} : { once: what.once }) }
+          : { kind: "gift-card-sheet-one", table: "gift_cards", key: what.cardId, values: { position: what.position } };
+      const made = await this.t.mutate<{ printUrl?: string; contentUrl?: string }>("/api/v1/add-ons/offers/documents/render", "POST", body);
+      const url = made.printUrl ?? made.contentUrl;
+      if (url === undefined) throw new ApiError(500, "PRINT_REFUSED", "The cards could not be printed.");
+      return url;
     });
   }
 
@@ -352,6 +405,73 @@ export class AdminiumDesk implements DeskDoor {
           }),
         ),
       };
+    });
+  }
+
+  /** The order's own values and its lines, as a counter sale writes them. */
+  private async saleTree(sale: CounterSale): Promise<{ values: Record<string, unknown>; children: Record<string, { values: Record<string, unknown> }[]> }> {
+    const values: Record<string, unknown> = {
+      counter: true,
+      pay_method: "cash",
+      name: sale.name,
+      language: sale.language,
+      // Handed over now or collected later: no parcel, no address, no shipping.
+      pickup: sale.delivery !== "ship",
+      ...(sale.email === null ? {} : { email: sale.email }),
+      ...(sale.phone === null ? {} : { phone: sale.phone }),
+      ...(sale.note === null ? {} : { staff_note: sale.note }),
+      ...(sale.delivery === "ship" && sale.ship !== null
+        ? {
+            ship_name: sale.ship.ship_name,
+            address_line1: sale.ship.address_line1,
+            ...(sale.ship.address_line2 === null ? {} : { address_line2: sale.ship.address_line2 }),
+            zip: sale.ship.zip,
+            city: sale.ship.city,
+            ...(sale.ship.region_id === null ? {} : { region_id: sale.ship.region_id }),
+            ...(sale.ship.offer_id === null ? {} : { offer_id: sale.ship.offer_id }),
+          }
+        : {}),
+    };
+    const lines = await this.t.relation(this.real("order_lines"), "order_id");
+    return {
+      values,
+      children: { [lines]: sale.lines.map((l) => ({ values: { variant_id: l.variantId, qty: l.qty, ...(l.lettering === null || l.lettering === "" ? {} : { lettering: l.lettering }) } })) },
+    };
+  }
+
+  quoteSale(sale: CounterSale): Promise<CounterQuote> {
+    return this.run(async () => {
+      await this.t.port.config();
+      const tree = await this.saleTree(sale);
+      const reply = await this.t.mutate<{ data: Row | null }>(await this.path(this.real("orders"), "/dry-run"), "POST", tree);
+      const row: Record<string, unknown> = reply.data ?? {};
+      const figure = (v: unknown) => (v === null || v === undefined || v === "" ? "0" : String(v));
+      return { goods: figure(row["goods"]), discount: figure(row["discount"]), shipping: figure(row["shipping"]), tax: figure(row["tax"]), vat: row["vat"] === null || row["vat"] === undefined ? null : String(row["vat"]), total: figure(row["total"]) };
+    });
+  }
+
+  sell(sale: CounterSale, total: string): Promise<Row> {
+    return this.run(async () => {
+      await this.t.port.config();
+      const tree = await this.saleTree(sale);
+      const payments = await this.t.relation(this.real("payments"), "order_id");
+      // The cash taken, in the same save: the order is never left unpaid with its money in the till.
+      const cash = { values: { method: "cash", amount: total, paid_at: new Date(this.now()).toISOString(), client_key: `${sale.key}-cash` } };
+      const made = this.row(
+        "orders",
+        (
+          await this.t.mutate<{ data: Row }>(await this.path(this.real("orders")), "POST", {
+            ...tree,
+            children: { ...tree.children, [payments]: [cash] },
+            clientKey: sale.key,
+            expect: { total },
+          })
+        ).data,
+      );
+      let order = made;
+      if (String(order["status"]) === "paying") order = await this.change("orders", order.id, { status: "paid" }, "paying");
+      if (sale.delivery === "now" && String(order["status"]) === "paid") order = await this.change("orders", order.id, { status: "handed" }, "paid");
+      return order;
     });
   }
 

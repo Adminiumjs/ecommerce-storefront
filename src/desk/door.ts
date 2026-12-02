@@ -102,6 +102,26 @@ export interface DeskData {
   withdrawals: Row[];
   stock: StockRows | null;
   reviews: ReviewRows | null;
+  /** Gift cards printed in batches (Offers & gift cards), as the person's role reads them; null without them. */
+  cards?: CardRows | null;
+}
+
+/** Offers' printed gift cards: the batches, newest first, and their cards. */
+export interface CardRows {
+  batches: Row[];
+  cards: Row[];
+  /** Whether this person reads the cards' codes, and so may print a batch or a card again. */
+  readsCodes: boolean;
+}
+
+/** A batch of printed gift cards, as the screen asks for one. */
+export interface BatchAsked {
+  count: number;
+  amount: string;
+  /** Paid already (each card carries its value at once), or each one activated when it is sold. */
+  active: boolean;
+  paidBy: "cash" | "card" | "other" | null;
+  note: string | null;
 }
 
 /** The desk's facts that are not rows: its zone, money, add-ons and the app's own settings. */
@@ -171,6 +191,35 @@ export interface ShippingStatus {
   shipFromMissing: string[];
 }
 
+/**
+ * An order taken at the counter or a stall, the buyer there in person, paid in cash: what they took, who they are
+ * (a name; an e-mail and a phone only if they give them), and how it reaches them.
+ */
+export interface CounterSale {
+  lines: { variantId: Id; qty: number; lettering: string | null }[];
+  name: string;
+  email: string | null;
+  phone: string | null;
+  /** The language its e-mails (if any) and its receipt are written in. */
+  language: string;
+  /** `now`: handed over at once; `later`: collected later; `ship`: sent by parcel to the address. */
+  delivery: "now" | "later" | "ship";
+  ship: { ship_name: string; address_line1: string; address_line2: string | null; zip: string; city: string; region_id: Id | null; offer_id: Id | null } | null;
+  note: string | null;
+  /** One per sale, minted when the screen opens it: sent again after a reply that never came, it makes no second order. */
+  key: string;
+}
+
+/** What Adminium works out for a sale before it is made: the figures the buyer pays. */
+export interface CounterQuote {
+  goods: string;
+  discount: string;
+  shipping: string;
+  tax: string;
+  vat: string | null;
+  total: string;
+}
+
 export interface DeskDoor {
   who(): Person;
   facts(): DeskFacts;
@@ -185,6 +234,12 @@ export interface DeskDoor {
   shippingStatus?(): Promise<ShippingStatus>;
   saveShipFrom?(values: ShipFromValues): Promise<ShippingStatus>;
   signOut?(): Promise<void>;
+  /**
+   * The person's own language or light/dark, kept in Adminium (their account's
+   * settings), so the dashboard and every app's screens open the same way.
+   * Absent where there is no account to keep it (the demo).
+   */
+  savePrefs?(prefs: { locale?: string; theme?: "system" | "light" | "dark" }): Promise<void>;
   load(): Promise<DeskData>;
 
   /** An order along its states, from the one the screen saw: a row that moved on since is refused. */
@@ -193,6 +248,19 @@ export interface DeskDoor {
   saveOrder(order: Row, values: Record<string, unknown>): Promise<Row>;
   /** The order's Payment panel as Adminium answers it to this person. */
   panel(order: Row): Promise<PaymentPanel | null>;
+  /** A batch of gift cards made, all or none; `print` is the one print its maker may make of it without reading codes. */
+  makeCards?(asked: BatchAsked): Promise<{ batch: Row; print: string | null }>;
+  /** A printed card sold: activated by its code as typed or scanned, for the value it carries. Answers its label and amount. */
+  activateCard?(code: string, paidBy: "cash" | "card" | "other"): Promise<Row>;
+  /** Where to print a batch's sheet (with its one print, or again for someone who reads codes), or one card of it. */
+  printCards?(what: { batchId: Id; once: string | null } | { cardId: Id; position: number }): Promise<string>;
+  /** A sale at the counter, priced by Adminium and kept nowhere. */
+  quoteSale?(sale: CounterSale): Promise<CounterQuote>;
+  /**
+   * A sale at the counter made: the order, its lines and the cash paid for it in one save (refused unless it still
+   * comes to `total`), then paid, and handed over when the buyer takes it now. Answers the order as it ends.
+   */
+  sell?(sale: CounterSale, total: string): Promise<Row>;
   /** "Mark as paid": a bank transfer the owner records, as a `payments` row of method `transfer`. */
   recordTransfer(input: { order: Row; amount: string; paidOn: string; note: string | null; key: string }): Promise<Row>;
   /** Money given back for one payment: a `payment_refunds` row Adminium sends through the way it came. */

@@ -146,6 +146,24 @@ export interface StaffConfig {
   payments?: StaffPayments | null;
   /** Where Adminium's kit is, for the parts the studio draws with it (a refund); null when this server has none. */
   kit?: StaffKit | null;
+  /**
+   * The signed-in person's language in Adminium (a BCP 47 tag, `de-DE`): the
+   * screens open in it, outside the dashboard as inside. Null from a server
+   * that does not say; then the browser's choice holds.
+   */
+  locale?: string | null;
+  /**
+   * The person's light or dark in Adminium: `system`, `light` or `dark`. Null
+   * from a server that does not say; then the desk's own last choice holds.
+   */
+  theme?: ThemePreference | null;
+}
+
+export type ThemePreference = "system" | "light" | "dark";
+
+/** `theme` as the server sent it; null for anything else. */
+function themeOf(value: unknown): ThemePreference | null {
+  return value === "system" || value === "light" || value === "dark" ? value : null;
 }
 
 export interface StaffPayments {
@@ -277,6 +295,8 @@ export async function loadStaffConfig(opts: StaffConfigOptions = {}): Promise<St
       ),
       payments: paymentsOf(d.payments),
       kit: kitOf(d.kit),
+      locale: text(d.locale),
+      theme: themeOf(d.theme),
     };
   } catch {
     // An older server answers this path with the SPA index (HTML).

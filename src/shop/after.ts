@@ -630,7 +630,7 @@ async function loadExtras(read: OrderRead): Promise<void> {
 
 // ── what an order offers ───────────────────────────────────────────────────
 
-const PAID_STATES = ["paid", "packed", "shipped", "sent"];
+const PAID_STATES = ["paid", "packed", "shipped", "sent", "handed"];
 
 export const isPaid = (order: Row): boolean => PAID_STATES.includes(String(order["status"] ?? ""));
 /** Cancel while paid or waiting for a bank transfer; never while being paid online (R3), never once packed. */

@@ -13,6 +13,10 @@ export type DeskNavEntry = SurfaceNavEntry<string> & { labelKey: MessageKey; ico
 
 export const DESK_NAV = [
   { id: "today", path: "", view: "today", side: "staff", icon: "layout-grid", labelKey: "desk.nav.today" },
+  // An order taken in person, paid in cash: the owner's and the manager's.
+  { id: "sell", path: "sell", view: "sell", side: "staff", icon: "banknote", labelKey: "desk.nav.sell" },
+  // Gift cards printed in batches and sold in person (Offers & gift cards).
+  { id: "cards", path: "gift-cards", view: "cards", side: "staff", icon: "gift", labelKey: "desk.nav.cards" },
   { id: "orders", path: "orders", view: "orders", side: "staff", icon: "receipt-text", labelKey: "desk.nav.orders" },
   { id: "packing", path: "packing", view: "packing", side: "staff", icon: "package-check", labelKey: "desk.nav.packing" },
   { id: "returns", path: "returns", view: "returns", side: "staff", icon: "undo-2", labelKey: "desk.nav.returns" },

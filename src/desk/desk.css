@@ -287,6 +287,234 @@
   color: var(--fg-subtle);
 }
 
+/* the person's language and light/dark, from the top bar */
+.dk-prefs {
+  position: relative;
+  margin-inline-start: auto;
+}
+.dk-prefs + .dk-person {
+  margin-inline-start: 0;
+}
+.dk-prefs-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 8px);
+  z-index: 90;
+  inline-size: min(300px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+}
+.dk-prefs-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.dk-prefs-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+}
+.dk-prefs-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.dk-prefs-seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / 0.12));
+}
+
+/* Sell: an order taken in person, paid in cash */
+.dk-sell-find {
+  max-inline-size: none;
+  margin-block-end: 12px;
+}
+.dk-sell-products,
+.dk-sell-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dk-sell-product {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border);
+}
+.dk-sell-product:last-child {
+  border-block-end: 0;
+}
+.dk-sell-product-name,
+.dk-sell-line-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.dk-sell-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dk-sell-variant {
+  min-block-size: 40px;
+  min-inline-size: 48px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.dk-sell-variant:hover,
+.dk-sell-variant:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.dk-sell-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border);
+}
+.dk-sell-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.dk-sell-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-block-end: 14px;
+}
+.dk-sell-way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  text-align: start;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 13px;
+}
+.dk-sell-way[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.dk-sell-sum {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+.dk-sell-sum dd {
+  margin: 0;
+  text-align: end;
+  font-family: var(--font-mono);
+}
+.dk-sell-total {
+  font-size: 18px;
+  font-weight: 700;
+}
+.dk-sell-change {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+.dk-sell-go {
+  inline-size: 100%;
+  min-block-size: 48px;
+  margin-block-start: 14px;
+  justify-content: center;
+}
+.dk-sell-bar {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .dk-sell-bar {
+    position: sticky;
+    inset-block-end: 12px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-start: 16px;
+    padding: 10px 12px 10px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    font-size: 14px;
+  }
+}
+.dk-sell-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--pos-soft, var(--accent-soft));
+}
+
+/* gift cards on paper */
+.dk-cards-sell {
+  display: flex;
+  gap: 8px;
+  margin-block: 8px 4px;
+}
+.dk-cards-sell .dk-input {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+.dk-cards-quick {
+  margin-block: 10px 14px;
+}
+.dk-sell-variant[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 /* ── the screen ──────────────────────────────────────────────────────────── */
 .dk-main {
   flex: 1;

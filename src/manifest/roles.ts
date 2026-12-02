@@ -84,6 +84,8 @@ export const PACKER_ORDER_READS = [
   "packed_by",
   "shipped_at",
   "shipped_by",
+  "handed_at",
+  "handed_by",
   "carrier",
   "tracking",
   "label_carrier",
@@ -113,10 +115,30 @@ const REVIEWS = [
 /** What Offers & gift cards wrote on an order: what each code took off. */
 const APPLIED_READ = { addOn: "offers", table: "applied", actions: ["read"], limit: { readable: ["source_table", "source_row", "source_line", "name", "kind", "amount", "typed", "at"] } };
 
+/**
+ * Gift cards printed in batches and sold one by one, in person (Offers & gift cards): a batch made and printed, a sold
+ * card activated by its code, the batches' cards read with their codes, so a batch or one card may be printed again.
+ * Never a card's recipient or the link its e-mail carries.
+ */
+const CARD_BATCHES = [
+  {
+    addOn: "offers",
+    table: "card_batches",
+    actions: ["read", "create"],
+    limit: { readable: ["id", "label", "count", "amount", "active", "paid_by", "note", "by", "at", "made", "unsold"], creatable: ["count", "amount", "active", "paid_by", "note"] },
+  },
+  { addOn: "offers", table: "gift_cards", actions: ["read"], limit: { readable: ["id", "code", "label", "status", "face", "balance", "expires_on", "issued_at", "batch_id"] } },
+  {
+    addOn: "offers",
+    table: "card_activations",
+    actions: ["read", "create"],
+    limit: { readable: ["id", "card_id", "label", "amount", "paid_by", "note", "by", "at"], creatable: ["card_code", "paid_by", "note"] },
+  },
+];
+
 const REFUND_WRITTEN = ["payment_id", "return_id", "client_key", "amount", "reason"];
 
-export const ROLES = [
-  {
+const OWNER = {
     key: "owner",
     name: "Owner",
     permissions: [
@@ -138,17 +160,40 @@ export const ROLES = [
     limits: {
       orders: {
         writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED).concat(["status"]),
-        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED),
+        // An order taken at the counter says it was, and that it is paid in cash: the shop's own way to pay, not a door's.
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED).concat(["pay_method"]),
+        creatableValues: { pay_method: ["cash"] },
         writableValues: { cancel_reason: SHOP_CANCEL_REASONS },
       },
       // "Mark as paid": a bank transfer the owner records, with its amount, day and note. Money online is Adminium's.
-      payments: { readable: PAYMENT_READS, creatable: ["order_id", "method", "amount", "paid_at", "note", "client_key"], creatableValues: { method: ["transfer"] }, writable: ["note"] },
+      // Cash taken at the counter for an order taken there.
+      payments: { readable: PAYMENT_READS, creatable: ["order_id", "method", "amount", "paid_at", "note", "client_key"], creatableValues: { method: ["transfer", "cash"] }, writable: ["note"] },
       payment_refunds: { creatable: REFUND_WRITTEN, writable: ["reason"] },
       // What the customer typed stays as typed: staff link the order, check it, and note.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
     },
-    tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ],
-  },
+    tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ, ...CARD_BATCHES],
+};
+
+/**
+ * The manager: the owner's whole desk, and nothing but the desk. The person who
+ * runs the shop day to day (and sells at the stall) without the console: the
+ * screens-only flag sends them to the desk on sign-in and Adminium refuses them
+ * the dashboard. What only the dashboard uses stays the owner's: the console's
+ * pages, and finding and erasing a customer on the privacy page.
+ */
+const MANAGER = {
+  key: "manager",
+  name: "Manager (desk only)",
+  screensOnly: true,
+  permissions: OWNER.permissions.filter((p) => !p.startsWith("page:@") && p !== "privacy:@:people"),
+  limits: OWNER.limits,
+  tables: OWNER.tables,
+};
+
+export const ROLES = [
+  OWNER,
+  MANAGER,
   {
     key: "packer",
     name: "Packer",
@@ -167,7 +212,7 @@ export const ROLES = [
       orders: {
         readable: PACKER_ORDER_READS,
         writable: ["status", "carrier", "tracking", "staff_note"],
-        writableValues: { status: ["packed", "shipped", "paid"] },
+        writableValues: { status: ["packed", "shipped", "paid", "handed"] },
         writableFrom: { status: ["paid", "packed"] },
       },
       order_lines: { readable: PACKER_LINE_READS },

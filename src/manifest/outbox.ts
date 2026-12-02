@@ -206,7 +206,8 @@ export const OUTBOX = {
     // e-mail whether an order of that number exists or not (D9).
     { kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } },
     // To the shop: an order to pack, a return to decide, a message to answer.
-    { kind: "staff-new-order", link: "order_id", ...onOrder("paid"), recipient: shop },
+    // Not one the shop took itself at the counter: whoever took it was there.
+    { kind: "staff-new-order", link: "order_id", ...onOrder("paid", { column: "counter", eq: false }), recipient: shop },
     { kind: "staff-return", link: "return_id", onCreate: { table: "returns" }, holdSeconds: ONCE_ITS_PIECES_ARE_IN, recipient: shop },
     { kind: "staff-enquiry", link: "enquiry_id", onCreate: { table: "enquiries" }, recipient: shop },
   ],

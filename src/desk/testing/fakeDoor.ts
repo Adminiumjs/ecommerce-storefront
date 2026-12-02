@@ -5,7 +5,7 @@
  * refuses it, so a test can show the screen never offers it.
  */
 import { createRegistry, type AddOnRegistry } from "../../add-ons/host.ts";
-import type { Action, DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, StaffPayments, Table } from "../door.ts";
+import type { Action, BatchAsked, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, StaffPayments, Table } from "../door.ts";
 import { ApiError, type Id, type Row } from "../wire.ts";
 import { ownerData, packerData } from "./fixture.ts";
 
@@ -28,27 +28,27 @@ const PACKER_GRANTS: Partial<Record<Table, Action[]>> = {
 };
 
 export class FakeDoor implements DeskDoor {
-  readonly role: "owner" | "packer";
+  readonly role: "owner" | "manager" | "packer";
   readonly calls: Call[] = [];
   data: DeskData;
   addOns: string[];
   private readonly addOnSettings: Record<string, Record<string, unknown>>;
   private readonly paying: StaffPayments | null;
 
-  constructor(role: "owner" | "packer" = "owner", options: { addOns?: string[]; addOnSettings?: Record<string, Record<string, unknown>>; data?: DeskData; payments?: StaffPayments | null } = {}) {
+  constructor(role: "owner" | "manager" | "packer" = "owner", options: { addOns?: string[]; addOnSettings?: Record<string, Record<string, unknown>>; data?: DeskData; payments?: StaffPayments | null } = {}) {
     this.role = role;
-    this.data = options.data ?? (role === "owner" ? ownerData() : packerData());
+    this.data = options.data ?? (role === "packer" ? packerData() : ownerData());
     this.addOns = options.addOns ?? ["inventory", "offers", "invoices", "forms"];
     this.addOnSettings = options.addOnSettings ?? {};
-    this.paying = options.payments === undefined ? { on: true, online: true, test: false, refund: role === "owner" } : options.payments;
+    this.paying = options.payments === undefined ? { on: true, online: true, test: false, refund: role !== "packer" } : options.payments;
   }
 
   who(): Person {
     const role = this.role;
     return {
-      name: role === "owner" ? "Robin Ash" : "Casey Moll",
+      name: role === "owner" ? "Robin Ash" : role === "manager" ? "Jo Fenn" : "Casey Moll",
       roles: [role],
-      can: (table: Table, action: Action) => role === "owner" || (PACKER_GRANTS[table]?.includes(action) ?? false),
+      can: (table: Table, action: Action) => role !== "packer" || (PACKER_GRANTS[table]?.includes(action) ?? false),
     };
   }
   facts(): DeskFacts {
@@ -151,6 +151,37 @@ export class FakeDoor implements DeskDoor {
     const found = this.data.withdrawals.find((w) => String(w.id) === String(withdrawal.id));
     if (found !== undefined) Object.assign(found, values, values.checked === true ? { checked_at: new Date(NOW).toISOString(), checked_by: this.who().name } : {});
     return { ...withdrawal, ...values };
+  }
+  async savePrefs(prefs: { locale?: string; theme?: "system" | "light" | "dark" }): Promise<void> {
+    this.calls.push({ op: "savePrefs", args: [prefs] });
+  }
+  /** A sale priced as Adminium would: each line at its variant's price, nothing taken off, VAT in the price. */
+  async quoteSale(sale: CounterSale): Promise<CounterQuote> {
+    this.calls.push({ op: "quoteSale", args: [sale] });
+    const goods = sale.lines.reduce((sum, l) => sum + Number(this.data.variants.find((v) => String(v.id) === String(l.variantId))?.["price"] ?? 0) * l.qty, 0);
+    const shipping = sale.delivery === "ship" ? 7.5 : 0;
+    return { goods: goods.toFixed(2), discount: "0.00", shipping: shipping.toFixed(2), tax: "0.00", vat: null, total: (goods + shipping).toFixed(2) };
+  }
+  async sell(sale: CounterSale, total: string): Promise<Row> {
+    this.write("sell", "orders", "create", sale, total);
+    const order: Row = { id: 500, number: "NL-1500", status: sale.delivery === "now" ? "handed" : "paid", pickup: sale.delivery !== "ship", counter: true, total };
+    this.data.orders.unshift(order);
+    return order;
+  }
+  async makeCards(asked: BatchAsked): Promise<{ batch: Row; print: string | null }> {
+    this.calls.push({ op: "makeCards", args: [asked] });
+    const batch: Row = { id: 9, count: asked.count, amount: asked.amount, active: asked.active, paid_by: asked.paidBy, note: asked.note, made: asked.count, unsold: asked.active ? 0 : asked.count, at: new Date(NOW).toISOString() };
+    this.data.cards?.batches.unshift(batch);
+    return { batch, print: "print-token" };
+  }
+  async activateCard(code: string, paidBy: "cash" | "card" | "other"): Promise<Row> {
+    this.calls.push({ op: "activateCard", args: [code, paidBy] });
+    if (!/^GC-?/i.test(code)) throw new ApiError(422, "VALIDATION_FAILED", "No such card.", { fields: { card_code: { code: "unknown" } } });
+    return { id: 1, card_id: 31, label: code.slice(-4).toUpperCase(), amount: "25.00", paid_by: paidBy };
+  }
+  async printCards(what: { batchId: Id; once: string | null } | { cardId: Id; position: number }): Promise<string> {
+    this.calls.push({ op: "printCards", args: [what] });
+    return "/api/v1/documents/print-once/ticket";
   }
   async render(input: { kind: string; ref: Table; pk: Id }): Promise<Drawn> {
     this.calls.push({ op: "render", args: [input.kind, input.ref, input.pk] });

@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.30",
+  "version": "0.2.31",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -4682,7 +4682,8 @@
                   "paid",
                   "packed",
                   "shipped",
-                  "sent"
+                  "sent",
+                  "handed"
                 ]
               }
             }
@@ -4701,6 +4702,7 @@
               "packed",
               "shipped",
               "sent",
+              "handed",
               "cancelled"
             ]
           },
@@ -4798,6 +4800,26 @@
                 }
               },
               {
+                "to": "handed",
+                "roles": [
+                  "owner",
+                  "manager",
+                  "packer"
+                ],
+                "requires": {
+                  "where": [
+                    {
+                      "column": "kind",
+                      "eq": "goods"
+                    },
+                    {
+                      "column": "pickup",
+                      "eq": true
+                    }
+                  ]
+                }
+              },
+              {
                 "to": "sent",
                 "requires": {
                   "where": [
@@ -4833,9 +4855,30 @@
                 }
               },
               {
+                "to": "handed",
+                "roles": [
+                  "owner",
+                  "manager",
+                  "packer"
+                ],
+                "requires": {
+                  "where": [
+                    {
+                      "column": "kind",
+                      "eq": "goods"
+                    },
+                    {
+                      "column": "pickup",
+                      "eq": true
+                    }
+                  ]
+                }
+              },
+              {
                 "to": "paid",
                 "roles": [
                   "owner",
+                  "manager",
                   "packer"
                 ],
                 "undo": true
@@ -4851,7 +4894,8 @@
                   ]
                 },
                 "roles": [
-                  "owner"
+                  "owner",
+                  "manager"
                 ]
               }
             ],
@@ -4859,7 +4903,8 @@
               {
                 "to": "cancelled",
                 "roles": [
-                  "owner"
+                  "owner",
+                  "manager"
                 ],
                 "requires": {
                   "where": [
@@ -4876,6 +4921,7 @@
             "when": [
               "shipped",
               "sent",
+              "handed",
               "cancelled"
             ],
             "except": [
@@ -5002,6 +5048,7 @@
               "packed",
               "shipped",
               "sent",
+              "handed",
               "cancelled"
             ],
             "label": {
@@ -5078,6 +5125,16 @@
                     "zh-CN": "已发送",
                     "zh-TW": "已寄送"
                   },
+                  "handed": {
+                    "en-US": "Handed over",
+                    "de-DE": "Übergeben",
+                    "fr-FR": "Remise en main propre",
+                    "da-DK": "Udleveret",
+                    "cs-CZ": "Předáno",
+                    "ar-EG": "سُلِّم باليد",
+                    "zh-CN": "已当面交付",
+                    "zh-TW": "已當面交付"
+                  },
                   "cancelled": {
                     "en-US": "Cancelled",
                     "de-DE": "Storniert",
@@ -5096,6 +5153,7 @@
                   "packed": "accent",
                   "shipped": "pos",
                   "sent": "pos",
+                  "handed": "pos",
                   "cancelled": "danger"
                 }
               }
@@ -5151,7 +5209,8 @@
             "type": "enum",
             "enum": [
               "online",
-              "transfer"
+              "transfer",
+              "cash"
             ],
             "label": {
               "en-US": "Paid by",
@@ -5186,9 +5245,34 @@
                     "ar-EG": "تحويل بنكي",
                     "zh-CN": "银行转账",
                     "zh-TW": "銀行轉帳"
+                  },
+                  "cash": {
+                    "en-US": "Cash",
+                    "de-DE": "Bar",
+                    "fr-FR": "Espèces",
+                    "da-DK": "Kontant",
+                    "cs-CZ": "Hotově",
+                    "ar-EG": "نقدًا",
+                    "zh-CN": "现金",
+                    "zh-TW": "現金"
                   }
                 }
               }
+            }
+          },
+          {
+            "ref": "counter",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Taken at the counter",
+              "de-DE": "Vor Ort aufgenommen",
+              "fr-FR": "Prise au comptoir",
+              "da-DK": "Taget ved disken",
+              "cs-CZ": "Přijato na místě",
+              "ar-EG": "سُجِّل عند المنضدة",
+              "zh-CN": "柜台下单",
+              "zh-TW": "櫃檯下單"
             }
           },
           {
@@ -5866,34 +5950,45 @@
                 "if": [
                   {
                     "eq": [
-                      "kind",
-                      "goods"
+                      "counter",
+                      true
                     ]
                   },
+                  0,
                   {
                     "if": [
                       {
                         "eq": [
-                          "email_optional_shop",
-                          true
+                          "kind",
+                          "goods"
                         ]
                       },
-                      0,
                       {
                         "if": [
                           {
                             "eq": [
-                              "email_optional_service",
+                              "email_optional_shop",
                               true
                             ]
                           },
                           0,
-                          1
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "email_optional_service",
+                                  true
+                                ]
+                              },
+                              0,
+                              1
+                            ]
+                          }
                         ]
-                      }
+                      },
+                      1
                     ]
-                  },
-                  1
+                  }
                 ]
               }
             }
@@ -7292,6 +7387,59 @@
             }
           },
           {
+            "ref": "handed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Handed over",
+              "de-DE": "Übergeben",
+              "fr-FR": "Remise en main propre",
+              "da-DK": "Udleveret",
+              "cs-CZ": "Předáno",
+              "ar-EG": "سُلِّم باليد",
+              "zh-CN": "已当面交付",
+              "zh-TW": "已當面交付"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "handed"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "handed_by",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Handed over by",
+              "de-DE": "Übergeben von",
+              "fr-FR": "Remise par",
+              "da-DK": "Udleveret af",
+              "cs-CZ": "Předal(a)",
+              "ar-EG": "سلّمه",
+              "zh-CN": "交付人",
+              "zh-TW": "交付人"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "handed"
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "carrier",
             "type": "text",
             "maxLength": 40,
@@ -7677,7 +7825,11 @@
             "post": {
               "on": {
                 "to": [
-                  "packed"
+                  "packed",
+                  "handed"
+                ],
+                "from": [
+                  "paid"
                 ]
               }
             },
@@ -7719,7 +7871,8 @@
               "status"
             ],
             "in": [
-              "shipped"
+              "shipped",
+              "handed"
             ]
           },
           "person": [
@@ -8867,7 +9020,8 @@
             "enum": [
               "online",
               "gift_card",
-              "transfer"
+              "transfer",
+              "cash"
             ],
             "label": {
               "en-US": "Paid by",
@@ -8912,6 +9066,16 @@
                     "ar-EG": "تحويل بنكي",
                     "zh-CN": "银行转账",
                     "zh-TW": "銀行轉帳"
+                  },
+                  "cash": {
+                    "en-US": "Cash",
+                    "de-DE": "Bar",
+                    "fr-FR": "Espèces",
+                    "da-DK": "Kontant",
+                    "cs-CZ": "Hotově",
+                    "ar-EG": "نقدًا",
+                    "zh-CN": "现金",
+                    "zh-TW": "現金"
                   }
                 }
               }
@@ -9675,13 +9839,15 @@
               {
                 "to": "approved",
                 "roles": [
-                  "owner"
+                  "owner",
+                  "manager"
                 ]
               },
               {
                 "to": "declined",
                 "roles": [
-                  "owner"
+                  "owner",
+                  "manager"
                 ],
                 "requires": {
                   "where": [
@@ -9698,13 +9864,15 @@
                 "to": "received",
                 "roles": [
                   "owner",
+                  "manager",
                   "packer"
                 ]
               },
               {
                 "to": "declined",
                 "roles": [
-                  "owner"
+                  "owner",
+                  "manager"
                 ],
                 "requires": {
                   "where": [
@@ -9720,7 +9888,8 @@
               {
                 "to": "refunded",
                 "roles": [
-                  "owner"
+                  "owner",
+                  "manager"
                 ],
                 "requires": {
                   "where": [
@@ -12941,7 +13110,7 @@
                 "deltaMode": "none",
                 "showSparkline": false,
                 "iconName": "banknote",
-                "href": "/p/ecommerce-orders?f.placed_at=gte:today-27&f.status=in:paid,packed,shipped",
+                "href": "/p/ecommerce-orders?f.placed_at=gte:today-27&f.status=in:paid,packed,shipped,handed",
                 "binding": {
                   "kind": "table-query",
                   "source": {
@@ -12963,7 +13132,8 @@
                       "value": [
                         "paid",
                         "packed",
-                        "shipped"
+                        "shipped",
+                        "handed"
                       ]
                     }
                   ],
@@ -13403,7 +13573,8 @@
                       "value": [
                         "paid",
                         "packed",
-                        "shipped"
+                        "shipped",
+                        "handed"
                       ]
                     }
                   ],
@@ -13484,7 +13655,8 @@
                       "value": [
                         "paid",
                         "packed",
-                        "shipped"
+                        "shipped",
+                        "handed"
                       ]
                     }
                   ],
@@ -13564,6 +13736,7 @@
                         "paid",
                         "packed",
                         "shipped",
+                        "handed",
                         "sent"
                       ]
                     },
@@ -15644,6 +15817,7 @@
       "limits": {
         "orders": {
           "writable": [
+            "counter",
             "customer_id",
             "name",
             "email",
@@ -15671,6 +15845,7 @@
             "status"
           ],
           "creatable": [
+            "counter",
             "customer_id",
             "name",
             "email",
@@ -15694,8 +15869,14 @@
             "words_changed_at",
             "cancel_reason",
             "staff_note",
-            "link_stopped"
+            "link_stopped",
+            "pay_method"
           ],
+          "creatableValues": {
+            "pay_method": [
+              "cash"
+            ]
+          },
           "writableValues": {
             "cancel_reason": [
               "address",
@@ -15734,7 +15915,8 @@
           ],
           "creatableValues": {
             "method": [
-              "transfer"
+              "transfer",
+              "cash"
             ]
           },
           "writable": [
@@ -15869,6 +16051,516 @@
               "at"
             ]
           }
+        },
+        {
+          "addOn": "offers",
+          "table": "card_batches",
+          "actions": [
+            "read",
+            "create"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "label",
+              "count",
+              "amount",
+              "active",
+              "paid_by",
+              "note",
+              "by",
+              "at",
+              "made",
+              "unsold"
+            ],
+            "creatable": [
+              "count",
+              "amount",
+              "active",
+              "paid_by",
+              "note"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "gift_cards",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "code",
+              "label",
+              "status",
+              "face",
+              "balance",
+              "expires_on",
+              "issued_at",
+              "batch_id"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "card_activations",
+          "actions": [
+            "read",
+            "create"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "card_id",
+              "label",
+              "amount",
+              "paid_by",
+              "note",
+              "by",
+              "at"
+            ],
+            "creatable": [
+              "card_code",
+              "paid_by",
+              "note"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "manager",
+      "name": "Manager (desk only)",
+      "screensOnly": true,
+      "permissions": [
+        "app:@:staff",
+        "table:@settings:read",
+        "table:@settings:create",
+        "table:@settings:update",
+        "table:@settings:delete",
+        "table:@categories:read",
+        "table:@categories:create",
+        "table:@categories:update",
+        "table:@categories:delete",
+        "table:@size_guides:read",
+        "table:@size_guides:create",
+        "table:@size_guides:update",
+        "table:@size_guides:delete",
+        "table:@products:read",
+        "table:@products:create",
+        "table:@products:update",
+        "table:@products:delete",
+        "table:@option_values:read",
+        "table:@option_values:create",
+        "table:@option_values:update",
+        "table:@option_values:delete",
+        "table:@product_pictures:read",
+        "table:@product_pictures:create",
+        "table:@product_pictures:update",
+        "table:@product_pictures:delete",
+        "table:@variants:read",
+        "table:@variants:create",
+        "table:@variants:update",
+        "table:@variants:delete",
+        "table:@zones:read",
+        "table:@zones:create",
+        "table:@zones:update",
+        "table:@zones:delete",
+        "table:@regions:read",
+        "table:@regions:create",
+        "table:@regions:update",
+        "table:@regions:delete",
+        "table:@shipping_services:read",
+        "table:@shipping_services:create",
+        "table:@shipping_services:update",
+        "table:@shipping_services:delete",
+        "table:@shipping_offers:read",
+        "table:@shipping_offers:create",
+        "table:@shipping_offers:update",
+        "table:@shipping_offers:delete",
+        "table:@closures:read",
+        "table:@closures:create",
+        "table:@closures:update",
+        "table:@closures:delete",
+        "table:@gift_amounts:read",
+        "table:@gift_amounts:create",
+        "table:@gift_amounts:update",
+        "table:@gift_amounts:delete",
+        "table:@customers:read",
+        "table:@customers:create",
+        "table:@customers:update",
+        "table:@customers:delete",
+        "table:@orders:read",
+        "table:@orders:create",
+        "table:@orders:update",
+        "table:@orders:delete",
+        "table:@order_lines:read",
+        "table:@order_lines:create",
+        "table:@order_lines:update",
+        "table:@order_lines:delete",
+        "table:@gift_lines:read",
+        "table:@gift_lines:create",
+        "table:@gift_lines:update",
+        "table:@gift_lines:delete",
+        "table:@order_codes:read",
+        "table:@order_codes:create",
+        "table:@order_codes:update",
+        "table:@order_codes:delete",
+        "table:@payments:read",
+        "table:@payments:create",
+        "table:@payments:update",
+        "table:@payment_refunds:read",
+        "table:@payment_refunds:create",
+        "table:@payment_refunds:update",
+        "table:@returns:read",
+        "table:@returns:create",
+        "table:@returns:update",
+        "table:@returns:delete",
+        "table:@return_lines:read",
+        "table:@return_lines:create",
+        "table:@return_lines:update",
+        "table:@return_lines:delete",
+        "table:@restock_requests:read",
+        "table:@restock_requests:create",
+        "table:@restock_requests:update",
+        "table:@restock_requests:delete",
+        "table:@enquiries:read",
+        "table:@enquiries:create",
+        "table:@enquiries:update",
+        "table:@enquiries:delete",
+        "table:@news_signups:read",
+        "table:@news_signups:create",
+        "table:@news_signups:update",
+        "table:@news_signups:delete",
+        "table:@withdrawals:read",
+        "table:@withdrawals:update",
+        "table:@messages:read",
+        "table:@messages:create",
+        "table:@messages:update",
+        "table:@orders:read_pii",
+        "table:@customers:read_pii",
+        "table:@enquiries:read_pii",
+        "table:@messages:read_pii",
+        "table:@gift_lines:read_pii",
+        "table:@news_signups:read_pii",
+        "table:@withdrawals:read_pii",
+        "payments:@:refund",
+        "shipping:@:book",
+        "shipping:@:cancel"
+      ],
+      "limits": {
+        "orders": {
+          "writable": [
+            "counter",
+            "customer_id",
+            "name",
+            "email",
+            "phone",
+            "ship_name",
+            "address_line1",
+            "address_line2",
+            "city",
+            "zip",
+            "region_id",
+            "language",
+            "pickup",
+            "offer_id",
+            "email_optional_shop",
+            "eu_at_order",
+            "transfer_days",
+            "shop_bank_details",
+            "carrier",
+            "tracking",
+            "new_number_at",
+            "words_changed_at",
+            "cancel_reason",
+            "staff_note",
+            "link_stopped",
+            "status"
+          ],
+          "creatable": [
+            "counter",
+            "customer_id",
+            "name",
+            "email",
+            "phone",
+            "ship_name",
+            "address_line1",
+            "address_line2",
+            "city",
+            "zip",
+            "region_id",
+            "language",
+            "pickup",
+            "offer_id",
+            "email_optional_shop",
+            "eu_at_order",
+            "transfer_days",
+            "shop_bank_details",
+            "carrier",
+            "tracking",
+            "new_number_at",
+            "words_changed_at",
+            "cancel_reason",
+            "staff_note",
+            "link_stopped",
+            "pay_method"
+          ],
+          "creatableValues": {
+            "pay_method": [
+              "cash"
+            ]
+          },
+          "writableValues": {
+            "cancel_reason": [
+              "address",
+              "stock",
+              "asked",
+              "other"
+            ]
+          }
+        },
+        "payments": {
+          "readable": [
+            "id",
+            "order_id",
+            "method",
+            "client_key",
+            "card_id",
+            "card_last4",
+            "amount",
+            "card_balance_after",
+            "returned",
+            "refunded_elsewhere",
+            "kept",
+            "paid_at",
+            "note",
+            "made_by",
+            "payment_ref",
+            "provider"
+          ],
+          "creatable": [
+            "order_id",
+            "method",
+            "amount",
+            "paid_at",
+            "note",
+            "client_key"
+          ],
+          "creatableValues": {
+            "method": [
+              "transfer",
+              "cash"
+            ]
+          },
+          "writable": [
+            "note"
+          ]
+        },
+        "payment_refunds": {
+          "creatable": [
+            "payment_id",
+            "return_id",
+            "client_key",
+            "amount",
+            "reason"
+          ],
+          "writable": [
+            "reason"
+          ]
+        },
+        "withdrawals": {
+          "writable": [
+            "order_id",
+            "checked",
+            "staff_note"
+          ]
+        }
+      },
+      "tables": [
+        {
+          "addOn": "inventory",
+          "table": "items",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "name",
+              "sku",
+              "unit_id",
+              "active"
+            ]
+          }
+        },
+        {
+          "addOn": "inventory",
+          "table": "links",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "source_table",
+              "source_row",
+              "kind",
+              "item_id",
+              "qty",
+              "per",
+              "action"
+            ]
+          }
+        },
+        {
+          "addOn": "inventory",
+          "table": "places",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        {
+          "addOn": "inventory",
+          "table": "stock_points",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "item_id",
+              "place_id",
+              "on_hand",
+              "available",
+              "held",
+              "low",
+              "state"
+            ]
+          }
+        },
+        {
+          "addOn": "forms",
+          "table": "reviews",
+          "actions": [
+            "read",
+            "update"
+          ],
+          "limit": {
+            "writable": [
+              "state",
+              "hide_reason",
+              "reply"
+            ]
+          }
+        },
+        {
+          "addOn": "forms",
+          "table": "review_totals",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "offers",
+          "table": "applied",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "source_table",
+              "source_row",
+              "source_line",
+              "name",
+              "kind",
+              "amount",
+              "typed",
+              "at"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "card_batches",
+          "actions": [
+            "read",
+            "create"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "label",
+              "count",
+              "amount",
+              "active",
+              "paid_by",
+              "note",
+              "by",
+              "at",
+              "made",
+              "unsold"
+            ],
+            "creatable": [
+              "count",
+              "amount",
+              "active",
+              "paid_by",
+              "note"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "gift_cards",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "code",
+              "label",
+              "status",
+              "face",
+              "balance",
+              "expires_on",
+              "issued_at",
+              "batch_id"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "card_activations",
+          "actions": [
+            "read",
+            "create"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "card_id",
+              "label",
+              "amount",
+              "paid_by",
+              "note",
+              "by",
+              "at"
+            ],
+            "creatable": [
+              "card_code",
+              "paid_by",
+              "note"
+            ]
+          }
         }
       ]
     },
@@ -15930,6 +16622,8 @@
             "packed_by",
             "shipped_at",
             "shipped_by",
+            "handed_at",
+            "handed_by",
             "carrier",
             "tracking",
             "label_carrier",
@@ -15948,7 +16642,8 @@
             "status": [
               "packed",
               "shipped",
-              "paid"
+              "paid",
+              "handed"
             ]
           },
           "writableFrom": {
@@ -20147,7 +20842,11 @@
         "onChange": {
           "table": "orders",
           "column": "status",
-          "to": "paid"
+          "to": "paid",
+          "where": {
+            "column": "counter",
+            "eq": false
+          }
         },
         "recipient": {
           "setting": {

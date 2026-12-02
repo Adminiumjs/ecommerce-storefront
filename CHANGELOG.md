@@ -1,6 +1,46 @@
 # Changelog
 
-## 0.2.30 (unreleased)
+## 0.2.31 (2 December 2026)
+
+Needs Adminium 0.3.85. With Adminium 0.3.86 the desk also follows the
+person's light or dark, and a desk-only person's sign-in lands on the desk
+without passing the dashboard. The gift cards screen needs Offers & gift
+cards 1.0.39 (printed batches); with an older Offers it stays out of the
+desk's menu.
+
+### Selling in person
+
+- **Sell**, a new section of the desk for the owner and the manager: tap the
+  pieces the buyer takes (their words where a piece takes them), a name and,
+  if they give them, an e-mail address and a phone, and how it reaches them:
+  taken now, collected later, or sent by parcel. Adminium prices it as the
+  checkout would, and "Cash received" saves the order, its lines and the cash
+  payment in one write held to that total, then marks it paid, and handed over
+  when they take it now. The screen works out the change from the cash given.
+- Orders: `cash` is a way to pay (`orders.pay_method`, `payments.method`),
+  `counter` says an order was taken at the counter (it needs no e-mail address,
+  and the shop gets no "new order" e-mail for it), and **Handed over** is a
+  new state for goods that go by no parcel, a pickup or a counter sale, from
+  paid or packed. Its stock is taken then, when it was not packed first. The
+  desk offers "Hand over" on such an order, and the shop's order page says
+  handed over.
+
+### A desk-only manager
+
+- A **manager** role: the owner's whole desk, and only the desk. It is
+  screens-only, so signing in opens the desk and Adminium refuses the
+  dashboard; what only the dashboard uses (the console's pages, finding and
+  erasing a customer) stays the owner's. The desk leaves out its links into
+  the console for the manager.
+
+### The person's own language and light/dark
+
+- The desk opens in the language and light/dark the person's Adminium
+  account keeps (the staff config's `locale` and `theme`), on its own address
+  as inside the dashboard. A button in the top bar changes both, and saves
+  them to the account, so the dashboard opens the same way.
+
+## 0.2.30 (2 December 2026)
 
 Needs Adminium 0.3.85.
 

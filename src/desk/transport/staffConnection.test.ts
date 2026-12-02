@@ -131,6 +131,9 @@ describe("loadStaffConfig", () => {
       // Paying online: only a yes is a yes, and the kit only from a same-origin script path.
       payments: { on: true, online: true, test: false, refund: false },
       kit: { contract: 1, entry: "/kit/assets/kit-abc123.js" },
+      // No language or light/dark said: the browser's own choice holds.
+      locale: null,
+      theme: null,
     });
   });
 
@@ -154,6 +157,21 @@ describe("loadStaffConfig", () => {
     expect(config?.addOns).toEqual({});
     // Nor any table another app shares (a server up to 0.3.7 does not say).
     expect(config?.sharedTables).toEqual({});
+  });
+
+  it("reads the person's language and light/dark, so the desk opens as their account says", async () => {
+    const cfg = await loadStaffConfig({ hostedStaff: true, base: "/apps/ecommerce-shop/staff/", fetchImpl: ok({ locale: "de-DE", dir: "ltr", theme: "dark" }) });
+    expect(cfg?.locale).toBe("de-DE");
+    expect(cfg?.theme).toBe("dark");
+  });
+
+  it("says no language or light/dark where the server said none, or one it does not know", async () => {
+    const none = await loadStaffConfig({ hostedStaff: true, base: "/apps/ecommerce-shop/staff/", fetchImpl: ok({}) });
+    expect(none?.locale).toBeNull();
+    expect(none?.theme).toBeNull();
+    const odd = await loadStaffConfig({ hostedStaff: true, base: "/apps/ecommerce-shop/staff/", fetchImpl: ok({ locale: "", theme: "sepia" }) });
+    expect(odd?.locale).toBeNull();
+    expect(odd?.theme).toBeNull();
   });
 
   it("is null outside a hosted staff build", async () => {

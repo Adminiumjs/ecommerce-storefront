@@ -194,11 +194,13 @@ export const ORDER_STATES: Record<string, string> = {
   packed: "Packed",
   shipped: "Shipped",
   sent: "Sent",
+  // Given to the buyer in person: at the counter or the stall, or collected later. Never a parcel.
+  handed: "Handed over",
   cancelled: "Cancelled",
 };
 
 /** The orders a code's "first order" and the customer's own counts read: every one that was paid. */
-export const COUNTED = ["paid", "packed", "shipped", "sent"];
+export const COUNTED = ["paid", "packed", "shipped", "sent", "handed"];
 
 /** Every way an order ends cancelled: the customer, the shop, or the clock when it was never paid. */
 export const CANCEL_REASONS: Record<string, string> = {
@@ -712,7 +714,7 @@ export const TABLES: Table[] = [
       },
       codes: { table: "order_codes", via: "order_id", typed: "typed", code: "code_id", voucher: "voucher_id", removed: "removed_at" },
       uses: "uses",
-      frozen: { to: ["packed", "shipped", "sent", "cancelled"] },
+      frozen: { to: ["packed", "shipped", "sent", "handed", "cancelled"] },
       expect: "total",
     },
     postings: [
@@ -735,21 +737,24 @@ export const TABLES: Table[] = [
         awaiting_transfer: [{ to: "paid", requires: { where: [{ column: "due", lte: 0 }] } }, cancel()],
         paid: [
           { to: "packed", requires: { where: [{ column: "kind", eq: "goods" }] } },
+          // Goods not sent by parcel (a pickup, or bought at the counter) go to the buyer in person.
+          handOver(),
           // A gift-cards-only order has nothing to pack: Adminium sends it once it is paid.
           { to: "sent", requires: { where: [{ column: "kind", eq: "gift" }] } },
           cancel(),
         ],
         packed: [
           { to: "shipped", requires: { where: [{ column: "carrier", isNull: false }] } },
-          { to: "paid", roles: ["owner", "packer"], undo: true },
+          handOver(),
+          { to: "paid", roles: ["owner", "manager", "packer"], undo: true },
           // Packed but not yet gone: the owner may still cancel it, its stock put back. A shipped order cannot be.
-          { ...cancel(), roles: ["owner"] },
+          { ...cancel(), roles: ["owner", "manager"] },
         ],
         // A gift card sold: cancelled only by the owner, and only while it is unspent (Offers' recall refuses otherwise).
-        sent: [{ to: "cancelled", roles: ["owner"], requires: { where: [{ column: "cancel_reason", isNull: false }] } }],
+        sent: [{ to: "cancelled", roles: ["owner", "manager"], requires: { where: [{ column: "cancel_reason", isNull: false }] } }],
       },
       // The owner's cancel of a sent gift order names its reason in the same save as the move.
-      lock: { when: ["shipped", "sent", "cancelled"], except: ["link_stopped", "staff_note", "tracking", "carrier", "label_tracking", "label_carrier", "new_number_at", "cancel_reason"] },
+      lock: { when: ["shipped", "sent", "handed", "cancelled"], except: ["link_stopped", "staff_note", "tracking", "carrier", "label_tracking", "label_carrier", "new_number_at", "cancel_reason"] },
       children: {
         order_lines: { via: "order_id", lock: true },
         gift_lines: { via: "order_id", lock: true },
@@ -770,11 +775,13 @@ export const TABLES: Table[] = [
       text("number", 16, "Number", { ...opt, unique: true, rules: { format: { from: "number_seq", prefixSetting: setting("ref_prefix") } } }),
       choice("status", "Status", ORDER_STATES, {
         default: "paying",
-        tones: { paying: "neutral", awaiting_transfer: "warn", paid: "info", packed: "accent", shipped: "pos", sent: "pos", cancelled: "danger" },
+        tones: { paying: "neutral", awaiting_transfer: "warn", paid: "info", packed: "accent", shipped: "pos", sent: "pos", handed: "pos", cancelled: "danger" },
       }),
       // Goods to ship, or gift cards alone: the entry that wrote it says which.
       choice("kind", "Kind", { goods: "Goods", gift: "Gift cards only" }, { default: "goods" }),
-      choice("pay_method", "Paid by", { online: "Online", transfer: "Bank transfer" }, { default: "online" }),
+      choice("pay_method", "Paid by", { online: "Online", transfer: "Bank transfer", cash: "Cash" }, { default: "online" }),
+      // Taken by staff at the counter or a stall, the buyer there in person (paid in cash): no checkout, no e-mail needed.
+      { ref: "counter", type: "bool", default: false, label: l("Taken at the counter") },
       fk("customer_id", "customers", "Customer", { ...opt, index: true }),
       // Whether the customer was signed in when the order was written: a guest's typed address proves nothing.
       { ref: "customer_proved", type: "bool", nullable: true, label: l("Signed in when ordering") },
@@ -834,7 +841,13 @@ export const TABLES: Table[] = [
         type: "int",
         nullable: true,
         label: l("E-mail needed"),
-        rules: { personal: false, formula: { if: [{ eq: ["kind", "goods"] }, { if: [{ eq: ["email_optional_shop", true] }, 0, { if: [{ eq: ["email_optional_service", true] }, 0, 1] }] }, 1] } },
+        // An order taken at the counter never needs one: the buyer stood there and was handed the receipt.
+        rules: {
+          personal: false,
+          formula: {
+            if: [{ eq: ["counter", true] }, 0, { if: [{ eq: ["kind", "goods"] }, { if: [{ eq: ["email_optional_shop", true] }, 0, { if: [{ eq: ["email_optional_service", true] }, 0, 1] }] }, 1] }],
+          },
+        },
       },
       money("ship_price", "Shipping price", frozen("offer_id", "price")),
       money("free_from", "Free shipping from", frozen("offer_id", "free_from")),
@@ -927,6 +940,8 @@ export const TABLES: Table[] = [
       text("packed_by", 80, "Packed by", { ...opt, rules: { stamp: { set: "user-name", on: onState("status", "packed"), clearOnBack: true } } }),
       at("shipped_at", "Shipped", { ...opt, rules: stamp("now", onState("status", "shipped", "sent")) }),
       text("shipped_by", 80, "Shipped by", { ...opt, rules: stamp("user-name", onState("status", "shipped")) }),
+      at("handed_at", "Handed over", { ...opt, rules: stamp("now", onState("status", "handed")) }),
+      text("handed_by", 80, "Handed over by", { ...opt, rules: stamp("user-name", onState("status", "handed")) }),
       // One parcel and one tracking number an order: what the customer is told, set by the hand-over.
       text("carrier", 40, "Carrier", opt),
       text("tracking", 64, "Tracking number", opt),
@@ -970,7 +985,8 @@ export const TABLES: Table[] = [
         needs: "stock",
         via: "order_id",
         reserve: { on: { create: true } },
-        post: { on: { to: ["packed"] } },
+        // Or handed over straight from paid (a sale at the counter): packed first, it was taken then.
+        post: { on: { to: ["packed", "handed"], from: ["paid"] } },
         // (From packed too: the owner's cancel of a packed order puts what was taken back.)
         reverse: { on: { to: ["cancelled"], from: ["paying", "awaiting_transfer", "paid", "packed"] } },
         heldUntil: { parent: "stock_until" },
@@ -982,7 +998,7 @@ export const TABLES: Table[] = [
       by: { addOn: "forms" },
       needs: "reviews",
       about: { link: "product_id", name: "product_name", detail: "variant_label" },
-      when: { path: ["order_id", "status"], in: ["shipped"] },
+      when: { path: ["order_id", "status"], in: ["shipped", "handed"] },
       person: ["order_id", "customer_id"],
       // A guest's order typed in somebody's address proves nothing: its own link reviews only an order placed signed in.
       proved: ["order_id", "customer_proved"],
@@ -1128,7 +1144,7 @@ export const TABLES: Table[] = [
     columns: [
       id,
       fk("order_id", "orders", "Order", { index: true }),
-      choice("method", "Paid by", { online: "Online", gift_card: "Gift card", transfer: "Bank transfer" }, { default: "gift_card" }),
+      choice("method", "Paid by", { online: "Online", gift_card: "Gift card", transfer: "Bank transfer", cash: "Cash" }, { default: "gift_card" }),
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
       // The whole code, as typed: read by no page and no role.
       text("card_code", 64, "Card code", { ...opt, rules: { requiredWhen: { column: "method", in: ["gift_card"] } } }),
@@ -1201,10 +1217,10 @@ export const TABLES: Table[] = [
       initial: "asked",
       strict: true,
       moves: {
-        asked: [{ to: "approved", roles: ["owner"] }, { to: "declined", roles: ["owner"], requires: { where: [{ column: "staff_reason", isNull: false }] } }],
-        approved: [{ to: "received", roles: ["owner", "packer"] }, { to: "declined", roles: ["owner"], requires: { where: [{ column: "staff_reason", isNull: false }] } }],
+        asked: [{ to: "approved", roles: ["owner", "manager"] }, { to: "declined", roles: ["owner", "manager"], requires: { where: [{ column: "staff_reason", isNull: false }] } }],
+        approved: [{ to: "received", roles: ["owner", "manager", "packer"] }, { to: "declined", roles: ["owner", "manager"], requires: { where: [{ column: "staff_reason", isNull: false }] } }],
         // Refunded once its refunds cover what it gives back.
-        received: [{ to: "refunded", roles: ["owner"], requires: { where: [{ column: "refund_short", lte: 0 }] } }],
+        received: [{ to: "refunded", roles: ["owner", "manager"], requires: { where: [{ column: "refund_short", lte: 0 }] } }],
       },
       lock: { when: ["declined", "refunded"], except: ["staff_note"] },
       children: {
@@ -1401,6 +1417,20 @@ export const TABLES: Table[] = [
     ],
   },
 ];
+
+/** Goods given to the buyer in person: a pickup, or a sale at the counter. Never a parcel, never gift cards alone. */
+function handOver() {
+  return {
+    to: "handed",
+    roles: ["owner", "manager", "packer"],
+    requires: {
+      where: [
+        { column: "kind", eq: "goods" },
+        { column: "pickup", eq: true },
+      ],
+    },
+  };
+}
 
 /** A move to cancelled: always with its reason. */
 function cancel() {

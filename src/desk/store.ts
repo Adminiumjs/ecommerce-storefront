@@ -9,7 +9,7 @@ import { create } from "zustand";
 import type { DeskData } from "./door.ts";
 import type { Id } from "./wire.ts";
 
-export type View = "today" | "orders" | "order" | "packing" | "returns" | "products" | "product" | "reviews" | "customers" | "customer" | "settings" | "denied";
+export type View = "today" | "sell" | "cards" | "orders" | "order" | "packing" | "returns" | "products" | "product" | "reviews" | "customers" | "customer" | "settings" | "denied";
 
 export type Overlay =
   | { kind: "ship"; orderId: Id }
@@ -58,6 +58,7 @@ export interface DeskState {
   said: string;
   data: DeskData | null;
   failure: string | null;
+  /** How the desk is drawn: light or dark, or null to follow the device. */
   theme: "light" | "dark" | null;
 }
 
