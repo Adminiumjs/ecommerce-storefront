@@ -19,7 +19,7 @@
  * checkout are, and says why it skipped otherwise.
  */
 import { randomBytes } from "node:crypto";
-import { rmSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -30,13 +30,21 @@ import type { CounterSale, DeskData } from "../desk/door.ts";
 import { createSessionTransport } from "../desk/transport/sessionSource.ts";
 import { loadStaffConfig } from "../desk/transport/staffConnection.ts";
 import type { Row } from "../desk/wire.ts";
-import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, addSample, ADD_ONS_REPO, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
 const NEEDED = ["inventory", "offers", "invoices", "forms"] as const;
 const why = missing() ?? NEEDED.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the counter contract must run here, and cannot: ${why}`);
 const ADD_ONS: string[] = [...NEEDED];
+/** Offers with gift cards printed in batches: the gift card tests need it, and skip on an older Offers. */
+const BATCHES = (() => {
+  try {
+    return readFileSync(join(ADD_ONS_REPO, "packages", "offers", "manifest.json"), "utf8").includes('"card_batches"');
+  } catch {
+    return false;
+  }
+})();
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5200) + 60;
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 /** Tuesday 18 August 2026, 11:40 in Portland: the sample's own clock. */
@@ -215,7 +223,7 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
         expect((await doors.owner.load()).orders.length).toBe(before);
       }, 180_000);
 
-      it("makes a batch of gift cards to sell one by one, prints it once, and activates a sold card by its code", async () => {
+      it.skipIf(!BATCHES)("makes a batch of gift cards to sell one by one, prints it once, and activates a sold card by its code", async () => {
         const made = await doors.manager.makeCards({ count: 3, amount: "15.00", active: false, paidBy: null, note: "Market" });
         expect(made.print).not.toBeNull();
         const url = await doors.manager.printCards({ batchId: made.batch.id, once: made.print });
@@ -245,7 +253,7 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
         expect((unknown as { status?: number }).status).toBe(422);
       }, 180_000);
 
-      it("makes a batch active at once, paid in cash", async () => {
+      it.skipIf(!BATCHES)("makes a batch active at once, paid in cash", async () => {
         const made = await doors.owner.makeCards({ count: 2, amount: "20.00", active: true, paidBy: "cash", note: null });
         const cards = (await doors.owner.load()).cards!;
         const mine = cards.cards.filter((c) => String(c["batch_id"]) === String(made.batch.id));
