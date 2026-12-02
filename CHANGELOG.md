@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.2.29 (unreleased)
+## 0.2.30 (unreleased)
+
+Needs Adminium 0.3.85.
+
+- An order made by CSV import or through the API may leave `pickup` out.
+  Adminium 0.3.85 judges a new order without it by the column's database
+  default, a parcel, so it may name a parcel offer; a pickup offer still
+  needs `pickup` set. Before, such an order was refused on its offer
+  ("not allowed"), and only the desk's form, which sends its pickup switch,
+  got through. The staff-made orders in the contract tests no longer send
+  `pickup: false`, so they hold Adminium to it.
+
+## 0.2.29 (2 December 2026)
 
 Needs Adminium 0.3.83. The first release for everyone since 0.2.18: it also
 carries the builds 0.2.19 to 0.2.28 below, made for one shop's server.
