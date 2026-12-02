@@ -214,6 +214,52 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
         expect((refused as { code?: string }).code).toBe("PRICE_CHANGED");
         expect((await doors.owner.load()).orders.length).toBe(before);
       }, 180_000);
+
+      it("makes a batch of gift cards to sell one by one, prints it once, and activates a sold card by its code", async () => {
+        const made = await doors.manager.makeCards({ count: 3, amount: "15.00", active: false, paidBy: null, note: "Market" }).catch((e: unknown) => {
+          const log = server.log();
+          const at = log.lastIndexOf("WRITE_CONFLICT");
+          console.log("SERVERLOG", log.slice(Math.max(0, at - 6000), at + 1500).split("\n").filter((l) => /error|conflict|busy|lock|unique|constraint|offers|posting/i.test(l)).slice(-40).join("\n"));
+          console.log("MAKECARDS", JSON.stringify({ code: (e as { code?: string }).code, status: (e as { status?: number }).status, params: (e as { params?: unknown }).params, message: (e as Error).message }));
+          throw e;
+        });
+        expect(made.print).not.toBeNull();
+        const url = await doors.manager.printCards({ batchId: made.batch.id, once: made.print });
+        expect(url).toMatch(/^\/api\/v1\/documents\/print-once\//);
+        let cards = (await doors.manager.load()).cards!;
+        const mine = cards.cards.filter((c) => String(c["batch_id"]) === String(made.batch.id));
+        expect(mine.map((c) => [c["status"], Number(c["face"])])).toEqual([
+          ["inactive", 15],
+          ["inactive", 15],
+          ["inactive", 15],
+        ]);
+        expect(cards.readsCodes).toBe(true);
+        // The manager reads the codes, so a batch prints again.
+        expect(await doors.manager.printCards({ batchId: made.batch.id, once: null })).toMatch(/print-once/);
+        const code = String(mine[1]!["code"]);
+        const sold = await doors.manager.activateCard(code.toLowerCase(), "cash");
+        expect([sold["label"], Number(sold["amount"])]).toEqual([code.slice(-4), 15]);
+        cards = (await doors.manager.load()).cards!;
+        const card = cards.cards.find((c) => String(c.id) === String(mine[1]!.id))!;
+        expect([card["status"], Number(card["balance"])]).toEqual(["active", 15]);
+        const batch = cards.batches.find((b) => String(b.id) === String(made.batch.id))!;
+        expect(Number(batch["unsold"])).toBe(2);
+        // Sold once: a second scan is refused.
+        const again = await doors.manager.activateCard(code, "cash").catch((e: unknown) => e);
+        expect((again as { code?: string }).code).toBe("POSTING_REFUSED");
+        const unknown = await doors.manager.activateCard("GC-ZZZZ-ZZZZ-ZZZZ", "cash").catch((e: unknown) => e);
+        expect((unknown as { status?: number }).status).toBe(422);
+      }, 180_000);
+
+      it("makes a batch active at once, paid in cash", async () => {
+        const made = await doors.owner.makeCards({ count: 2, amount: "20.00", active: true, paidBy: "cash", note: null });
+        const cards = (await doors.owner.load()).cards!;
+        const mine = cards.cards.filter((c) => String(c["batch_id"]) === String(made.batch.id));
+        expect(mine.map((c) => [c["status"], Number(c["balance"])])).toEqual([
+          ["active", 20],
+          ["active", 20],
+        ]);
+      }, 180_000);
     });
   });
 });

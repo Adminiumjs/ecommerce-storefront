@@ -102,6 +102,26 @@ export interface DeskData {
   withdrawals: Row[];
   stock: StockRows | null;
   reviews: ReviewRows | null;
+  /** Gift cards printed in batches (Offers & gift cards), as the person's role reads them; null without them. */
+  cards?: CardRows | null;
+}
+
+/** Offers' printed gift cards: the batches, newest first, and their cards. */
+export interface CardRows {
+  batches: Row[];
+  cards: Row[];
+  /** Whether this person reads the cards' codes, and so may print a batch or a card again. */
+  readsCodes: boolean;
+}
+
+/** A batch of printed gift cards, as the screen asks for one. */
+export interface BatchAsked {
+  count: number;
+  amount: string;
+  /** Paid already (each card carries its value at once), or each one activated when it is sold. */
+  active: boolean;
+  paidBy: "cash" | "card" | "other" | null;
+  note: string | null;
 }
 
 /** The desk's facts that are not rows: its zone, money, add-ons and the app's own settings. */
@@ -228,6 +248,12 @@ export interface DeskDoor {
   saveOrder(order: Row, values: Record<string, unknown>): Promise<Row>;
   /** The order's Payment panel as Adminium answers it to this person. */
   panel(order: Row): Promise<PaymentPanel | null>;
+  /** A batch of gift cards made, all or none; `print` is the one print its maker may make of it without reading codes. */
+  makeCards?(asked: BatchAsked): Promise<{ batch: Row; print: string | null }>;
+  /** A printed card sold: activated by its code as typed or scanned, for the value it carries. Answers its label and amount. */
+  activateCard?(code: string, paidBy: "cash" | "card" | "other"): Promise<Row>;
+  /** Where to print a batch's sheet (with its one print, or again for someone who reads codes), or one card of it. */
+  printCards?(what: { batchId: Id; once: string | null } | { cardId: Id; position: number }): Promise<string>;
   /** A sale at the counter, priced by Adminium and kept nowhere. */
   quoteSale?(sale: CounterSale): Promise<CounterQuote>;
   /**

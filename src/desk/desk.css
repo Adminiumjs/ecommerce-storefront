@@ -474,6 +474,26 @@
   background: var(--pos-soft, var(--accent-soft));
 }
 
+/* gift cards on paper */
+.dk-cards-sell {
+  display: flex;
+  gap: 8px;
+  margin-block: 8px 4px;
+}
+.dk-cards-sell .dk-input {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+.dk-cards-quick {
+  margin-block: 10px 14px;
+}
+.dk-sell-variant[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 /* ── the screen ──────────────────────────────────────────────────────────── */
 .dk-main {
   flex: 1;

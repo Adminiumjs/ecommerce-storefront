@@ -5,7 +5,7 @@
  * refuses it, so a test can show the screen never offers it.
  */
 import { createRegistry, type AddOnRegistry } from "../../add-ons/host.ts";
-import type { Action, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, StaffPayments, Table } from "../door.ts";
+import type { Action, BatchAsked, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, StaffPayments, Table } from "../door.ts";
 import { ApiError, type Id, type Row } from "../wire.ts";
 import { ownerData, packerData } from "./fixture.ts";
 
@@ -167,6 +167,21 @@ export class FakeDoor implements DeskDoor {
     const order: Row = { id: 500, number: "NL-1500", status: sale.delivery === "now" ? "handed" : "paid", pickup: sale.delivery !== "ship", counter: true, total };
     this.data.orders.unshift(order);
     return order;
+  }
+  async makeCards(asked: BatchAsked): Promise<{ batch: Row; print: string | null }> {
+    this.calls.push({ op: "makeCards", args: [asked] });
+    const batch: Row = { id: 9, count: asked.count, amount: asked.amount, active: asked.active, paid_by: asked.paidBy, note: asked.note, made: asked.count, unsold: asked.active ? 0 : asked.count, at: new Date(NOW).toISOString() };
+    this.data.cards?.batches.unshift(batch);
+    return { batch, print: "print-token" };
+  }
+  async activateCard(code: string, paidBy: "cash" | "card" | "other"): Promise<Row> {
+    this.calls.push({ op: "activateCard", args: [code, paidBy] });
+    if (!/^GC-?/i.test(code)) throw new ApiError(422, "VALIDATION_FAILED", "No such card.", { fields: { card_code: { code: "unknown" } } });
+    return { id: 1, card_id: 31, label: code.slice(-4).toUpperCase(), amount: "25.00", paid_by: paidBy };
+  }
+  async printCards(what: { batchId: Id; once: string | null } | { cardId: Id; position: number }): Promise<string> {
+    this.calls.push({ op: "printCards", args: [what] });
+    return "/api/v1/documents/print-once/ticket";
   }
   async render(input: { kind: string; ref: Table; pk: Id }): Promise<Drawn> {
     this.calls.push({ op: "render", args: [input.kind, input.ref, input.pk] });

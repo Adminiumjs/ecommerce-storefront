@@ -16051,6 +16051,81 @@
               "at"
             ]
           }
+        },
+        {
+          "addOn": "offers",
+          "table": "card_batches",
+          "actions": [
+            "read",
+            "create"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "label",
+              "count",
+              "amount",
+              "active",
+              "paid_by",
+              "note",
+              "by",
+              "at",
+              "made",
+              "unsold"
+            ],
+            "creatable": [
+              "count",
+              "amount",
+              "active",
+              "paid_by",
+              "note"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "gift_cards",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "code",
+              "label",
+              "status",
+              "face",
+              "balance",
+              "expires_on",
+              "issued_at",
+              "batch_id"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "card_activations",
+          "actions": [
+            "read",
+            "create"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "card_id",
+              "label",
+              "amount",
+              "paid_by",
+              "note",
+              "by",
+              "at"
+            ],
+            "creatable": [
+              "card_code",
+              "paid_by",
+              "note"
+            ]
+          }
         }
       ]
     },
@@ -16409,6 +16484,81 @@
               "amount",
               "typed",
               "at"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "card_batches",
+          "actions": [
+            "read",
+            "create"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "label",
+              "count",
+              "amount",
+              "active",
+              "paid_by",
+              "note",
+              "by",
+              "at",
+              "made",
+              "unsold"
+            ],
+            "creatable": [
+              "count",
+              "amount",
+              "active",
+              "paid_by",
+              "note"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "gift_cards",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "code",
+              "label",
+              "status",
+              "face",
+              "balance",
+              "expires_on",
+              "issued_at",
+              "batch_id"
+            ]
+          }
+        },
+        {
+          "addOn": "offers",
+          "table": "card_activations",
+          "actions": [
+            "read",
+            "create"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "card_id",
+              "label",
+              "amount",
+              "paid_by",
+              "note",
+              "by",
+              "at"
+            ],
+            "creatable": [
+              "card_code",
+              "paid_by",
+              "note"
             ]
           }
         }

@@ -115,6 +115,27 @@ const REVIEWS = [
 /** What Offers & gift cards wrote on an order: what each code took off. */
 const APPLIED_READ = { addOn: "offers", table: "applied", actions: ["read"], limit: { readable: ["source_table", "source_row", "source_line", "name", "kind", "amount", "typed", "at"] } };
 
+/**
+ * Gift cards printed in batches and sold one by one, in person (Offers & gift cards): a batch made and printed, a sold
+ * card activated by its code, the batches' cards read with their codes, so a batch or one card may be printed again.
+ * Never a card's recipient or the link its e-mail carries.
+ */
+const CARD_BATCHES = [
+  {
+    addOn: "offers",
+    table: "card_batches",
+    actions: ["read", "create"],
+    limit: { readable: ["id", "label", "count", "amount", "active", "paid_by", "note", "by", "at", "made", "unsold"], creatable: ["count", "amount", "active", "paid_by", "note"] },
+  },
+  { addOn: "offers", table: "gift_cards", actions: ["read"], limit: { readable: ["id", "code", "label", "status", "face", "balance", "expires_on", "issued_at", "batch_id"] } },
+  {
+    addOn: "offers",
+    table: "card_activations",
+    actions: ["read", "create"],
+    limit: { readable: ["id", "card_id", "label", "amount", "paid_by", "note", "by", "at"], creatable: ["card_code", "paid_by", "note"] },
+  },
+];
+
 const REFUND_WRITTEN = ["payment_id", "return_id", "client_key", "amount", "reason"];
 
 const OWNER = {
@@ -151,7 +172,7 @@ const OWNER = {
       // What the customer typed stays as typed: staff link the order, check it, and note.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
     },
-    tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ],
+    tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ, ...CARD_BATCHES],
 };
 
 /**

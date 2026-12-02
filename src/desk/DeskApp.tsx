@@ -10,7 +10,7 @@
  * refuses anyway.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Banknote, ClipboardList, LayoutGrid, LogOut, Menu, PackageCheck, ReceiptText, Search, Settings, Shirt, Star, Store, Undo2, Users, X, Lock } from "lucide-react";
+import { Banknote, ClipboardList, Gift, LayoutGrid, LogOut, Menu, PackageCheck, ReceiptText, Search, Settings, Shirt, Star, Store, Undo2, Users, X, Lock } from "lucide-react";
 
 import { useData, useEnv } from "./env.tsx";
 import { isManager, isOwner, returnsIn, reviewsIn, search, toPack } from "./facts.ts";
@@ -30,11 +30,13 @@ import { CustomerScreen, CustomersScreen } from "./screens/Customers.tsx";
 import { SettingsScreen } from "./screens/Settings.tsx";
 import { Sheets } from "./screens/Sheets.tsx";
 import { SellScreen } from "./screens/Sell.tsx";
+import { CardsScreen } from "./screens/Cards.tsx";
 import { DeskPrefs } from "./Prefs.tsx";
 
 const ICON: Record<string, ReactNode> = {
   "layout-grid": <LayoutGrid size={18} aria-hidden="true" />,
   banknote: <Banknote size={18} aria-hidden="true" />,
+  gift: <Gift size={18} aria-hidden="true" />,
   "receipt-text": <ReceiptText size={18} aria-hidden="true" />,
   "package-check": <PackageCheck size={18} aria-hidden="true" />,
   "undo-2": <Undo2 size={18} aria-hidden="true" />,
@@ -56,6 +58,8 @@ export function sectionsFor(who: Person, data: DeskData): string[] {
         return isOwner(who);
       case "sell":
         return isOwner(who) && who.can("orders", "create") && who.can("payments", "create");
+      case "cards":
+        return isOwner(who) && (data.cards ?? null) !== null;
       default:
         return who.can("orders", "read");
     }
@@ -243,6 +247,8 @@ function Screen({ view }: { view: View }) {
   switch (view) {
     case "sell":
       return <SellScreen />;
+    case "cards":
+      return <CardsScreen />;
     case "orders":
       return <OrdersScreen />;
     case "order":

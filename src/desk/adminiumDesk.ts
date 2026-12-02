@@ -25,7 +25,7 @@ import type { ShipFromValues, ShippingStatus } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
-import type { Action, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, StaffPayments, StockRows, Table } from "./door.ts";
+import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, StaffPayments, StockRows, Table } from "./door.ts";
 import { ApiError, type Id, type Row } from "./wire.ts";
 import { loadConnectedAddOns, type ConnectedProblem } from "../add-ons/connected.ts";
 import { createRegistry, type AddOnRegistry } from "../add-ons/host.ts";
@@ -295,8 +295,49 @@ export class AdminiumDesk implements DeskDoor {
         this.list("messages", "id.asc"),
         this.list("withdrawals", "id.desc"),
       ]);
-      const [stock, reviews] = await Promise.all([this.stock(), this.reviews()]);
-      return { settings: settings[0] ?? null, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, withdrawals, stock, reviews };
+      const [stock, reviews, cards] = await Promise.all([this.stock(), this.reviews(), this.cards()]);
+      return { settings: settings[0] ?? null, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, withdrawals, stock, reviews, cards };
+    });
+  }
+
+  /** Offers' printed gift cards and their batches; null without Offers, before its batches, or for a role that reads none. */
+  private async cards(): Promise<CardRows | null> {
+    if (this.cfg.addOns["offers"]?.tables?.["card_batches"] === undefined && this.cfg.access !== null) return null;
+    const batches = await this.listAddOn("offers", "card_batches", { order: "id.desc" });
+    if (batches === null) return null;
+    const cards = (await this.listAddOn("offers", "gift_cards", { where: { column: "batch_id", op: "not_null" }, order: "id.asc" }).catch(() => null)) ?? [];
+    return { batches, cards, readsCodes: cards.some((c) => typeof c["code"] === "string") };
+  }
+
+  makeCards(asked: BatchAsked): Promise<{ batch: Row; print: string | null }> {
+    return this.run(async () => {
+      await this.t.port.config();
+      const reply = await this.t.mutate<{ data: Row; once?: { column: string; value?: string; print?: string }[] }>(await this.path(this.realAddOn("offers", "card_batches")), "POST", {
+        values: { count: asked.count, amount: asked.amount, active: asked.active, paid_by: asked.active ? asked.paidBy : null, ...(asked.note === null ? {} : { note: asked.note }) },
+      });
+      const print = reply.once?.find((o) => typeof o.print === "string")?.print ?? null;
+      return { batch: reply.data, print };
+    });
+  }
+
+  activateCard(code: string, paidBy: "cash" | "card" | "other"): Promise<Row> {
+    return this.run(async () => {
+      await this.t.port.config();
+      return (await this.t.mutate<{ data: Row }>(await this.path(this.realAddOn("offers", "card_activations")), "POST", { values: { card_code: code, paid_by: paidBy } })).data;
+    });
+  }
+
+  printCards(what: { batchId: Id; once: string | null } | { cardId: Id; position: number }): Promise<string> {
+    return this.run(async () => {
+      await this.t.port.config();
+      const body =
+        "batchId" in what
+          ? { kind: "gift-card-sheet", table: "card_batches", key: what.batchId, ...(what.once === null ? {} : { once: what.once }) }
+          : { kind: "gift-card-sheet-one", table: "gift_cards", key: what.cardId, values: { position: what.position } };
+      const made = await this.t.mutate<{ printUrl?: string; contentUrl?: string }>("/api/v1/add-ons/offers/documents/render", "POST", body);
+      const url = made.printUrl ?? made.contentUrl;
+      if (url === undefined) throw new ApiError(500, "PRINT_REFUSED", "The cards could not be printed.");
+      return url;
     });
   }
 
