@@ -30,13 +30,24 @@ import type { CounterSale, DeskData } from "../desk/door.ts";
 import { createSessionTransport } from "../desk/transport/sessionSource.ts";
 import { loadStaffConfig } from "../desk/transport/staffConnection.ts";
 import type { Row } from "../desk/wire.ts";
-import { addOnBundle, addSample, ADD_ONS_REPO, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, addSample, ADD_ONS_REPO, ADMINIUM_REPO, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
 const NEEDED = ["inventory", "offers", "invoices", "forms"] as const;
 const why = missing() ?? NEEDED.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the counter contract must run here, and cannot: ${why}`);
 const ADD_ONS: string[] = [...NEEDED];
+/**
+ * An Adminium that reads a refused price check's order inside its own save. Before it (0.3.85 and 0.3.86-rc.0), such
+ * a save never answered on SQLite and every request after it waited, so that test runs there only on a fixed one.
+ */
+const PRICE_CHECK_ANSWERS = (() => {
+  try {
+    return readFileSync(join(ADMINIUM_REPO, "apps", "server", "src", "routes", "data", "index.ts"), "utf8").includes("tree?: readonly TreeWritten[], db: Kysely<SourceDatabase> = ctx.db");
+  } catch {
+    return false;
+  }
+})();
 /** Offers with gift cards printed in batches: the gift card tests need it, and skip on an older Offers. */
 const BATCHES = (() => {
   try {
@@ -211,7 +222,7 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
         expect(handed instanceof Error).toBe(true);
       });
 
-      it("refuses a sale that no longer comes to the total the screen showed", async () => {
+      it.skipIf(engine === "sqlite" && !PRICE_CHECK_ANSWERS)("refuses a sale that no longer comes to the total the screen showed", async () => {
         // The rows the last test read: a burst of reads would only wait out Adminium's rate limit.
         const asked = sale(lastRead, {});
         const quote = await doors.owner.quoteSale(asked);

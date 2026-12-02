@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.31 (2 December 2026)
 
-Needs Adminium with the staff config's `theme` (the person's light or dark),
-and Offers & gift cards with gift card batches, for the gift cards screen.
+Needs Adminium 0.3.85. With Adminium 0.3.86 the desk also follows the
+person's light or dark, and a desk-only person's sign-in lands on the desk
+without passing the dashboard. The gift cards screen needs Offers & gift
+cards 1.0.39 (printed batches); with an older Offers it stays out of the
+desk's menu.
 
 ### Selling in person
 
@@ -37,7 +40,7 @@ and Offers & gift cards with gift card batches, for the gift cards screen.
   as inside the dashboard. A button in the top bar changes both, and saves
   them to the account, so the dashboard opens the same way.
 
-## 0.2.30 (unreleased)
+## 0.2.30 (2 December 2026)
 
 Needs Adminium 0.3.85.
 
