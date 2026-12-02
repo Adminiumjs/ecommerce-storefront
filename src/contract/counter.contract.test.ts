@@ -129,6 +129,7 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
       });
 
       const table = (ref: string) => `ecommerce_shop_${ref}`;
+      let lastRead: DeskData;
       const sale = (data: DeskData, more: Partial<CounterSale>): CounterSale => {
         const variant = data.variants.find((v) => v["sku"] === "NL-BEA-SLA")!;
         return { lines: [{ variantId: variant.id, qty: 2, lettering: null }], name: "Walk-in customer", email: null, phone: null, language: "en-US", delivery: "now", ship: null, note: null, key: `counter-${engine}-${randomBytes(6).toString("hex")}`, ...more };
@@ -194,7 +195,8 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
         });
         const quote = await doors.owner.quoteSale(asked);
         const order = await doors.owner.sell(asked, quote.total);
-        const after = orderOf(await doors.owner.load(), String(order["number"]));
+        lastRead = await doors.owner.load();
+        const after = orderOf(lastRead, String(order["number"]));
         expect([after["status"], after["pickup"], Number(after["total"])]).toEqual(["paid", false, Number(quote.total)]);
         // A parcel is packed and shipped as any other order; it is never handed over.
         const handed = await doors.owner.moveOrder(after, "handed").catch((e: unknown) => e);
@@ -202,12 +204,16 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
       });
 
       it("refuses a sale that no longer comes to the total the screen showed", async () => {
-        const data = await doors.owner.load();
-        const asked = sale(data, {});
+        // The rows the last test read: a burst of reads would only wait out Adminium's rate limit.
+        const asked = sale(lastRead, {});
         const quote = await doors.owner.quoteSale(asked);
+        const before = (await doors.owner.load()).orders.length;
         const refused = await doors.owner.sell(asked, (Number(quote.total) - 1).toFixed(2)).catch((e: unknown) => e);
-        expect(refused instanceof Error).toBe(true);
-      });
+        // Refused at once (on SQLite it used to hang the server: Adminium read the price back outside its own save),
+        // and nothing kept.
+        expect((refused as { code?: string }).code).toBe("PRICE_CHANGED");
+        expect((await doors.owner.load()).orders.length).toBe(before);
+      }, 180_000);
     });
   });
 });
