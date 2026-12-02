@@ -21,7 +21,7 @@ import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.29";
+export const VERSION = "0.2.30";
 
 /**
  * The Adminium release that first reads everything below: shoppers' filters,
@@ -38,9 +38,12 @@ export const VERSION = "0.2.29";
  * their orders and returns, erased with them) and holds a newsletter yes for
  * the click in a confirm mail where the shop is in the EU or the EEA. It also
  * reads `publicAccess[].everySurface`: the settings (the legal texts) and
- * "Cancel a contract" stay open on every customer surface.
+ * "Cancel a contract" stay open on every customer surface. 0.3.85 judges a
+ * new order that leaves `pickup` out by the column's database default (a
+ * parcel), so an order made by CSV import or through the API needs no
+ * `pickup` to name a parcel offer.
  */
-export const MIN_ADMINIUM = "0.3.83";
+export const MIN_ADMINIUM = "0.3.85";
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
 export const SKIN_CONTRACT = "1.3";
