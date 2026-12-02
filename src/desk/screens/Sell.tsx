@@ -415,6 +415,24 @@ export function SellScreen() {
           </Card>
         </div>
       </div>
+
+      {/* On a phone the pieces come first and the payment far below: a bar at the bottom says the sale so far and goes there. */}
+      {lines.length > 0 && (
+        <div className="dk-sell-bar">
+          <span>
+            {t("desk.items", undefined, lines.reduce((n, l) => n + l.qty, 0))}
+            {quote !== null && (
+              <>
+                {" · "}
+                <span className="dk-strong">{fmt.money(quote.total)}</span>
+              </>
+            )}
+          </span>
+          <button type="button" className="dk-btn dk-btn--primary" onClick={() => document.getElementById(ids.basket)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            {t("desk.sell.toPay")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
