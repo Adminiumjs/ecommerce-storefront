@@ -46,7 +46,7 @@ const COUNT = { metricFormat: "plain", deltaMode: "none", showSparkline: false }
 const MONEY = { metricFormat: "currency", deltaMode: "none", showSparkline: false };
 
 /** An order that is a sale: paid, and never a gift card's alone (those are `sent`). */
-const SOLD = ["paid", "packed", "shipped"];
+const SOLD = ["paid", "packed", "shipped", "handed"];
 const OPEN_RETURNS = ["asked", "approved", "received"];
 
 const page = (ref: string, ...filters: string[]) => `/p/${ref}${filters.length === 0 ? "" : `?${filters.join("&")}`}`;

@@ -17,7 +17,7 @@ import { useState } from "react";
 import { Check, ExternalLink, FileText, Hash, Info, Landmark, Percent, Store, Truck, Undo2, CalendarDays, Boxes } from "lucide-react";
 
 import { useData, useEnv, useRun } from "../env.tsx";
-import { INVENTORY } from "../facts.ts";
+import { INVENTORY, isManager } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { ShipFromCard } from "../shipping.tsx";
 import { Card, Fig, FieldError, Switch } from "../ui.tsx";
@@ -164,12 +164,14 @@ export function SettingsScreen() {
       </div>
     </div>
   );
-  const consoleLink = (href: string, label: MessageKey) => (
-    <a className="dk-link" href={href} target="_top">
-      {t(label)}
-      <ExternalLink size={13} aria-hidden="true" />
-    </a>
-  );
+  // The console's pages: never for the manager, whose sign-in opens the desk alone.
+  const consoleLink = (href: string, label: MessageKey) =>
+    isManager(door.who()) ? null : (
+      <a className="dk-link" href={href} target="_top">
+        {t(label)}
+        <ExternalLink size={13} aria-hidden="true" />
+      </a>
+    );
   const zones = [...data.zones].sort((a, b) => Number(a.id) - Number(b.id));
   const offerFor = (service: Row, zone: Row) => data.offers.find((o) => same(o["service_id"], service.id) && same(o["zone_id"], zone.id) && o["active"] !== false);
   const taxed = data.regions.filter((r) => (num(r["tax_rate"]) ?? 0) > 0 || same(r["code"], settings["state_code"]));

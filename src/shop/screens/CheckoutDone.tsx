@@ -22,7 +22,7 @@ import { go, today, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { includesVat, vatLabel } from "./Basket.tsx";
 
-const PAID = new Set(["paid", "packed", "shipped", "sent"]);
+const PAID = new Set(["paid", "packed", "shipped", "sent", "handed"]);
 
 const str = (value: unknown): string | null => (value === null || value === undefined || value === "" ? null : String(value));
 

@@ -18,7 +18,7 @@ import { useState } from "react";
 import { ArrowLeft, Check, ExternalLink, ImageIcon, Plus } from "lucide-react";
 
 import { useData, useEnv, useRun } from "../env.tsx";
-import { grid, isOwner, optionsOf, productStock, skuFor, stockLists, stockOf, variantsOf } from "../facts.ts";
+import { grid, isManager, isOwner, optionsOf, productStock, skuFor, stockLists, stockOf, variantsOf } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { go, useDesk, type ProductTab } from "../store.ts";
 import { Chip, Fig, FieldError, Switch } from "../ui.tsx";
@@ -224,6 +224,8 @@ export function ProductScreen() {
     );
   }
   const canEdit = isOwner(who) && who.can("products", "update");
+  // The console's pages: never for the manager, whose sign-in opens the desk alone.
+  const inConsole = canEdit && !isManager(who);
   const ro = !canEdit;
   const f = draft ?? draftOf(product);
   const set = (patch: Partial<Draft>) => setDraft({ ...f, ...patch });
@@ -428,7 +430,7 @@ export function ProductScreen() {
                 );
               })}
             </div>
-            {canEdit && (
+            {inConsole && (
               <a className="dk-link" href={consoleRecord("ecommerce-products", product.id)} target="_top">
                 {t("desk.prod.picturesInConsole")}
                 <ExternalLink size={13} aria-hidden="true" />
@@ -539,7 +541,7 @@ export function ProductScreen() {
                             stock === null ? (
                               <span className="dk-muted">
                                 {t("desk.prod.notCounted")}
-                                {canEdit && (
+                                {inConsole && (
                                   <>
                                     {" "}
                                     <a className="dk-link" href={consoleRecord("ecommerce-variants", variant.id)} target="_top">
@@ -553,7 +555,7 @@ export function ProductScreen() {
                                 <Fig strong>{stock.available}</Fig>
                                 {stock.state === "out" && <Chip tone="danger">{t("desk.prod.soldOut")}</Chip>}
                                 {stock.state === "low" && <Chip tone="warn">{t("desk.prod.low")}</Chip>}
-                                {canEdit && (
+                                {inConsole && (
                                   <a className="dk-link" href={consoleRecord("ecommerce-variants", variant.id)} target="_top" aria-label={t("desk.prod.stockFor", { what: label })}>
                                     <ExternalLink size={13} aria-hidden="true" />
                                   </a>

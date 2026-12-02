@@ -58,6 +58,7 @@ export interface DeskState {
   said: string;
   data: DeskData | null;
   failure: string | null;
+  /** How the desk is drawn: light or dark, or null to follow the device. */
   theme: "light" | "dark" | null;
 }
 

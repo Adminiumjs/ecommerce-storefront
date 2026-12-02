@@ -10,6 +10,10 @@ import type { Translation } from "./labels.ts";
 
 export const WORDS: Record<string, Translation> = {
   // Plan 84 §1b: the buyer's words printed on a piece.
+  "Cash": { "de-DE": "Bar", "fr-FR": "Espèces", "da-DK": "Kontant", "cs-CZ": "Hotově", "ar-EG": "نقدًا", "zh-CN": "现金", "zh-TW": "現金" },
+  "Handed over": { "de-DE": "Übergeben", "fr-FR": "Remise en main propre", "da-DK": "Udleveret", "cs-CZ": "Předáno", "ar-EG": "سُلِّم باليد", "zh-CN": "已当面交付", "zh-TW": "已當面交付" },
+  "Handed over by": { "de-DE": "Übergeben von", "fr-FR": "Remise par", "da-DK": "Udleveret af", "cs-CZ": "Předal(a)", "ar-EG": "سلّمه", "zh-CN": "交付人", "zh-TW": "交付人" },
+  "Taken at the counter": { "de-DE": "Vor Ort aufgenommen", "fr-FR": "Prise au comptoir", "da-DK": "Taget ved disken", "cs-CZ": "Přijato na místě", "ar-EG": "سُجِّل عند المنضدة", "zh-CN": "柜台下单", "zh-TW": "櫃檯下單" },
   "Takes the buyer's words": { "de-DE": "Mit Beschriftung des Käufers", "fr-FR": "Personnalisable avec un texte", "da-DK": "Kan få købers tekst", "cs-CZ": "S textem kupujícího", "ar-EG": "يقبل كلمات المشتري", "zh-CN": "可印买家文字", "zh-TW": "可印買家文字" },
   "Words up to (characters)": { "de-DE": "Beschriftung bis (Zeichen)", "fr-FR": "Texte jusqu’à (caractères)", "da-DK": "Tekst op til (tegn)", "cs-CZ": "Text až do (znaků)", "ar-EG": "الكلمات حتى (حرف)", "zh-CN": "文字上限（字符）", "zh-TW": "文字上限（字元）" },
   "What the page asks for": { "de-DE": "Was die Seite erfragt", "fr-FR": "Ce que la page demande", "da-DK": "Hvad siden spørger om", "cs-CZ": "Na co se stránka ptá", "ar-EG": "ما تطلبه الصفحة", "zh-CN": "页面提示的内容", "zh-TW": "頁面提示的內容" },

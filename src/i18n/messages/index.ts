@@ -19,6 +19,7 @@ import type { Translated } from "../untranslated.ts";
 import { LOCALE_TAGS, type LocaleTag } from "../locales.ts";
 import { after } from "../strings/after.ts";
 import { chrome } from "../strings/chrome.ts";
+import { counter } from "../strings/counter.ts";
 import { desk } from "../strings/desk.ts";
 import { eu } from "../strings/eu.ts";
 import { gate } from "../strings/gate.ts";
@@ -47,7 +48,10 @@ const AREAS: [
 
   // A customer surface's gate: closed, sign in, not invited.
   Area<(typeof gate)["en-US"]>,
-] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate];
+
+  // Selling in person: the person's own language and look, gift cards in batches, orders at the counter.
+  Area<(typeof counter)["en-US"]>,
+] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate, counter];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -64,4 +68,5 @@ export type MessageKey =
   | keyof (typeof eu)["en-US"]
   | keyof (typeof legal)["en-US"]
   | keyof (typeof lettering)["en-US"]
-  | keyof (typeof gate)["en-US"];
+  | keyof (typeof gate)["en-US"]
+  | keyof (typeof counter)["en-US"];

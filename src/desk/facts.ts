@@ -17,7 +17,10 @@ export const FORMS = "forms";
 export const INVOICES = "invoices";
 
 /** The person is the shop's owner (a server that names no roles shows every button, and refuses what it refuses). */
-export const isOwner = (who: Person): boolean => who.roles.length === 0 || who.roles.includes("owner");
+/** The owner's desk: the owner, or the manager, who holds the owner's whole desk without the console. */
+export const isOwner = (who: Person): boolean => who.roles.length === 0 || who.roles.includes("owner") || who.roles.includes("manager");
+/** Only the manager: the desk is all they have, so nothing on it sends them to the console. */
+export const isManager = (who: Person): boolean => !who.roles.includes("owner") && who.roles.includes("manager");
 export const isPacker = (who: Person): boolean => !isOwner(who) && who.roles.includes("packer");
 
 // ── orders ──────────────────────────────────────────────────────────────────

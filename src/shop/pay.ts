@@ -207,7 +207,7 @@ export function movedLines(orderable: readonly BasketLine[], quote: Quote): { li
 export type Back = "handoff" | "checking" | "confirming" | "paid" | "failed" | "notPaid" | "expired" | "paidCancelled" | "startRefused";
 
 /** The statuses an order is in once its money is in. */
-const PAID = new Set(["paid", "packed", "shipped", "sent"]);
+const PAID = new Set(["paid", "packed", "shipped", "sent", "handed"]);
 
 /**
  * What the payment's state and the order's row say together; null while

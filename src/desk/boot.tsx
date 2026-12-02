@@ -28,6 +28,7 @@ import { DESK_NAV } from "./nav.ts";
 import { currentView, go, useDesk, type View } from "./store.ts";
 import { createSessionTransport } from "./transport/sessionSource.ts";
 import { loadStaffConfig } from "./transport/staffConnection.ts";
+import { savedTheme } from "./Prefs.tsx";
 
 /** The host's language, as the dashboard last said it; null until it says. */
 let hostLocale: string | null = null;
@@ -66,6 +67,15 @@ export async function bootDesk(mount: HTMLElement): Promise<void> {
     return;
   }
   if (cfg.appName !== null) document.title = cfg.appName;
+  /*
+   * The person's own language and light/dark, as their Adminium account keeps
+   * them: the desk opened on its own (a mapped address, a phone) speaks as the
+   * dashboard does. A server that does not say leaves the browser's choice.
+   * Inside the dashboard, the dashboard's word below wins.
+   */
+  hostLocale = cfg.locale ?? null;
+  const look = cfg.theme ?? savedTheme();
+  useDesk.setState({ theme: look === "system" ? null : look });
   const transport = createSessionTransport({
     tableOfRef: cfg.tables,
     connectionId: cfg.connectionId ?? undefined,

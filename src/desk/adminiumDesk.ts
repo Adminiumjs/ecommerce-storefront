@@ -254,6 +254,18 @@ export class AdminiumDesk implements DeskDoor {
     });
   }
 
+  async savePrefs(prefs: { locale?: string; theme?: "system" | "light" | "dark" }): Promise<void> {
+    // Adminium keeps a language as `de_DE`; the screens speak BCP 47 (`de-DE`).
+    const body: Record<string, string> = {};
+    if (prefs.locale !== undefined) body["locale"] = prefs.locale.replace("-", "_");
+    if (prefs.theme !== undefined) body["theme"] = prefs.theme;
+    if (Object.keys(body).length === 0) return;
+    await this.run(async () => {
+      await this.t.port.config();
+      await this.t.mutate("/api/v1/me/prefs", "PATCH", body);
+    });
+  }
+
   load(): Promise<DeskData> {
     return this.run(async () => {
       // The session's write token comes with the first read.

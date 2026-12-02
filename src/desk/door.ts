@@ -185,6 +185,12 @@ export interface DeskDoor {
   shippingStatus?(): Promise<ShippingStatus>;
   saveShipFrom?(values: ShipFromValues): Promise<ShippingStatus>;
   signOut?(): Promise<void>;
+  /**
+   * The person's own language or light/dark, kept in Adminium (their account's
+   * settings), so the dashboard and every app's screens open the same way.
+   * Absent where there is no account to keep it (the demo).
+   */
+  savePrefs?(prefs: { locale?: string; theme?: "system" | "light" | "dark" }): Promise<void>;
   load(): Promise<DeskData>;
 
   /** An order along its states, from the one the screen saw: a row that moved on since is refused. */

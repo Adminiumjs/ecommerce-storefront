@@ -29,8 +29,9 @@ describe("an order without an e-mail address", () => {
     expect(column("orders", "email").rules?.["requiredWhen"]).toEqual({ column: "email_needed", in: [1] });
     expect(column("orders", "email_optional_shop").rules?.["default"]).toEqual({ from: { table: "settings", column: "email_optional" } });
     expect(column("orders", "email_optional_service").rules?.["copy"]).toMatchObject({ via: "offer_id", from: "email_optional" });
+    // An order taken at the counter never needs one; the buyer was there.
     expect(column("orders", "email_needed").rules?.["formula"]).toEqual({
-      if: [{ eq: ["kind", "goods"] }, { if: [{ eq: ["email_optional_shop", true] }, 0, { if: [{ eq: ["email_optional_service", true] }, 0, 1] }] }, 1],
+      if: [{ eq: ["counter", true] }, 0, { if: [{ eq: ["kind", "goods"] }, { if: [{ eq: ["email_optional_shop", true] }, 0, { if: [{ eq: ["email_optional_service", true] }, 0, 1] }] }, 1] }],
     });
   });
 

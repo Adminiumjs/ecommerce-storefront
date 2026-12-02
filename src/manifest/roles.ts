@@ -84,6 +84,8 @@ export const PACKER_ORDER_READS = [
   "packed_by",
   "shipped_at",
   "shipped_by",
+  "handed_at",
+  "handed_by",
   "carrier",
   "tracking",
   "label_carrier",
@@ -115,8 +117,7 @@ const APPLIED_READ = { addOn: "offers", table: "applied", actions: ["read"], lim
 
 const REFUND_WRITTEN = ["payment_id", "return_id", "client_key", "amount", "reason"];
 
-export const ROLES = [
-  {
+const OWNER = {
     key: "owner",
     name: "Owner",
     permissions: [
@@ -138,17 +139,40 @@ export const ROLES = [
     limits: {
       orders: {
         writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED).concat(["status"]),
-        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED),
+        // An order taken at the counter says it was, and that it is paid in cash: the shop's own way to pay, not a door's.
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED).concat(["pay_method"]),
+        creatableValues: { pay_method: ["cash"] },
         writableValues: { cancel_reason: SHOP_CANCEL_REASONS },
       },
       // "Mark as paid": a bank transfer the owner records, with its amount, day and note. Money online is Adminium's.
-      payments: { readable: PAYMENT_READS, creatable: ["order_id", "method", "amount", "paid_at", "note", "client_key"], creatableValues: { method: ["transfer"] }, writable: ["note"] },
+      // Cash taken at the counter for an order taken there.
+      payments: { readable: PAYMENT_READS, creatable: ["order_id", "method", "amount", "paid_at", "note", "client_key"], creatableValues: { method: ["transfer", "cash"] }, writable: ["note"] },
       payment_refunds: { creatable: REFUND_WRITTEN, writable: ["reason"] },
       // What the customer typed stays as typed: staff link the order, check it, and note.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
     },
     tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ],
-  },
+};
+
+/**
+ * The manager: the owner's whole desk, and nothing but the desk. The person who
+ * runs the shop day to day (and sells at the stall) without the console: the
+ * screens-only flag sends them to the desk on sign-in and Adminium refuses them
+ * the dashboard. What only the dashboard uses stays the owner's: the console's
+ * pages, and finding and erasing a customer on the privacy page.
+ */
+const MANAGER = {
+  key: "manager",
+  name: "Manager (desk only)",
+  screensOnly: true,
+  permissions: OWNER.permissions.filter((p) => !p.startsWith("page:@") && p !== "privacy:@:people"),
+  limits: OWNER.limits,
+  tables: OWNER.tables,
+};
+
+export const ROLES = [
+  OWNER,
+  MANAGER,
   {
     key: "packer",
     name: "Packer",
@@ -167,7 +191,7 @@ export const ROLES = [
       orders: {
         readable: PACKER_ORDER_READS,
         writable: ["status", "carrier", "tracking", "staff_note"],
-        writableValues: { status: ["packed", "shipped", "paid"] },
+        writableValues: { status: ["packed", "shipped", "paid", "handed"] },
         writableFrom: { status: ["paid", "packed"] },
       },
       order_lines: { readable: PACKER_LINE_READS },

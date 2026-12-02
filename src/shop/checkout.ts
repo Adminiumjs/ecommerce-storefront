@@ -698,7 +698,7 @@ export function closeRefusal(): void {
 
 // ── after placing ───────────────────────────────────────────────────────────
 
-const PAID_STATUSES = new Set(["paid", "packed", "shipped", "sent"]);
+const PAID_STATUSES = new Set(["paid", "packed", "shipped", "sent", "handed"]);
 
 async function afterPlaced(placed: Placed, values: Row, pay: PayMethod, newsWaits: boolean): Promise<void> {
   const port = shop().port;
