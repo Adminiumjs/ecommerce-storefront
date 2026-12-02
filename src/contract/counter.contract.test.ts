@@ -216,13 +216,7 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
       }, 180_000);
 
       it("makes a batch of gift cards to sell one by one, prints it once, and activates a sold card by its code", async () => {
-        const made = await doors.manager.makeCards({ count: 3, amount: "15.00", active: false, paidBy: null, note: "Market" }).catch((e: unknown) => {
-          const log = server.log();
-          const at = log.lastIndexOf("WRITE_CONFLICT");
-          console.log("SERVERLOG", log.slice(Math.max(0, at - 6000), at + 1500).split("\n").filter((l) => /error|conflict|busy|lock|unique|constraint|offers|posting/i.test(l)).slice(-40).join("\n"));
-          console.log("MAKECARDS", JSON.stringify({ code: (e as { code?: string }).code, status: (e as { status?: number }).status, params: (e as { params?: unknown }).params, message: (e as Error).message }));
-          throw e;
-        });
+        const made = await doors.manager.makeCards({ count: 3, amount: "15.00", active: false, paidBy: null, note: "Market" });
         expect(made.print).not.toBeNull();
         const url = await doors.manager.printCards({ batchId: made.batch.id, once: made.print });
         expect(url).toMatch(/^\/api\/v1\/documents\/print-once\//);
