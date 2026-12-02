@@ -87,6 +87,8 @@ const variant = (id: number, productId: number, colour: Row, size: Row, sku: str
   size_label: size["label"],
   sku,
   price_delta: delta,
+  // What Adminium works out: the product's price and the variant's difference.
+  price: ((productId === 1 ? 189 : 219) + Number(delta ?? 0)).toFixed(2),
   weight_g: 380,
   active: true,
   sold_out: false,
