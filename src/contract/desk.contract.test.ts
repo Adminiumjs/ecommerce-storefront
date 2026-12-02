@@ -210,7 +210,7 @@ describe.skipIf(why !== null)(`the desk on a built Adminium${why === null ? "" :
         const offer = data.offers.find((o) => String(o["zone_id"]) === String(region["zone_id"]) && o["service_label"] === "Standard")!;
         const made = ok(
           await callers.owner.post<{ data: Row }>(`/api/v1/data/${connectionId}/ecommerce_shop_orders`, {
-            values: { name: "Priya Raman", email: "priya.r@example.com", ship_name: "Priya Raman", address_line1: "22 SE Ash St", city: "Portland", zip: "97214", region_id: region.id, offer_id: offer.id, pickup: false, language: "en-US" },
+            values: { name: "Priya Raman", email: "priya.r@example.com", ship_name: "Priya Raman", address_line1: "22 SE Ash St", city: "Portland", zip: "97214", region_id: region.id, offer_id: offer.id, language: "en-US" },
           }),
           201,
         ).data;
