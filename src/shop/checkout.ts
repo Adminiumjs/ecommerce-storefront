@@ -50,6 +50,9 @@ export type Refusal =
   | { kind: "code"; code: string; reason: string | null; quote: Quote | null }
   | { kind: "tooMany" }
   | { kind: "closed" }
+  // The shop's legal texts got a new version while the shopper ordered (Adminium 0.3.86): read again, shown, and
+  // the shopper presses the order button again (`LEGAL_VERSION_MOVED`).
+  | { kind: "terms" }
   /** A line's words Adminium won't print on it (longer than the item takes now, a mark, none taken any more). */
   | { kind: "words"; key: string }
   /** A gift card the basket sells that Offers won't make (its amount outside the shop's least and most, cards paused). */
@@ -555,6 +558,13 @@ async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: 
     case "PUBLIC_RATE_LIMITED":
       set({ refusal: { kind: "tooMany" } });
       return;
+    case "LEGAL_VERSION_MOVED": {
+      // Nothing was ordered: the texts as they are now, shown before the shopper presses again.
+      const base = shop().base;
+      if (base !== null && port.rereadLegal !== undefined) useShop.setState({ base: await port.rereadLegal(base).catch(() => base) });
+      set({ refusal: { kind: "terms" } });
+      return;
+    }
     case "PUBLIC_LIMIT_REACHED":
       // Said, with the shop's address: it read "That didn't work, try again", and trying again never works.
       set({ refusal: { kind: "limit" } });

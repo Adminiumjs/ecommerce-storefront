@@ -216,6 +216,16 @@ export interface ShopBase {
   sizeGuides: SizeGuide[];
   /** Every colour and size the shop makes, for the listing's filters. */
   facets: OptionValue[];
+  /** Adminium's legal texts for this install (0.3.86): the version shown and the business; absent before it is read. */
+  legal?: ShopLegal;
+}
+
+/** The legal texts the shop shows, as Adminium keeps them for the install (`legal-texts.ts`). */
+export interface ShopLegal {
+  /** The version shown: Adminium's newest published one; null while none is (the settings texts are shown then). */
+  version: number | null;
+  /** The business named on them: the owner's in Studio, else the shop's settings; null where Adminium names none. */
+  identity: { name: string; address: string | null; email: string | null; phone: string | null } | null;
 }
 
 /** The server's zone, money and clock, from its config. */
@@ -493,6 +503,11 @@ export interface ShopPort {
    * legal texts), so its legal pages draw beside "closed" or "sign in". Every other list is empty. Absent: none.
    */
   essentials?(): Promise<ShopBase>;
+  /**
+   * Adminium's legal texts read again (a new version was published while the shopper ordered): the base's texts and
+   * `legal` as they are now. Absent: a shop with no legal texts kept by Adminium.
+   */
+  rereadLegal?(base: ShopBase): Promise<ShopBase>;
   /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
   onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
 }

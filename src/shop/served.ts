@@ -16,6 +16,7 @@
  * answers `503 SURFACE_CLOSED`: the shop is closed there, and says so.
  */
 import type { ShopServed } from "./door.ts";
+import { servedLegalOf } from "./legal-texts.ts";
 import type { ShopSurface } from "./port.ts";
 
 /**
@@ -122,6 +123,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     const rehearsal = doc["rehearsal"] as { csrfToken?: unknown } | null | undefined;
     const rehearsalToken = typeof rehearsal?.csrfToken === "string" && rehearsal.csrfToken !== "" ? rehearsal.csrfToken : undefined;
     const surface = surfaceOf(doc["surface"]);
+    // What this install takes of the legal texts (Adminium 0.3.86): absent for an install not updated yet.
+    const legal = servedLegalOf(doc["legal"]);
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
       publishableKey: key,
@@ -133,6 +136,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
       // This install's own skin package: the skin kit reads and checks it (plan 83 OS-C3).
       ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
       ...(surface === null ? {} : { surface }),
+      ...(legal === null ? {} : { legal }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

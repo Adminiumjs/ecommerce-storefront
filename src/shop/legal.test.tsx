@@ -156,6 +156,25 @@ describe("the legal text pages", () => {
     expect($$(".nl-prose--text").map(words)).toEqual(["Northline Outfitters LLC", "Run by A. Example, Portland, Oregon."]);
   });
 
+  it("a text in legal-kit's small Markdown: its headings, lists and safe links drawn as such, never as HTML", async () => {
+    Object.assign(settings(), { terms: "## Delivery\n\nWe ship in 2 days.\n\n- One\n- Two\n\nSee [our page](https://example.com/terms) or [this](ftp://example.com/x).\n\n<b>not bold</b>" });
+    await mount("/terms");
+    expect(words($(".nl-legal-h"))).toBe("Delivery");
+    expect($$(".nl-legal-list li").map(words)).toEqual(["One", "Two"]);
+    const links = $$(".nl-help-body a[href^='https']");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["https://example.com/terms"]);
+    expect(main()).toContain("this (ftp://example.com/x)");
+    expect(document.querySelector(".nl-help-body b")).toBeNull();
+    expect(main()).toContain("<b>not bold</b>");
+  });
+
+  it("the model form names the business Adminium keeps for this install, where it names one (0.3.86)", async () => {
+    euOn();
+    port.world.base.legal = { version: 2, identity: { name: "Brindle Yarns GmbH", address: "Lindenstr. 4\n10969 Berlin", email: "hello@brindle.example", phone: null } };
+    await mount("/withdrawal");
+    expect(words($("[data-model-form]"))).toContain("To Brindle Yarns GmbH, Lindenstr. 4, 10969 Berlin, hello@brindle.example:");
+  });
+
   it("the withdrawal information: the shop's text, then the EU model form with the shop's own name, address and e-mail", async () => {
     euOn();
     Object.assign(settings(), { withdrawalInfo: "You may withdraw within the period our terms give." });

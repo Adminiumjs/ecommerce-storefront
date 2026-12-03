@@ -34,6 +34,8 @@ function Title({ refusal }: { refusal: Refusal }) {
       return <>{t("pay.ref.tooMany")}</>;
     case "closed":
       return <>{t("pay.ref.closed")}</>;
+    case "terms":
+      return <>{t("pay.ref.terms")}</>;
     case "words":
       return <>{t("words.line.refused")}</>;
     case "giftNotSold":

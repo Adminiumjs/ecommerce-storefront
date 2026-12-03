@@ -16,6 +16,7 @@
 import { createPublicClient, pictureUrl, PublicApiError, type HeldSession, type ListOptions, type PublicClient, type PublicConfig, type PublicFilter } from "@adminiumjs/public-client";
 
 import { AdminiumAfter } from "./after-door.ts";
+import { legalAnswerOf, versionToSend, withLegal, type LegalAnswer, type ServedLegal } from "./legal-texts.ts";
 import type { AfterPort } from "./after-port.ts";
 import { ADD_ON_REFS, KEYS, linkRefs, shopRefs, type LinkRefs, type ShopRefs } from "./refs.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
@@ -77,6 +78,8 @@ export interface ShopServed {
   skin?: unknown;
   /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
   surface?: ShopSurface;
+  /** What the install takes of the legal texts (Adminium 0.3.86, `legal`); absent: it takes no version. */
+  legal?: ServedLegal;
 }
 
 export interface ShopDoorOptions {
@@ -569,8 +572,41 @@ export class AdminiumShop implements ShopPort {
           if (held !== undefined) held.pictureUrl = pictureUrl(this.served.baseUrl, config, r.categories, String(c["id"]), "picture", c["picture"]);
         }
       }
-      return base;
+      return withLegal(base, await this.legalTexts());
     });
+  }
+
+  /**
+   * Adminium's legal texts for this install (0.3.86, `GET /public/legal`, open on every surface): the newest published
+   * version, its texts and the business. Null where Adminium keeps none for the shop (an older Adminium, a read that
+   * failed): the shop then shows its own settings texts. Read once a page; `fresh` reads again.
+   */
+  private legalTexts(fresh = false): Promise<LegalAnswer | null> {
+    if (fresh || this.legal$ === null) {
+      this.legal$ = this.raw<unknown>(this.client, this.served.publishableKey, "/api/v1/public/legal").then(legalAnswerOf, () => null);
+    }
+    return this.legal$;
+  }
+  private legal$: Promise<LegalAnswer | null> | null = null;
+
+  async rereadLegal(base: ShopBase): Promise<ShopBase> {
+    return withLegal(base, await this.legalTexts(true));
+  }
+
+  /**
+   * Where this order's door sends the version of the legal texts the shopper was shown, and which: only where the
+   * install's own config says it takes one (`legal-texts.ts`), and only while a version was shown.
+   */
+  private async legalVersionFor(ref: string): Promise<{ column: string; value: string } | null> {
+    const shown = (await this.legalTexts())?.version ?? null;
+    if (shown === null) return null;
+    if (this.served.legal !== undefined) return versionToSend(shown, this.served.legal, ref, null);
+    // A build of its own (no `surface-config.json`): the key's `/public/config`, by the door's ref, read as it is (the
+    // client keeps only the config's words it knows).
+    type Said = { legal?: { legalVersion?: Record<string, string> } };
+    const config = await this.raw<{ data?: Said } & Said>(this.client, this.served.publishableKey, "/api/v1/public/config").catch(() => null);
+    const byRef = (config?.data ?? config)?.legal?.legalVersion ?? null;
+    return versionToSend(shown, null, ref, byRef);
   }
 
   products(query: ProductQuery): Promise<ProductPage> {
@@ -739,8 +775,10 @@ export class AdminiumShop implements ShopPort {
   place(kind: OrderKind, pay: PayMethod, body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed> {
     const { ref, values } = doorFor(this.refs, kind, pay, body);
     return answer(async () => {
+      // The legal texts the shopper was shown, where this install takes their version (Adminium 0.3.86).
+      const legal = await this.legalVersionFor(ref);
       const made = await this.client.createTree<Row>(ref, {
-        values: { ...values, client_key: clientKey },
+        values: { ...values, client_key: clientKey, ...(legal === null ? {} : { [legal.column]: legal.value }) },
         children: body.children as never,
         expect: { total: expectTotal },
       });
@@ -839,7 +877,7 @@ export class AdminiumShop implements ShopPort {
         if (text(row["logo"]) !== null) base.settings.logoUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
         if (text(row["tab_icon"]) !== null) base.settings.tabIconUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "tab_icon", row["tab_icon"]);
       }
-      return base;
+      return withLegal(base, await this.legalTexts());
     });
   }
 

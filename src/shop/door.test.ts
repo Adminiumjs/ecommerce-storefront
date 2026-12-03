@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { AdminiumShop, productFilters } from "./door.ts";
+import { AdminiumShop, productFilters, type ShopServed } from "./door.ts";
 import { isShopError } from "./port.ts";
 
 interface Sent {
@@ -21,16 +21,16 @@ interface Sent {
   headers: Record<string, string>;
 }
 
-function door(answer: (sent: Sent) => { status?: number; body: unknown; headers?: Record<string, string> }) {
+function door(answer: (sent: Sent) => { status?: number; body: unknown; headers?: Record<string, string> }, served: Partial<ShopServed> = {}, config: Record<string, unknown> = {}) {
   const sent: Sent[] = [];
   const fetchImpl = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = new URL(String(input));
     const one: Sent = { method: init.method ?? "GET", path: url.pathname, query: url.searchParams, body: init.body === undefined ? undefined : JSON.parse(String(init.body)), headers: Object.fromEntries(Object.entries((init.headers as Record<string, string>) ?? {}).map(([k, v]) => [k.toLowerCase(), v])) };
     sent.push(one);
-    const reply = one.path.endsWith("/public/config") ? { body: { version: "0.3.69", timezone: "America/Los_Angeles", currency: "USD", now: "2026-08-18T18:40:00Z", refs: { ecommerce_shop_products: { limit: 48 } } } } : answer(one);
+    const reply = one.path.endsWith("/public/config") ? { body: { version: "0.3.69", timezone: "America/Los_Angeles", currency: "USD", now: "2026-08-18T18:40:00Z", refs: { ecommerce_shop_products: { limit: 48 } }, ...config } } : answer(one);
     return new Response(JSON.stringify(reply.body), { status: reply.status ?? 200, headers: { "content-type": "application/json", ...(reply.headers ?? {}) } });
   }) as typeof fetch;
-  const shop = new AdminiumShop({ baseUrl: "https://shop.example", publishableKey: "pk_shop", publicKeys: { link: "pk_link" }, addOns: { forms: { present: true }, offers: { present: true } } }, { fetch: fetchImpl, humanCheck: false });
+  const shop = new AdminiumShop({ baseUrl: "https://shop.example", publishableKey: "pk_shop", publicKeys: { link: "pk_link" }, addOns: { forms: { present: true }, offers: { present: true } }, ...served }, { fetch: fetchImpl, humanCheck: false });
   return { shop, sent };
 }
 
@@ -184,5 +184,41 @@ describe("settingsOf: the shop's own face", () => {
     expect(s.homeTitle).toBe("Mugs made to order");
     expect(s.homeSub).toBeNull();
     expect(s.logoUrl).toBeNull();
+  });
+});
+
+describe("the legal texts Adminium keeps (0.3.86)", () => {
+  const body = { values: { region_id: 48, offer_id: 1 }, children: { order_lines: [{ values: { variant_id: 7, qty: 1 } }] } };
+  const legal = { data: { version: 3, publishedAt: "2026-12-02T09:30:00.000Z", texts: { terms: { body: "## Terms\n\nOurs, version 3.", source: "own" }, legal_notice: { body: "Brindle Yarns GmbH", source: "server" } }, identity: { name: "Brindle Yarns GmbH", address: "Lindenstr. 4\n10969 Berlin", email: "hello@example.com" } } };
+  const placed = { status: 201, body: { data: { id: 67, number: "NL-1067", total: "217.00" }, children: {}, replayed: false, link: { key: "link", token: "TOKEN0000000001", session: null, expiresAt: null }, payUrl: "https://pay.example/67", applied: [], told: [], payment: null } };
+  const reply = (one: Sent) => (one.path === "/api/v1/public/legal" ? { body: legal } : one.method === "POST" ? placed : { body: { data: [] } });
+
+  it("sends the version the shopper was shown where the install's config says it takes one", async () => {
+    const { shop, sent } = door(reply, { legal: { scope: "install-a", legalVersion: { orders: "legal_version" } } });
+    await shop.place("goods", "online", body, "retry-key-2", "217.00");
+    expect(sent.find((s) => s.method === "POST")!.body).toMatchObject({ values: { legal_version: "3", client_key: "retry-key-2" } });
+  });
+
+  it("sends none where the install takes none: one build serves an install not updated yet, and it keeps taking orders", async () => {
+    const { shop, sent } = door(reply);
+    await shop.place("goods", "online", body, "retry-key-3", "217.00");
+    expect((sent.find((s) => s.method === "POST")!.body as { values: Record<string, unknown> }).values).not.toHaveProperty("legal_version");
+  });
+
+  it("sends none while nothing is published, nor where the read failed", async () => {
+    const none = (one: Sent) => (one.path === "/api/v1/public/legal" ? { body: { data: { version: null, publishedAt: null, texts: {}, identity: null } } } : one.method === "POST" ? placed : { body: { data: [] } });
+    const { shop, sent } = door(none, { legal: { scope: "install-a", legalVersion: { orders: "legal_version" } } });
+    await shop.place("goods", "online", body, "retry-key-4", "217.00");
+    expect((sent.find((s) => s.method === "POST")!.body as { values: Record<string, unknown> }).values).not.toHaveProperty("legal_version");
+    const older = (one: Sent) => (one.path === "/api/v1/public/legal" ? { status: 404, body: { error: { code: "PUBLIC_REF_NOT_FOUND" } } } : one.method === "POST" ? placed : { body: { data: [] } });
+    const second = door(older, { legal: { scope: "install-a", legalVersion: { orders: "legal_version" } } });
+    await second.shop.place("goods", "online", body, "retry-key-5", "217.00");
+    expect((second.sent.find((s) => s.method === "POST")!.body as { values: Record<string, unknown> }).values).not.toHaveProperty("legal_version");
+  });
+
+  it("a build of its own reads where to send it from the key's own config, by the door's ref", async () => {
+    const { shop, sent } = door(reply, {}, { legal: { scope: "install-a", version: 3, legalVersion: { ecommerce_shop_orders_verified_2: "legal_version" } } });
+    await shop.place("goods", "online", body, "retry-key-6", "217.00");
+    expect(sent.find((s) => s.method === "POST")!.body).toMatchObject({ values: { legal_version: "3" } });
   });
 });

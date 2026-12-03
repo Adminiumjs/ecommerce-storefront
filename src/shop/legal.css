@@ -168,3 +168,8 @@
 
 /* A piece made with the buyer's words: what that means for sending it back, under its main point. */
 .nl-co-points-note { display: block; margin-block-start: 2px; font-size: var(--text-xs); color: var(--fg-muted); }
+
+/* A legal text's own headings and lists (its Markdown, legal-kit's `parse`): in the page's text column. */
+.nl-help-body > .nl-legal-h { margin-block: 22px 4px; max-inline-size: 640px; }
+.nl-help-body > .nl-legal-list { white-space: normal; padding-inline-start: 22px; }
+.nl-help-body > .nl-legal-list li + li { margin-block-start: 4px; }

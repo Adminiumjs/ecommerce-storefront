@@ -489,6 +489,27 @@ describe("the refusals", () => {
     expect(places()).toHaveLength(1);
   });
 
+  it("the legal texts got a new version while ordering: read again and said, nothing ordered, and the shopper presses again (0.3.86)", async () => {
+    await mount();
+    await priyasBasket();
+    await toPay("OR");
+    let reread = 0;
+    port.rereadLegal = async (base) => {
+      reread += 1;
+      return { ...base, settings: { ...base.settings, terms: "Terms, version 3." }, legal: { version: 3, identity: null } };
+    };
+    port.refuseNext({ code: "LEGAL_VERSION_MOVED", status: 409 });
+    await pay();
+    expect(reread).toBe(1);
+    expect($('[role="alertdialog"]')?.textContent).toContain("The shop's legal texts changed while you were ordering.");
+    // No order button in the dialog: back on the pay step, the texts' links above the button, the shopper presses again.
+    expect($('[role="alertdialog"] .kit-contract')).toBeNull();
+    await click(byText("button", "Go back"));
+    expect(useShop.getState().base?.settings.terms).toBe("Terms, version 3.");
+    await pay();
+    expect(places()).toHaveLength(2);
+  });
+
   it("too many tries: said in the dialog; Escape closes it and focus returns to the Pay button", async () => {
     await mount();
     await priyasBasket();
