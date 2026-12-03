@@ -225,6 +225,35 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
         });
       });
 
+      describe("the desk's moves on an order that keeps its terms version (Adminium 0.3.87)", () => {
+        let order: Row;
+
+        it("packs a paid order and takes the packing back (packed → paid): the version stays as it was", async () => {
+          const made = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Ines Moved", email: "ines.m@northline-shoppers.dev", language: "en-US", ship_name: "Ines Moved", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] });
+          await create("order_lines", { order_id: made["id"], variant_id: ids["variant"]!["id"], qty: 1 });
+          order = await row("orders", made["id"]);
+          const version = order["legal_version"];
+          expect(version).toBeTruthy();
+          await create("payments", { order_id: order["id"], method: "transfer", amount: order["total"], paid_at: new Date(CLOCK + 60_000).toISOString() });
+          // As the desk moves it: the state it read, sent beside the new one.
+          const move = (from: string, to: string) => staff.patch<{ data: Row }>(`/api/v1/data/${connectionId}/${table("orders")}/${String(order["id"])}`, { values: { status: to }, from });
+          for (const [from, to] of [["awaiting_transfer", "paid"], ["paid", "packed"], ["packed", "paid"]] as const) {
+            const reply = await move(from, to);
+            expect(reply.status, `${from} → ${to}: ${JSON.stringify(reply.body).slice(0, 600)}`).toBe(200);
+          }
+          const after = await row("orders", order["id"]);
+          expect([after["status"], after["legal_version"]]).toEqual(["paid", version]);
+        });
+
+        it("refuses a move made against the row as it was before someone else moved it", async () => {
+          // Someone packed it meanwhile; a desk still showing it paid asks for paid → handed.
+          ok(await staff.patch(`/api/v1/data/${connectionId}/${table("orders")}/${String(order["id"])}`, { values: { status: "packed" }, from: "paid" }));
+          const stale = await staff.patch(`/api/v1/data/${connectionId}/${table("orders")}/${String(order["id"])}`, { values: { status: "paid" }, from: "paid" });
+          expect(stale.status, JSON.stringify(stale.body).slice(0, 600)).toBeGreaterThanOrEqual(400);
+          expect((await row("orders", order["id"]))["status"]).toBe("packed");
+        });
+      });
+
       describe("the order e-mails", () => {
         it("EU on: the order-transfer e-mail carries the terms, the withdrawal information and the model form", async () => {
           await sent("order-transfer", "order_id", ids["order"]!["id"]);
