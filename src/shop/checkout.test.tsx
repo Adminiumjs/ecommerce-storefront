@@ -262,7 +262,7 @@ describe("the checkout's steps", () => {
     expect(heldCheckout()).toBe(true);
   });
 
-  it("shows 'Checking…' with a spinner inside the Pay button while the save runs", async () => {
+  it("shows 'Checking…' inside the Pay button while the save runs, held against a second press", async () => {
     await mount();
     await priyasBasket();
     await toPay("OR");
@@ -270,7 +270,8 @@ describe("the checkout's steps", () => {
     await act(async () => $(".nl-co-pay")!.click());
     expect($(".nl-co-pay")?.getAttribute("aria-busy")).toBe("true");
     expect($(".nl-co-pay")?.textContent).toBe("Checking…");
-    expect($(".nl-co-pay .nl-spin")).not.toBeNull();
+    // The kit's contract button takes words only: its spinner is the shop's sheet's (`.nl-co-pay[aria-busy]::before`).
+    expect($(".nl-co-pay")?.matches(".kit-contract:disabled")).toBe(true);
     await act(async () => release());
     await settle();
     expect(places()).toHaveLength(1);

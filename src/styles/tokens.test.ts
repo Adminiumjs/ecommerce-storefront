@@ -158,6 +158,11 @@ for (const theme of ["light", "dark"] as const) {
       expect(ratio(color("--scrim-fg"), flatten(scrim, WHITE))).toBeGreaterThanOrEqual(4.5);
     });
 
+    it("reads the contract button's own words on its own colour at 4.5:1, its ring at 3:1 on every ground (CD32)", () => {
+      expect(on("--app-contract-fg", ground("--app-contract-bg"))).toBeGreaterThanOrEqual(4.5);
+      for (const g of GROUNDS) expect(on("--app-contract-ring", ground(g)), g).toBeGreaterThanOrEqual(3);
+    });
+
     it("reads the accent on --accent-soft at 4.5:1", () => {
       expect(on("--accent", flatten(color("--accent-soft"), ground("--surface")))).toBeGreaterThanOrEqual(4.5);
     });

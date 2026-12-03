@@ -418,6 +418,8 @@
 .nl-btn--quiet { background: var(--surface); color: var(--fg) !important; border-color: var(--border-strong); }
 .nl-btn--quiet:hover:not(:disabled) { background: var(--surface-2); }
 .nl-btn--danger { background: var(--danger); color: var(--nl-on-danger) !important; }
+/* The contract button's turned-off look (`kit-contract`), as an accent button's: the kit pins its colours to these. */
+.kit-contract:disabled:not([aria-busy="true"]) { --app-contract-bg: var(--surface-2); --app-contract-fg: var(--fg-subtle); --app-contract-edge: var(--border); }
 .nl-btn--off { background: var(--surface-2); color: var(--fg-subtle); border-color: var(--border); }
 .nl-btn--sm { min-block-size: 44px; padding: 0 13px; font-size: var(--text-sm); }
 .nl-btn--lg { min-block-size: 50px; padding: 0 24px; font-size: var(--text-base); border-radius: var(--radius-control); }

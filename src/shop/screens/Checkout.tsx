@@ -9,6 +9,7 @@
  * button's amount and the total the order is sent at are the chosen one's.
  * A gift-cards-only order ships nothing: its steps are Contact → Pay.
  */
+import { ContractButton } from "@adminiumjs/skin-kit/react";
 import { ArrowRight, CircleAlert, Gift, User } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
@@ -394,7 +395,7 @@ function DeliveryStep({ onNext }: { onNext: () => void }) {
 }
 
 /** OS-L (§ 312j(3) BGB; product research, not legal advice): the button says only "Order and pay", however one pays. */
-function payLabel(quote: Quote | null, t: ReturnType<typeof useI18n>["t"]): ReactNode {
+function payLabel(quote: Quote | null, t: ReturnType<typeof useI18n>["t"]): string {
   if (quote === null && payMethod() !== "transfer") return t("pay.step.pay");
   return t("legal.orderButton");
 }
@@ -458,19 +459,11 @@ function PayStep() {
               <span>{t("pay.ref.giftNotSold")}</span>
             </p>
           )}
-          <button type="button" className="nl-btn nl-btn--accent nl-btn--add nl-co-pay" aria-busy={s.checking} disabled={quote === null || busy || notSold} onClick={() => void placeOrder()}>
-            {s.checking ? (
-              <>
-                <Spinner size={18} />
-                {t("pay.checking")}
-              </>
-            ) : (
-              <>
-                <LockIcon size={17} />
-                <span>{payLabel(quote, t)}</span>
-              </>
-            )}
-          </button>
+          {/* The contract button (CD32): the kit's, in the shop's own face and colours, never carrying the amount. Its lock
+              (and while checking, its spinner) is drawn by the shop's own sheet, beside the words. */}
+          <ContractButton type="button" className="nl-btn nl-btn--accent nl-btn--add nl-co-pay" busy={s.checking} disabled={quote === null || busy || notSold} onClick={() => void placeOrder()}>
+            {s.checking ? t("pay.checking") : payLabel(quote, t)}
+          </ContractButton>
           <p className="nl-co-paynote">{note}</p>
           {s.failed && (
             <div role="alert">

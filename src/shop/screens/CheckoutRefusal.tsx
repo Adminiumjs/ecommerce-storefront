@@ -7,6 +7,7 @@
  * ordered until the shopper presses again; Escape and "Go back" close it and
  * focus returns to the Pay button.
  */
+import { ContractButton } from "@adminiumjs/skin-kit/react";
 import { CircleAlert, Tag } from "lucide-react";
 
 import { useI18n } from "../../i18n/index.tsx";
@@ -187,10 +188,11 @@ export function RefusalDialog() {
             {t("pay.ref.goBack")}
           </button>
           {canOrder && (
-            <button type="button" className="nl-btn nl-btn--accent nl-co-ref-order" disabled={blocked} onClick={() => void orderAtRefusal()}>
-              {/* OS-L: the order button's own words, the new total above it (§ 312j(3) BGB; product research, not legal advice). */}
+            // The press again after a price moved, a piece sold out or a code ended is a contract button too (CD32): the
+            // order button's own words, the new total above it (§ 312j(3) BGB; product research, not legal advice).
+            <ContractButton type="button" className="nl-btn nl-btn--accent nl-co-ref-order" disabled={blocked} onClick={() => void orderAtRefusal()}>
               {t("legal.orderButton")}
-            </button>
+            </ContractButton>
           )}
         </div>
       </div>
