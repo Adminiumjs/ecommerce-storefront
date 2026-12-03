@@ -322,6 +322,11 @@ describe.skipIf(whyB !== null)(`the legal texts' update contract${whyB === null 
         expect(order["legal_version"]).toBeTruthy();
         expect(order["terms_accepted_at"]).toBeTruthy();
         expect(order["legal_assumed"] === true || order["legal_assumed"] === 1 || order["legal_assumed"] === "1").toBe(false);
+        // 0.2.28 made an order's e-mail optional: the update leaves the column NOT NULL no more (0.3.87 drops it).
+        const schema = ok(await staff.get<{ model: { tables: { name: string; columns: { name: string; nullable: boolean }[] }[] } }>(`/api/v1/connections/${shop.connectionId}/schema`)).model;
+        const email = schema.tables.find((t) => t.name === "ecommerce_shop_orders")?.columns.find((c) => c.name === "email");
+        console.info(`[A ${engine}] orders.email after the update: ${JSON.stringify(email)}`);
+        expect(email?.nullable).toBe(true);
         // The order placed under 0.2.17 names no version: never stamped after the fact.
         expect((await shop.row("orders", old["id"]))["legal_version"] ?? null).toBeNull();
       }, 300_000);
