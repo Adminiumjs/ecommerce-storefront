@@ -3,16 +3,19 @@
  * CD24, D10), for whoever may write the settings (the warnings) or check a
  * cancellation (the card), by permission and never a role's name:
  *
- *   - Today's warnings while a page the shop needs is empty: the legal notice
- *     always (CD24); the terms and the withdrawal information while the EU
- *     parts are on. Each links to the settings. Orders are never paused.
+ *   - Today's warnings while a text the shop needs is empty, as Adminium
+ *     keeps them (0.3.86): the legal notice and the privacy notice always
+ *     (CD24); the terms and the withdrawal information while the EU parts are
+ *     on; the business named on them; earlier texts not yet copied in. Each
+ *     links to the settings' card, which points to Studio. Never a pause.
  *   - Today's "Cancellations to check": every "Cancel a contract" not yet
  *     checked, as the customer typed it (the whole order, or some items with
  *     their words), when it was received, and "Receipt not delivered" when the
  *     outbox says so. The owner links each to an order (hints: the same
  *     number, the same e-mail, a similar name) and marks it checked. Nothing
  *     the customer typed is ever written, and no order row is touched.
- *   - The settings' "Legal pages" card: the EU switch and the two texts.
+ *   - The settings' "Legal pages" card: the EU switch, and where the texts are
+ *     written now (Studio › Legal texts, Adminium 0.3.86).
  *
  * Product research, not legal advice (`workplan/83-research/D-outside.md`).
  */
@@ -26,7 +29,7 @@ import { useFmt } from "../format.ts";
 import { go } from "../store.ts";
 import { Card, Chip, Fig, Sheet, Switch } from "../ui.tsx";
 import { same, text, type Id, type Row } from "../wire.ts";
-import type { DeskData } from "../door.ts";
+import type { DeskData, LegalNeed } from "../door.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 
 /** Whether the shop's EU parts are on, as Adminium works it out (`eu_on`). */
@@ -35,18 +38,25 @@ export const euOn = (settings: Row | null): boolean => {
   return v === 1 || v === "1" || v === true;
 };
 
-/** The pages the shop needs that are still empty: the legal notice always; terms and withdrawal while EU is on. */
-export function legalGaps(settings: Row | null): ("legalNotice" | "terms" | "withdrawal")[] {
+/**
+ * The pages the shop needs that are still empty, read from its own settings (the demo, and a desk whose Adminium
+ * keeps no legal texts): the legal notice always; terms and withdrawal while EU is on. On Adminium 0.3.86 the needs
+ * are Adminium's own (`DeskData.legalNeeds`), for the texts kept in Studio › Legal texts.
+ */
+export function legalGaps(settings: Row | null): LegalNeed[] {
   if (settings === null) return [];
   const empty = (key: string) => (text(settings[key]) ?? "").trim() === "";
   const eu = euOn(settings);
   return [...(empty("legal_notice") ? ["legalNotice" as const] : []), ...(eu && empty("terms") ? ["terms" as const] : []), ...(eu && empty("withdrawal_info") ? ["withdrawal" as const] : [])];
 }
 
-const GAP_WORDS: Record<ReturnType<typeof legalGaps>[number], MessageKey> = {
+const GAP_WORDS: Record<LegalNeed, MessageKey> = {
   legalNotice: "desk.legal.missing.legalNotice",
+  privacy: "desk.legal.missing.privacy",
   terms: "desk.legal.missing.terms",
   withdrawal: "desk.legal.missing.withdrawal",
+  identity: "desk.legal.missing.identity",
+  import: "desk.legal.missing.import",
 };
 
 /** Whether the person may write the settings (the warnings) or check a cancellation (the card): by permission, never a role's name. */
@@ -63,7 +73,7 @@ export function LegalWarnings() {
   if (!may) return null;
   return (
     <>
-      {legalGaps(data.settings).map((gap) => (
+      {(data.legalNeeds ?? legalGaps(data.settings)).map((gap) => (
         <div key={gap} className="dk-banner dk-banner--warn" role="note" data-legal-gap={gap}>
           <AlertTriangle size={16} aria-hidden="true" />
           <span>{t(GAP_WORDS[gap])}</span>
@@ -274,8 +284,16 @@ export function CancellationsCard() {
 
 type Input = (f: { key: string; label: MessageKey; area?: boolean; hint?: MessageKey }) => ReactNode;
 
-/** The settings' "Legal pages" card: the EU switch (left alone, it follows the shop's country) and the two texts. */
-export function LegalSettingsCard({ value, set, input, settings }: { value: (key: string) => unknown; set: (key: string, v: unknown) => void; input: Input; settings: Row }) {
+/** Where Adminium keeps the shop's legal texts and its business (0.3.86): Studio, on the same server as the desk. */
+export const STUDIO_LEGAL = "/studio/legal";
+
+/**
+ * The settings' "Legal pages" card: the EU switch (left alone, it follows the shop's country), and where the texts
+ * are written now. From Adminium 0.3.86 the legal notice, the privacy notice, the terms and the withdrawal
+ * information, and the business named on them, are kept by Adminium for this install, in Studio › Legal texts, as
+ * numbered versions; the texts the shop kept in its settings became version 1 there at the update.
+ */
+export function LegalSettingsCard({ value, set, settings }: { value: (key: string) => unknown; set: (key: string, v: unknown) => void; input?: Input; settings: Row }) {
   const t = useT();
   const chosen = value("sells_eu");
   const on = chosen === true || chosen === 1 || ((chosen === null || chosen === undefined) && euOn(settings));
@@ -290,10 +308,12 @@ export function LegalSettingsCard({ value, set, input, settings }: { value: (key
           <div className="dk-hint">{t("desk.legal.euHint")}</div>
         </div>
       </div>
-      <div className="dk-grid2">
-        {input({ key: "legal_notice", label: "desk.legal.notice", area: true, hint: "desk.legal.noticeHint" })}
-        {input({ key: "withdrawal_info", label: "desk.legal.withdrawal", area: true, hint: "desk.legal.withdrawalHint" })}
-      </div>
+      <p className="dk-hint" data-legal-studio="">
+        {t("desk.legal.studio")}
+      </p>
+      <a className="dk-btn" href={STUDIO_LEGAL} target="_blank" rel="noopener">
+        {t("desk.legal.openStudio")}
+      </a>
       <div className="dk-note">
         <FileText size={15} aria-hidden="true" />
         {t("desk.legal.note")}

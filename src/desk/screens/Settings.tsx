@@ -54,8 +54,6 @@ const WORDS: Field[] = [
   { key: "promise_2", label: "desk.set.promise2" },
   { key: "promise_3", label: "desk.set.promise3" },
   { key: "about", label: "desk.set.about", area: true },
-  { key: "privacy", label: "desk.set.privacy", area: true },
-  { key: "terms", label: "desk.set.terms", area: true },
   { key: "review_link", label: "desk.set.reviewLink", mono: true, hint: "desk.set.reviewLinkHint" },
 ];
 const NUMBERS = new Set(["first_number", "pay_hold_minutes", "transfer_days", "return_days"]);

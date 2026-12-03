@@ -71,6 +71,21 @@ describe("the pages the shop needs", () => {
     expect($("#set-legal")?.textContent).toBe("Legal pages");
   });
 
+  it("on Adminium 0.3.86 the warnings are Adminium's own, for the texts kept in Studio: a privacy notice, the business", async () => {
+    const data = ownerData();
+    // The settings' own texts no longer count: Adminium says what the install still needs.
+    Object.assign(data.settings!, { legal_notice: null, eu_on: 1 });
+    data.legalNeeds = ["privacy", "identity"];
+    await mount(new FakeDoor("owner", { data }));
+    const gaps = $$("[data-legal-gap]");
+    expect(gaps.map((g) => g.dataset["legalGap"])).toEqual(["privacy", "identity"]);
+    expect(gaps[0]!.textContent).toContain("Your privacy notice is empty. Every shop needs one. Orders still go through.");
+    await unmount();
+    data.legalNeeds = [];
+    await mount(new FakeDoor("owner", { data }));
+    expect($$("[data-legal-gap]")).toEqual([]);
+  });
+
   it("EU off: only the legal notice; the packer sees none of it", async () => {
     await mount(new FakeDoor("owner"));
     expect($$("[data-legal-gap]").map((g) => g.dataset["legalGap"])).toEqual(["legalNotice"]);
@@ -158,18 +173,20 @@ describe("cancellations to check", () => {
 });
 
 describe("the settings' legal pages card", () => {
-  it("EU off: the switch is off until the owner turns it on, and the two texts are typed as the shop's own", async () => {
+  it("EU off: the switch is off until the owner turns it on; the texts themselves are written in Studio › Legal texts (0.3.86)", async () => {
     const door = new FakeDoor("owner");
     await mount(door, { view: "settings" });
     const card = $("[aria-labelledby='set-legal']")!;
     const sw = card.querySelector<HTMLElement>("[role=switch]")!;
     expect(sw.getAttribute("aria-checked")).toBe("false");
     expect(card.textContent).toContain("Adminium writes no legal text for you and gives no legal advice.");
+    expect(card.querySelector("[data-legal-studio]")?.textContent).toContain("kept by Adminium in Studio › Legal texts");
+    expect(card.querySelector("a")?.getAttribute("href")).toBe("/studio/legal");
+    // No settings text box for a legal text any more, here or in the shop's words: they are Adminium's now.
+    for (const id of ["set-legal_notice", "set-withdrawal_info", "set-privacy", "set-terms"]) expect(document.getElementById(id), id).toBeNull();
     await clickEl(sw);
-    await type($("#set-legal_notice")!, "Northline Outfitters LLC, Portland");
-    await type($("#set-withdrawal_info")!, "Our own words.");
     await press("Save");
-    expect(door.calls.find((c) => c.op === "saveSettings")?.args[0]).toEqual({ sells_eu: true, legal_notice: "Northline Outfitters LLC, Portland", withdrawal_info: "Our own words." });
+    expect(door.calls.find((c) => c.op === "saveSettings")?.args[0]).toEqual({ sells_eu: true });
   });
 
   it("a shop whose country is in the EU shows the switch on before the owner chooses", async () => {
