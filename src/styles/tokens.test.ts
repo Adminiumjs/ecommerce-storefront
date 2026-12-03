@@ -158,6 +158,11 @@ for (const theme of ["light", "dark"] as const) {
       expect(ratio(color("--scrim-fg"), flatten(scrim, WHITE))).toBeGreaterThanOrEqual(4.5);
     });
 
+    it("reads the words on a danger ground at 4.5:1: --bg in dark, never white on the light coral (CD46)", () => {
+      expect(on("--nl-on-danger", ground("--danger"))).toBeGreaterThanOrEqual(4.5);
+      if (theme === "dark") expect(tokens.get("--nl-on-danger")).toBe("var(--bg)");
+    });
+
     it("reads the contract button's own words on its own colour at 4.5:1, its ring at 3:1 on every ground (CD32)", () => {
       expect(on("--app-contract-fg", ground("--app-contract-bg"))).toBeGreaterThanOrEqual(4.5);
       for (const g of GROUNDS) expect(on("--app-contract-ring", ground(g)), g).toBeGreaterThanOrEqual(3);

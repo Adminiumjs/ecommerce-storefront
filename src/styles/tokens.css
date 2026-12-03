@@ -280,6 +280,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
+    /* CD46: words on a danger ground are the page's own ground in dark, never white (2.78:1 on the light coral). */
+    --nl-on-danger: var(--bg);
     --app-contract-bg: var(--accent-dark);
     --app-contract-fg: #0f0f14;
     --app-contract-ring: var(--accent-dark);
@@ -288,6 +290,8 @@
 
 :root[data-theme="dark"] {
   --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
+  /* CD46: words on a danger ground are the page's own ground in dark, never white (2.78:1 on the light coral). */
+  --nl-on-danger: var(--bg);
   --app-contract-bg: var(--accent-dark);
   --app-contract-fg: #0f0f14;
   --app-contract-ring: var(--accent-dark);
