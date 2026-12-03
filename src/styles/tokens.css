@@ -256,9 +256,6 @@
   --app-contract-edge: transparent;
   --app-contract-ring: var(--accent-light);
   --app-contract-radius: 12px;
-  /* The contract button's lock, and its spinner while the order is checked: drawn by the shop's sheet beside its words. */
-  --nl-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
-  --nl-spinner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E");
   /* A product picture's stand-in: its fallback tint, the white of its glyph, and its soft light. */
   --nl-tint: #8b9096;
   --nl-glyph: #ffffff;

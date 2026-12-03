@@ -192,7 +192,7 @@ export function RefusalDialog() {
           {canOrder && (
             // The press again after a price moved, a piece sold out or a code ended is a contract button too (CD32): the
             // order button's own words, the new total above it (§ 312j(3) BGB; product research, not legal advice).
-            <ContractButton type="button" className="nl-btn nl-btn--accent nl-co-ref-order" disabled={blocked} onClick={() => void orderAtRefusal()}>
+            <ContractButton type="button" className="nl-btn nl-btn--accent nl-co-ref-order" unavailable={blocked} onClick={() => void orderAtRefusal()}>
               {t("legal.orderButton")}
             </ContractButton>
           )}

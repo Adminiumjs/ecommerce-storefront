@@ -459,9 +459,17 @@ function PayStep() {
               <span>{t("pay.ref.giftNotSold")}</span>
             </p>
           )}
-          {/* The contract button (CD32): the kit's, in the shop's own face and colours, never carrying the amount. Its lock
-              (and while checking, its spinner) is drawn by the shop's own sheet, beside the words. */}
-          <ContractButton type="button" className="nl-btn nl-btn--accent nl-btn--add nl-co-pay" busy={s.checking} disabled={quote === null || busy || notSold} onClick={() => void placeOrder()}>
+          {/* The contract button (CD32): the kit's, in the shop's own face and colours, never carrying the amount; its lock
+              (a spinner while the order is checked) is the kit's decorative icon. Never natively disabled: it keeps its
+              place in the tab order and says why it can't be pressed. */}
+          <ContractButton
+            type="button"
+            className="nl-btn nl-btn--accent nl-btn--add nl-co-pay"
+            busy={s.checking}
+            unavailable={quote === null || busy || notSold}
+            icon={s.checking ? <Spinner size={18} /> : <LockIcon size={17} />}
+            onClick={() => void placeOrder()}
+          >
             {s.checking ? t("pay.checking") : payLabel(quote, t)}
           </ContractButton>
           <p className="nl-co-paynote">{note}</p>

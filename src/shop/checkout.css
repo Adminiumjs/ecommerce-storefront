@@ -176,14 +176,8 @@
 }
 .nl-co-pay { font-size: var(--text-base); }
 .nl-co-pay[aria-busy="true"] { cursor: progress; }
-/*
- * The contract button is the skin kit's (`kit-contract`, CD32): its words only. Its lock, and while the order is
- * checked its spinner, are the shop's own drawing beside them, a pseudo-element in the words' colour.
- */
-.nl-co-pay::before { content: ""; flex: none; inline-size: 17px; block-size: 17px; background-color: currentColor; mask: var(--nl-lock) center / 17px 17px no-repeat; }
-.nl-co-pay[aria-busy="true"]::before { inline-size: 18px; block-size: 18px; mask: var(--nl-spinner) center / 18px 18px no-repeat; animation: nl-spin 0.9s linear infinite; }
-/* Checking keeps its colours: the button is held, not turned off. */
-.nl-co-pay[aria-busy="true"]:disabled { background: var(--app-contract-bg); color: var(--app-contract-fg) !important; border-color: var(--app-contract-edge); }
+/* The contract button's lock (the kit's icon, `kit-contract-icon`): laid out as the words' neighbour, as before. */
+.nl-co-pay .kit-contract-icon { display: flex; flex: none; }
 .nl-co-paynote { margin: 0; font-size: var(--text-sm); color: var(--fg-muted); text-align: center; }
 
 /* ── the summary ───────────────────────────────────────────────────────── */
