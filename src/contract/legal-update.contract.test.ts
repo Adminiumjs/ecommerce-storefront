@@ -187,7 +187,9 @@ class ShopOn {
     expect({ kind, status: message["status"], error: message["error"] ?? null }).toEqual({ kind, status: "sent", error: null });
     // The subject as the installed version's own template writes it (an earlier version's may differ).
     const said = (m: { subject: string }) => m.subject.includes(String(order["number"])) && (kind === "order-paid" ? /paid/i.test(m.subject) : /transfer/i.test(m.subject));
-    const mail = await until(async () => (await sinkMail(this.server.sink)).find((m) => m.to.includes(String(order["email"])) && said(m)), `the ${kind} mail of ${String(order["number"])}`, 60_000);
+    // Where the outbox sent it (a rehearsed order's mail goes to whoever rehearsed it, never the shopper).
+    const to = String(message["to_address"] ?? order["email"]);
+    const mail = await until(async () => (await sinkMail(this.server.sink)).find((m) => m.to.includes(to) && said(m)), `the ${kind} mail of ${String(order["number"])} to ${to} (sink: ${JSON.stringify((await sinkMail(this.server.sink)).map((m) => [m.to, m.subject])).slice(0, 600)})`, 60_000);
     return { message, words: plain(mail.html) };
   }
 }
