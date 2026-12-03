@@ -26,6 +26,7 @@
  * desk's notes, the bank details (only on the customer's own transfer order),
  * Inventory's figures (only its words), the order's link code and retry key.
  */
+import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 import { NEWS_TICK } from "./people.ts";
 import { LETTERING_MOST, setting } from "./tables.ts";
 
@@ -267,6 +268,9 @@ function placeOrder(kind: Kind, pay: Pay, pickup = false, noEmail = false) {
       ...email,
       "language",
       "client_key",
+      // The legal texts version the page showed (Adminium 0.3.86 `legalVersion`): sent only where the install's config
+      // says it takes one (`legal.legalVersion`), so a build serving an install not yet updated sends none.
+      "legal_version",
       ...(sent ? ["ship_name", "address_line1", "address_line2", "city", "zip", "region_id", "offer_id", "phone"] : []),
       ...(pickup ? ["ship_name", "region_id", "offer_id", "phone"] : []),
     ],
@@ -332,22 +336,22 @@ function askReturn() {
 }
 
 /**
- * "Cancel a contract", for anyone, signed in or not (§ 356a BGB; product research, not legal advice): what was
- * typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP (D9): nothing is read back but the reference
- * and the time, so the answer is the same whether an order of that number exists or not. Behind the human check,
- * with caps per address and per IP like the shop's other forms.
+ * "Cancel a contract", for anyone, signed in or not (§ 356a BGB; product research, not legal advice), as legal-kit
+ * builds it (`withdrawEntry`): what was typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP (D9):
+ * nothing is read back but the reference and the time, so the answer is the same whether an order of that number
+ * exists or not. Open on every customer surface, behind the human check, capped at 2 a day per address, 3 an hour
+ * per visitor and 30 an hour for the shop.
  */
-const WITHDRAW = {
-  table: "withdrawals",
-  methods: ["POST"],
-  humanCheck: true,
-  // Open on every customer surface, one switched off or for invited customers only too (Adminium 0.3.83).
-  everySurface: true,
-  select: ["id", "number", "scope", "received_at"],
-  writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
-  requires: ["name", "order_ref", "scope", "email"],
-  anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 6, perKeyHour: 120, plainText: ["name"] },
-  clientKey: "client_key",
+const WITHDRAW = withdrawEntry() as {
+  table: "withdrawals";
+  methods: string[];
+  humanCheck: true;
+  everySurface: true;
+  select: string[];
+  writable: string[];
+  requires: string[];
+  anonymous: { perValue: { columns: string[]; n: number }; perIpHour: number; perKeyHour: number; plainText: string[] };
+  clientKey: string;
 };
 
 export const PUBLIC_ACCESS = [

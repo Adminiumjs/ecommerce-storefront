@@ -82,7 +82,7 @@ describe.each(KINDS.map((kind) => [kind] as [Kind]))("%s", (kind) => {
       expect(t.blocks.length).toBeLessThanOrEqual(40);
       expect(t.subject.length).toBeLessThanOrEqual(200);
       expect(t.preheader.length).toBeLessThanOrEqual(200);
-      expect(t.footer.length).toBeLessThanOrEqual(1000);
+      expect((t.footer ?? "").length).toBeLessThanOrEqual(1000);
       expect(t.blocks.map((b) => b.block)).not.toContain("email.html");
       // Every language lists the same rows: Adminium refuses a template whose `from` differs.
       expect(t.blocks.map((b) => json([b.id, b.block, b.data["from"], b.data["onlyWith"], b.data["onlyWithout"]]))).toEqual(en.blocks.map((b) => json([b.id, b.block, b.data["from"], b.data["onlyWith"], b.data["onlyWithout"]])));

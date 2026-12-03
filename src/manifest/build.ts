@@ -49,6 +49,21 @@ export const VERSION = "0.2.31";
  */
 export const MIN_ADMINIUM = "0.3.86";
 
+/**
+ * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as
+ * versions; the shop reads the newest from the public API and falls back to its own settings texts while Adminium
+ * has none published. The terms and the withdrawal information are needed while the shop sells to consumers in the
+ * EU; the business named on them is the owner's in Studio, else the shop's own settings, read live. The four texts
+ * the shop kept in its settings before become the install's version 1 at the update, once.
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
+  whenEu: ["terms", "withdrawal_info"],
+  eu: { table: "settings", column: "eu_answer" },
+  identity: { table: "settings", name: "shop_name", address: ["address_line1", "address_line2", "town_line"], email: "email", phone: "phone" },
+  import: { settings: { table: "settings", columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" } } },
+};
+
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
 export const SKIN_CONTRACT = "1.3";
 
@@ -136,6 +151,7 @@ export function buildManifest(): Record<string, unknown> {
     publicAccess: PUBLIC_ACCESS,
     people: PEOPLE,
     payments: PAYMENTS,
+    legal: LEGAL,
     automations: AUTOMATIONS,
     documents: DOCUMENTS,
     outbox: OUTBOX,

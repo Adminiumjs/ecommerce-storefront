@@ -151,6 +151,8 @@ const OWNER = {
       ...PAGE_REFS.flatMap((page) => [view(page), `page:@${page}:edit`]),
       ...["orders", "customers", "enquiries", "messages", "gift_lines", "news_signups", "withdrawals"].map(pii),
       "privacy:@:people",
+      // This shop's own legal texts and business, in Studio › Legal texts (Adminium 0.3.86): never another install's.
+      "legal:@:edit",
       // Giving back money a customer paid online for one of the shop's orders, and only those (shown at install).
       "payments:@:refund",
       // Buying a label and asking for its refund, on this shop's own carrier account (asked at install).
@@ -180,13 +182,14 @@ const OWNER = {
  * runs the shop day to day (and sells at the stall) without the console: the
  * screens-only flag sends them to the desk on sign-in and Adminium refuses them
  * the dashboard. What only the dashboard uses stays the owner's: the console's
- * pages, and finding and erasing a customer on the privacy page.
+ * pages, finding and erasing a customer on the privacy page, and the legal
+ * texts in Studio.
  */
 const MANAGER = {
   key: "manager",
   name: "Manager (desk only)",
   screensOnly: true,
-  permissions: OWNER.permissions.filter((p) => !p.startsWith("page:@") && p !== "privacy:@:people"),
+  permissions: OWNER.permissions.filter((p) => !p.startsWith("page:@") && p !== "privacy:@:people" && p !== "legal:@:edit"),
   limits: OWNER.limits,
   tables: OWNER.tables,
 };
