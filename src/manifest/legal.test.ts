@@ -192,10 +192,9 @@ describe("the legal texts Adminium keeps (0.3.86)", () => {
     for (const c of [...Object.values(LEGAL.import.settings.columns), ...LEGAL.identity.address, LEGAL.identity.name, LEGAL.identity.email, LEGAL.identity.phone, LEGAL.eu.column]) expect(column("settings", c), c).toBeDefined();
   });
 
-  it("answers the EU switch as a yes or a no: eu_on's empty is a no, never 'not said'", () => {
-    const rules = column("settings", "eu_answer").rules as { formula: never };
-    expect(evaluateFormula(rules.formula, { eu_on: 1 }, 0)).toBe("1");
-    expect(evaluateFormula(rules.formula, { eu_on: null }, 0)).toBe("0");
+  it("names eu_on itself as the EU switch (0.3.87 reads its empty as off): no second column", () => {
+    expect(LEGAL.eu).toEqual({ table: "settings", column: "eu_on" });
+    expect(table("settings").columns.some((c) => c.ref === "eu_answer")).toBe(false);
   });
 
   it("writes the postcode and town on one line for the business's address", () => {

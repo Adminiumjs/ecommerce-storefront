@@ -257,9 +257,6 @@ export const EU_COUNTRIES = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI
 const LEGAL_SETTINGS: Column[] = [
   { ref: "sells_eu", type: "bool", nullable: true, label: l("Sells to consumers in the EU") },
   { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: { if: [{ eq: ["sells_eu", true] }, 1, { div: [0, 0] }] } } },
-  // The same answer as a yes or a no, for Adminium's legal texts (`legal.eu`, 0.3.86): `eu_on` is empty for no, which
-  // Adminium reads as "not said" and so counts the EU-only texts as needed in every shop outside the EU.
-  { ref: "eu_answer", type: "int", nullable: true, label: l("Sells to consumers in the EU (1 yes, 0 no)"), rules: { personal: false, formula: { coalesce: ["eu_on", 0] } } },
   { ref: "legal_notice", type: "text", nullable: true, label: l("Legal notice") },
   { ref: "withdrawal_info", type: "text", nullable: true, label: l("Withdrawal information") },
 ];
