@@ -2,10 +2,14 @@
 
 ## 0.2.32 (3 December 2026)
 
-Needs Adminium 0.3.86. Update Adminium first, then the shop. A server that
+Needs Adminium 0.3.87. Update Adminium first, then the shop. A server that
 runs the shop for several businesses (one install per business) serves one
 customer build to all of them: update every install of the shop back to
 back. Until an install is updated, its shop keeps taking orders as before.
+
+A shop still on 0.2.17 can update straight to this version now. Before,
+the update stopped half way, because 0.2.28 made an order's e-mail address
+optional and Adminium could not loosen the column; Adminium 0.3.87 does.
 
 ### Your legal texts are kept by Adminium now
 
@@ -65,6 +69,8 @@ back. Until an install is updated, its shop keeps taking orders as before.
 - Every press that creates a payment duty ("Order and pay", and the press
   again after a price changed, an item sold out or a code ended) is drawn the
   same way in every skin: the shop's own face and colours, never the amount.
+  While it can't be pressed yet, it stays where the keyboard is and says so,
+  instead of dropping out of reach.
 - In the dark theme, words on a red button are dark, so they can be read.
 - A skin's footer that shows the legal links too faintly no longer hides the
   shop's own legal links.
