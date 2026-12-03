@@ -46,7 +46,7 @@ import { lookUpIssues, lookUpSchema, type LookUp, type LookUpTable } from './loo
 import { pageBoardIssues } from './page-board.ts';
 import { pageCalendarIssues } from './page-calendar.ts';
 import { pageConfigIssues } from './page-config.ts';
-import { emailTemplateSchema, outboxIssues, outboxProducerSchema, outboxSchema } from './outbox.ts';
+import { emailTemplateSchema, mustCarryIssues, outboxIssues, outboxProducerSchema, outboxSchema } from './outbox.ts';
 import { CHAT_KEY, FORMS_KEY, chatKeyReserved, codeWhereSchema, personalColumn, plainTextMax, plainTextRef, publicAccessIssues, publicAccessSchema, publicKeysSchema, shareCodeColumns, unlistedColumn, type PublicAccess } from './public-access.ts';
 import { appGrantsIssues, appGrantsSchema, roleTableHold, type AppGrantTableShape, type RoleTableHold } from './app-grants.ts';
 import { personImportIssues, personImportSchema } from './person-import.ts';
@@ -83,6 +83,7 @@ import { tableNameIssue, tableSchemaIssue } from './table-names.ts';
 import { mailClassFloorIssues } from './mail-class.ts';
 import { keepSchema, peopleIssues, peopleSchema, publicConsentIssues, textConsentBoxes, type PublicTextConsent } from './people.ts';
 import { shippingIssues, shippingSchema } from './shipping.ts';
+import { LEGAL_EDIT_GRANT, LEGAL_VERSION_ID_LENGTH, LEGAL_VERSION_WRITTEN_ALONE, legalIssues, legalSchema, legalVersionColumns, legalVersionEntryIssues, legalVersionRuleSchema } from './legal.ts';
 import { fromTemplateIssues, fromTemplateSchema, type FromTemplate } from './from-template.ts';
 import { expiryNoticeIssues, expiryNoticeSchema, type ExpiryNotice } from './expiry-notice.ts';
 import { recordClassIssues, recordClassesSchema } from './record-classes.ts';
@@ -954,6 +955,12 @@ export const columnRulesSchema = z
      * installed, connected to this app and switched on.
      */
     addOnLink: addOnTableSchema.optional(),
+    /**
+     * The legal texts a row (an order) was placed under: the browser writes
+     * the version it showed, Adminium keeps that version's id, once (see
+     * `legalVersionRuleSchema` in `legal.ts`).
+     */
+    legalVersion: legalVersionRuleSchema.optional(),
     /**
      * A text column that holds a table's stored name (`<maker>:<table>`, or
      * the table's own name when no app made it). Adminium rewrites it when
@@ -2662,6 +2669,30 @@ export function appReferenceIssues(
         if (typeof column.maxLength === 'number' && column.maxLength < 43) out.push({ path: here('retryKey'), message: 'a retry key is kept as 43 letters, so maxLength is at least 43' });
         if (table.columns.some((other) => other !== column && other.rules?.retryKey === true)) out.push({ path: here('retryKey'), message: `"${table.ref}" keeps its retry key in one column` });
       }
+      const legalVersion = legalVersionColumns(rules.legalVersion);
+      if (legalVersion !== null) {
+        // The id of a version of the install's legal texts, kept once by Adminium from the number the customer was shown.
+        if (column.type !== 'text') out.push({ path: here('legalVersion'), message: 'the legal texts an order was placed under are kept as a version\'s id, in text' });
+        if (column.nullable !== true) out.push({ path: here('legalVersion'), message: 'an order placed while no legal texts are published keeps none, so the column is nullable' });
+        if (typeof column.maxLength === 'number' && column.maxLength < LEGAL_VERSION_ID_LENGTH) out.push({ path: here('legalVersion'), message: `a version's id is ${String(LEGAL_VERSION_ID_LENGTH)} characters, so maxLength is at least ${String(LEGAL_VERSION_ID_LENGTH)}` });
+        if (deciders.length > 0 || rules.addOnLink !== undefined || column.references !== undefined) out.push({ path: here('legalVersion'), message: `the legal texts an order was placed under are the customer's and Adminium's, never ${[...deciders, ...(rules.addOnLink === undefined ? [] : ['addOnLink']), ...(column.references === undefined ? [] : ['a foreign key'])].join(', ')}` });
+        if (table.columns.some((other) => other !== column && other.rules?.legalVersion !== undefined)) out.push({ path: here('legalVersion'), message: `"${table.ref}" keeps the legal texts it was placed under in one column` });
+        const side = (ref: string | undefined, name: 'acceptedAt' | 'assumed', type: string, what: string): void => {
+          if (ref === undefined) return;
+          const other = table.columns.find((candidate) => candidate.ref === ref);
+          if (other === undefined) {
+            out.push({ path: here('legalVersion', name), message: `"${table.ref}" has no column "${ref}"` });
+            return;
+          }
+          if (other === column) out.push({ path: here('legalVersion', name), message: `"${ref}" is the version's own column` });
+          if (other.type !== type || other.nullable !== true) out.push({ path: here('legalVersion', name), message: `"${table.ref}.${ref}" is ${what}: a nullable ${type} column` });
+          if (other.rules !== undefined && Object.keys(other.rules).some((rule) => rule !== 'personal')) out.push({ path: here('legalVersion', name), message: `"${table.ref}.${ref}" is written by Adminium alone, so it has no rules of its own` });
+          decide(table.ref, ref);
+        };
+        side(legalVersion.acceptedAt, 'acceptedAt', 'timestamptz', 'when the customer accepted the texts');
+        side(legalVersion.assumed, 'assumed', 'bool', 'whether the version was taken for the customer');
+        if (legalVersion.acceptedAt !== undefined && legalVersion.acceptedAt === legalVersion.assumed) out.push({ path: here('legalVersion', 'assumed'), message: 'the moment and the mark are two columns' });
+      }
       if (rules.normalize !== undefined && column.type !== 'text') {
         out.push({ path: here('normalize'), message: 'only text is stored trimmed or in lower case' });
       }
@@ -4236,6 +4267,8 @@ export const appManifestSchema = z
     people: peopleSchema.optional(),
     /** Where the app keeps what a carrier needs of an order (see `shipping.ts`). Without it, no real carrier is called for this app. */
     shipping: shippingSchema.optional(),
+    /** The legal texts the app shows, kept by Adminium per install, and where its settings name the business (see `legal.ts`). */
+    legal: legalSchema.optional(),
     /** The table of the app's own staff, and which account each row is (see `staff-accounts.ts`). */
     staffAccounts: staffAccountsSchema.optional(),
     /** How one file builds each of those people's rows (see `person-import.ts`). */
@@ -4271,6 +4304,11 @@ export const appManifestSchema = z
     for (const issue of peopleIssues(m, tableIndex(m.requiredSchema.tables))) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     for (const issue of publicConsentIssues(m, tableIndex(m.requiredSchema.tables))) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     for (const issue of shippingIssues(m, tableIndex(m.requiredSchema.tables))) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+    for (const issue of legalIssues(m, tableIndex(m.requiredSchema.tables))) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+    for (const issue of legalVersionEntryIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+    (m.emailTemplates ?? []).forEach((template, t) => {
+      for (const issue of mustCarryIssues(template, ['emailTemplates', t])) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+    });
     for (const issue of textTemplateIssues(m)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     for (const issue of outboxTextIssues(m, tableIndex(m.requiredSchema.tables))) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     for (const issue of publicTextConsentIssues(m, tableIndex(m.requiredSchema.tables))) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
@@ -4762,6 +4800,18 @@ function addOnInstallIssues(m: AddOnManifest): { path: (string | number)[]; mess
 
   // `addOn.ledgers` is typed loosely in the contracts package (it cannot see these words); it is checked in full here.
   const ledgers = m.addOn.ledgers === undefined ? [] : parsedLedgers(m.addOn.ledgers, out);
+  // A posting writes inside another row's save, where an order's legal texts version cannot be judged.
+  ledgers.forEach((ledger, l) => {
+    const written: { ref: string; path: (string | number)[] }[] = [
+      { ref: ledger.receipts, path: ['addOn', 'ledgers', l, 'receipts'] },
+      ...Object.keys(ledger.writes).map((name) => ({ ref: name, path: ['addOn', 'ledgers', l, 'writes', name] })),
+    ];
+    for (const { ref, path } of written) {
+      if ((byRef.get(ref)?.columns ?? []).some((column) => column.rules?.legalVersion !== undefined)) {
+        out.push({ path, message: `"${ref}" ${LEGAL_VERSION_WRITTEN_ALONE}: a ledger's postings cannot write it` });
+      }
+    }
+  });
   out.push(...appReferenceIssues({ ...m, requiredSchema: m.requiredSchema ?? { tables: [] }, ledgers, codePages: (m.addOn.pages ?? []).map((page) => page.ref) }));
   if (m.pages !== undefined) out.push(...pageCalendarIssues(m.pages, tableIndex(tables)), ...pageBoardIssues(m.pages, tableIndex(tables)), ...pageConfigIssues(m.pages, tableIndex(tables)));
 
@@ -5072,6 +5122,7 @@ function addOnInstallIssues(m: AddOnManifest): { path: (string | number)[]; mess
     if (role.followsFrom !== undefined) out.push({ path: ['roles', r, 'followsFrom'], message: 'a role that follows the data is an app\'s, never an add-on\'s' });
     if ((role.permissions ?? []).includes(PEOPLE_MANAGE_GRANT)) out.push({ path: ['roles', r, 'permissions'], message: `"${PEOPLE_MANAGE_GRANT}" is given by an app's role, never an add-on's` });
     if ((role.permissions ?? []).includes('leave:@:report')) out.push({ path: ['roles', r, 'permissions'], message: '"leave:@:report" is given by an app\'s role, never an add-on\'s' });
+    if ((role.permissions ?? []).includes(LEGAL_EDIT_GRANT)) out.push({ path: ['roles', r, 'permissions'], message: `"${LEGAL_EDIT_GRANT}" is given by an app's role, never an add-on's` });
     (role.permissions ?? []).forEach((grant, g) => {
       const at = ['roles', r, 'permissions', g];
       const [resource, ref, action] = grant.split(':');

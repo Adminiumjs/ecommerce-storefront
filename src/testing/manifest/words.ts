@@ -26,6 +26,7 @@
  * It reads the plain document, not the typed manifest, so the schema file may
  * import it without the two files importing each other.
  */
+import { LEGAL_EDIT_GRANT, LEGAL_FLOOR } from './legal.ts';
 import { LEAVE_MIN, LEAVE_TEAM_MIN } from './leave-shape.ts';
 import { OUTBOX_PRODUCERS_BEFORE } from './outbox.ts';
 import { placeholdersIn } from './placeholders.ts';
@@ -484,6 +485,17 @@ export const INSTALL_FLOOR_WORD_NAMES = [
   // Whether staff read the texts customers send back, and an app role that reads or answers the app's conversations.
   'textReplies',
   'roles.texts',
+  // The legal texts an app shows, kept by Adminium per install, and where an earlier version of the app kept them.
+  'legal',
+  'legal.import',
+  // An app role that writes and publishes its own install's legal texts and business.
+  'roles.legalEdit',
+  // The legal texts an order was placed under, kept as a version's id (`rules.legalVersion`).
+  'column.legalVersion',
+  // The most messages of a kind one install sends in a day; past it they wait to be released.
+  'outbox.dailyCap',
+  // Blocks every copy of a mail carries, an operator's edited copy too.
+  'emailTemplates.mustCarry',
 ] as const;
 export type ManifestWordName = (typeof INSTALL_FLOOR_WORD_NAMES)[number];
 
@@ -885,6 +897,14 @@ export const WORD_FLOORS: Readonly<Partial<Record<ManifestWordName, string>>> = 
   'instance.textMarketingConfirm': SMS_WORDS_FLOOR,
   textReplies: SMS_WORDS_FLOOR,
   'roles.texts': SMS_WORDS_FLOOR,
+  // The legal texts an app shows, kept by Adminium per install; where an earlier version kept them; an app role that writes its own.
+  legal: LEGAL_FLOOR,
+  'legal.import': LEGAL_FLOOR,
+  'roles.legalEdit': LEGAL_FLOOR,
+  // The order's legal texts, a producer's daily cap and a mail's must-carry blocks: the same release as the legal texts.
+  'column.legalVersion': LEGAL_FLOOR,
+  'outbox.dailyCap': LEGAL_FLOOR,
+  'emailTemplates.mustCarry': LEGAL_FLOOR,
 };
 
 /** The kinds of file a column takes from the release that cleans SVG and reads models and fonts whole (`ASSET_FILE_KINDS`). */
@@ -1015,6 +1035,7 @@ export function installFloorWords(document: unknown): ManifestWord[] {
         if (typeof grant === 'string' && grant.startsWith('accounts:@:')) out.push({ word: 'roles.accounts', path: `roles.${String(r)}.permissions.${String(g)}` });
         if (grant === 'people:@:manage') out.push({ word: 'roles.peopleManage', path: `roles.${String(r)}.permissions.${String(g)}` });
         if (grant === 'leave:@:report') out.push({ word: 'roles.leaveReport', path: `roles.${String(r)}.permissions.${String(g)}` });
+        if (grant === LEGAL_EDIT_GRANT) out.push({ word: 'roles.legalEdit', path: `roles.${String(r)}.permissions.${String(g)}` });
         if (typeof grant === 'string' && /^texts:@:(read|reply)$/.test(grant)) out.push({ word: 'roles.texts', path: `roles.${String(r)}.permissions.${String(g)}` });
       });
     });
@@ -1175,6 +1196,7 @@ export function installFloorWords(document: unknown): ManifestWord[] {
       // A link filled from the settings row when nobody chooses one.
       if (rules['addOnLink'] !== undefined && rules['default'] !== undefined) out.push({ word: 'column.addOnLink.default', path: `${here}.default` });
       if (rules['tableRef'] !== undefined) out.push({ word: 'column.tableRef', path: `${here}.tableRef` });
+      if (rules['legalVersion'] !== undefined) out.push({ word: 'column.legalVersion', path: `${here}.legalVersion` });
       if (rules['staff'] !== undefined) out.push({ word: 'column.staff', path: `${here}.staff` });
       if (rules['mentions'] !== undefined) out.push({ word: 'column.mentions', path: `${here}.mentions` });
       if (rules['place'] !== undefined) out.push({ word: 'column.place', path: `${here}.place` });
@@ -1219,6 +1241,8 @@ export function installFloorWords(document: unknown): ManifestWord[] {
     });
   });
 
+  if (document['legal'] !== undefined) out.push({ word: 'legal', path: 'legal' });
+  if (isDoc(document['legal']) && document['legal']['import'] !== undefined) out.push({ word: 'legal.import', path: 'legal.import' });
   if (document['staffAccounts'] !== undefined) out.push({ word: 'staffAccounts', path: 'staffAccounts' });
   if (document['personImport'] !== undefined) out.push({ word: 'personImport', path: 'personImport' });
   list(document['roles']).forEach((role, r) => {
@@ -1293,6 +1317,7 @@ export function installFloorWords(document: unknown): ManifestWord[] {
   }
   list(document['emailTemplates']).forEach((template, t) => {
     if (isDoc(template) && template['calendar'] !== undefined) out.push({ word: 'emailTemplate.calendar', path: `emailTemplates.${String(t)}.calendar` });
+    if (isDoc(template) && template['mustCarry'] !== undefined) out.push({ word: 'emailTemplates.mustCarry', path: `emailTemplates.${String(t)}.mustCarry` });
     for (const key of ['kind', 'category', 'brand', 'attachments'] as const) {
       if (isDoc(template) && template[key] !== undefined) out.push({ word: `email.${key}`, path: `emailTemplates.${String(t)}.${key}` });
     }
@@ -1362,6 +1387,7 @@ export function installFloorWords(document: unknown): ManifestWord[] {
   if (list(outbox['producers']).length > OUTBOX_PRODUCERS_BEFORE) out.push({ word: 'outbox.manyProducers', path: 'outbox.producers' });
   list(outbox['producers']).forEach((producer, p) => {
     if (isDoc(producer) && producer['payments'] !== undefined) out.push({ word: 'outbox.producerPayments', path: `outbox.producers.${String(p)}.payments` });
+    if (isDoc(producer) && producer['dailyCap'] !== undefined) out.push({ word: 'outbox.dailyCap', path: `outbox.producers.${String(p)}.dailyCap` });
     if (isDoc(producer) && producer['replyTo'] !== undefined) out.push({ word: 'outbox.replyTo', path: `outbox.producers.${String(p)}.replyTo` });
     // A message about a row that was removed.
     if (isDoc(producer) && producer['onDelete'] !== undefined) out.push({ word: 'outbox.onDelete', path: `outbox.producers.${String(p)}.onDelete` });

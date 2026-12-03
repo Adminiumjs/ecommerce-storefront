@@ -41,9 +41,13 @@ export const VERSION = "0.2.31";
  * "Cancel a contract" stay open on every customer surface. 0.3.85 judges a
  * new order that leaves `pickup` out by the column's database default (a
  * parcel), so an order made by CSV import or through the API needs no
- * `pickup` to name a parcel offer.
+ * `pickup` to name a parcel offer. 0.3.86 keeps the shop's legal texts per install
+ * (`legal`, Studio › Legal texts), stamps the version a new order was placed
+ * under (`legalVersion`), prints it in the order e-mails (`{{order.legal.*}}`),
+ * holds a receipt past its daily cap (`dailyCap`) and keeps the legal lines in an
+ * edited e-mail (`mustCarry`).
  */
-export const MIN_ADMINIUM = "0.3.85";
+export const MIN_ADMINIUM = "0.3.86";
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
 export const SKIN_CONTRACT = "1.3";
