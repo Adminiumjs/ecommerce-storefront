@@ -11,6 +11,8 @@
  * Product research, not legal advice. Drafts until a native speaker has read
  * them.
  */
+import { NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
+
 import type { Tag } from "./labels.ts";
 import type { Words } from "./emails.ts";
 
@@ -22,7 +24,7 @@ export interface LetteringEmailWords {
   "order-words-changed": Words;
   /** Under the return days, when the order holds pieces made with words. */
   madeWithWords: string;
-  /** Under it, while the EU parts were on when the order was placed. */
+  /** Under it, while the EU parts were on when the order was placed: legal-kit's locked made-to-design line (V15). */
   noWithdrawal: string;
 }
 
@@ -36,7 +38,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["Here is order {{order.number}} with the words we'll print. If anything is wrong, reply to this e-mail before we pack it."],
     },
     madeWithWords: "Pieces made with your words can't be sent back unless they're faulty.",
-    noWithdrawal: "Pieces made with your words are made to your own specification, so there is no right of withdrawal for them. Your rights if a piece is faulty stay as they are.",
+    noWithdrawal: NO_WITHDRAWAL["en-US"].madeToDesign,
   },
   "de-DE": {
     "order-words-changed": {
@@ -47,7 +49,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["Hier ist Bestellung {{order.number}} mit der Beschriftung, die wir drucken. Stimmt etwas nicht, antworten Sie bitte auf diese E-Mail, bevor wir packen."],
     },
     madeWithWords: "Stücke mit Ihrer Beschriftung können nicht zurückgegeben werden, außer sie sind mangelhaft.",
-    noWithdrawal: "Stücke mit Ihrer Beschriftung werden nach Ihren Vorgaben angefertigt; für sie besteht kein Widerrufsrecht. Ihre Rechte bei Mängeln bleiben bestehen.",
+    noWithdrawal: NO_WITHDRAWAL["de-DE"].madeToDesign,
   },
   "fr-FR": {
     "order-words-changed": {
@@ -58,7 +60,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["Voici la commande {{order.number}} avec le texte que nous imprimerons. Si quelque chose ne va pas, répondez à cet e-mail avant que nous l'emballions."],
     },
     madeWithWords: "Les articles portant votre texte ne peuvent pas être renvoyés, sauf s'ils sont défectueux.",
-    noWithdrawal: "Les articles portant votre texte sont confectionnés selon vos spécifications : ils ne bénéficient pas du droit de rétractation. Vos droits en cas de défaut restent inchangés.",
+    noWithdrawal: NO_WITHDRAWAL["fr-FR"].madeToDesign,
   },
   "cs-CZ": {
     "order-words-changed": {
@@ -69,7 +71,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["Zde je objednávka {{order.number}} s textem, který vytiskneme. Pokud něco nesedí, odpovězte na tento e-mail dřív, než ji zabalíme."],
     },
     madeWithWords: "Kusy s vaším textem nelze vrátit, pokud nejsou vadné.",
-    noWithdrawal: "Kusy s vaším textem se vyrábějí podle vašich požadavků, proto se na ně nevztahuje právo odstoupit od smlouvy. Vaše práva z vad zůstávají zachována.",
+    noWithdrawal: NO_WITHDRAWAL["da-DK"].madeToDesign,
   },
   "da-DK": {
     "order-words-changed": {
@@ -80,7 +82,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["Her er ordre {{order.number}} med den tekst, vi trykker. Hvis noget er forkert, så svar på denne e-mail, før vi pakker den."],
     },
     madeWithWords: "Varer med din tekst kan ikke sendes retur, medmindre de er fejlbehæftede.",
-    noWithdrawal: "Varer med din tekst fremstilles efter dine specifikationer, så der er ingen fortrydelsesret for dem. Dine rettigheder ved fejl er uændrede.",
+    noWithdrawal: NO_WITHDRAWAL["cs-CZ"].madeToDesign,
   },
   "ar-EG": {
     "order-words-changed": {
@@ -91,7 +93,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["إليك الطلب {{order.number}} مع الكلمات التي سنطبعها. إن كان هناك خطأ، فرُدّ على هذه الرسالة قبل أن نغلّف الطلب."],
     },
     madeWithWords: "لا يمكن إرجاع القطع التي تحمل كلماتك إلا إذا كانت معيبة.",
-    noWithdrawal: "تُصنع القطع التي تحمل كلماتك وفق مواصفاتك، لذلك لا ينطبق عليها حق الانسحاب. تبقى حقوقك في حال وجود عيب كما هي.",
+    noWithdrawal: NO_WITHDRAWAL["ar-EG"].madeToDesign,
   },
   "zh-CN": {
     "order-words-changed": {
@@ -102,7 +104,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["这是订单 {{order.number}}，以及我们将印上的文字。如有不对，请在我们打包前回复此邮件。"],
     },
     madeWithWords: "印有您文字的商品不能退回，除非存在质量问题。",
-    noWithdrawal: "印有您文字的商品按您的要求定制，因此不适用撤回权。商品有缺陷时您的权利不受影响。",
+    noWithdrawal: NO_WITHDRAWAL["zh-CN"].madeToDesign,
   },
   "zh-TW": {
     "order-words-changed": {
@@ -113,6 +115,6 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["這是訂單 {{order.number}}，以及我們會印上的文字。如有錯誤，請在我們包裝前回覆此郵件。"],
     },
     madeWithWords: "印有您文字的商品不能退回，除非有瑕疵。",
-    noWithdrawal: "印有您文字的商品依您的要求訂製，因此不適用撤回權。商品有瑕疵時，您的權利不受影響。",
+    noWithdrawal: NO_WITHDRAWAL["zh-TW"].madeToDesign,
   },
 };

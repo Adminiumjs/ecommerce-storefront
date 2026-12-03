@@ -8,6 +8,7 @@
  * them. The whole shop side is mounted against the stand-in for Adminium
  * (`testing.ts`). Product research, not legal advice.
  */
+import { contractButtonProblems } from "@adminiumjs/skin-kit/testing";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -439,12 +440,15 @@ describe("the checkout's legal lines", () => {
     expect(box.querySelector(".nl-legal-tag")).toBeNull();
     expect([...document.querySelectorAll(".nl-co-accept a")].map(words)).toEqual(["Terms of sale", "Privacy", "Withdrawal"]);
     expect(words($(".nl-co-pay"))).toBe("Order and pay");
+    // The kit's contract button (CD32): its class and mark, outside every slot, no skin class, never the amount.
+    expect($(".nl-co-pay")?.matches(".kit-contract[data-kit-contract]")).toBe(true);
+    expect(contractButtonProblems(document)).toEqual([]);
     await click($(".nl-co-pay"));
     expect(port.calls.filter((c) => c.call === "place")).toHaveLength(1);
   });
 
   it.each([
-    ["de-DE", "zahlungspflichtig bestellen", "Gesetzliche Gewährleistung", null],
+    ["de-DE", "Zahlungspflichtig bestellen", "Gesetzliche Gewährleistung", null],
     ["fr-FR", "Commande avec obligation de paiement", "Garantie légale de conformité", null],
     ["ar-EG", "اطلب مع الالتزام بالدفع", "الضمان القانوني", "ترجمة للاطلاع فقط"],
     ["zh-TW", "下單並付款", "法定保固", "譯文，僅供參考"],
