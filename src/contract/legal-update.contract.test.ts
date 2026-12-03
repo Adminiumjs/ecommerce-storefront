@@ -41,7 +41,9 @@ type Row = Record<string, unknown>;
 const REQUIRED = process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1";
 const whyB = missing() ?? earlierMissing("CONTRACT_FROM_0231");
 const whyA = whyB ?? earlierMissing("CONTRACT_FROM_0217") ?? fromAdminiumMissing();
-if (REQUIRED && whyA !== null) throw new Error(`the legal update contract must run here, and cannot: ${whyA}`);
+// Asked for (CI), the checkouts must be there; the earlier versions are given by hand (a released package or a built
+// checkout of each), so without them the update paths say why they skipped.
+if (REQUIRED && missing() !== null) throw new Error(`the legal update contract must run here, and cannot: ${missing() ?? ""}`);
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 4700);
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 /** Tuesday 18 August 2026, 11:40 in Portland. */
