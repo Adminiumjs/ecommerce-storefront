@@ -6,8 +6,11 @@
  * `category:<slug>`, `product:<slug>`) and the shop's own router resolves it,
  * so a skin's links follow the shop wherever it is mounted. An address from
  * outside the shop (an announcement's link) is a `target`: a route id, or an
- * `https:` or `mailto:` address, checked here before any slot sees it.
+ * `https:` or `mailto:` address, checked here (by the skin kit's `checkTarget`)
+ * before any slot sees it.
  */
+import { checkTarget as kitCheckTarget } from "@adminiumjs/skin-kit";
+
 import type { Place } from "../route.ts";
 import { FIXED_ROUTES, type FixedRoute, type RouteId, type Target } from "./props.ts";
 
@@ -48,28 +51,13 @@ export const categoryRoute = (slug: string): RouteId => `category:${slug}`;
 /** A product's route id. */
 export const productRoute = (slug: string): RouteId => `product:${slug}`;
 
-/** The shape of an e-mail address after `mailto:`: something, an @, a dot after it. */
-const MAIL = /^mailto:[^\s@?#/]+@[^\s@?#/]+\.[^\s@?#/]+$/;
-
 /**
  * An address the owner typed, as a slot may be given it: a route id of this
- * shop, an `https:` address with a host, or a `mailto:` address. Anything else
+ * shop, an `https:` address with a host (as the browser writes it), or a
+ * `mailto:` address, by the skin kit's one check (`checkTarget`). Anything else
  * (`http:`, `javascript:`, a relative path, a space) is null, and the slot is
  * given no link. `tel:` only where the caller allows it.
  */
 export function checkTarget(raw: string | null | undefined, { tel = false }: { tel?: boolean } = {}): Target | null {
-  const value = (raw ?? "").trim();
-  if (value === "" || value.length > 400 || /\s/.test(value)) return null;
-  if (placeOfRoute(value) !== null) return value as RouteId;
-  if (value.startsWith("https://")) {
-    try {
-      const url = new URL(value);
-      return url.protocol === "https:" && url.hostname !== "" && url.username === "" && url.password === "" ? (value as Target) : null;
-    } catch {
-      return null;
-    }
-  }
-  if (MAIL.test(value)) return value as Target;
-  if (tel && /^tel:\+?[0-9][0-9-]{2,30}$/.test(value)) return value as Target;
-  return null;
+  return kitCheckTarget(raw, { routes: (id) => placeOfRoute(id) !== null, tel }) as Target | null;
 }

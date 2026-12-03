@@ -270,6 +270,8 @@ describe.skipIf(why !== null)(`the legal pages and 'Cancel a contract' on every 
 
       it("refuses 'which items' with more than six digits on its column", { timeout: 120_000 }, async () => {
         const before = (await withdrawals()).length;
+        // An hour on: this visitor's three declarations an hour (legal-kit's cap) are behind it, so the column says no.
+        await server.setClock(CLOCK + 2 * 3_600_000);
         const refused = await withdraw({ name: "Lena Ortiz", order_ref: "NL-1050", scope: "some", which: "the shell, call 0170 123", email: "lena.o@northline-shoppers.dev" });
         expect(refused).toBeInstanceOf(PublicApiError);
         expect([(refused as PublicApiError).status, (refused as PublicApiError).params["column"]], `${(refused as PublicApiError).code}`).toEqual([400, "which"]);

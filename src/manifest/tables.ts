@@ -27,6 +27,8 @@
  * Stock, codes and gift cards are the add-ons' (Inventory, Offers & gift
  * cards): the tables say what they hand each one, and when.
  */
+import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
+
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { CUTOFF, SHIP_DAYS } from "./settings.ts";
@@ -275,41 +277,13 @@ export function settleEuSwitch(tables: Table[]): void {
 }
 
 /**
- * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026): what the customer typed, as typed, and when Adminium
- * received it. NO LOOKUP of the order (D9): every declaration gets the same answer and the same receipt, and staff
- * link it to an order on Today and mark it checked (CD23). The order row is never written from here.
+ * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026), built by legal-kit (`withdrawalsTable`): what the
+ * customer typed, as typed, and when Adminium received it. NO LOOKUP of the order (D9): every declaration gets the
+ * same answer and the same receipt, and staff link it to an order on Today and mark it checked (CD23). The order row
+ * is never written from here. Its caps are the ones 0.2.29 set: at most 8 digits in the order number and 6 in
+ * "which items", so a receipt sent to any address never quotes a phone number.
  */
-const WITHDRAWALS: Table = {
-  ref: "withdrawals",
-  keep: { law: "contract" },
-  label: l("Cancellation"),
-  labelPlural: l("Cancellations"),
-  keyField: "number",
-  columns: [
-    id,
-    int("number_seq", "Number (running)", { ...opt, rules: { sequence: { gapless: true, start: 1001 } } }),
-    text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
-    // What was typed, kept as typed.
-    text("name", 80, "Name", { semantic: "name" }),
-    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
-    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
-    choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
-    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
-    text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
-    language("language"),
-    // The customer surface it came from: empty until an install has several (plan 83 Part F).
-    text("surface", 40, "Surface", { ...opt, rules: { personal: false } }),
-    text("client_key", 64, "Retry key", { ...opt, unique: true }),
-    // Stamped by Adminium, never the browser's clock.
-    at("received_at", "Received", { ...opt, rules: stamp("now", onCreate) }),
-    // The staff's side: the order it is about, and the check that takes it off Today's list.
-    fk("order_id", "orders", "Order", opt),
-    bool("checked", "Checked", false),
-    at("checked_at", "Checked at", { ...opt, rules: stamp("now", { column: "checked", values: [true] }) }),
-    text("checked_by", 80, "Checked by", { ...opt, rules: stamp("user-name", { column: "checked", values: [true] }) }),
-    text("staff_note", 500, "Note for the shop", opt),
-  ],
-};
+const WITHDRAWALS = withdrawalsTable() as unknown as Table;
 
 export const TABLES: Table[] = [
   {
@@ -329,6 +303,9 @@ export const TABLES: Table[] = [
       text("city", 80, "City", { rules: { personal: false } }),
       text("state_code", 2, "State", { rules: { personal: false } }),
       text("zip", 10, "ZIP code", { rules: { personal: false } }),
+      // The postcode and town on one line, as the business's address reads on the legal notice and the model withdrawal
+      // form (Adminium's business identity, `legal.identity`, while the owner has written none in Studio).
+      copied("town_line", 100, "Postcode and town", { personal: false, formula: { join: ["zip", " ", "city"] } }),
       // The shop's own country (ISO 3166-1 alpha-2): where it ships from, and the country of a region that names none.
       // A shop from before has "US", as it always shipped. (OS-EU)
       text("home_country", 2, "Shop's country", { default: "US", rules: { personal: false, validation: { minLength: 2, maxLength: 2 } } }),
@@ -904,6 +881,12 @@ export const TABLES: Table[] = [
       { ref: "self_cancel", type: "int", nullable: true, label: l("The customer may cancel it"), rules: { personal: false, formula: { if: [{ and: [{ eq: ["status", "paid"] }, { gt: [c0("lettered_pieces"), 0] }] }, 0, 1] } } },
       // The EU switch as it stood when the order was placed: what its e-mails tell the customer, whatever it says later.
       { ref: "eu_at_order", type: "int", nullable: true, label: l("EU consumer parts at ordering"), rules: { personal: false, default: { from: setting("eu_on") } } },
+      // The legal texts the order was placed under (Adminium 0.3.86, `legalVersion`): the version the shop's page showed,
+      // kept as Adminium's id of it and written once; when the customer accepted it, stamped by Adminium; and whether no
+      // version was sent (a page from before), so the newest was taken. Its e-mails print that version's texts.
+      { ref: "legal_version", type: "text", maxLength: 30, nullable: true, label: l("Legal texts version"), rules: { legalVersion: { acceptedAt: "terms_accepted_at", assumed: "legal_assumed" } } },
+      at("terms_accepted_at", "Terms accepted", opt),
+      { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts version assumed") },
       // The e-mails' lines about the words, each there or not: 1 when the order holds pieces made with words (and, for
       // the second, when the EU parts were shown), else empty.
       { ref: "words_note", type: "int", nullable: true, label: l("Has pieces made with words"), rules: { personal: false, formula: { if: [{ gt: [c0("lettered_pieces"), 0] }, 1, { div: [0, 0] }] } } },
@@ -1388,9 +1371,10 @@ export const TABLES: Table[] = [
     columns: [
       id,
       choice("kind", "Kind", EMAIL_KINDS),
-      choice("status", "Status", { queued: "Going out", sent: "Sent", failed: "Not sent", skipped: "Skipped" }, {
+      // `held`: a cancellation's receipt past the day's cap (Adminium 0.3.86 `dailyCap`), kept until staff let it go.
+      choice("status", "Status", { queued: "Going out", sent: "Sent", failed: "Not sent", skipped: "Skipped", held: "Held: today's limit reached" }, {
         default: "queued",
-        tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral" },
+        tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral", held: "warn" },
       }),
       text("to_address", 254, "Sent to", { ...opt, semantic: "email" }),
       text("language", 16, "Language", opt),

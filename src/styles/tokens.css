@@ -247,6 +247,15 @@
    * Not skin tokens; a skin's CSS cannot reach them (K1 §6).
    */
   --nl-on-danger: #ffffff;
+  /*
+   * The contract button's own colours (the skin kit's `--app-contract-*`, CD32): every press that creates a payment
+   * duty is drawn in Northline's accent pair, written out from `--accent-light`/`--accent-dark`, which no skin sets.
+   */
+  --app-contract-bg: var(--accent-light);
+  --app-contract-fg: #ffffff;
+  --app-contract-edge: transparent;
+  --app-contract-ring: var(--accent-light);
+  --app-contract-radius: 12px;
   /* A product picture's stand-in: its fallback tint, the white of its glyph, and its soft light. */
   --nl-tint: #8b9096;
   --nl-glyph: #ffffff;
@@ -268,9 +277,19 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
+    /* CD46: words on a danger ground are the page's own ground in dark, never white (2.78:1 on the light coral). */
+    --nl-on-danger: var(--bg);
+    --app-contract-bg: var(--accent-dark);
+    --app-contract-fg: #0f0f14;
+    --app-contract-ring: var(--accent-dark);
   }
 }
 
 :root[data-theme="dark"] {
   --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
+  /* CD46: words on a danger ground are the page's own ground in dark, never white (2.78:1 on the light coral). */
+  --nl-on-danger: var(--bg);
+  --app-contract-bg: var(--accent-dark);
+  --app-contract-fg: #0f0f14;
+  --app-contract-ring: var(--accent-dark);
 }

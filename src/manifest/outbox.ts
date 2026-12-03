@@ -45,6 +45,8 @@
  * in; a reply to any of them reaches the shop's own mailbox.
  */
 
+import { receiptProducer } from "@adminiumjs/legal-kit/manifest";
+
 export const KINDS = [
   "order-paid",
   "order-transfer",
@@ -203,8 +205,9 @@ export const OUTBOX = {
     { kind: "news-welcome", link: "signup_id", onChange: { table: "news_signups", column: "news", to: true } },
     { kind: "news-welcome", link: "signup_id", onCreate: { table: "news_signups", where: { column: "news", eq: true } } },
     // OS-L: "Cancel a contract" was sent. The receipt goes at once to the address typed, whatever was typed: the same
-    // e-mail whether an order of that number exists or not (D9).
-    { kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } },
+    // e-mail whether an order of that number exists or not (D9). Legal-kit's producer: at most 50 a day for the shop;
+    // one past it is kept, held, until staff let it go (the customer is answered the same).
+    receiptProducer(),
     // To the shop: an order to pack, a return to decide, a message to answer.
     // Not one the shop took itself at the counter: whoever took it was there.
     { kind: "staff-new-order", link: "order_id", ...onOrder("paid", { column: "counter", eq: false }), recipient: shop },

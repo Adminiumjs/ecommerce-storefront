@@ -418,6 +418,12 @@
 .nl-btn--quiet { background: var(--surface); color: var(--fg) !important; border-color: var(--border-strong); }
 .nl-btn--quiet:hover:not(:disabled) { background: var(--surface-2); }
 .nl-btn--danger { background: var(--danger); color: var(--nl-on-danger) !important; }
+/*
+ * The contract button (`kit-contract`) is never natively disabled: it says so (`aria-disabled`). Turned off, it looks
+ * as a turned-off accent button; while a press runs (`aria-busy`) it keeps its colours. The kit pins its colours to
+ * the `--app-contract-*` tokens set here.
+ */
+.nl-btn--accent.kit-contract[aria-disabled="true"]:not([aria-busy="true"]) { --app-contract-bg: var(--surface-2); --app-contract-fg: var(--fg-subtle); --app-contract-edge: var(--border); background: var(--surface-2); color: var(--fg-subtle) !important; border-color: var(--border); cursor: not-allowed; filter: none; }
 .nl-btn--off { background: var(--surface-2); color: var(--fg-subtle); border-color: var(--border); }
 .nl-btn--sm { min-block-size: 44px; padding: 0 13px; font-size: var(--text-sm); }
 .nl-btn--lg { min-block-size: 50px; padding: 0 24px; font-size: var(--text-base); border-radius: var(--radius-control); }

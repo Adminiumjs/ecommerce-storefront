@@ -26,6 +26,8 @@
  * language.
  */
 
+import type { Figure, Image, Link as KitLink, Picture, Rich, RichBlock, RichRun } from "@adminiumjs/skin-kit";
+
 /** The fixed routes a slot may link to; `category:<slug>` and `product:<slug>` name one category or product. */
 export const FIXED_ROUTES = ["home", "shop", "new", "search", "basket", "find", "sign-in", "account", "gift-cards", "gift-balance", "help-shipping", "help-sizes", "help-contact", "about", "privacy", "terms"] as const;
 export type FixedRoute = (typeof FIXED_ROUTES)[number];
@@ -34,33 +36,17 @@ export type RouteId = FixedRoute | `category:${string}` | `product:${string}`;
 /** A link a slot may follow: one of the shop's routes, or an address the shop checked. */
 export type Target = RouteId | `https://${string}` | `mailto:${string}` | `tel:${string}`;
 
-/** A picture: drawn only through its address, with its words for a reader. */
-export interface Picture {
-  url: string;
-  alt: string;
-}
-export type Image = Picture | null;
-
-/** Words in the app's mono face: a price, a count. Already formatted for the shopper's language. */
-export type Figure = string;
+/**
+ * The prop primitives every app's contract shares, as the skin kit types them (0.3.86): a picture, a figure in
+ * the mono face, a link to one of the shop's routes, rich text (a run's `to` is a target the shop checked).
+ */
+export type { Figure, Image, Picture, Rich };
+export type Run = RichRun;
+export type Block = RichBlock;
+export type Link = KitLink<RouteId>;
 
 /** An icon's name in the shop's own set (`CategoryIcon`, `BENEFIT_ICONS`). */
 export type Icon = string;
-
-/** A run of words in rich text. */
-export interface Run {
-  text: string;
-  strong?: boolean;
-  em?: boolean;
-  to?: Target;
-}
-export type Block = { p: Run[] } | { ul: Run[][] } | { ol: Run[][] };
-export type Rich = Block[];
-
-export interface Link {
-  label: string;
-  to: RouteId;
-}
 
 export type Stock = "in" | "low" | "out";
 

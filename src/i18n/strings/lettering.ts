@@ -7,6 +7,8 @@
  * until a native speaker has read them. Product research, not legal advice.
  */
 
+import { NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
+
 import type { Translated } from "../untranslated.ts";
 
 const en = {
@@ -20,7 +22,8 @@ const en = {
   "words.field.digits": "Up to four digits.",
   "words.add.first": "Type the words first",
   "words.note": "Made with your words: it can't be returned unless it's faulty.",
-  "words.noteEu": "Made with your words to your own specification: there is no right of withdrawal for it, and it can't be returned unless it's faulty.",
+  // Legal-kit's locked line (V15): made to the buyer's design, no right of withdrawal; never "can't be returned".
+  "words.noteEu": NO_WITHDRAWAL["en-US"].madeToDesign,
   "words.printed": "Printed",
   "words.line.refused": "These words don't fit this item any more.",
   "words.line.change": "Change the words",
@@ -65,7 +68,8 @@ const de: Translated<typeof en> = {
   "words.field.digits": "Höchstens vier Ziffern.",
   "words.add.first": "Erst die Beschriftung eingeben",
   "words.note": "Mit deiner Beschriftung gefertigt: Rückgabe nur bei einem Mangel.",
-  "words.noteEu": "Nach deinen Vorgaben mit deiner Beschriftung gefertigt: Dafür gibt es kein Widerrufsrecht, und eine Rückgabe ist nur bei einem Mangel möglich.",
+  // Legal-kit's locked line (V15): made to the buyer's design, no right of withdrawal; never "can't be returned".
+  "words.noteEu": NO_WITHDRAWAL["de-DE"].madeToDesign,
   "words.printed": "Beschriftung",
   "words.line.refused": "Diese Beschriftung passt nicht mehr zu diesem Artikel.",
   "words.line.change": "Beschriftung ändern",
@@ -110,7 +114,8 @@ const fr: Translated<typeof en> = {
   "words.field.digits": "Quatre chiffres au plus.",
   "words.add.first": "Saisissez d’abord le texte",
   "words.note": "Réalisé avec votre texte : il ne peut être retourné que s’il est défectueux.",
-  "words.noteEu": "Réalisé avec votre texte selon vos spécifications : il n’y a pas de droit de rétractation et il ne peut être retourné que s’il est défectueux.",
+  // Legal-kit's locked line (V15): made to the buyer's design, no right of withdrawal; never "can't be returned".
+  "words.noteEu": NO_WITHDRAWAL["fr-FR"].madeToDesign,
   "words.printed": "Texte",
   "words.line.refused": "Ce texte ne convient plus à cet article.",
   "words.line.change": "Modifier le texte",
@@ -155,7 +160,8 @@ const da: Translated<typeof en> = {
   "words.field.digits": "Højst fire cifre.",
   "words.add.first": "Skriv teksten først",
   "words.note": "Lavet med din tekst: den kan kun returneres, hvis den er fejlbehæftet.",
-  "words.noteEu": "Lavet med din tekst efter dine specifikationer: der er ingen fortrydelsesret, og den kan kun returneres, hvis den er fejlbehæftet.",
+  // Legal-kit's locked line (V15): made to the buyer's design, no right of withdrawal; never "can't be returned".
+  "words.noteEu": NO_WITHDRAWAL["da-DK"].madeToDesign,
   "words.printed": "Tekst",
   "words.line.refused": "Teksten passer ikke længere til denne vare.",
   "words.line.change": "Ret teksten",
@@ -200,7 +206,8 @@ const cs: Translated<typeof en> = {
   "words.field.digits": "Nejvýše čtyři číslice.",
   "words.add.first": "Nejdřív napište text",
   "words.note": "Vyrobeno s vaším textem: vrátit lze jen vadný kus.",
-  "words.noteEu": "Vyrobeno s vaším textem podle vašich požadavků: nelze od smlouvy odstoupit a vrátit lze jen vadný kus.",
+  // Legal-kit's locked line (V15): made to the buyer's design, no right of withdrawal; never "can't be returned".
+  "words.noteEu": NO_WITHDRAWAL["cs-CZ"].madeToDesign,
   "words.printed": "Text",
   "words.line.refused": "Tento text už k této položce nepasuje.",
   "words.line.change": "Změnit text",
@@ -245,7 +252,8 @@ const ar: Translated<typeof en> = {
   "words.field.digits": "أربعة أرقام على الأكثر.",
   "words.add.first": "اكتب الكلمات أولًا",
   "words.note": "مصنوعة بكلماتك: لا يمكن إرجاعها إلا إذا كانت معيبة.",
-  "words.noteEu": "مصنوعة بكلماتك وفق مواصفاتك: لا يوجد حق انسحاب لها، ولا يمكن إرجاعها إلا إذا كانت معيبة.",
+  // Legal-kit's locked line (V15): made to the buyer's design, no right of withdrawal; never "can't be returned".
+  "words.noteEu": NO_WITHDRAWAL["ar-EG"].madeToDesign,
   "words.printed": "المطبوع",
   "words.line.refused": "هذه الكلمات لم تعد تناسب هذا المنتج.",
   "words.line.change": "غيّر الكلمات",
@@ -290,7 +298,8 @@ const zhCN: Translated<typeof en> = {
   "words.field.digits": "最多四个数字。",
   "words.add.first": "请先输入文字",
   "words.note": "印有您的文字：除非有质量问题，否则不能退货。",
-  "words.noteEu": "按您的要求印有您的文字：不适用撤回权，除非有质量问题，否则不能退货。",
+  // Legal-kit's locked line (V15): made to the buyer's design, no right of withdrawal; never "can't be returned".
+  "words.noteEu": NO_WITHDRAWAL["zh-CN"].madeToDesign,
   "words.printed": "印字",
   "words.line.refused": "这段文字已不适用于此商品。",
   "words.line.change": "修改文字",
@@ -335,7 +344,8 @@ const zhTW: Translated<typeof en> = {
   "words.field.digits": "最多四個數字。",
   "words.add.first": "請先輸入文字",
   "words.note": "印有您的文字：除非有瑕疵，否則不能退貨。",
-  "words.noteEu": "依您的要求印有您的文字：不適用撤回權，除非有瑕疵，否則不能退貨。",
+  // Legal-kit's locked line (V15): made to the buyer's design, no right of withdrawal; never "can't be returned".
+  "words.noteEu": NO_WITHDRAWAL["zh-TW"].madeToDesign,
   "words.printed": "印字",
   "words.line.refused": "這段文字已不適用於此商品。",
   "words.line.change": "修改文字",

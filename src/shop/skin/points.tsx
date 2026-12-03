@@ -6,6 +6,7 @@
  * `{ url, alt }`) and never a product row, a setting row or the store, so
  * what a skin can show is exactly what is built here.
  */
+import { richOf as kitRichOf } from "@adminiumjs/skin-kit";
 import { type ReactNode } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
@@ -21,13 +22,9 @@ import { useLook } from "../Preferences.tsx";
 
 // ── building props ──────────────────────────────────────────────────────────
 
-/** The shop's text as rich text: a paragraph for each run of lines between blank lines. */
+/** The shop's text as rich text: a paragraph for each run of lines between blank lines, its line breaks kept. */
 export function richOf(text: string | null): Rich {
-  return (text ?? "")
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter((p) => p !== "")
-    .map((p) => ({ p: [{ text: p }] }));
+  return kitRichOf(text, { lines: "keep" });
 }
 
 /** The shop's logo as a picture, named by the shop. */

@@ -167,7 +167,7 @@ const refundRowsSchema = z
     providerRef: refSchema,
     state: refSchema,
     /** The staff screen a refund is made on: Activity's "Refund in {app}" opens it. */
-    openIn: z.string().max(200).regex(/^\/(?:[A-Za-z0-9._~-]+\/?)*$/, 'a path on the app\'s staff side, such as "/orders"').optional(),
+    openIn: z.string().max(200).regex(/^\/(?:[A-Za-z0-9._~-]+\/)*[A-Za-z0-9._~-]*$/, 'a path on the app\'s staff side, such as "/orders"').optional(),
     auto: z.object({ values: z.record(refSchema, z.union([z.string().max(255), z.number(), z.boolean()])) }).strict().optional(),
   })
   .strict();
@@ -214,7 +214,7 @@ const refundOnSchema = z
 const returnToSchema = z
   .string()
   .max(200)
-  .regex(/^\/(?:[A-Za-z0-9._~-]+\/?)*$/, 'a path on the app\'s customer side, such as "/orders": no query, no fragment');
+  .regex(/^\/(?:[A-Za-z0-9._~-]+\/)*[A-Za-z0-9._~-]*$/, 'a path on the app\'s customer side, such as "/orders": no query, no fragment');
 
 /** Who sends the receipt of a payment: the app's own email, or Adminium's. Never both. */
 const receiptSchema = z.enum(['app', 'engine']);

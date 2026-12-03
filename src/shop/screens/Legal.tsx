@@ -6,7 +6,7 @@
  * Rules screens: the shop draws them itself, never a skin (CD5, O6). The
  * texts are the shop's own, from its settings; an empty one says the shop
  * has not written it yet (CD4). The model form is the statutory one
- * (`../../legal/texts.ts`).
+ * (legal-kit's `MODEL_FORM`).
  *
  * "Cancel a contract" looks nothing up (D9). Step 1 asks for the name, the
  * order number as typed, the whole order or some items (as typed, never a
@@ -19,6 +19,7 @@
  *
  * Product research, not legal advice (`workplan/83-research/D-outside.md`).
  */
+import { MODEL_FORM } from "@adminiumjs/legal-kit";
 import { ArrowLeft, Check, Printer } from "lucide-react";
 import { newClientKey } from "@adminiumjs/public-client";
 import { useEffect, useRef, useState } from "react";
@@ -26,7 +27,6 @@ import { useEffect, useRef, useState } from "react";
 import "../legal.css";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
-import { MODEL_FORM } from "../../legal/texts.ts";
 import type { Tag } from "../../manifest/labels.ts";
 import { documentLanguage } from "../door.ts";
 import { dayLong, shopDay, shopTime } from "../format.ts";
@@ -75,13 +75,19 @@ export function WithdrawalInfoScreen() {
   );
 }
 
-/** The EU's model withdrawal form, as the shop's own block after its text: the shop's name, address and e-mail fill its first line. */
+/**
+ * The EU's model withdrawal form, as the shop's own block after its text: the business's name, address and e-mail
+ * fill its first line. The business is the one Adminium keeps for this install (0.3.86: the owner's in Studio, else
+ * the shop's settings), never another install's; the shop's own settings where Adminium names none.
+ */
 export function ModelFormBlock() {
   const { t, locale } = useI18n();
   const form = MODEL_FORM[locale as Tag] ?? MODEL_FORM["en-US"];
   const name = useShopName();
   const { address, email } = useShopAddress();
-  const trader = [name, address, email].filter((p) => p !== null && p !== "").join(", ");
+  const identity = useShop((s) => s.base?.legal?.identity ?? null);
+  const parts = identity === null ? [name, address, email] : [identity.name, identity.address?.split("\n").join(", ") ?? null, identity.email];
+  const trader = parts.filter((p) => p !== null && p !== "").join(", ");
   return (
     <section className="nl-panel nl-legal-form" data-model-form="" aria-labelledby="legal-form-h">
       <div className="nl-legal-form-head">

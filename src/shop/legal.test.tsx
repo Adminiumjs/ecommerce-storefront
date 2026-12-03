@@ -8,6 +8,7 @@
  * them. The whole shop side is mounted against the stand-in for Adminium
  * (`testing.ts`). Product research, not legal advice.
  */
+import { contractButtonProblems } from "@adminiumjs/skin-kit/testing";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -153,6 +154,25 @@ describe("the legal text pages", () => {
     Object.assign(settings(), { legalNotice: "Northline Outfitters LLC\n\nRun by A. Example, Portland, Oregon." });
     await mount("/legal-notice");
     expect($$(".nl-prose--text").map(words)).toEqual(["Northline Outfitters LLC", "Run by A. Example, Portland, Oregon."]);
+  });
+
+  it("a text in legal-kit's small Markdown: its headings, lists and safe links drawn as such, never as HTML", async () => {
+    Object.assign(settings(), { terms: "## Delivery\n\nWe ship in 2 days.\n\n- One\n- Two\n\nSee [our page](https://example.com/terms) or [this](ftp://example.com/x).\n\n<b>not bold</b>" });
+    await mount("/terms");
+    expect(words($(".nl-legal-h"))).toBe("Delivery");
+    expect($$(".nl-legal-list li").map(words)).toEqual(["One", "Two"]);
+    const links = $$(".nl-help-body a[href^='https']");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["https://example.com/terms"]);
+    expect(main()).toContain("this (ftp://example.com/x)");
+    expect(document.querySelector(".nl-help-body b")).toBeNull();
+    expect(main()).toContain("<b>not bold</b>");
+  });
+
+  it("the model form names the business Adminium keeps for this install, where it names one (0.3.86)", async () => {
+    euOn();
+    port.world.base.legal = { version: 2, identity: { name: "Brindle Yarns GmbH", address: "Lindenstr. 4\n10969 Berlin", email: "hello@brindle.example", phone: null } };
+    await mount("/withdrawal");
+    expect(words($("[data-model-form]"))).toContain("To Brindle Yarns GmbH, Lindenstr. 4, 10969 Berlin, hello@brindle.example:");
   });
 
   it("the withdrawal information: the shop's text, then the EU model form with the shop's own name, address and e-mail", async () => {
@@ -439,12 +459,15 @@ describe("the checkout's legal lines", () => {
     expect(box.querySelector(".nl-legal-tag")).toBeNull();
     expect([...document.querySelectorAll(".nl-co-accept a")].map(words)).toEqual(["Terms of sale", "Privacy", "Withdrawal"]);
     expect(words($(".nl-co-pay"))).toBe("Order and pay");
+    // The kit's contract button (CD32): its class and mark, outside every slot, no skin class, never the amount.
+    expect($(".nl-co-pay")?.matches(".kit-contract[data-kit-contract]")).toBe(true);
+    expect(contractButtonProblems(document)).toEqual([]);
     await click($(".nl-co-pay"));
     expect(port.calls.filter((c) => c.call === "place")).toHaveLength(1);
   });
 
   it.each([
-    ["de-DE", "zahlungspflichtig bestellen", "Gesetzliche Gewährleistung", null],
+    ["de-DE", "Zahlungspflichtig bestellen", "Gesetzliche Gewährleistung", null],
     ["fr-FR", "Commande avec obligation de paiement", "Garantie légale de conformité", null],
     ["ar-EG", "اطلب مع الالتزام بالدفع", "الضمان القانوني", "ترجمة للاطلاع فقط"],
     ["zh-TW", "下單並付款", "法定保固", "譯文，僅供參考"],

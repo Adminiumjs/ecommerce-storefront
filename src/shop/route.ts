@@ -35,6 +35,37 @@ export type ShopView =
   | "newsThanks"
   | "missing";
 
+/** Every view of the shop's router, as a list (the skin contract's conformance test reads it). */
+export const SHOP_VIEWS = [
+  "home",
+  "shop",
+  "search",
+  "product",
+  "basket",
+  "checkout",
+  "order",
+  "orderReturn",
+  "find",
+  "signIn",
+  "account",
+  "giftCards",
+  "giftBalance",
+  "helpShipping",
+  "helpSizes",
+  "helpContact",
+  "about",
+  "privacy",
+  "terms",
+  "legalNotice",
+  "withdrawalInfo",
+  "withdraw",
+  "newsThanks",
+  "missing",
+] as const satisfies readonly ShopView[];
+// Every view is in the list: a view added to `ShopView` and not here fails to compile.
+const _everyView: readonly (typeof SHOP_VIEWS)[number][] = [] as ShopView[];
+void _everyView;
+
 export interface Place {
   view: ShopView;
   /** A product's slug, or a category's on the shop. */

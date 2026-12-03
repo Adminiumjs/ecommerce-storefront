@@ -8,6 +8,8 @@
  * still the product's input, checked in, and `manifest-drift.test.ts` fails
  * when it and the modules disagree (`npm run manifest` writes it again).
  */
+import { euLegalSwitch } from "@adminiumjs/legal-kit";
+
 import { ADD_ONS } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
 import { DOCUMENTS } from "./documents.ts";
@@ -21,7 +23,7 @@ import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.31";
+export const VERSION = "0.2.32";
 
 /**
  * The Adminium release that first reads everything below: shoppers' filters,
@@ -41,9 +43,29 @@ export const VERSION = "0.2.31";
  * "Cancel a contract" stay open on every customer surface. 0.3.85 judges a
  * new order that leaves `pickup` out by the column's database default (a
  * parcel), so an order made by CSV import or through the API needs no
- * `pickup` to name a parcel offer.
+ * `pickup` to name a parcel offer. 0.3.86 keeps the shop's legal texts per install
+ * (`legal`, Studio › Legal texts), stamps the version a new order was placed
+ * under (`legalVersion`), prints it in the order e-mails (`{{order.legal.*}}`),
+ * holds a receipt past its daily cap (`dailyCap`) and keeps the legal lines in an
+ * edited e-mail (`mustCarry`).
  */
-export const MIN_ADMINIUM = "0.3.85";
+export const MIN_ADMINIUM = "0.3.87";
+
+/**
+ * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as
+ * versions; the shop reads the newest from the public API and falls back to its own settings texts while Adminium
+ * has none published. The terms and the withdrawal information are needed while the shop sells to consumers in the
+ * EU; the business named on them is the owner's in Studio, else the shop's own settings, read live. The four texts
+ * the shop kept in its settings before become the install's version 1 at the update, once.
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
+  whenEu: ["terms", "withdrawal_info"],
+  // `eu_on` itself (legal-kit's `euLegalSwitch`): from 0.3.87 Adminium reads its empty as "off".
+  eu: euLegalSwitch(),
+  identity: { table: "settings", name: "shop_name", address: ["address_line1", "address_line2", "town_line"], email: "email", phone: "phone" },
+  import: { settings: { table: "settings", columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" } } },
+};
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
 export const SKIN_CONTRACT = "1.3";
@@ -132,6 +154,7 @@ export function buildManifest(): Record<string, unknown> {
     publicAccess: PUBLIC_ACCESS,
     people: PEOPLE,
     payments: PAYMENTS,
+    legal: LEGAL,
     automations: AUTOMATIONS,
     documents: DOCUMENTS,
     outbox: OUTBOX,

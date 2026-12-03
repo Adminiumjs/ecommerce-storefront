@@ -35,7 +35,7 @@ const define = Object.fromEntries(FLAGS.map((name) => [`import.meta.env.${name}`
  * types on Vite's own copy, and is checked like everything else.
  */
 interface ViteWithVitest extends UserConfig {
-  test: { testTimeout: number; hookTimeout: number };
+  test: { testTimeout: number; hookTimeout: number; server: { deps: { inline: (string | RegExp)[] } } };
 }
 
 // https://vite.dev/config/
@@ -71,6 +71,12 @@ const config: ViteWithVitest = {
   test: {
     testTimeout: 60_000,
     hookTimeout: 60_000,
+    /*
+     * The skin kit is run through vite, not loaded as it is, so a test can hold its loader (`vi.mock`) and wear a
+     * checked skin package through the kit's own start-up: jsdom adopts no stylesheet.
+     */
+    // Not its `testing` entry: it builds browser code for Playwright, which vite would try to resolve.
+    server: { deps: { inline: [/@adminiumjs\/skin-kit\/dist\/(?!testing\.js)/] } },
   },
   build: {
     rollupOptions: {

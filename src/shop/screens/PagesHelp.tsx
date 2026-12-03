@@ -10,6 +10,7 @@
  * ship the same day is an app setting the public settings read does not
  * carry, so it is left out (see the report's departures).
  */
+import { parse, type Block, type Inline } from "@adminiumjs/legal-kit";
 import { CircleCheck } from "lucide-react";
 import { newClientKey } from "@adminiumjs/public-client";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
@@ -408,23 +409,74 @@ export function HelpContactScreen() {
 // ── the shop's own texts ──────────────────────────────────────────────────
 
 /**
- * Privacy and Terms: the shop's own words, a blank line between paragraphs (legal texts: the shop's own screens, never
- * a slot). OS-L draws its legal notice and withdrawal information with it too: their own empty line, a print button,
- * and what follows the text (the model form).
+ * Privacy and Terms: the shop's own words (legal texts: the shop's own screens, never a slot). OS-L draws its legal
+ * notice and withdrawal information with it too: their own empty line, a print button, and what follows the text (the
+ * model form). The words are Adminium's legal texts where it keeps them (0.3.86), else the shop's settings: a small
+ * Markdown either way (legal-kit's `parse`: headings, paragraphs, lists, links), drawn as text, never as HTML. A plain
+ * text is its paragraphs, a blank line between them, as before.
  */
 export function TextPage({ view, text, empty = "pages.text.empty", tools, children }: { view: ShopView; text: string | null; empty?: MessageKey; tools?: ReactNode; children?: ReactNode }) {
   const { t } = useI18n();
-  const paragraphs = (text ?? "")
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter((p) => p !== "");
+  const blocks = parse(text);
   return (
     <HelpFrame view={view}>
       {tools}
-      {paragraphs.length === 0 ? <P>{t(empty)}</P> : paragraphs.map((p, i) => <p key={i} className="nl-prose nl-prose--text">{p}</p>)}
+      {blocks.length === 0 ? <P>{t(empty)}</P> : <LegalBlocks blocks={blocks} />}
       {children}
       <ArrowLink to={{ view: "home" }}>{t("pages.back")}</ArrowLink>
     </HelpFrame>
+  );
+}
+
+/** A line's words and its links: a link only ever to a web, e-mail or phone address, opened apart from the page. */
+function Words({ runs }: { runs: Inline[] }) {
+  return (
+    <>
+      {runs.map((run, i) =>
+        run.kind === "link" ? (
+          <a key={i} href={run.href} rel="noopener noreferrer" target={run.href.startsWith("http") ? "_blank" : undefined}>
+            {run.text}
+          </a>
+        ) : (
+          <Fragment key={i}>{run.text}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+/** A legal text's blocks, each where the page's own paragraphs stand (direct children of the page's body). */
+function LegalBlocks({ blocks }: { blocks: Block[] }) {
+  return (
+    <>
+      {blocks.map((block, i) => {
+        if (block.kind === "heading") {
+          const Heading = block.level === 1 ? "h2" : "h3";
+          return (
+            <Heading key={i} className="nl-h3 nl-legal-h">
+              {block.text}
+            </Heading>
+          );
+        }
+        if (block.kind === "list") {
+          const List = block.ordered ? "ol" : "ul";
+          return (
+            <List key={i} className="nl-prose nl-prose--text nl-legal-list">
+              {block.items.map((item, j) => (
+                <li key={j}>
+                  <Words runs={item} />
+                </li>
+              ))}
+            </List>
+          );
+        }
+        return (
+          <p key={i} className="nl-prose nl-prose--text">
+            <Words runs={block.text} />
+          </p>
+        );
+      })}
+    </>
   );
 }
 

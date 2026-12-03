@@ -14,12 +14,12 @@
  *
  * Every figure is the dry run's or the basket's, as Adminium priced it.
  */
+import { GUARANTEE } from "@adminiumjs/legal-kit";
 import { CreditCard, Truck } from "lucide-react";
 
 import "../legal.css";
 
 import { useI18n } from "../../i18n/index.tsx";
-import { GUARANTEE } from "../../legal/texts.ts";
 import type { Tag } from "../../manifest/labels.ts";
 import { chosenOffer, chosenQuote, serviceName, useCheckout } from "../checkout.ts";
 import { count, money } from "../format.ts";
@@ -140,7 +140,7 @@ function MainPoints({ quote }: { quote: Quote | null }) {
   );
 }
 
-/** The legal-guarantee box, while the EU parts are on (`../../legal/texts.ts` has its words and why). */
+/** The legal-guarantee box, while the EU parts are on (legal-kit's `GUARANTEE` has its words and why). */
 export function GuaranteeBox() {
   const { locale } = useI18n();
   const g = GUARANTEE[locale as Tag] ?? GUARANTEE["en-US"];

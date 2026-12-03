@@ -19,7 +19,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { validateSkin, type SkinContract, type SkinPackage } from "@adminiumjs/skin-kit";
-import type { LoadedSkin } from "@adminiumjs/skin-kit/loader";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,7 +27,15 @@ import { I18nProvider } from "../../i18n/index.tsx";
 import ShopApp from "../ShopApp.tsx";
 import { basketPieces, go, resetShop, useShop } from "../store.ts";
 import { fakePort, type FakePort } from "../testing.ts";
-import { CONTRACT, isRulesScreen, useLoadedSkin } from "./kit.tsx";
+import { CONTRACT, isRulesScreen, SKIN } from "./kit.tsx";
+
+/** The kit's loader, held: a test wears a checked package as the kit's start-up would after loading it (jsdom adopts no sheet). */
+const loader = vi.hoisted(() => ({ outcome: null as unknown }));
+vi.mock("@adminiumjs/skin-kit/loader", async (original) => ({
+  ...(await original<typeof import("@adminiumjs/skin-kit/loader")>()),
+  loadSkin: () => Promise.resolve(loader.outcome),
+  applySkin: () => () => undefined,
+}));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -108,10 +115,11 @@ const click = async (el: Element | null) => {
   await run(() => (el as HTMLElement).click());
 };
 
-/** Wear a checked skin package, as `bootSkin` would after loading it. */
-function wear(skin: SkinPackage): void {
+/** Wear a checked skin package, as the kit's start-up does after loading it. */
+async function wear(skin: SkinPackage): Promise<void> {
   const loaded = { config: { key: "local-product-skin", version: "1.0.0", contract: skin.of.contract, kit: "1.0", base: "/skin/", files: {}, data: { path: "skin.json", integrity: "" } }, skin, tokens: {}, sheet: null, report: { css: [], problems: [] } };
-  useLoadedSkin.setState({ skin: loaded as unknown as LoadedSkin, newer: false });
+  loader.outcome = { loaded };
+  await SKIN.boot({ held: true });
 }
 
 const slot = (id: string) => document.querySelector(`[data-slot="${id}"]`);
@@ -128,7 +136,7 @@ afterEach(() => {
   act(() => rootEl?.unmount());
   rootEl = null;
   host?.remove();
-  useLoadedSkin.setState({ skin: null, newer: false });
+  SKIN.drop();
   vi.useRealTimers();
   localStorage.clear();
 });
@@ -161,7 +169,7 @@ describe("a product's page in the skin contract", () => {
 describe("a product's page drawn by a shop's own skin", () => {
   it("draws its words and price around the shop's own pictures, choices and Add to basket", async () => {
     port.setLeft("NL-BSH-SLA-XL", 0);
-    wear(validateSkin(productSkin(), CONTRACT, { files }).skin!);
+    await wear(validateSkin(productSkin(), CONTRACT, { files }).skin!);
     await mount();
     await run(() => go({ view: "product", slug: "basalt-shell" }));
     const info = slot("product.info")!;
@@ -185,7 +193,7 @@ describe("a product's page drawn by a shop's own skin", () => {
   });
 
   it("draws the details and Goes well with through the skin, its cards through product.card", async () => {
-    wear(validateSkin(productSkin(), CONTRACT, { files }).skin!);
+    await wear(validateSkin(productSkin(), CONTRACT, { files }).skin!);
     await mount();
     await run(() => go({ view: "product", slug: "basalt-shell" }));
     expect(slot("product.details")?.querySelector(".sk-product-details-h")?.textContent).toBe("Details");
@@ -202,7 +210,7 @@ describe("a product's page drawn by a shop's own skin", () => {
 describe("a product's page without the skin's slots", () => {
   it("draws Northline's page in the same slots, for a 1.0 skin and for the shop's own look", async () => {
     for (const worn of [true, false]) {
-      if (worn) wear(validateSkin(read("skins/fernlight/skin.json"), CONTRACT, { files }).skin!);
+      if (worn) await wear(validateSkin(read("skins/fernlight/skin.json"), CONTRACT, { files }).skin!);
       await mount();
       await run(() => go({ view: "product", slug: "basalt-shell" }));
       expect(slot("product.info")?.querySelector("[data-kit-slot]") ?? null).toBeNull();
@@ -211,7 +219,7 @@ describe("a product's page without the skin's slots", () => {
       expect(slot("product.related")?.querySelector(".nl-card--compact")).not.toBeNull();
       act(() => rootEl?.unmount());
       host?.remove();
-      useLoadedSkin.setState({ skin: null, newer: false });
+      SKIN.drop();
       port = fakePort();
       resetShop(port);
     }
@@ -221,7 +229,7 @@ describe("a product's page without the skin's slots", () => {
 describe("a skin's footer in a shop with one language", () => {
   it("draws the language host as off, so the skin's footer still draws", async () => {
     port.world.base.settings.shopLanguage = "de-DE";
-    wear(validateSkin(read("skins/fernlight/skin.json"), CONTRACT, { files }).skin!);
+    await wear(validateSkin(read("skins/fernlight/skin.json"), CONTRACT, { files }).skin!);
     await mount();
     const footer = slot("footer")!;
     expect(footer.querySelector("[data-kit-slot]")).not.toBeNull();
@@ -250,7 +258,7 @@ describe("the legal links in a skin's footer (contract 1.2)", () => {
   });
 
   it("puts the band aside while the footer's links are seen, and keeps it where they are not", async () => {
-    wear(validateSkin(legalSkin(), CONTRACT, { files }).skin!);
+    await wear(validateSkin(legalSkin(), CONTRACT, { files }).skin!);
     // jsdom draws nothing: the footer's links count as unseen, and the band stays.
     await mount();
     expect(document.querySelector('[data-slot="footer"] [data-kit-host="legal"] [data-legal-host]')).not.toBeNull();
@@ -273,6 +281,28 @@ describe("the legal links in a skin's footer (contract 1.2)", () => {
       delete (HTMLElement.prototype as unknown as { checkVisibility?: unknown }).checkVisibility;
     }
   });
+
+  it("never steps aside for footer links drawn too faint to read (the kit's reading, V18)", async () => {
+    await wear(validateSkin(legalSkin(), CONTRACT, { files }).skin!);
+    // Drawn, big enough and on top, but the skin's words sit at 1.2:1 on their ground: the band stays.
+    const seen = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ x: 0, y: 5000, top: 5000, left: 0, right: 200, bottom: 5120, width: 200, height: 120, toJSON: () => ({}) } as DOMRect);
+    (HTMLElement.prototype as unknown as { checkVisibility: () => boolean }).checkVisibility = () => true;
+    const real = window.getComputedStyle.bind(window);
+    const faint = vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element, pseudo?: string | null) => {
+      const style = real(el, pseudo);
+      if (el.closest("[data-legal-host]") === null) return style;
+      return new Proxy(style, { get: (target, prop) => (prop === "color" ? "rgb(230, 230, 230)" : prop === "backgroundColor" ? "rgb(255, 255, 255)" : Reflect.get(target, prop) as unknown) });
+    });
+    try {
+      await mount();
+      expect(document.querySelector('[data-slot="footer"] [data-legal-host]')).not.toBeNull();
+      expect(document.querySelector("[data-kit-band]")).not.toBeNull();
+    } finally {
+      faint.mockRestore();
+      seen.mockRestore();
+      delete (HTMLElement.prototype as unknown as { checkVisibility?: unknown }).checkVisibility;
+    }
+  });
 });
 
 describe("the page's look in the header (contract 1.2)", () => {
@@ -281,7 +311,7 @@ describe("the page's look in the header (contract 1.2)", () => {
     skin["of"] = { app: "ecommerce-shop", contract: "1.2" };
     const header = (skin["slots"] as Json)["header"] as { c: unknown[] };
     header.c.push({ t: "text", inline: true, cls: "look-dark", when: "theme=dark", text: "dark" }, { t: "text", inline: true, cls: "look-light", when: "theme=light", text: "light" });
-    wear(validateSkin(skin, CONTRACT, { files }).skin!);
+    await wear(validateSkin(skin, CONTRACT, { files }).skin!);
     await mount();
     const look = () => (document.querySelector('[data-slot="header"] .sk-header-look-dark') !== null ? "dark" : document.querySelector('[data-slot="header"] .sk-header-look-light') !== null ? "light" : null);
     expect(look()).toBe("light");

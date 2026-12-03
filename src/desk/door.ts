@@ -104,7 +104,15 @@ export interface DeskData {
   reviews: ReviewRows | null;
   /** Gift cards printed in batches (Offers & gift cards), as the person's role reads them; null without them. */
   cards?: CardRows | null;
+  /**
+   * What this install's legal texts still need, as Adminium keeps them (0.3.86, `/api/v1/legal/needs`): absent where
+   * the desk reads them from the shop's own settings (the demo, a test).
+   */
+  legalNeeds?: LegalNeed[];
 }
+
+/** One thing the install's legal texts still need: a text, the business named on them, or the earlier texts copied in. */
+export type LegalNeed = "legalNotice" | "privacy" | "terms" | "withdrawal" | "identity" | "import";
 
 /** Offers' printed gift cards: the batches, newest first, and their cards. */
 export interface CardRows {

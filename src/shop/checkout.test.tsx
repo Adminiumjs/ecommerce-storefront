@@ -262,7 +262,7 @@ describe("the checkout's steps", () => {
     expect(heldCheckout()).toBe(true);
   });
 
-  it("shows 'Checking…' with a spinner inside the Pay button while the save runs", async () => {
+  it("shows 'Checking…' inside the Pay button while the save runs, held against a second press", async () => {
     await mount();
     await priyasBasket();
     await toPay("OR");
@@ -270,7 +270,9 @@ describe("the checkout's steps", () => {
     await act(async () => $(".nl-co-pay")!.click());
     expect($(".nl-co-pay")?.getAttribute("aria-busy")).toBe("true");
     expect($(".nl-co-pay")?.textContent).toBe("Checking…");
-    expect($(".nl-co-pay .nl-spin")).not.toBeNull();
+    // The kit's contract button: held (busy), never natively disabled, so it keeps focus; its spinner is its icon.
+    expect($(".nl-co-pay")?.matches('.kit-contract[aria-disabled="true"]:not(:disabled)')).toBe(true);
+    expect($(".nl-co-pay .kit-contract-icon .nl-spin")).not.toBeNull();
     await act(async () => release());
     await settle();
     expect(places()).toHaveLength(1);
@@ -415,10 +417,10 @@ describe("the refusals", () => {
     expect(dialog().textContent).toContain("Sold out now");
     expect(byText("button", /Change it/)).toBeNull();
     const order = () => dialog().querySelector<HTMLButtonElement>(".nl-co-ref-order")!;
-    expect(order().disabled).toBe(true);
+    expect(order().getAttribute("aria-disabled")).toBe("true");
     expect(order().textContent).toBe("Order and pay");
     await click(dialog().querySelector('[aria-label="Remove it · Basalt Rain Shell"]'));
-    expect(order().disabled).toBe(false);
+    expect(order().getAttribute("aria-disabled")).toBeNull();
     expect(order().textContent).toBe("Order and pay");
     await click(order());
     expect(places()).toHaveLength(2);
@@ -433,7 +435,7 @@ describe("the refusals", () => {
     await pay();
     const dialog = $('[role="alertdialog"]')!;
     expect(dialog.textContent).toContain("Only 1 left now");
-    expect(dialog.querySelector<HTMLButtonElement>(".nl-co-ref-order")?.disabled).toBe(true);
+    expect(dialog.querySelector<HTMLButtonElement>(".nl-co-ref-order")?.getAttribute("aria-disabled")).toBe("true");
     await click(dialog.querySelector('[aria-label="Change it · Basalt Rain Shell"]'));
     expect(useShop.getState().basket.find((l) => l.sku === "NL-BSH-EMB-M")?.qty).toBe(1);
     const order = $<HTMLButtonElement>(".nl-co-ref-order")!;
@@ -486,6 +488,27 @@ describe("the refusals", () => {
     expect(said).toContain(`Write to us at ${port.world.base.settings.email}`);
     expect(text()).not.toContain("That didn't go through");
     expect(places()).toHaveLength(1);
+  });
+
+  it("the legal texts got a new version while ordering: read again and said, nothing ordered, and the shopper presses again (0.3.86)", async () => {
+    await mount();
+    await priyasBasket();
+    await toPay("OR");
+    let reread = 0;
+    port.rereadLegal = async (base) => {
+      reread += 1;
+      return { ...base, settings: { ...base.settings, terms: "Terms, version 3." }, legal: { version: 3, identity: null } };
+    };
+    port.refuseNext({ code: "LEGAL_VERSION_MOVED", status: 409 });
+    await pay();
+    expect(reread).toBe(1);
+    expect($('[role="alertdialog"]')?.textContent).toContain("The shop's legal texts changed while you were ordering.");
+    // No order button in the dialog: back on the pay step, the texts' links above the button, the shopper presses again.
+    expect($('[role="alertdialog"] .kit-contract')).toBeNull();
+    await click(byText("button", "Go back"));
+    expect(useShop.getState().base?.settings.terms).toBe("Terms, version 3.");
+    await pay();
+    expect(places()).toHaveLength(2);
   });
 
   it("too many tries: said in the dialog; Escape closes it and focus returns to the Pay button", async () => {
@@ -696,7 +719,7 @@ describe("a gift card Offers won't make", () => {
     await type("#co-email", "priya.r@example.com");
     await next();
     expect(text()).toContain("A gift card in your basket can’t be sold at this amount right now.");
-    expect(document.querySelector<HTMLButtonElement>(".nl-co-pay")?.disabled).toBe(true);
+    expect(document.querySelector<HTMLButtonElement>(".nl-co-pay")?.getAttribute("aria-disabled")).toBe("true");
     expect(text()).not.toContain("We don’t know that gift card.");
   });
 

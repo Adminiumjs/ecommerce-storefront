@@ -21,7 +21,7 @@
 import { movePaidLabel, paidLabelHeaders } from "../add-ons/paid-label.tsx";
 import { createEngineCarrier, type EngineCarrier } from "../add-ons/vendor/host/engine-carrier.ts";
 import { engineSend } from "../add-ons/connected.ts";
-import type { ShipFromValues, ShippingStatus } from "./door.ts";
+import type { ShipFromValues, ShippingStatus, LegalNeed } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
@@ -295,9 +295,31 @@ export class AdminiumDesk implements DeskDoor {
         this.list("messages", "id.asc"),
         this.list("withdrawals", "id.desc"),
       ]);
-      const [stock, reviews, cards] = await Promise.all([this.stock(), this.reviews(), this.cards()]);
-      return { settings: settings[0] ?? null, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, withdrawals, stock, reviews, cards };
+      const [stock, reviews, cards, legalNeeds] = await Promise.all([this.stock(), this.reviews(), this.cards(), this.legalNeeds()]);
+      return { settings: settings[0] ?? null, categories, sizeGuides, products, optionValues, pictures, variants, zones, regions, services, offers, closures, customers, orders, lines, giftLines, codes, payments, refunds, returns, returnLines, messages, withdrawals, stock, reviews, cards, legalNeeds };
     });
+  }
+
+  /**
+   * What this install's legal texts still need, as Adminium tells whoever may write them (0.3.86): the texts kept in
+   * Studio › Legal texts, the business named on them, and the earlier texts copied in. Nothing for anyone else, or
+   * when Adminium does not answer: the desk then warns of nothing rather than of texts it cannot see.
+   */
+  private async legalNeeds(): Promise<LegalNeed[]> {
+    try {
+      const reply = await this.t.get<{ data: { installs: { scope: string; key: string; missing: string[]; identityMissing: boolean; importFailed: boolean }[] } }>("/api/v1/legal/needs");
+      const mine = reply.data.installs.filter((one) => one.key === APP_KEY && (this.cfg.installId === null || one.scope === this.cfg.installId));
+      const needs = new Set<LegalNeed>();
+      const KIND: Record<string, LegalNeed> = { legal_notice: "legalNotice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal" };
+      for (const one of mine) {
+        for (const kind of one.missing) if (KIND[kind] !== undefined) needs.add(KIND[kind]!);
+        if (one.identityMissing) needs.add("identity");
+        if (one.importFailed) needs.add("import");
+      }
+      return (["legalNotice", "privacy", "terms", "withdrawal", "identity", "import"] as const).filter((need) => needs.has(need));
+    } catch {
+      return [];
+    }
   }
 
   /** Offers' printed gift cards and their batches; null without Offers, before its batches, or for a role that reads none. */

@@ -15,6 +15,7 @@
  * a person reaches it; an order and its money are the shop's record of a
  * sale, which the law keeps (`keep` on their tables).
  */
+import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 import { LOCALES } from "./labels.ts";
 
 /** The columns of an order line that hold the buyer's words (`tables.ts`): what erasing a customer blanks on their lines. */
@@ -70,6 +71,9 @@ export const PEOPLE = [
       { table: "enquiries", column: "name", holds: "name" },
       { table: "enquiries", column: "email", holds: "email" },
       { table: "news_signups", column: "email", holds: "email", via: "customer_id" },
+      // A "Cancel a contract" declaration's name and address (legal-kit): found by the address, kept with the row the law
+      // keeps for the contract's time, and said so on erase.
+      ...withdrawalPeopleCopies(),
       // The words a customer had printed, and every column that holds them: not personal (the e-mails and the packing
       // slip print them), so reached through the order the line belongs to, and erased even from a kept order.
       // `lettering_shown` and `line_label` are stored formulas, written on a save: the erasure is no save, so they go
