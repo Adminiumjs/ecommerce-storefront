@@ -14,12 +14,17 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { contractProblems, parseContract, validateSkin, type SkinContract } from "@adminiumjs/skin-kit";
-import { assertAdditive } from "@adminiumjs/skin-kit/testing";
+import { kebabView } from "@adminiumjs/skin-kit/boot";
+import { assertAdditive, contractConformance } from "@adminiumjs/skin-kit/testing";
 import { describe, expect, it } from "vitest";
 
+import type { TFunction } from "../../i18n/index.tsx";
 import { CATEGORY_ICONS } from "../../manifest/tables.ts";
+import { SHOP_VIEWS } from "../route.ts";
+import { FREE, SKIN } from "./kit.tsx";
 import { BENEFIT_ICONS } from "./northline.tsx";
 import { FIXED_ROUTES, HOST_IDS, RULES_SLOTS, SLOT_HOSTS, SLOT_IDS } from "./props.ts";
+import { WORDS } from "./slot.tsx";
 
 const root = join(__dirname, "..", "..", "..");
 const read = (path: string): unknown => JSON.parse(readFileSync(join(root, path), "utf8"));
@@ -31,14 +36,29 @@ describe("the shop's skin contract", () => {
     expect(parseContract(contract).app).toBe("ecommerce-shop");
   });
 
-  it("names what the shop's own code draws", () => {
-    expect(Object.keys(contract.slots).sort()).toEqual([...SLOT_IDS].sort());
-    expect(Object.keys(contract.hosts).sort()).toEqual([...HOST_IDS].sort());
-    for (const id of SLOT_IDS) expect(contract.slots[id]?.hosts ?? [], id).toEqual(SLOT_HOSTS[id] ?? []);
-    expect([...contract.rulesSlots].sort()).toEqual([...RULES_SLOTS].sort());
-    expect([...contract.routes].sort()).toEqual([...FIXED_ROUTES].sort());
-    // Every icon the shop can hand a slot: the category choices, the promises' icons, the stand-in.
-    for (const icon of [...CATEGORY_ICONS, ...Object.keys(BENEFIT_ICONS), "package"]) expect(contract.icons, icon).toContain(icon);
+  it("names what the shop's own code draws, and every view of its router once (the kit's conformance)", () => {
+    const key = ((k: string) => k) as unknown as TFunction;
+    const problems = contractConformance(contract, {
+      slots: SLOT_IDS,
+      hosts: HOST_IDS,
+      slotHosts: SLOT_HOSTS,
+      rulesSlots: RULES_SLOTS,
+      routes: FIXED_ROUTES,
+      // Every icon the shop can hand a slot: the category choices, the promises' icons, the stand-in.
+      icons: [...CATEGORY_ICONS, ...Object.keys(BENEFIT_ICONS), "package"],
+      words: Object.fromEntries(SLOT_IDS.map((id) => [id, Object.keys(WORDS[id](key))])),
+      views: SHOP_VIEWS.map(kebabView),
+      free: FREE,
+    });
+    expect(problems).toEqual([]);
+  });
+
+  it("fails closed: the views a skin dresses are the ones contract 1.3 left free, by name, and every other is a rules screen", () => {
+    expect(SHOP_VIEWS.filter((v) => SKIN.screenOf(v) === "free").map(kebabView).sort()).toEqual([...FREE].sort());
+    // The surface's gate is in no list of the contract: the shop's own, a rules screen.
+    expect(SKIN.screenOf("gate")).toBe("rules");
+    // A view the shop might add later, listed nowhere, is a rules screen until it is named free.
+    expect(SKIN.isRulesScreen("someNewView")).toBe(true);
   });
 
   it("only adds within a major", () => {

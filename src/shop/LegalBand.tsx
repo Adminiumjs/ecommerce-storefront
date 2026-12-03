@@ -15,13 +15,15 @@
  *
  * Skin contract 1.2: a skin's footer may place the same links as the `legal`
  * host (`LegalHost`), drawn by the shop and kept whole by the kit like every
- * host. While that host is on the page and can be seen, the band steps aside,
- * so the links are shown once; anywhere it is not (the checkout, a skin
- * without it, a host a skin hid), the band is drawn as before.
+ * host. While the kit measures that host as read (`useHostShown`: drawn, at
+ * least 24 px each way, inside its slot, on top, its words at 4.5:1 on the
+ * ground the skin chose), the band steps aside, so the links are shown once;
+ * anywhere it is not (the checkout, a skin without it, a host a skin hid or
+ * drew too faint to read), the band is drawn as before. It never steps aside
+ * for a host that would not read.
  */
+import { useHostShown } from "@adminiumjs/skin-kit/react";
 import { FileX } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
-import { create } from "zustand";
 
 import "./legal.css";
 
@@ -39,41 +41,14 @@ const LINKS: { view: ShopView; label: MessageKey; eu?: true }[] = [
   { view: "helpShipping", label: "shop.footer.shipping" },
 ];
 
-/** Whether a skin's footer shows the legal links itself (the `legal` host), seen on the page. */
-export const useLegalPlaced = create<{ placed: boolean }>(() => ({ placed: false }));
-
-/** Whether this element can be seen: drawn, not hidden or see-through (itself or above), and big enough to read. */
-function seen(el: HTMLElement): boolean {
-  if (typeof el.checkVisibility !== "function" || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
-  const box = el.getBoundingClientRect();
-  if (box.width < 24 || box.height < 24) return false;
-  for (let at: HTMLElement | null = el; at !== null; at = at.parentElement) {
-    if (Number(getComputedStyle(at).opacity) < 0.5) return false;
-  }
-  return true;
-}
-
 /** The legal links where a skin's footer places them: the band's links, the shop's own. */
 export function LegalHost() {
   const { t } = useI18n();
   const euOn = useShop((s) => s.base?.settings.euOn === true);
   const here = useShop((s) => s.view);
-  const ref = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el === null) return;
-    // Only a skin's footer counts: Northline never places this host, and the band stays.
-    const check = () => useLegalPlaced.setState({ placed: el.closest("[data-kit-slot]") !== null && seen(el) });
-    check();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(check) : null;
-    observer?.observe(el);
-    return () => {
-      observer?.disconnect();
-      useLegalPlaced.setState({ placed: false });
-    };
-  }, []);
+  // Only a skin's footer places it (Northline never does); the kit measures it there, as every placed host.
   return (
-    <nav ref={ref} className="nl-legal-links" data-legal-host="" aria-label={t("shop.band.label")}>
+    <nav className="nl-legal-links" data-legal-host="" aria-label={t("shop.band.label")}>
       {LINKS.filter((l) => l.eu !== true || euOn).map((l) => (
         <ShopLink key={l.view} to={{ view: l.view }} className="nl-legal-link" aria-current={here === l.view ? "page" : undefined}>
           {t(l.label)}
@@ -93,7 +68,8 @@ export function LegalBand() {
   const { t } = useI18n();
   const euOn = useShop((s) => s.base?.settings.euOn === true);
   const here = useShop((s) => s.view);
-  const placed = useLegalPlaced((s) => s.placed);
+  // A skin's `legal` host the kit measured as read, somewhere on the page: the links are already shown once.
+  const placed = useHostShown("legal");
   // A shop Adminium closed without a key to read anything by has no legal texts to link to: only its "closed".
   const nothing = useShop((s) => s.gate !== null && s.base === null);
   if (placed || nothing) return null;

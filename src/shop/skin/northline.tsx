@@ -53,7 +53,7 @@ export function RichText({ value, className, dir }: { value: Rich; className?: s
       let node: ReactNode = r.text;
       if (r.em === true) node = <em>{node}</em>;
       if (r.strong === true) node = <strong>{node}</strong>;
-      if (r.to !== undefined) node = <SkinLink to={r.to}>{node}</SkinLink>;
+      if (r.to !== undefined) node = <SkinLink to={r.to as Target}>{node}</SkinLink>;
       return <span key={i}>{node}</span>;
     });
   // A paragraph of one plain run is drawn as its words alone: the markup the shop always drew.

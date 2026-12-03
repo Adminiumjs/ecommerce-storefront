@@ -21,7 +21,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { validateSkin, type SkinContract, type SkinPackage } from "@adminiumjs/skin-kit";
-import type { LoadedSkin } from "@adminiumjs/skin-kit/loader";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,8 +29,16 @@ import { I18nProvider } from "../../i18n/index.tsx";
 import ShopApp from "../ShopApp.tsx";
 import { resetShop } from "../store.ts";
 import { fakePort, type FakePort } from "../testing.ts";
-import { CONTRACT, useLoadedSkin } from "./kit.tsx";
+import { CONTRACT, SKIN } from "./kit.tsx";
 import { checkTarget } from "./routes.ts";
+
+/** The kit's loader, held: a test wears a checked package as the kit's start-up would after loading it (jsdom adopts no sheet). */
+const loader = vi.hoisted(() => ({ outcome: null as unknown }));
+vi.mock("@adminiumjs/skin-kit/loader", async (original) => ({
+  ...(await original<typeof import("@adminiumjs/skin-kit/loader")>()),
+  loadSkin: () => Promise.resolve(loader.outcome),
+  applySkin: () => () => undefined,
+}));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -80,10 +87,11 @@ async function mount(): Promise<void> {
   }
 }
 
-/** Wear a checked skin package, as `bootSkin` would after loading it. */
-function wear(skin: SkinPackage): void {
+/** Wear a checked skin package, as the kit's start-up does after loading it. */
+async function wear(skin: SkinPackage): Promise<void> {
   const loaded = { config: { key: "local-free-skin", version: "1.0.0", contract: "1.1", kit: "1.0", base: "/skin/", files: {}, data: { path: "skin.json", integrity: "" } }, skin, tokens: {}, sheet: null, report: { css: [], problems: [] } };
-  useLoadedSkin.setState({ skin: loaded as unknown as LoadedSkin, newer: false });
+  loader.outcome = { loaded };
+  await SKIN.boot({ held: true });
 }
 
 const announce = () => {
@@ -102,7 +110,7 @@ afterEach(() => {
   act(() => rootEl?.unmount());
   rootEl = null;
   host?.remove();
-  useLoadedSkin.setState({ skin: null, newer: false });
+  SKIN.drop();
   vi.useRealTimers();
   localStorage.clear();
 });
@@ -126,7 +134,7 @@ describe("freeFrom drawn by a shop's own skin", () => {
   it("draws the home zone's free-from amount as the shop's figure", async () => {
     announce();
     const checked = validateSkin(freeFromSkin(), CONTRACT, { files });
-    wear(checked.skin!);
+    await wear(checked.skin!);
     await mount();
     expect(line()?.querySelector("[data-kit-slot]")).not.toBeNull();
     const free = line()!.querySelector(".sk-announcement-free");
@@ -139,7 +147,7 @@ describe("freeFrom drawn by a shop's own skin", () => {
     announce();
     const standard = port.world.base.offers.find((o) => o.serviceId === 1 && o.zoneId === 1)!;
     standard.freeFrom = "75.00";
-    wear(validateSkin(freeFromSkin(), CONTRACT, { files }).skin!);
+    await wear(validateSkin(freeFromSkin(), CONTRACT, { files }).skin!);
     await mount();
     expect(line()!.querySelector(".sk-announcement-free")?.textContent).toBe("Free shipping from $75.00");
     act(() => rootEl?.unmount());
@@ -166,19 +174,19 @@ describe("wide home sections", () => {
   const wide = () => document.querySelector("main#main")?.hasAttribute("data-wide-home") ?? null;
 
   it("marks the home page while a skin for 1.1 is worn", async () => {
-    wear(validateSkin(freeFromSkin(), CONTRACT, { files }).skin!);
+    await wear(validateSkin(freeFromSkin(), CONTRACT, { files }).skin!);
     await mount();
     expect(wide()).toBe(true);
     expect(document.querySelector('[data-slot="home.hero"] > [data-kit-slot]')).not.toBeNull();
   });
 
   it("leaves a 1.0 skin, and the shop's own look, inset", async () => {
-    wear(validateSkin(fernlight(), CONTRACT, { files }).skin!);
+    await wear(validateSkin(fernlight(), CONTRACT, { files }).skin!);
     await mount();
     expect(wide()).toBe(false);
     act(() => rootEl?.unmount());
     host?.remove();
-    useLoadedSkin.setState({ skin: null, newer: false });
+    SKIN.drop();
     port = fakePort();
     resetShop(port);
     await mount();

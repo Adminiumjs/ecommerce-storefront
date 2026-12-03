@@ -11,7 +11,7 @@
  * ends (`data-slot`), which is how a test proves that no host's pop-up is
  * drawn inside one.
  */
-import { SkinSlot } from "@adminiumjs/skin-kit/react";
+import { makeSlot } from "@adminiumjs/skin-kit/react";
 import type { ComponentType } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
@@ -38,14 +38,13 @@ export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
 
 export type SlotInput<K extends SlotId> = Omit<SlotProps[K], "t">;
 
-export function Slot<K extends SlotId>({ id, props }: { id: K; props: SlotInput<K> }) {
-  const { t } = useI18n();
-  const Draw = NORTHLINE[id] as ComponentType<SlotProps[K]>;
-  const all = { ...props, t: WORDS[id](t) } as SlotProps[K];
-  return (
-    <div className="nl-slot" data-slot={id}>
-      {/* A skin package's drawing of the slot when the shop wears one; Northline otherwise, and wherever the kit refuses. */}
-      <SkinSlot name={id} props={all as unknown as Record<string, unknown>} fallback={<Draw {...all} />} />
-    </div>
-  );
-}
+/**
+ * The shop's `Slot`, from the kit's `makeSlot`: a skin package's drawing of the slot when the shop wears one;
+ * Northline otherwise, and wherever the kit refuses.
+ */
+export const Slot = makeSlot<SlotProps, TFunction>({
+  className: "nl-slot",
+  words: WORDS,
+  useT: () => useI18n().t,
+  useDrawing: (id) => NORTHLINE[id] as ComponentType<SlotProps[typeof id]>,
+});

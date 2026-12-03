@@ -1,23 +1,30 @@
 /**
- * A SHOP'S OWN SKIN PACKAGE, DRAWN (plan 83 OS-C3).
+ * A SHOP'S OWN SKIN PACKAGE, DRAWN (plan 83 OS-C3), through the skin kit's
+ * shared start-up (`createSkinBoot`, skin kit 0.3.86).
  *
  * Adminium hands this install's skin in `surface-config.json` (`skin`): one
  * partner shop's own look, as data. `bootSkin` loads it with the skin kit
- * within 2.5 seconds of the config (checked against this build's contract,
- * the CSS filtered by the browser's own parser) or not at all; `?skin=off`
- * and the demo never load one. `ShopSkin` gives every slot point the loaded
- * skin, so each slot draws the skin's tree and falls back to Northline on
- * anything the kit refuses. With no skin the slots draw Northline, as before.
+ * within its budget (checked against this build's contract, the CSS filtered
+ * by the browser's own parser) or not at all; `?skin=off` and the demo never
+ * load one. `ShopSkin` gives every slot point the loaded skin, so each slot
+ * draws the skin's tree and falls back to Northline on anything the kit
+ * refuses. With no skin the slots draw Northline, as before.
  *
  * The shop's own controls (`hosts.tsx`), its routes (`routes.ts`) and its
  * icons are the kit's hosts, links and icons: a skin places them, never
  * changes them.
+ *
+ * WHICH SCREENS A SKIN DRESSES. The kit fails closed: a view the contract
+ * lists in neither `rules` nor `bare`, and the shop does not name in `FREE`,
+ * is a rules screen. `FREE` is every view contract 1.3 left free, by name, so
+ * no screen turns into a rules screen by the kit's change and a view added
+ * later is a rules screen until it is listed here. The surface's gate is in no
+ * list: a rules screen, the shop's own.
  */
-import { applySkin, loadSkin, onVisibleAgain, skinChange, type LoadedSkin } from "@adminiumjs/skin-kit/loader";
-import { HOST_OFF, screenKind, SkinProvider, type SkinLinkProps, type SkinRuntime } from "@adminiumjs/skin-kit/react";
 import { fits, type SkinContract } from "@adminiumjs/skin-kit";
-import { useEffect, useMemo, type ReactNode } from "react";
-import { create } from "zustand";
+import { createSkinBoot, HOST_OFF } from "@adminiumjs/skin-kit/boot";
+import type { SkinLinkProps } from "@adminiumjs/skin-kit/react";
+import { useCallback, type ReactNode } from "react";
 
 import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { useI18n } from "../../i18n/index.tsx";
@@ -32,44 +39,8 @@ import { WORDS } from "./slot.tsx";
 /** The contract this build speaks: the same file is served beside `index.html`, where Adminium reads it. */
 export const CONTRACT = CONTRACT_JSON as unknown as SkinContract;
 
-/** The loaded skin, or null for the shop's own look; and whether a newer one waits for the next screen. */
-export const useLoadedSkin = create<{ skin: LoadedSkin | null; newer: boolean }>(() => ({ skin: null, newer: false }));
-
-let takeOff: (() => void) | null = null;
-
-/** Load and apply the config's skin. Never throws: any failure is the shop's own look. */
-export async function bootSkin(entry: unknown, reread?: () => Promise<unknown>): Promise<void> {
-  if (entry === undefined || entry === null) return;
-  const outcome = await loadSkin(entry, CONTRACT);
-  if (outcome.loaded === null) {
-    // Said to whoever opens the console; a shopper sees the shop's own look.
-    console.info(`[skin] the shop's own look: ${outcome.reason}`, outcome.problems ?? outcome.css ?? "");
-    return;
-  }
-  if (outcome.loaded.report.css.length > 0) console.info("[skin] left out of the skin's CSS:", outcome.loaded.report.css);
-  takeOff = applySkin(outcome.loaded, { themeAttribute: "data-theme", contract: CONTRACT });
-  useLoadedSkin.setState({ skin: outcome.loaded, newer: false });
-  // An open tab asks again when it is shown (at most every 5 minutes): a skin taken away drops at once, a new one waits for the next screen.
-  if (reread !== undefined) {
-    onVisibleAgain(() => {
-      void reread().then((next) => {
-        const change = skinChange(useLoadedSkin.getState().skin?.config ?? null, next);
-        if (change === "removed") dropSkin();
-        else if (change === "changed") useLoadedSkin.setState({ newer: true });
-      });
-    });
-  }
-}
-
-/** Take the skin off the page: the shop's own look at once. */
-export function dropSkin(): void {
-  takeOff?.();
-  takeOff = null;
-  useLoadedSkin.setState({ skin: null, newer: false });
-}
-
-/** A view's name as the contract writes screens. */
-const kebab = (view: string): string => view.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+/** The views a skin may dress, as the contract names screens: every view contract 1.3 left free. */
+export const FREE = ["home", "shop", "search", "product", "about", "legal-notice", "withdrawal-info", "withdraw", "missing"] as const;
 
 function renderLink({ to, className, label, children }: SkinLinkProps): ReactNode {
   return (
@@ -87,7 +58,22 @@ function renderIcon(name: string, className: string | undefined): ReactNode {
 /** A shop with one language (Settings) offers no language menu, nor before its settings say: the skin's `language` host is drawn as off. */
 const hostOff = (id: (typeof HOST_IDS)[number]): boolean => id === "language" && !languageChoice(useShop.getState().base);
 
-const HOST_DRAWERS: SkinRuntime["hosts"] = Object.fromEntries(HOST_IDS.map((id) => [id, () => (hostOff(id) ? HOST_OFF : <Host id={id} />)]));
+/** The shop's skin start-up: the loaded skin, its store, and the screens it draws on. */
+export const SKIN = createSkinBoot(CONTRACT, {
+  hosts: Object.fromEntries(HOST_IDS.map((id) => [id, () => (hostOff(id) ? HOST_OFF : <Host id={id} />)])),
+  icon: renderIcon,
+  free: FREE,
+  renderLink,
+});
+
+/** Load and apply the config's skin. Never throws: any failure is the shop's own look. */
+export const bootSkin = (entry: unknown, reread?: () => Promise<unknown>): Promise<void> => SKIN.boot(entry, reread);
+
+/** Take the skin off the page: the shop's own look at once. */
+export const dropSkin = (): void => SKIN.drop();
+
+/** The loaded skin, or null for the shop's own look. */
+export const useLoadedSkin = (): ReturnType<typeof SKIN.useSkin> => SKIN.useSkin();
 
 /**
  * The contract that first draws a skin's home sections wide (1.1): a skin
@@ -99,52 +85,23 @@ export const WIDE_HOME = "1.1";
 
 /** Whether the worn skin asks for the wide home sections (`WIDE_HOME`); false with none. */
 export function useWideHome(): boolean {
-  return useLoadedSkin((s) => s.skin !== null && fits(s.skin.skin.of.contract, WIDE_HOME));
+  const skin = SKIN.useSkin();
+  return skin !== null && fits(skin.skin.of.contract, WIDE_HOME);
 }
 
 /** Whether the main content of this screen keeps the shop's own text faces (a rules or bare screen, K-D1). */
 export function isRulesScreen(view: DrawnView): boolean {
-  return kindOf(view) !== "free";
-}
-
-/**
- * A screen's kind in the skin contract. The surface's gate is not one of the contract's screens (contract 1.2 is
- * released as it is): it is a rules screen, the shop's own, which no skin restyles.
- */
-function kindOf(view: DrawnView): ReturnType<typeof screenKind> {
-  return view === "gate" ? "rules" : screenKind(CONTRACT, kebab(view));
+  return SKIN.isRulesScreen(view);
 }
 
 /** Give every slot below the loaded skin, for this screen. */
 export function ShopSkin({ view, children }: { view: DrawnView; children: ReactNode }) {
   const { t, locale } = useI18n();
-  const skin = useLoadedSkin((s) => s.skin);
-  const newer = useLoadedSkin((s) => s.newer);
-  // A newer skin is taken on the next screen, never in the middle of one (D16).
-  useEffect(() => {
-    if (newer) window.location.reload();
-  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
-  const runtime = useMemo<SkinRuntime | null>(
-    () =>
-      skin === null
-        ? null
-        : {
-            skin: skin.skin,
-            contract: CONTRACT,
-            base: skin.config.base,
-            language: locale,
-            screen: kindOf(view),
-            words: (slot) => (WORDS as Record<string, ((tt: typeof t) => Record<string, string>) | undefined>)[slot]?.(t) ?? {},
-            renderLink,
-            renderIcon,
-            hosts: HOST_DRAWERS,
-          },
-    [skin, view, t, locale],
-  );
+  const words = useCallback((slot: string) => (WORDS as Record<string, ((tt: typeof t) => Record<string, string>) | undefined>)[slot]?.(t) ?? {}, [t]);
   return (
-    <SkinProvider runtime={runtime} viewKey={view}>
+    <SKIN.Provider view={view} language={locale} words={words}>
       {children}
-    </SkinProvider>
+    </SKIN.Provider>
   );
 }
 
