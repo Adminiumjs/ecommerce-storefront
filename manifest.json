@@ -21397,7 +21397,7 @@
               "data": {
                 "paras": [
                   "(Complete and return this form only if you wish to withdraw from the contract.)",
-                  "To {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:",
+                  "To {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),",
                   "Ordered on (*)/received on (*),",
                   "Name of consumer(s),",
@@ -21698,7 +21698,7 @@
               "data": {
                 "paras": [
                   "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
-                  "An {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:",
+                  "An {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)",
                   "Bestellt am (*)/erhalten am (*)",
                   "Name des/der Verbraucher(s)",
@@ -21999,7 +21999,7 @@
               "data": {
                 "paras": [
                   "(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)",
-                  "À l'attention de {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}} :",
+                  "À l'attention de {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}} :",
                   "Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de services (*) ci-dessous :",
                   "Commandé le (*)/reçu le (*) :",
                   "Nom du (des) consommateur(s) :",
@@ -22300,7 +22300,7 @@
               "data": {
                 "paras": [
                   "(Denne formular udfyldes og returneres kun, hvis fortrydelsesretten gøres gældende)",
-                  "Til {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:",
+                  "Til {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Jeg/Vi (*) meddeler herved, at jeg/vi (*) ønsker at gøre fortrydelsesretten gældende i forbindelse med min/vores (*) købsaftale om følgende varer (*)/levering af følgende tjenesteydelser (*)",
                   "Bestilt den (*) / modtaget den (*)",
                   "Forbrugerens/forbrugernes navn",
@@ -22601,7 +22601,7 @@
               "data": {
                 "paras": [
                   "(vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy)",
-                  "Adresát: {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}",
+                  "Adresát: {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}",
                   "Oznamuji/oznamujeme (*), že tímto odstupuji/odstupujeme (*) od smlouvy o nákupu tohoto zboží (*)/o poskytnutí těchto služeb (*)",
                   "Datum objednání (*)/datum obdržení (*)",
                   "Jméno a příjmení spotřebitele/spotřebitelů",
@@ -22902,7 +22902,7 @@
               "data": {
                 "paras": [
                   "ترجمة لنموذج الاتحاد الأوروبي، للاطلاع فقط. (املأ هذا النموذج وأرسله فقط إذا كنت ترغب في الانسحاب من العقد)",
-                  "إلى {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:",
+                  "إلى {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "أُخطركم/نُخطركم (*) بموجب هذا بأنني/بأننا (*) أنسحب/ننسحب (*) من عقد شراء البضائع التالية (*)/تقديم الخدمة التالية (*)",
                   "تاريخ الطلب (*)/تاريخ الاستلام (*)",
                   "اسم المستهلك/المستهلكين",
@@ -23203,7 +23203,7 @@
               "data": {
                 "paras": [
                   "欧盟示范表格的译文，仅供参考。 （仅在您希望撤销合同时，才填写并寄回此表格）",
-                  "致 {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}：",
+                  "致 {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我们（*）特此通知，本人/我们（*）撤销本人/我们（*）关于购买以下商品（*）/提供以下服务（*）的合同",
                   "订购日期（*）/收货日期（*）",
                   "消费者姓名",
@@ -23504,7 +23504,7 @@
               "data": {
                 "paras": [
                   "歐盟示範表格的譯文，僅供參考。 （僅在您希望撤銷合約時，才填寫並寄回此表格）",
-                  "致 {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}：",
+                  "致 {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我們（*）特此通知，本人/我們（*）撤銷本人/我們（*）關於購買以下商品（*）/提供以下服務（*）的合約",
                   "訂購日期（*）/收貨日期（*）",
                   "消費者姓名",
@@ -23921,7 +23921,7 @@
               "data": {
                 "paras": [
                   "(Complete and return this form only if you wish to withdraw from the contract.)",
-                  "To {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:",
+                  "To {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),",
                   "Ordered on (*)/received on (*),",
                   "Name of consumer(s),",
@@ -24279,7 +24279,7 @@
               "data": {
                 "paras": [
                   "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
-                  "An {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:",
+                  "An {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)",
                   "Bestellt am (*)/erhalten am (*)",
                   "Name des/der Verbraucher(s)",
@@ -24637,7 +24637,7 @@
               "data": {
                 "paras": [
                   "(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)",
-                  "À l'attention de {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}} :",
+                  "À l'attention de {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}} :",
                   "Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de services (*) ci-dessous :",
                   "Commandé le (*)/reçu le (*) :",
                   "Nom du (des) consommateur(s) :",
@@ -24995,7 +24995,7 @@
               "data": {
                 "paras": [
                   "(Denne formular udfyldes og returneres kun, hvis fortrydelsesretten gøres gældende)",
-                  "Til {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:",
+                  "Til {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Jeg/Vi (*) meddeler herved, at jeg/vi (*) ønsker at gøre fortrydelsesretten gældende i forbindelse med min/vores (*) købsaftale om følgende varer (*)/levering af følgende tjenesteydelser (*)",
                   "Bestilt den (*) / modtaget den (*)",
                   "Forbrugerens/forbrugernes navn",
@@ -25353,7 +25353,7 @@
               "data": {
                 "paras": [
                   "(vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy)",
-                  "Adresát: {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}",
+                  "Adresát: {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}",
                   "Oznamuji/oznamujeme (*), že tímto odstupuji/odstupujeme (*) od smlouvy o nákupu tohoto zboží (*)/o poskytnutí těchto služeb (*)",
                   "Datum objednání (*)/datum obdržení (*)",
                   "Jméno a příjmení spotřebitele/spotřebitelů",
@@ -25711,7 +25711,7 @@
               "data": {
                 "paras": [
                   "ترجمة لنموذج الاتحاد الأوروبي، للاطلاع فقط. (املأ هذا النموذج وأرسله فقط إذا كنت ترغب في الانسحاب من العقد)",
-                  "إلى {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:",
+                  "إلى {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "أُخطركم/نُخطركم (*) بموجب هذا بأنني/بأننا (*) أنسحب/ننسحب (*) من عقد شراء البضائع التالية (*)/تقديم الخدمة التالية (*)",
                   "تاريخ الطلب (*)/تاريخ الاستلام (*)",
                   "اسم المستهلك/المستهلكين",
@@ -26069,7 +26069,7 @@
               "data": {
                 "paras": [
                   "欧盟示范表格的译文，仅供参考。 （仅在您希望撤销合同时，才填写并寄回此表格）",
-                  "致 {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}：",
+                  "致 {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我们（*）特此通知，本人/我们（*）撤销本人/我们（*）关于购买以下商品（*）/提供以下服务（*）的合同",
                   "订购日期（*）/收货日期（*）",
                   "消费者姓名",
@@ -26427,7 +26427,7 @@
               "data": {
                 "paras": [
                   "歐盟示範表格的譯文，僅供參考。 （僅在您希望撤銷合約時，才填寫並寄回此表格）",
-                  "致 {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}：",
+                  "致 {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我們（*）特此通知，本人/我們（*）撤銷本人/我們（*）關於購買以下商品（*）/提供以下服務（*）的合約",
                   "訂購日期（*）/收貨日期（*）",
                   "消費者姓名",

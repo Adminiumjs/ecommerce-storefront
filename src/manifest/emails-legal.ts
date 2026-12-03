@@ -30,7 +30,7 @@ import { legalEmailIntro, legalEmailParts, versionSource, type EmailBlock, type 
 import type { Tag } from "./labels.ts";
 
 /** The business behind the shop, as Adminium keeps it for this install. */
-export const IDENTITY: IdentityVars = { name: "{{legal.business.name}}", address: "{{legal.business.address}}", email: "{{legal.business.email}}" };
+export const IDENTITY: IdentityVars = { name: "{{legal.business.name}}", address: "{{legal.business.address|}}", email: "{{legal.business.email|}}" };
 
 /** The texts of the version the order was placed under, the EU parts as they stood then. */
 export const ORDER_LEGAL = versionSource("order.legal", "order.eu_at_order");

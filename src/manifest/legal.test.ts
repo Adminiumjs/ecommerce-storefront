@@ -144,7 +144,7 @@ describe("the e-mails", () => {
     expect(older.data["onlyWithout"]).toBe("order.legal.version");
     expect(older.showWhen?.var).toBe("legal.version");
     const form = b.find((x) => x.id === "form")!.data["paras"] as string[];
-    expect(form[1]).toBe("To {{legal.business.name}}, {{legal.business.address}}, {{legal.business.email}}:");
+    expect(form[1]).toBe("To {{legal.business.name}}, {{legal.business.address|}}, {{legal.business.email|}}:");
     expect(form).toContain("Name of consumer(s),");
   });
 
