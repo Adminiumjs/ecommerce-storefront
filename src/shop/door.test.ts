@@ -217,21 +217,16 @@ describe("the legal texts Adminium keeps (0.3.86)", () => {
   });
 
   it("a build of its own reads where to send it from the key's own config, by the door's ref", async () => {
-    const { shop, sent } = door(reply, {}, { legal: { scope: "install-a", version: 3, legalVersion: { ecommerce_shop_orders_verified_2: "legal_version" } } });
+    const { shop, sent } = door(reply, {}, { data: { legal: { scope: "install-a", version: 3, legalVersion: { ecommerce_shop_orders_verified_2: "legal_version" } } } });
     await shop.place("goods", "online", body, "retry-key-6", "217.00");
     expect(sent.find((s) => s.method === "POST")!.body).toMatchObject({ values: { legal_version: "3" } });
   });
 });
 
-describe("a refusal the client doesn't know yet", () => {
-  it("names a 409 carrying the newest terms version as the terms having moved", async () => {
-    const { PublicApiError } = await import("@adminiumjs/public-client");
-    const { refusalOf } = await import("./door.ts");
-    const moved = new PublicApiError("PUBLIC_UPSTREAM_UNAVAILABLE", 409, "moved", undefined, { latest: 3 });
-    expect(refusalOf(moved)?.code).toBe("LEGAL_VERSION_MOVED");
-    expect(refusalOf(moved)?.params).toEqual({ latest: 3 });
-    // Another 409, or the same code without a version, stays what it was.
-    expect(refusalOf(new PublicApiError("PUBLIC_UPSTREAM_UNAVAILABLE", 409, "other"))?.code).toBe("PUBLIC_UPSTREAM_UNAVAILABLE");
-    expect(refusalOf(new PublicApiError("PUBLIC_UPSTREAM_UNAVAILABLE", 503, "down", undefined, { latest: 3 }))?.code).toBe("PUBLIC_UPSTREAM_UNAVAILABLE");
+describe("the legal texts' refusals", () => {
+  it("are read as the client names them: the terms moved, with the newest version", async () => {
+    const { shop } = door((one) => (one.method === "POST" ? { status: 409, body: { error: { code: "LEGAL_VERSION_MOVED", message: "moved", params: { latest: 3 } } } } : { body: { data: { version: 2, publishedAt: null, texts: {}, identity: null } } }), { legal: { scope: "install-a", legalVersion: { orders: "legal_version" } } });
+    const error = await shop.place("goods", "online", { values: { region_id: 48, offer_id: 1 }, children: { order_lines: [{ values: { variant_id: 7, qty: 1 } }] } }, "retry-key-7", "217.00").catch((e: unknown) => e);
+    expect(isShopError(error) && [error.refused.code, error.refused.params]).toEqual(["LEGAL_VERSION_MOVED", { latest: 3 }]);
   });
 });

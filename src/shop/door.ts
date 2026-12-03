@@ -375,10 +375,9 @@ export function refusalOf(error: unknown): Refused | null {
   if (!(error instanceof PublicApiError)) return null;
   const params = (error as unknown as { params?: Row }).params ?? {};
   const changed = error.priceChanged;
-  // A client older than the legal store's codes names "the terms moved" a 409 it doesn't know; its `latest` says what it was.
-  const code = error.code === "PUBLIC_UPSTREAM_UNAVAILABLE" && error.status === 409 && typeof params["latest"] === "number" ? "LEGAL_VERSION_MOVED" : error.code;
+  // The client names the legal texts' refusals itself (`LEGAL_VERSION_MOVED`, `LEGAL_VERSION_FIXED`, 0.3.87).
   return {
-    code,
+    code: error.code,
     status: error.status,
     column: typeof params["column"] === "string" ? params["column"] : null,
     child: typeof params["child"] === "string" ? params["child"] : null,
@@ -585,7 +584,7 @@ export class AdminiumShop implements ShopPort {
    */
   private legalTexts(fresh = false): Promise<LegalAnswer | null> {
     if (fresh || this.legal$ === null) {
-      this.legal$ = this.raw<unknown>(this.client, this.served.publishableKey, "/api/v1/public/legal").then(legalAnswerOf, () => null);
+      this.legal$ = this.client.legal().then((texts) => legalAnswerOf({ data: texts }), () => null);
     }
     return this.legal$;
   }
@@ -603,11 +602,9 @@ export class AdminiumShop implements ShopPort {
     const shown = (await this.legalTexts())?.version ?? null;
     if (shown === null) return null;
     if (this.served.legal !== undefined) return versionToSend(shown, this.served.legal, ref, null);
-    // A build of its own (no `surface-config.json`): the key's `/public/config`, by the door's ref, read as it is (the
-    // client keeps only the config's words it knows).
-    type Said = { legal?: { legalVersion?: Record<string, string> } };
-    const config = await this.raw<{ data?: Said } & Said>(this.client, this.served.publishableKey, "/api/v1/public/config").catch(() => null);
-    const byRef = (config?.data ?? config)?.legal?.legalVersion ?? null;
+    // A build of its own (no `surface-config.json`): the key's `/public/config`, by the door's ref.
+    const config = await this.clientConfig().catch(() => null);
+    const byRef = config?.legal?.legalVersion ?? null;
     return versionToSend(shown, null, ref, byRef);
   }
 
