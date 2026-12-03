@@ -29,7 +29,7 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.3.86
+  ADMINIUM_REF: v0.3.87
   ADD_ONS_REF: v1.0.39
 
 jobs:

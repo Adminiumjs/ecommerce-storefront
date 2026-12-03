@@ -119,7 +119,9 @@ export class AdminiumAfter implements AfterPort {
   }
 
   forgetMe(): Promise<void> {
-    return answer(() => this.shop.client.forgetMe());
+    return answer(async () => {
+      await this.shop.client.forgetMe();
+    });
   }
 
   me(): Promise<Me | null> {

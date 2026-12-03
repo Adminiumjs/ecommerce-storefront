@@ -8,6 +8,8 @@
  * still the product's input, checked in, and `manifest-drift.test.ts` fails
  * when it and the modules disagree (`npm run manifest` writes it again).
  */
+import { euLegalSwitch } from "@adminiumjs/legal-kit";
+
 import { ADD_ONS } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
 import { DOCUMENTS } from "./documents.ts";
@@ -47,7 +49,7 @@ export const VERSION = "0.2.32";
  * holds a receipt past its daily cap (`dailyCap`) and keeps the legal lines in an
  * edited e-mail (`mustCarry`).
  */
-export const MIN_ADMINIUM = "0.3.86";
+export const MIN_ADMINIUM = "0.3.87";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as
@@ -59,7 +61,8 @@ export const MIN_ADMINIUM = "0.3.86";
 export const LEGAL = {
   kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
   whenEu: ["terms", "withdrawal_info"],
-  eu: { table: "settings", column: "eu_answer" },
+  // `eu_on` itself (legal-kit's `euLegalSwitch`): from 0.3.87 Adminium reads its empty as "off".
+  eu: euLegalSwitch(),
   identity: { table: "settings", name: "shop_name", address: ["address_line1", "address_line2", "town_line"], email: "email", phone: "phone" },
   import: { settings: { table: "settings", columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" } } },
 };
