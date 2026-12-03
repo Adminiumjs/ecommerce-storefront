@@ -222,3 +222,16 @@ describe("the legal texts Adminium keeps (0.3.86)", () => {
     expect(sent.find((s) => s.method === "POST")!.body).toMatchObject({ values: { legal_version: "3" } });
   });
 });
+
+describe("a refusal the client doesn't know yet", () => {
+  it("names a 409 carrying the newest terms version as the terms having moved", async () => {
+    const { PublicApiError } = await import("@adminiumjs/public-client");
+    const { refusalOf } = await import("./door.ts");
+    const moved = new PublicApiError("PUBLIC_UPSTREAM_UNAVAILABLE", 409, "moved", undefined, { latest: 3 });
+    expect(refusalOf(moved)?.code).toBe("LEGAL_VERSION_MOVED");
+    expect(refusalOf(moved)?.params).toEqual({ latest: 3 });
+    // Another 409, or the same code without a version, stays what it was.
+    expect(refusalOf(new PublicApiError("PUBLIC_UPSTREAM_UNAVAILABLE", 409, "other"))?.code).toBe("PUBLIC_UPSTREAM_UNAVAILABLE");
+    expect(refusalOf(new PublicApiError("PUBLIC_UPSTREAM_UNAVAILABLE", 503, "down", undefined, { latest: 3 }))?.code).toBe("PUBLIC_UPSTREAM_UNAVAILABLE");
+  });
+});

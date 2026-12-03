@@ -375,8 +375,10 @@ export function refusalOf(error: unknown): Refused | null {
   if (!(error instanceof PublicApiError)) return null;
   const params = (error as unknown as { params?: Row }).params ?? {};
   const changed = error.priceChanged;
+  // A client older than the legal store's codes names "the terms moved" a 409 it doesn't know; its `latest` says what it was.
+  const code = error.code === "PUBLIC_UPSTREAM_UNAVAILABLE" && error.status === 409 && typeof params["latest"] === "number" ? "LEGAL_VERSION_MOVED" : error.code;
   return {
-    code: error.code,
+    code,
     status: error.status,
     column: typeof params["column"] === "string" ? params["column"] : null,
     child: typeof params["child"] === "string" ? params["child"] : null,
