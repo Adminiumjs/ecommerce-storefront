@@ -1,5 +1,85 @@
 # Changelog
 
+## 0.2.32 (3 December 2026)
+
+Needs Adminium 0.3.86. Update Adminium first, then the shop. A server that
+runs the shop for several businesses (one install per business) serves one
+customer build to all of them: update every install of the shop back to
+back. Until an install is updated, its shop keeps taking orders as before.
+
+### Your legal texts are kept by Adminium now
+
+- Your legal notice, privacy notice, terms and withdrawal information are
+  kept by Adminium for this shop, in **Studio › Legal texts**. Each time you
+  publish, they become a numbered version; a published version is never
+  changed. The shop shows the newest one.
+- At the update, the four texts you wrote in the shop's settings are copied
+  there once, as **version 1**. Nothing you wrote is lost, and the update
+  never stops on it: if the copy fails, Studio says so and the next update
+  tries again. Until Adminium has a version, the shop keeps showing the
+  texts from its settings.
+- The desk's settings no longer have boxes for these texts. Its "Legal pages"
+  card keeps the switch "Sells to consumers in the EU" and opens Studio ›
+  Legal texts. Today's warnings now say what Adminium says is still missing:
+  a legal notice, a privacy notice, terms or withdrawal information (while
+  you sell in the EU), or the business named on them.
+- Legal texts may now have headings, lists and links (a small Markdown).
+- The business named on your legal pages, the EU model withdrawal form, your
+  order e-mails and the pay page is this shop's own: the one you write in
+  Studio › Legal texts, or else the name, address, e-mail and phone in the
+  shop's settings. On a server with several shops, a shop never shows another
+  business's name.
+
+### Every order keeps the texts it was placed under
+
+- A new order records the version of the legal texts the customer was shown,
+  and when they accepted them. Its e-mails print the terms and withdrawal
+  information of that version, never a text you published later.
+- An order placed before this update has no version. Its e-mails print no
+  terms or withdrawal information at all (never today's texts); they say the
+  terms came with its first confirmation and that the customer can ask for a
+  copy. The EU model withdrawal form is still included.
+- If you publish new texts while someone is checking out, their order is not
+  placed: the shop shows the new texts and they press "Order and pay" again.
+- If you edit an order e-mail in Adminium and leave out its legal parts,
+  Adminium adds them back when it sends it.
+
+### The law's fixed lines
+
+- The order button, "Cancel a contract" and its confirm button, and the
+  checkout's lines about delivery and payment now use Adminium's shared legal
+  wording (legal-kit), the same in every app. In German the order button now
+  reads "Zahlungspflichtig bestellen".
+- A piece made with the buyer's words now says "Made to your design: no
+  right of withdrawal" while you sell in the EU (it said it "can't be
+  returned", which is not what the law says).
+- "Cancel a contract" now takes two declarations a day from one address and
+  three an hour from one visitor. Its receipt is sent at once, at most 50 a
+  day for the shop; one past that is kept as "Held: today's limit reached"
+  and goes when you release it on the E-mails page.
+- A cancellation's name and address are found by a privacy request now, and
+  kept with the cancellation for as long as the law keeps it.
+
+### Small changes
+
+- Every press that creates a payment duty ("Order and pay", and the press
+  again after a price changed, an item sold out or a code ended) is drawn the
+  same way in every skin: the shop's own face and colours, never the amount.
+- In the dark theme, words on a red button are dark, so they can be read.
+- A skin's footer that shows the legal links too faintly no longer hides the
+  shop's own legal links.
+
+### After updating
+
+1. Open **Studio › Legal texts** and check this shop's row: version 1 should
+   hold the texts from your settings. Read them, and publish a new version
+   if anything should change.
+2. Check the **business** there: the name, address and e-mail your customers
+   see. If the shop's settings don't say it the way your legal notice should,
+   write it in Studio.
+3. If you edited the order e-mails, send yourself a test order and check the
+   legal parts read as you expect.
+
 ## 0.2.31 (2 December 2026)
 
 Needs Adminium 0.3.85. With Adminium 0.3.86 the desk also follows the
