@@ -10,12 +10,16 @@
  *     human check: stored as typed, `received_at` stamped by the server, the
  *     reference and the time read back and nothing about any order; the same
  *     answer for an order number that exists and one that does not; the
- *     receipt e-mail to the typed address, in the typed language; the cap per
- *     address refusing the fourth (409 `PUBLIC_LIMIT_REACHED`);
+ *     receipt e-mail to the typed address, in the typed language; legal-kit's
+ *     caps (two a day per address, three an hour per visitor) refusing the
+ *     next (409 `PUBLIC_LIMIT_REACHED`);
  *   - the desk's link and check: `checked_at` and `checked_by` stamped by the
  *     server, the order row untouched;
- *   - an order e-mail carrying the shop's terms, and while EU is on its
- *     withdrawal information and the model form; with EU off, neither.
+ *   - the shop's texts published in Studio › Legal texts (Adminium 0.3.86), as
+ *     the owner publishes them: an order e-mail carrying the terms of the
+ *     version the order was placed under, and while EU was on then its
+ *     withdrawal information and the model form naming the shop's business;
+ *     with EU off, the terms alone.
  *
  * It runs with `CONTRACT=1` where a built Adminium is, and says why it skipped
  * otherwise. Its ports start at `CONTRACT_PORT_BASE` (5460), three an engine.
@@ -116,6 +120,11 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
           terms: TERMS,
           legal_notice: "Northline Outdoor LLC, Portland",
         });
+        // The owner's texts, published in Studio › Legal texts as version 1: what every order placed from now names.
+        for (const [kind, body] of Object.entries({ legal_notice: "Northline Outdoor LLC, Portland", privacy: "We keep what we need to send your order.", terms: TERMS, withdrawal_info: WITHDRAWAL })) {
+          ok(await staff.put(`/api/v1/legal/apps/ecommerce-shop/drafts/${kind}?connectionId=${connectionId}`, { body }));
+        }
+        expect(ok(await staff.post<{ data: { number: number } }>(`/api/v1/legal/apps/ecommerce-shop/publish?connectionId=${connectionId}`, { expect: 1 })).data.number).toBe(1);
         const cat = await create("categories", { name: "Clothing", slug: "clothing", icon: "shirt" });
         const shell = await create("products", { name: "Basalt Rain Shell", slug: "basalt-shell", category_id: cat["id"], price: 189, blurb: "Three layers.", specs: [] });
         await change("products", shell["id"], { status: "active" });
@@ -189,10 +198,9 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
           await sent("withdrawal-receipt", "withdrawal_id", made["id"]);
         });
 
-        it("caps one address: a fourth try from it is refused by the cap", async () => {
+        it("caps one address, and one visitor: a third try from Priya's address is refused by the cap", async () => {
           const again = () => guest.create<Row>(withdrawRef, { name: "Priya Raman", order_ref: "NL-1", scope: "all", email: "priya.r@northline-shoppers.dev", language: "en-US", client_key: newClientKey() });
-          // Priya's third is still taken (two above).
-          await again();
+          // Two from her address above (legal-kit's cap: two a day), and three from this visitor this hour.
           let refused: unknown = null;
           try {
             await again();
@@ -222,13 +230,16 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
           await sent("order-transfer", "order_id", ids["order"]!["id"]);
           const mail = await inSink("priya.r@northline-shoppers.dev", "Here's how to pay.");
           const words = plain(mail.html);
-          expect(words).toContain("Terms of sale");
+          // The terms and withdrawal information of version 1, the one the order was placed under.
+          expect((await row("orders", ids["order"]!["id"]))["legal_version"]).toBeTruthy();
+          expect(words).toContain("Terms and conditions");
           expect(words).toContain(TERMS);
           expect(words).toContain("Your right to withdraw");
           expect(words).toContain(WITHDRAWAL);
           expect(words).toContain("Model withdrawal form");
-          expect(words).toContain("To Northline, 1400 NW Kearney St, Suite 210, Portland 97209, desk@northline-mail.dev:");
-          expect(words).toContain("This e-mail confirms your order. Keep it");
+          // The business Adminium keeps for this install: the shop's own settings, its address a line a column.
+          expect(words).toMatch(/To Northline, 1400 NW Kearney St, Suite 210\s+97209 Portland, desk@northline-mail\.dev:/);
+          expect(words).toContain("This e-mail confirms the contract. Keep it");
         });
 
         it("EU off: the terms still; no withdrawal parts", async () => {

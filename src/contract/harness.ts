@@ -21,6 +21,8 @@ import { gzipSync } from "node:zlib";
 export type Engine = "sqlite" | "postgres" | "mysql";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
+/** This checkout, where `appBundle` packs from unless it is given another. */
+const HERE = REPO;
 const read = (path: string) => readFileSync(path, "utf8");
 
 // ── what the contract needs, and whether it is here ─────────────────────────
@@ -184,7 +186,9 @@ export function skinBundle(dir: string, change: (files: Record<string, Buffer>) 
  * surfaces `npm run build:surface` made (`dist-surface/<key>/<side>`), as a
  * release packs them: what a browser test opens.
  */
-export function appBundle(options: { built?: boolean; manifest?: string; sample?: string } = {}): Bundle & { key: string; version: string } {
+export function appBundle(options: { built?: boolean; manifest?: string; sample?: string; root?: string } = {}): Bundle & { key: string; version: string } {
+  // Another checkout of the shop (an earlier version, built), packed the same way.
+  const REPO = options.root ?? HERE;
   const text = options.manifest ?? read(join(REPO, "manifest.json"));
   const manifest = JSON.parse(text) as { key: string; version: string; sampleData?: { file: string; addOns?: Record<string, { file: string }> } };
   const files: Record<string, Buffer> = {
@@ -205,6 +209,52 @@ export function appBundle(options: { built?: boolean; manifest?: string; sample?
   if (options.sample === undefined && manifest.sampleData !== undefined) filesUnder(join(REPO, "seeds"), "seeds/", files);
   return { ...bundle(files), key: manifest.key, version: manifest.version };
 }
+
+/**
+ * An earlier version of the shop, as an operator uploads it, from `where`: a package file (`.tgz`: the released
+ * bytes from downloads.adminium.dev, refused unless they hash to what RELEASES.json recorded for that version), or a
+ * built checkout of that version (`npm ci && npm run build:surface` in it), packed as `appBundle` packs this one. Says
+ * which it was, so a run reports whether it proved the released bytes or a build of the same source.
+ */
+export function earlierBundle(where: string): Bundle & { key: string; version: string; from: "released" | "built" } {
+  if (where.endsWith(".tgz")) {
+    const buffer = readFileSync(where);
+    const integrity = `sha512-${createHash("sha512").update(buffer).digest("base64")}`;
+    const ledger = JSON.parse(read(join(REPO, "RELEASES.json"))) as { version: string; integrity: string }[] | { releases?: { version: string; integrity: string }[] };
+    const rows = Array.isArray(ledger) ? ledger : (ledger.releases ?? []);
+    const row = rows.find((r) => r.integrity === integrity);
+    if (row === undefined) throw new Error(`${where} is not a package RELEASES.json records (${integrity})`);
+    return { buffer, integrity, key: "ecommerce-shop", version: row.version, from: "released" };
+  }
+  return { ...appBundle({ built: true, root: where }), from: "built" };
+}
+
+/** Why an earlier version named by an environment variable cannot be used here, or null when it can. */
+export function earlierMissing(name: string): string | null {
+  const where = process.env[name] ?? "";
+  if (where === "") return `${name} is not set (a released package of that version, or a built checkout of it)`;
+  if (!existsSync(where)) return `nothing at ${where} (${name})`;
+  if (!where.endsWith(".tgz") && !existsSync(join(where, "dist-surface", "ecommerce-shop", "customer", "index.html"))) return `no built surfaces in ${where} (${name}): npm run build:surface there`;
+  return null;
+}
+
+/**
+ * THE ADMINIUM AN EARLIER VERSION RAN ON: a built checkout (`CONTRACT_FROM_ADMINIUM`), so an update is proved on the
+ * path a server takes: installed there, that Adminium stopped and the next one started on the same data
+ * (`boot(…, { keep })`), and only then the app updated.
+ */
+export const FROM_ADMINIUM = process.env["CONTRACT_FROM_ADMINIUM"] ?? "";
+
+/** Why the earlier Adminium cannot be used here, or null when it can. */
+export function fromAdminiumMissing(): string | null {
+  if (FROM_ADMINIUM === "") return "CONTRACT_FROM_ADMINIUM is not set (a built checkout of the Adminium the earlier version ran on)";
+  if (!existsSync(join(FROM_ADMINIUM, "apps", "server", "dist", "app.js"))) return `no built server in ${FROM_ADMINIUM}`;
+  if (!existsSync(join(FROM_ADMINIUM, "apps", "dashboard", "dist", "index.html"))) return `no built dashboard in ${FROM_ADMINIUM}`;
+  return null;
+}
+
+/** The release of a built Adminium checkout, as its server's own package says it. */
+export const releaseOf = (checkout: string): string => (JSON.parse(read(join(checkout, "apps", "server", "package.json"))) as { version: string }).version;
 
 // ── the server ──────────────────────────────────────────────────────────────
 
@@ -233,7 +283,11 @@ export interface BootOptions {
   database?: string;
   /** The built Adminium checkout to run (default `ADMINIUM_REPO`). */
   adminium?: string;
-
+  /**
+   * A server kept between boots (`studio-server.mjs`): its data directory, secret and source database, made on the
+   * first boot in this directory and served again by every later one, of this checkout or another.
+   */
+  keep?: string;
 }
 
 export async function boot(engine: Engine, port: number, now: number, options: BootOptions = {}): Promise<Server> {
@@ -241,6 +295,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
   const checkout = options.adminium ?? ADMINIUM_REPO;
   const env: NodeJS.ProcessEnv = {
     ...process.env,
+    ...(options.keep === undefined ? {} : { STUDIO_ADMINIUM: checkout, STUDIO_DIR: options.keep }),
     // An add-on packed from a checkout has no catalogue to vouch for its bytes:
     // a developer's server runs it by name. Ignored in production.
     ADMINIUM_ADD_ON_DEV_TRUST: "inventory,offers,invoices,forms,shipping-dhl,barcode-labels",
@@ -255,7 +310,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     CONTRACT_CLOCK_FILE: clockFile,
     NODE_OPTIONS: [process.env["NODE_OPTIONS"] ?? "", `--import=${pathToFileURL(fileURLToPath(new URL("./clock.mjs", import.meta.url))).href}`, ...(process.env["CONTRACT_ENGINE_RELEASE"] === undefined ? [] : [`--import=${pathToFileURL(fileURLToPath(new URL("./engine-release.mjs", import.meta.url))).href}`])].join(" ").trim(),
   };
-  const script = join(checkout, "apps", "e2e", "scripts", "e2e-server.mjs");
+  const script = options.keep === undefined ? join(checkout, "apps", "e2e", "scripts", "e2e-server.mjs") : fileURLToPath(new URL("./studio-server.mjs", import.meta.url));
   const child: ChildProcess = spawn(process.execPath, [script], { cwd: join(checkout, "apps", "e2e"), env, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
   child.stdout?.on("data", (chunk: Buffer) => (log += chunk.toString()));
