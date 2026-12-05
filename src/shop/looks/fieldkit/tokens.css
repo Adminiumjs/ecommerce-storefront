@@ -1,0 +1,206 @@
+/*
+ * FIELD KIT'S TOKENS: the Online Shop's own skin, worn by no other app. An
+ * outfitter's kit room: canvas and stone grounds (never pure white), a deep
+ * moss olive accent, hi-vis yellow for what matters (always with near-black
+ * words on it), 4 px cards, 6 px controls, pill chips, and no blurred shadow
+ * anywhere: a 1 px ring at most, the stitched (dashed) inner borders are the
+ * drawings' own. The values are the comp's (`Northline Field Kit.dc.html`,
+ * its Tokens screen, and `NorthlineFieldKit.dc.html`'s `fieldkit` block),
+ * unchanged; there is no Maker source to port. What is the shop's own is
+ * listed below.
+ *
+ * Scoped to the skin (`:root[data-skin="fieldkit"]`), so nothing here applies
+ * until the shop wears it. The light block sets every colour; the dark
+ * blocks set them again, one for the shopper's choice and one for the
+ * device's preference, the same values in both, and each outweighs the
+ * shop's own dark blocks (one more attribute), so the order the sheets land
+ * in never matters.
+ *
+ * What is the shop's own:
+ *   - the accent is set as `--accent`, never as `--accent-light`/`--accent-dark`:
+ *     those are the contract button's (`--app-contract-*`, CD32), which no
+ *     skin moves;
+ *   - its tint (`--accent-soft`) and the status chips are the tone at 12% over
+ *     `--surface`, as the comp and the contract's `derived` say;
+ *   - the shop's own named colours (`--nl-*`), as the comp maps them onto the
+ *     skin (a picture's stand-in, the hero's plain block, the "any colour"
+ *     swatch); the words on a danger ground are white in light and the page's
+ *     own ground in dark (CD46: Field Kit's departure, which the comp check
+ *     found right);
+ *   - the photo scrim (the comp sets none): the dark ground at .62, white on it;
+ *   - `--radius-block`, a box that is not a control (skin kit 0.3.91): the card's 4 px.
+ *
+ * `tokens.test.ts` beside this file measures every pair a skin is held to,
+ * in both themes, on these values, and holds `look.ts` to them.
+ */
+
+:root[data-skin="fieldkit"] {
+  color-scheme: light;
+
+  --bg: #ece6d8;
+  --surface: #f6f2e8;
+  --surface-2: #f0eadd;
+  --surface-3: #e2dac8;
+  --border: #d0c6b0;
+  --border-strong: #a89d84;
+  --border-control: #756b57;
+  --fg: #1b1d15;
+  --fg-muted: #43473a;
+  --fg-subtle: #55594a;
+
+  /* Moss olive, and hi-vis yellow with near-black words on it. */
+  --accent: #435320;
+  --accent-fg: #f8f5ec;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-2: #e2f032;
+  --accent-2-fg: #16180f;
+
+  --pos: #22622f;
+  --warn: #7f4500;
+  --danger: #a3231b;
+  --info: #1d4f8a;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+  /* No blur, no offset: a block is lifted by a 1 px ring in its border's colour, never by a shadow. */
+  --shadow-color: var(--border-strong);
+  --shadow: none;
+  --shadow-md: 0 0 0 1px var(--border);
+  --shadow-lg: 0 0 0 1px var(--border-strong);
+
+  --radius-card: 4px;
+  --radius-control: 6px;
+  --radius-chip: 999px;
+  --radius-pill: 999px;
+  --radius-block: 4px;
+
+  /*
+   * Archivo, wide, for the name, the headings and the tags; Barlow for the
+   * words, the labels and the buttons; Mada for Arabic letters only
+   * (`fieldkit.css` serves it for Arabic's range). The figures stay in the
+   * shop's mono face: nothing here touches `--font-mono` or the `--app-font-*`.
+   */
+  --font-display: "Archivo", "Mada", system-ui, sans-serif;
+  --font-heading: "Archivo", "Mada", system-ui, sans-serif;
+  --font-text: "Barlow", "Mada", system-ui, sans-serif;
+
+  /* Words over a photo: white on this scrim, over a white photo, is 5.2:1. */
+  --scrim-photo: rgba(19, 20, 15, 0.62);
+  --scrim-fg: #ffffff;
+
+  /* The shop's own named colours, on Field Kit's (the comp's mapping). */
+  --nl-tint: var(--surface-2);
+  --nl-glyph: var(--fg-subtle);
+  --nl-pic-light: var(--surface-3);
+  --nl-hero-from: var(--surface-2);
+  --nl-hero-to: var(--surface-3);
+  --nl-any-1: var(--surface-2);
+  --nl-any-2: var(--surface-3);
+  --nl-any-3: var(--accent-2);
+  --nl-any-4: var(--surface-2);
+  --nl-any-5: var(--surface-3);
+  --nl-on-danger: #ffffff;
+}
+
+:root[data-skin="fieldkit"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #13140f;
+  --surface: #1b1d16;
+  --surface-2: #22251c;
+  --surface-3: #2b2f24;
+  --border: #3a3f31;
+  --border-strong: #565c48;
+  --border-control: #8e947c;
+  --fg: #eeeadc;
+  --fg-muted: #cac6b3;
+  --fg-subtle: #aaa691;
+
+  --accent: #aec26c;
+  --accent-fg: #13140f;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-2: #e2f032;
+  --accent-2-fg: #16180f;
+
+  --pos: #72cc8a;
+  --warn: #e3ad55;
+  --danger: #ff8f7d;
+  --info: #8cb8f5;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+  --shadow-color: var(--border-strong);
+  --shadow: none;
+  --shadow-md: 0 0 0 1px var(--border);
+  --shadow-lg: 0 0 0 1px var(--border-strong);
+
+  --scrim-photo: rgba(10, 11, 8, 0.62);
+
+  --nl-tint: var(--surface-2);
+  --nl-glyph: var(--fg-subtle);
+  --nl-pic-light: var(--surface-3);
+  --nl-hero-from: var(--surface-2);
+  --nl-hero-to: var(--surface-3);
+  --nl-any-1: var(--surface-2);
+  --nl-any-2: var(--surface-3);
+  --nl-any-3: var(--accent-2);
+  --nl-any-4: var(--surface-2);
+  --nl-any-5: var(--surface-3);
+  /* CD46: words on a danger ground are the page's own ground in dark, never white (the comp's own choice, kept). */
+  --nl-on-danger: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="fieldkit"]:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #13140f;
+    --surface: #1b1d16;
+    --surface-2: #22251c;
+    --surface-3: #2b2f24;
+    --border: #3a3f31;
+    --border-strong: #565c48;
+    --border-control: #8e947c;
+    --fg: #eeeadc;
+    --fg-muted: #cac6b3;
+    --fg-subtle: #aaa691;
+
+    --accent: #aec26c;
+    --accent-fg: #13140f;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    --accent-2: #e2f032;
+    --accent-2-fg: #16180f;
+
+    --pos: #72cc8a;
+    --warn: #e3ad55;
+    --danger: #ff8f7d;
+    --info: #8cb8f5;
+    --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+    --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+    --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+    --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+    --shadow-color: var(--border-strong);
+    --shadow: none;
+    --shadow-md: 0 0 0 1px var(--border);
+    --shadow-lg: 0 0 0 1px var(--border-strong);
+
+    --scrim-photo: rgba(10, 11, 8, 0.62);
+
+    --nl-tint: var(--surface-2);
+    --nl-glyph: var(--fg-subtle);
+    --nl-pic-light: var(--surface-3);
+    --nl-hero-from: var(--surface-2);
+    --nl-hero-to: var(--surface-3);
+    --nl-any-1: var(--surface-2);
+    --nl-any-2: var(--surface-3);
+    --nl-any-3: var(--accent-2);
+    --nl-any-4: var(--surface-2);
+    --nl-any-5: var(--surface-3);
+    --nl-on-danger: var(--bg);
+  }
+}
