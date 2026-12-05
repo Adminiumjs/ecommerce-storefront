@@ -3,6 +3,9 @@
  * are in the demo build and in no other: a hosted surface (either side) and a
  * connected build carry none of them. The control is the demo build, which
  * must carry every marker — a marker it lacked would prove nothing absent.
+ * The same for the demo's made-up photos (`src/demo/photos/`, dropped from
+ * other builds by `demo-assets.ts`): every one in the demo build, none
+ * elsewhere.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -16,7 +19,10 @@ const REPO = resolve(__dirname, "..", "..");
 /** Literals only the demo's modules hold: a gift card's whole code in its world, a card label, its pay step's address, the protocol's prefix. */
 const MARKERS = ["K2PX9QWAM4TD", "Back to Tuesday morning", "demo-pay:", "adminium:demo:"];
 
-function build(env: Record<string, string>, base: string): string {
+/** The made-up photos as the generator names them: one a product, one a category, the hero and the story. */
+const PHOTOS = readdirSync(join(REPO, "src", "demo", "photos")).filter((f) => f.endsWith(".jpg"));
+
+function build(env: Record<string, string>, base: string): { text: string; pictures: string[] } {
   const out = mkdtempSync(join(tmpdir(), "demo-absent-"));
   execFileSync("npx", ["vite", "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error", `--base=${base}`], {
     cwd: REPO,
@@ -24,17 +30,19 @@ function build(env: Record<string, string>, base: string): string {
     stdio: "pipe",
   });
   const assets = join(out, "assets");
-  const text = readdirSync(assets)
+  const files = readdirSync(assets);
+  const text = files
     .filter((f) => f.endsWith(".js"))
     .map((f) => readFileSync(join(assets, f), "utf8"))
     .join("\n");
+  const pictures = files.filter((f) => /\.jpe?g$/i.test(f));
   rmSync(out, { recursive: true, force: true });
-  return text;
+  return { text, pictures };
 }
 
-const present = (bundle: string) => MARKERS.filter((m) => bundle.includes(m));
+const present = (bundle: { text: string }) => MARKERS.filter((m) => bundle.text.includes(m));
 
-let bundles: Record<string, string> = {};
+let bundles: Record<string, { text: string; pictures: string[] }> = {};
 
 beforeAll(() => {
   bundles = {
@@ -56,5 +64,17 @@ describe("the demo is in the demo build only", () => {
 
   it("no hosted or connected build carries any", () => {
     expect({ staff: present(bundles["staff"]!), customer: present(bundles["customer"]!), connected: present(bundles["connected"]!) }).toEqual({ staff: [], customer: [], connected: [] });
+  });
+
+  it("the demo build carries every made-up photo, each named by its chunk", () => {
+    expect(PHOTOS.length).toBeGreaterThanOrEqual(26);
+    const demo = bundles["demo"]!;
+    expect(demo.pictures).toHaveLength(PHOTOS.length);
+    for (const name of PHOTOS) expect(demo.pictures.some((f) => f.startsWith(name.replace(/\.jpg$/, "-"))), name).toBe(true);
+    for (const f of demo.pictures) expect(demo.text.includes(f), f).toBe(true);
+  });
+
+  it("no hosted or connected build carries any photo", () => {
+    expect({ staff: bundles["staff"]!.pictures, customer: bundles["customer"]!.pictures, connected: bundles["connected"]!.pictures }).toEqual({ staff: [], customer: [], connected: [] });
   });
 });
