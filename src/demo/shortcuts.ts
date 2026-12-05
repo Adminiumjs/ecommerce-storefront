@@ -335,7 +335,21 @@ async function handOver(): Promise<void> {
   if (ready.length > 0) openSheet({ kind: "dispatch", orderIds: ready.map((o) => o.id), at: 0 });
 }
 
+/**
+ * The owner's announcement switched on, as they would write it in Settings: a line of their own words and a link to
+ * one of the shop's pages (never a figure the server knows, CD14). Not on the card: the skins' visual run shows it.
+ */
+async function announce(): Promise<void> {
+  await setPersona("shopper");
+  const w = world();
+  const row = w.settings();
+  w.update("settings", row.id, { announcement_on: 1, announcement_text: "Autumn shells are in: rain-ready, packable, made to last.", announcement_link: "category:clothing" });
+  w.changed();
+  await loadShop();
+}
+
 const SHORTCUTS: Record<string, () => void | Promise<void>> = {
+  announce,
   "shell-low": () => chooseShell(...SHELL_PICKS.low),
   "shell-out": () => chooseShell(...SHELL_PICKS.out),
   "shell-none": () => chooseShell(...SHELL_PICKS.none),
