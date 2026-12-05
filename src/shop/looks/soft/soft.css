@@ -137,7 +137,8 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
-:root[data-skin="soft"]:lang(ar) .sf-brand-name { font-size: calc(var(--text-2xl) + 4px); font-weight: var(--weight-heavy); }
+/* In Arabic the name and the hero's heading are Baloo Bhaijaan 2 at its heaviest (the comp's); Latin letters in them stay Pacifico, never a made-up bold of it. */
+:root[data-skin="soft"]:lang(ar) .sf-brand-name { font-size: calc(var(--text-2xl) + 4px); font-weight: var(--weight-heavy); font-synthesis: none; }
 :root[data-skin="soft"] .sf-brand-tag { font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--fg-subtle); letter-spacing: 0.02em; }
 
 /* The shop's own buttons in it: round on the deepest ground; the account on the sage; the basket an accent pill with its count in mono. */
@@ -290,7 +291,7 @@
   text-wrap: balance;
 }
 :root[data-skin="soft"] .sf-hero-words .sf-hero-title { font-size: clamp(40px, 5.4vw, 60px); color: var(--scrim-fg); }
-:root[data-skin="soft"]:lang(ar) .sf-hero-title { font-weight: var(--weight-heavy); }
+:root[data-skin="soft"]:lang(ar) .sf-hero-title { font-weight: var(--weight-heavy); font-synthesis: none; }
 :root[data-skin="soft"] .sf-hero-sub { margin: 0; max-inline-size: 520px; font-size: var(--text-lg); line-height: 1.6; font-weight: var(--weight-semibold); color: var(--fg-muted); text-wrap: pretty; }
 :root[data-skin="soft"] .sf-hero-words .sf-hero-sub { color: var(--scrim-fg); line-height: 1.55; }
 
