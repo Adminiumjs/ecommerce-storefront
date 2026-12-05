@@ -26,6 +26,7 @@ import { useEffect, useLayoutEffect, type ComponentType } from "react";
 
 import type { SlotId, SlotProps } from "../skin/props.ts";
 import { isSkinId, SKIN_IDS, SKIN_NAMES, type SkinId } from "./ids.ts";
+import { POSTER } from "./poster/index.tsx";
 
 export { isSkinId, SKIN_IDS, SKIN_NAMES, type SkinId };
 export { skinOf } from "./choose.ts";
@@ -42,7 +43,7 @@ const SKINS: Record<SkinId, BuiltInSkin> = {
   northline: { drawings: {} },
   soft: { drawings: {} },
   editorial: { drawings: {} },
-  poster: { drawings: {} },
+  poster: { drawings: POSTER, sheet: () => import("./poster/poster.css") },
   fieldkit: { drawings: {} },
 };
 
