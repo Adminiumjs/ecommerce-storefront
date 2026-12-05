@@ -49,7 +49,7 @@ export const VERSION = "0.2.32";
  * holds a receipt past its daily cap (`dailyCap`) and keeps the legal lines in an
  * edited e-mail (`mustCarry`).
  */
-export const MIN_ADMINIUM = "0.3.87";
+export const MIN_ADMINIUM = "0.3.91";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as
