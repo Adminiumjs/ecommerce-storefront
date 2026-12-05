@@ -49,6 +49,12 @@
  * 22 screen states over the 21 routed views (the checkout twice), 7 overlays
  * and 4 paying states: 176 runs, each one screenshot and one axe sweep.
  *
+ *   OWNER'S PAGES (plan 84 §1c, A5): the demo's live Landing page "Our story"
+ *            at `pages/our-story` (REDUCED: it is named in the header's nav
+ *            at 1280, the menu sheet and the footer), and a draft's address,
+ *            the shop's own 404 (light 390, dark 1280). Served only with the
+ *            demo's `?pages=1`, so no other state shows a page.
+ *
  * ─── THE AXE ALLOW-LIST ────────────────────────────────────────────────────
  *
  * Northline as it is today is the baseline. Each violation it already has is
@@ -127,6 +133,9 @@ const STATES: State[] = [
   { id: "legal-notice", path: "legal-notice", proof: ".nl-legal-print", looks: REDUCED },
   { id: "withdrawal", path: "withdrawal", proof: "[data-model-form]", looks: REDUCED },
   { id: "withdraw", path: "withdraw", proof: "#wd-name", looks: REDUCED },
+  // A5: one of the owner's pages, a live Landing page inside the shop's header and footer; a draft's address is the 404.
+  { id: "owner-page", path: "pages/our-story?pages=1", proof: ".kit-page .kit-page-hero", looks: REDUCED },
+  { id: "owner-page-draft", path: "pages/winter-guide?pages=1", proof: ".nl-missing-code", looks: [REDUCED[0]!, REDUCED[3]!] },
 
   // The overlays.
   {
