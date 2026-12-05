@@ -55,8 +55,18 @@ function renderIcon(name: string, className: string | undefined): ReactNode {
   return <span className={className}>{Benefit !== undefined ? <Benefit size={20} aria-hidden="true" /> : <CategoryIcon name={name} size={20} />}</span>;
 }
 
-/** A shop with one language (Settings) offers no language menu, nor before its settings say: the skin's `language` host is drawn as off. */
-const hostOff = (id: (typeof HOST_IDS)[number]): boolean => id === "language" && !languageChoice(useShop.getState().base);
+/** The pages with a Print button (contract 1.4's `print` host on `page.text`): the legal pages. */
+const PRINTED: ReadonlySet<string> = new Set(["privacy", "terms", "legalNotice", "withdrawalInfo"]);
+
+/**
+ * A host drawn as off: `language` in a shop with one language (Settings), nor before its settings say; `print` on
+ * any page but a legal one.
+ */
+const hostOff = (id: (typeof HOST_IDS)[number]): boolean => {
+  if (id === "language") return !languageChoice(useShop.getState().base);
+  if (id === "print") return !PRINTED.has(useShop.getState().view);
+  return false;
+};
 
 /** The shop's skin start-up: the loaded skin, its store, and the screens it draws on. */
 export const SKIN = createSkinBoot(CONTRACT, {

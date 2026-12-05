@@ -41,6 +41,7 @@ import { LanguagePicker, ThemePicker } from "../Preferences.tsx";
 import { NewsBox } from "../screens/PagesNews.tsx";
 import { BuyHost, GalleryHost, RatingHost, StockHost } from "../screens/ProductParts.tsx";
 import { LegalHost } from "../LegalBand.tsx";
+import { PrintButton } from "../screens/Legal.tsx";
 import { useNarrow } from "../narrow.ts";
 import { basketPieces, go, NONE, openDrawer, useShop, type ShopView } from "../store.ts";
 import { Mono } from "../words.tsx";
@@ -253,6 +254,12 @@ function MenuHost() {
   );
 }
 
+/** Print this page: the `print` host of `page.text` (contract 1.4), on a legal page only (`kit.tsx` draws it off elsewhere). */
+function PrintHost() {
+  const { t } = useI18n();
+  return <PrintButton label={t("legal.print")} />;
+}
+
 function NewsHost() {
   return useGated() ? null : <NewsBox />;
 }
@@ -272,6 +279,7 @@ export const HOSTS: Record<HostId, ComponentType> = {
   stock: StockHost,
   rating: RatingHost,
   legal: LegalHost,
+  print: PrintHost,
 };
 
 /** A host where a slot places it: the shop's own control, drawn by the shop. */

@@ -68,7 +68,7 @@ export const LEGAL = {
 };
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
-export const SKIN_CONTRACT = "1.3";
+export const SKIN_CONTRACT = "1.4";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

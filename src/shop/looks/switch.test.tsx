@@ -35,7 +35,7 @@ describe("skinOf", () => {
 });
 
 describe("a slot's drawing", () => {
-  const page = { title: "About us", body: [{ p: [{ text: "We make gear." }] }], t: {} };
+  const page = { title: "About us", body: [{ p: [{ text: "We make gear." }] }], changed: null, sections: [], toc: false, t: {} };
 
   it("is Outfitter's while the worn skin draws nothing of its own", () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

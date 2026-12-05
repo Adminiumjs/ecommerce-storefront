@@ -15,7 +15,8 @@ import { stockWords } from "../parts.tsx";
 import type { Category, Product, ShopSettings, Variant } from "../port.ts";
 import { homeOfferOf, isNew, NONE, useShop, type ShopState } from "../store.ts";
 import { CardTints } from "./northline.tsx";
-import type { BenefitItem, CardItem, CategoryItem, FreeFrom, Image, Link, Rich, RouteId } from "./props.ts";
+import { usePriceNote } from "./price-note.ts";
+import type { BenefitItem, CardItem, CategoryItem, ContactLine, FreeFrom, Image, Link, OwnLink, Rich, RouteId, TextSection } from "./props.ts";
 import { categoryRoute, productRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
 import { useLook } from "../Preferences.tsx";
@@ -23,6 +24,12 @@ import { useLook } from "../Preferences.tsx";
 // ── building props ──────────────────────────────────────────────────────────
 
 /** The shop's text as rich text: a paragraph for each run of lines between blank lines, its line breaks kept. */
+/** Empty lists that keep their identity, so a slot's props do not change on every draw. */
+const NO_LINKS: Link[] = [];
+const NO_CONTACT: ContactLine[] = [];
+const NO_OWN_LINKS: OwnLink[] = [];
+const NO_SECTIONS: TextSection[] = [];
+
 export function richOf(text: string | null): Rich {
   return kitRichOf(text, { lines: "keep" });
 }
@@ -39,6 +46,8 @@ interface CardSource {
   categories: readonly Category[];
   stock: ShopState["cardStock"];
   pictures: ShopState["cardPicture"];
+  /** What a price holds (contract 1.4), the same on every card of the shop. */
+  priceNote: string | null;
 }
 
 /** One product as a card shows it. `fresh` false keeps the "New" tag off (the Featured row's). */
@@ -56,6 +65,7 @@ export function cardItem(product: Product, from: CardSource, fresh = true): Card
     stock: said?.tone ?? null,
     stockLabel: said?.label ?? null,
     variants: product.variantsCount > 0 ? count(product.variantsCount, from.locale) : null,
+    priceNote: from.priceNote,
   };
 }
 
@@ -69,6 +79,7 @@ function useCardSource(): CardSource {
     categories: useShop((s) => s.base?.categories ?? NONE),
     stock: useShop((s) => s.cardStock),
     pictures: useShop((s) => s.cardPicture),
+    priceNote: usePriceNote(),
   };
 }
 
@@ -98,7 +109,7 @@ export function HeaderSlot() {
   const settings = useShop((s) => s.base?.settings ?? null);
   const freeFrom = useFreeFrom();
   const theme = useLook();
-  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null }, freeFrom, theme }} />;
+  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null }, freeFrom, theme, pages: NO_LINKS }} />;
 }
 
 /** The owner's line above the header (N6): drawn only while it is on and has words; off by default. */
@@ -136,6 +147,7 @@ export function ProductInfoSlot({ product, variant, category }: { product: Produ
   const { locale } = useI18n();
   const currency = useShop((s) => s.config.currency);
   const promises = usePromises();
+  const priceNote = usePriceNote();
   return (
     <Slot
       id="product.info"
@@ -146,15 +158,16 @@ export function ProductInfoSlot({ product, variant, category }: { product: Produ
         sku: variant?.sku ?? null,
         blurb: product.blurb,
         promises,
+        priceNote,
       }}
     />
   );
 }
 
 /** A product's details, specs and shipping promises (contract 1.1). */
-export function ProductDetailsSlot({ product }: { product: Product }) {
+export function ProductDetailsSlot({ product, sku = null }: { product: Product; sku?: string | null }) {
   const promises = usePromises();
-  return <Slot id="product.details" props={{ text: richOf(product.description ?? product.blurb), specs: product.specs.map(([label, value]) => ({ label, value })), promises, more: "help-shipping" }} />;
+  return <Slot id="product.details" props={{ text: richOf(product.description ?? product.blurb), specs: product.specs.map(([label, value]) => ({ label, value })), promises, more: "help-shipping", sku }} />;
 }
 
 /** "Goes well with" (contract 1.1): its cards, as every list gives them. */
@@ -181,7 +194,7 @@ export function HomeSlots() {
   return (
     <>
       {/* The shop's own words from Settings; with none, its name alone. Never another shop's heading. */}
-      <Slot id="home.hero" props={{ title: settings?.homeTitle ?? settings?.name ?? "", sub: settings?.homeSub ?? null, logo: logoOf(settings), picture: null, cta: all }} />
+      <Slot id="home.hero" props={{ title: settings?.homeTitle ?? settings?.name ?? "", sub: settings?.homeSub ?? null, logo: logoOf(settings), picture: null, cta: all, figure: home.fresh.length > 0 ? count(home.fresh.length, locale) : null }} />
       {home.fresh.length > 0 && (
         <Tinted products={home.fresh}>
           <Slot id="home.new" props={{ items: home.fresh.map((p) => cardItem(p, source)), seeAll: "new" }} />
@@ -249,10 +262,10 @@ export function FooterSlot() {
   // The pages the legal host leaves out, for a footer that places it (1.2): it carries shipping, privacy and terms.
   const info = [...help, ...about].filter((l) => !LEGAL_ROUTES.has(l.to));
   const theme = useLook();
-  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about, info, theme }} />;
+  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about, info, theme, tagline: null, contact: NO_CONTACT, links: NO_OWN_LINKS, pages: NO_LINKS }} />;
 }
 
 /** About: the shop's own words, through `page.text`. Privacy and Terms are the shop's own screens. */
 export function AboutSlot({ title, text }: { title: string; text: string | null }) {
-  return <Slot id="page.text" props={{ title, body: richOf(text) }} />;
+  return <Slot id="page.text" props={{ title, body: richOf(text), changed: null, sections: NO_SECTIONS, toc: false }} />;
 }
