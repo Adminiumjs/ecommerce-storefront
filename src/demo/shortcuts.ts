@@ -337,7 +337,7 @@ async function handOver(): Promise<void> {
 
 /**
  * The owner's announcement switched on, as they would write it in Settings: a line of their own words and a link to
- * one of the shop's pages (never a figure the server knows, CD14). Not on the card: the skins' visual run shows it.
+ * one of the shop's pages (never a figure the server knows, CD14). On the home screen's card, and the skins' visual run.
  */
 async function announce(): Promise<void> {
   await setPersona("shopper");

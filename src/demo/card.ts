@@ -76,6 +76,7 @@ const WORDS: Record<string, Eight<string>> = {
   "screen.help": ["Help", "Hilfe", "Aide", "Hjælp", "Nápověda", "المساعدة", "帮助", "說明"],
   "screen.404": ["404", "404", "404", "404", "404", "404", "404", "404"],
 
+  "do.announce": ["Show the owner's announcement", "Ankündigung des Shops zeigen", "Afficher l’annonce de la boutique", "Vis butikkens meddelelse", "Zobrazit oznámení obchodu", "أظهر إعلان المتجر", "显示店铺公告", "顯示商店公告"],
   "do.fill-basket": ["Fill Priya's basket", "Priyas Warenkorb füllen", "Remplir le panier de Priya", "Fyld Priyas kurv", "Naplnit košík pro Priyu", "املأ سلة Priya", "填入 Priya 的购物篮", "填入 Priya 的購物籃"],
   "do.one-fleece": ["One fleece — not free shipping yet", "Ein Fleece — noch kein Gratisversand", "Une polaire — livraison pas encore offerte", "Én fleece — endnu ikke gratis fragt", "Jedna mikina — zatím bez dopravy zdarma", "سترة صوف واحدة — الشحن ليس مجانيًا بعد", "一件抓绒衣 — 还不能免运费", "一件刷毛衣 — 還不能免運費"],
   "do.fill-details": ["Fill Priya's details", "Priyas Angaben eintragen", "Remplir les coordonnées de Priya", "Udfyld Priyas oplysninger", "Vyplnit údaje Priyi", "املأ بيانات Priya", "填入 Priya 的信息", "填入 Priya 的資料"],
@@ -218,7 +219,7 @@ export const DEMO_CARD: Omit<DemoEmitOptions, "messages"> = {
     { id: "desk", icon: "store", labelKey: "persona.desk" },
   ],
   screens: [
-    shopper("home", "home", "house"),
+    shopper("home", "home", "house", [["announce", "megaphone"]]),
     shopper("shop", "shop", "store"),
     shopper("product", "product", "shirt", [
       ["shell-low", "shirt"],

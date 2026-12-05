@@ -53,7 +53,7 @@ describe("demo.json", () => {
       ["shopper", "shopping-bag", "Shopper"],
       ["desk", "store", "Shop desk"],
     ]);
-    expect(doc.screens.flatMap((s) => s.shortcuts ?? [])).toHaveLength(20);
+    expect(doc.screens.flatMap((s) => s.shortcuts ?? [])).toHaveLength(21);
     expect(doc.clock).toEqual({ advance: [{ id: "day", labels: expect.objectContaining({ "en-US": "+1 business day" }) }], reset: { labels: expect.objectContaining({ "en-US": "Back to Tuesday morning" }) } });
   });
 
@@ -108,6 +108,6 @@ describe("demo.json", () => {
     expect(doc.screens.map((s) => s.id).filter((id) => !SCREEN_IDS.includes(id))).toEqual([]);
     expect(doc.screens.flatMap((s) => s.shortcuts ?? []).map((s) => s.id).filter((id) => !SHORTCUT_IDS.includes(id))).toEqual([]);
     expect(SCREEN_IDS).toHaveLength(22);
-    expect(SHORTCUT_IDS).toHaveLength(20);
+    expect(SHORTCUT_IDS).toHaveLength(21);
   });
 });
