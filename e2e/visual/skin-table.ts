@@ -104,7 +104,19 @@ export const SKIN_STATES: SkinState[] = [
   // E. The owner's announcement on, over the home's top.
   { id: "announcement", path: "./", drive: (p) => shortcut(p, "announce"), proof: "[data-slot='announcement']", looks: [L390] },
   // F. The contract button in German, at a phone's width: the shop's own face and words in every skin.
-  { id: "contract-de", path: "./", drive: (p) => shortcut(p, "fill-details"), proof: ".kit-contract", looks: [DE390], reveal: ".kit-contract" },
+  // `fill-details` stops on the delivery step (the `checkout` state's proof); the button is on the pay step, one Continue on.
+  {
+    id: "contract-de",
+    path: "./",
+    drive: async (p) => {
+      await shortcut(p, "fill-details");
+      await expect(p.locator(".nl-co-speed--on")).toBeVisible();
+      await click("button.nl-co-next")(p);
+    },
+    proof: ".kit-contract",
+    looks: [DE390],
+    reveal: ".kit-contract",
+  },
 ];
 
 /** The address with the skin worn and the demo's photos shown. */
