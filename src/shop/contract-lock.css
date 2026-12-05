@@ -1,0 +1,33 @@
+/*
+ * THE CONTRACT BUTTON UNDER A BUILT-IN SKIN (CD32, N7): every press that creates a payment duty keeps the shop's own
+ * face, colours and corners (`--app-contract-*`, `--app-font-text`, written in `../styles/tokens.css`, which no skin
+ * sets), whatever skin is worn. The kit's `contract.css` draws the same with no skin on; there the shop's own button
+ * rules agree with it. A built-in skin restyles the shop's buttons through its tokens (and Soft's corners and faces
+ * reach `.nl-btn`), so while one is worn the button's look is pinned here, as the kit's guard pins it for a skin
+ * package. Loaded after the shop's sheets; a skin's sheet, loaded later still, cannot win against `!important`.
+ */
+:root[data-skin] .kit-contract,
+:root[data-skin] .kit-contract * {
+  font-family: var(--app-font-text) !important;
+  font-style: normal !important;
+  font-variant: normal !important;
+  font-variant-caps: normal !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  text-shadow: none !important;
+  color: var(--app-contract-fg) !important;
+  background-color: var(--app-contract-bg) !important;
+  background-image: none !important;
+  border-color: var(--app-contract-edge) !important;
+  border-radius: var(--app-contract-radius) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+:root[data-skin] .kit-contract * {
+  border-radius: 0 !important;
+  background-color: transparent !important;
+}
+:root[data-skin] .kit-contract:focus-visible {
+  outline: 2px solid var(--app-contract-ring) !important;
+  outline-offset: 2px !important;
+}

@@ -31,6 +31,7 @@ interface Allowed {
 /** Every literal the sheets may keep, each with why. Never widen one to let a new value through. */
 const ALLOWED: Allowed[] = [
   { file: "*", prop: "border-radius", value: "calc(var(--radius-card) + 4px)", why: "the large surfaces (the hero, a product's main picture, the code and paying cards, the balance form) are a step rounder than a card, and follow it" },
+  { file: "src/shop/contract-lock.css", prop: "border-radius", value: "var(--app-contract-radius)", why: "the contract button's own corners (the kit's `--app-contract-radius`, CD32), which no skin sets" },
   { file: "src/shop/shop.css", prop: "font-size", value: "calc(var(--text-4xl) + 6px)", why: "the 404's big figure, beyond the scale's top" },
   { file: "src/shop/pages.css", prop: "font-size", value: "clamp(calc(var(--text-4xl) + 6px), 12vw, calc(var(--text-4xl) + 38px))", why: "the missing page's code, a display figure beyond the scale" },
   { file: "src/shop/shop.css", prop: "font-size", value: "clamp(var(--text-2xl), 3.6vw, calc(var(--text-3xl) + 4px))", why: "a product's name at its widest is 36px, between the scale's top two steps" },
