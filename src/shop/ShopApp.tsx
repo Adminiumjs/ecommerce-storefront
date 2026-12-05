@@ -11,6 +11,8 @@ import { useEffect, type ReactNode } from "react";
 // The contract button's look with no skin on (the kit's), before the shop's own sheet.
 import "@adminiumjs/skin-kit/contract.css";
 import "./shop.css";
+// Last of the shop's own sheets: the contract button keeps the shop's look under a built-in skin (CD32).
+import "./contract-lock.css";
 
 import { useI18n } from "../i18n/index.tsx";
 import { attachShopUrl, type Place } from "./route.ts";

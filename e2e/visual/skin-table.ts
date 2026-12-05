@@ -141,6 +141,17 @@ export function skinTable(skin: string, opts: { allowed?: readonly Allowed[]; ex
           await state.drive?.(page);
           await expect(page.locator(state.proof).first(), `never reached ${state.proof}`).toBeVisible({ timeout: 15_000 });
           if (state.reveal !== undefined) await page.locator(state.reveal).first().scrollIntoViewIfNeeded();
+          if (state.id === "contract-de") {
+            // The button keeps the shop's own face, corners and colours in every skin (CD32): Outfitter's tokens.
+            const look = await page.locator(".kit-contract").first().evaluate((el) => {
+              const s = getComputedStyle(el);
+              const root = getComputedStyle(document.documentElement);
+              return { face: s.fontFamily, radius: s.borderTopLeftRadius, caps: s.textTransform, faceWant: root.getPropertyValue("--app-font-text").trim(), radiusWant: root.getPropertyValue("--app-contract-radius").trim() };
+            });
+            expect(look.face.replace(/\s/g, "")).toBe(look.faceWant.replace(/\s/g, ""));
+            expect(look.radius).toBe(look.radiusWant);
+            expect(look.caps).toBe("none");
+          }
           await still(page);
           await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: state.full?.(look) === true });
           await sweep(page, info, name, state.id, look.theme, opts.allowed ?? []);
