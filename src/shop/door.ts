@@ -251,6 +251,7 @@ export function settingsOf(row: Row): ShopSettings {
     homeSub: text(row["home_sub"]),
     shopLanguage: isLocaleTag(text(row["shop_language"])) ? (text(row["shop_language"]) as LocaleTag) : null,
     announcement: { on: yes(row["announcement_on"]), text: text(row["announcement_text"])?.slice(0, 200) ?? null, link: checkTarget(text(row["announcement_link"])) },
+    skin: text(row["skin"]),
     homeCountry: countryCode(row["home_country"]) || "US",
     taxMode: taxModeOf(row["tax_mode"]),
     vatRate: text(row["vat_rate"]),

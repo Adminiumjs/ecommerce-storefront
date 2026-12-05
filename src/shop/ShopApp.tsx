@@ -18,6 +18,7 @@ import { drawnView, go, goView, loadShop, onShopNavigate, useShop, type DrawnVie
 import { LegalBand } from "./LegalBand.tsx";
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
+import { skinOf, useWornSkin, WornSkin } from "./looks/index.ts";
 import { isRulesScreen, ShopSkin } from "./skin/kit.tsx";
 import { AnnouncementSlot, FooterSlot, HeaderSlot } from "./skin/points.tsx";
 import { BasketDrawer, BasketScreen } from "./screens/Basket.tsx";
@@ -210,6 +211,11 @@ export default function ShopApp() {
     if (tabIcon !== null) showTabIcon(tabIcon);
   }, [tabIcon]);
 
+  // The built-in skin the owner chose (or Outfitter), worn before the paint; a skin package draws over it.
+  const chosen = useShop((s) => s.base?.settings.skin ?? null);
+  const worn = skinOf(chosen);
+  useWornSkin(worn);
+
   // A new screen starts at its top.
   useEffect(() => {
     // jsdom has no layout to scroll: the tests' window says so in its user agent.
@@ -229,6 +235,7 @@ export default function ShopApp() {
     );
   }
   return (
+    <WornSkin.Provider value={worn}>
     <ShopSkin view={view}>
     <div className="nl-app">
       <LiveRegion />
@@ -250,6 +257,7 @@ export default function ShopApp() {
       <Toasts />
     </div>
     </ShopSkin>
+    </WornSkin.Provider>
   );
 }
 

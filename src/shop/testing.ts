@@ -163,6 +163,7 @@ export function sampleWorld() {
       homeSub: "Shells, packs and camp kit, sent from our shop in Portland, Oregon.",
       shopLanguage: null,
       announcement: { on: false, text: null, link: null },
+      skin: null,
       homeCountry: "US",
       taxMode: "added",
       vatRate: null,

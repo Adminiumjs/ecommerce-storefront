@@ -1403,6 +1403,84 @@
             }
           },
           {
+            "ref": "skin",
+            "type": "enum",
+            "enum": [
+              "northline",
+              "soft",
+              "editorial",
+              "poster",
+              "fieldkit"
+            ],
+            "label": {
+              "en-US": "Skin",
+              "de-DE": "Skin",
+              "fr-FR": "Skin",
+              "da-DK": "Skin",
+              "cs-CZ": "Skin",
+              "ar-EG": "المظهر",
+              "zh-CN": "外观",
+              "zh-TW": "外觀"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "northline": {
+                    "en-US": "Outfitter",
+                    "de-DE": "Ausrüster",
+                    "fr-FR": "Équipementier",
+                    "da-DK": "Udstyrer",
+                    "cs-CZ": "Výstrojce",
+                    "ar-EG": "المُجهِّز",
+                    "zh-CN": "装备店",
+                    "zh-TW": "裝備店"
+                  },
+                  "soft": {
+                    "en-US": "Soft",
+                    "de-DE": "Soft",
+                    "fr-FR": "Soft",
+                    "da-DK": "Soft",
+                    "cs-CZ": "Soft",
+                    "ar-EG": "Soft",
+                    "zh-CN": "Soft",
+                    "zh-TW": "Soft"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Editorial",
+                    "fr-FR": "Editorial",
+                    "da-DK": "Editorial",
+                    "cs-CZ": "Editorial",
+                    "ar-EG": "Editorial",
+                    "zh-CN": "Editorial",
+                    "zh-TW": "Editorial"
+                  },
+                  "poster": {
+                    "en-US": "Poster",
+                    "de-DE": "Poster",
+                    "fr-FR": "Poster",
+                    "da-DK": "Poster",
+                    "cs-CZ": "Poster",
+                    "ar-EG": "Poster",
+                    "zh-CN": "Poster",
+                    "zh-TW": "Poster"
+                  },
+                  "fieldkit": {
+                    "en-US": "Field Kit",
+                    "de-DE": "Feldausrüstung",
+                    "fr-FR": "Kit de terrain",
+                    "da-DK": "Feltudstyr",
+                    "cs-CZ": "Polní výbava",
+                    "ar-EG": "عُدّة الميدان",
+                    "zh-CN": "野外装备",
+                    "zh-TW": "野外裝備"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "privacy",
             "type": "text",
             "nullable": true,
@@ -17762,6 +17840,7 @@
         "announcement_on",
         "announcement_text",
         "announcement_link",
+        "skin",
         "home_country",
         "tax_mode",
         "vat_rate",

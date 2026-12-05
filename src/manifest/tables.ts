@@ -32,6 +32,7 @@ import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { CUTOFF, SHIP_DAYS } from "./settings.ts";
+import { SKIN_IDS, SKIN_NAMES } from "../shop/looks/ids.ts";
 
 type Tone = "pos" | "warn" | "danger" | "info" | "neutral" | "accent";
 
@@ -367,6 +368,9 @@ export const TABLES: Table[] = [
       bool("announcement_on", "Show the announcement", false),
       text("announcement_text", 200, "Announcement", opt),
       text("announcement_link", 400, "Announcement link (a page of the shop, https: or mailto:)", { ...opt, rules: { personal: false } }),
+      // The built-in skin the shop wears (plan 84 §1c): Outfitter, the shop's own, when empty. A skin package of the
+      // install's own (Studio) is drawn over it; the chosen skin is its fallback.
+      choice("skin", "Skin", Object.fromEntries(SKIN_IDS.map((id) => [id, SKIN_NAMES[id]])), opt),
       { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
       { ref: "terms", type: "text", nullable: true, label: l("Terms") },
       // The shipping page in the shop's own words: set, each replaces what the page says on its own (delivery,

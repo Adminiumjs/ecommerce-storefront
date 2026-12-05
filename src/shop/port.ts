@@ -196,6 +196,8 @@ export interface ShopSettings {
   shopLanguage: LocaleTag | null;
   /** The line above the header: shown only while on and worded; its link checked (a route id, https: or mailto:), else none. */
   announcement: { on: boolean; text: string | null; link: Target | null };
+  /** The built-in skin the owner chose (`skin`), as typed; `skinOf` reads it (an unknown or empty one is Outfitter). */
+  skin: string | null;
   /** The shop's own country (ISO 3166-1 alpha-2): "US" for a shop that never said. */
   homeCountry: string;
   /** Sales tax added at checkout, or prices that include VAT at `vatRate`. */
