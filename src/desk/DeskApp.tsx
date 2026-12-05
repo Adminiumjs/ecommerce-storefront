@@ -156,7 +156,7 @@ function Shell() {
             <Store size={18} />
           </span>
           <span className="dk-brand-words">
-            <span className="dk-brand-name">{text(data.settings?.["shop_name"]) ?? t("brand.name")}</span>
+            <span className="dk-brand-name">{text(data.settings?.["shop_name"]) ?? t("app.name")}</span>
             <span className="dk-brand-sub">{t("desk.brandSub")}</span>
           </span>
         </a>
