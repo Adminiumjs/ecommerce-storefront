@@ -335,8 +335,18 @@ describe("the help pages", () => {
   ])("draws %s from the shop's own text, a paragraph per blank line", async (path, title, paragraphs) => {
     await mount(path);
     expect(words($("h1"))).toBe(title);
-    expect($$(".nl-prose--text").length).toBe(paragraphs);
+    // The shop's own paragraphs; Terms also draws "How your contract is made" after them (`.nl-steps`).
+    expect($$(".nl-prose--text").filter((p) => p.closest(".nl-steps") === null).length).toBe(paragraphs);
     expect(byText("a", "Back to the shop")).not.toBeNull();
+  });
+
+  it("draws /terms with how the contract is made, open, after the shop's own terms", async () => {
+    await mount("/terms");
+    const steps = $("section[data-legal='contract-steps']")!;
+    expect(steps).not.toBeNull();
+    expect(words(steps.querySelector("h2"))).toBe("How your contract is made");
+    expect(words(steps)).toContain("Delivery");
+    expect(words(steps)).toContain("Order and pay");
   });
 
   it("opens a page from every footer link (S16)", async () => {
