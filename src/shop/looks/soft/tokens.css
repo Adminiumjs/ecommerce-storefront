@@ -1,0 +1,185 @@
+/*
+ * SOFT: THE SKIN'S TOKENS, the family's, as Maker Shop shipped them and
+ * Ordering, Bookings and Hotel wear them: every colour, shadow, corner and
+ * face unchanged. Gentle, rounded and photo-led: a cream page, a rose accent
+ * with a sage second one, pills for every control and 24 px cards.
+ *
+ * Scoped to the skin, loaded only while it is worn (`soft.css` imports this):
+ * light on `:root[data-skin="soft"]`, dark twice (the device's preference and
+ * the shopper's own choice, `src/styles/tokens.css`'s pattern), each dark
+ * block one step more specific than the light one so a dark page never reads
+ * a light value. `tokens.test.ts` beside this file measures every pair a skin
+ * is held to, in both themes, and holds `look.ts` to these values.
+ *
+ * What is the shop's own, not the family's:
+ *   - the accent is set as `--accent` itself, never `--accent-light` or
+ *     `--accent-dark`: those two colour the contract button, which no skin
+ *     moves (CD32, `src/styles/tokens.css`);
+ *   - the accent's tint is the contract's derived one, the accent at 12% over
+ *     `--surface` in both themes (the comp's, `derived` in the contract);
+ *   - the shop's own named colours (`--nl-*`: a picture's stand-in, the
+ *     hero's landscape, the "any colour" swatch, words on danger) are mapped
+ *     onto the skin's grounds as the comp maps them; words on a danger ground
+ *     are the page's own ground in dark (CD46);
+ *   - `--radius-block`, a box that is no control: the kit's derived corner
+ *     for pill controls (min(control, 14px)), written out, since the shop's
+ *     own tokens have none.
+ *
+ * The figures (prices, dates, sizes, counts) stay in the shop's mono face:
+ * nothing here touches `--app-font-mono`, `--font-mono` or `--app-font-text`.
+ */
+
+:root[data-skin="soft"] {
+  color-scheme: light;
+
+  --bg: #fbf6f2;
+  --surface: #ffffff;
+  --surface-2: #fdf9f6;
+  --surface-3: #f6ece6;
+  --border: #efe3dc;
+  --border-strong: #e4d3c9;
+  --border-control: #8e7870;
+  --fg: #2b2131;
+  --fg-muted: #584b5c;
+  --fg-subtle: #66596a;
+
+  /* Rose; the owner's accent replaces it (the theme layer). */
+  --accent: #a83c62;
+  --accent-fg: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-hover: color-mix(in srgb, var(--accent) 84%, #000);
+  --accent-border: color-mix(in srgb, var(--accent) 26%, transparent);
+  --focus-ring: var(--accent);
+  /* Sage: a pale fill with deep green words on it. */
+  --accent-2: #dfeee4;
+  --accent-2-fg: #244a37;
+
+  /* Darker than the shop's tones, so each reads on the cream grounds and on its own chip. */
+  --pos: #0a6b4c;
+  --pos-soft: color-mix(in srgb, var(--pos) 10%, var(--surface));
+  --warn: #8c4a00;
+  --warn-soft: color-mix(in srgb, var(--warn) 10%, var(--surface));
+  --danger: #b01e32;
+  --danger-soft: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  --info: #1a52cc;
+  --info-soft: color-mix(in srgb, var(--info) 10%, var(--surface));
+
+  /* A plum shadow, at the alphas the comp drew (.05, .18, .25 of .6). */
+  --shadow-color: rgba(60, 30, 50, 0.6);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 8.33%, transparent);
+  --shadow-md: 0 10px 30px -12px color-mix(in srgb, var(--shadow-color) 30%, transparent);
+  --shadow-lg: 0 24px 60px -20px color-mix(in srgb, var(--shadow-color) 41.67%, transparent);
+  --shadow-lift: 0 2px 4px color-mix(in srgb, var(--shadow-color) 10%, transparent), 0 14px 34px color-mix(in srgb, var(--shadow-color) 16.67%, transparent);
+
+  /* Words over a photo sit on a plum scrim: white on it, over a white photo, is 5.1:1. */
+  --scrim-photo: rgba(32, 18, 28, 0.62);
+  --scrim-fg: #ffffff;
+  /* Behind a dialog or the menu. */
+  --scrim: rgba(32, 18, 28, 0.5);
+  --scrim-sheet: rgba(32, 18, 28, 0.55);
+
+  --radius-card: 24px;
+  --radius-control: 999px;
+  --radius-chip: 999px;
+  --radius-pill: 999px;
+  --radius-block: 14px;
+
+  /*
+   * Pacifico is the display face, for the shop's name in the header and the
+   * home page's heading only (CD44); it has no Arabic, so Arabic words fall
+   * through to Baloo Bhaijaan 2, which the sheet loads only for Arabic
+   * letters (`unicode-range`).
+   */
+  --font-display: "Pacifico", "Baloo Bhaijaan 2", ui-rounded, cursive;
+  --font-heading: "Nunito", "Baloo Bhaijaan 2", ui-rounded, sans-serif;
+  --font-text: "Nunito", "Baloo Bhaijaan 2", ui-rounded, sans-serif;
+
+  /* The shop's own named colours, on the skin's grounds (the comp's mapping). */
+  --nl-tint: var(--surface-2);
+  --nl-glyph: var(--fg-subtle);
+  --nl-pic-light: var(--surface-3);
+  --nl-hero-from: var(--surface-2);
+  --nl-hero-to: var(--surface-3);
+  --nl-any-1: var(--surface-2);
+  --nl-any-2: var(--surface-3);
+  --nl-any-3: var(--accent-2);
+  --nl-any-4: var(--surface-2);
+  --nl-any-5: var(--surface-3);
+  --nl-on-danger: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="soft"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #16121a;
+    --surface: #1f1a24;
+    --surface-2: #26202c;
+    --surface-3: #2f2836;
+    --border: #3a3141;
+    --border-strong: #4a3f52;
+    --border-control: #8a7c8f;
+    --fg: #f7eff4;
+    --fg-muted: #d2c4cd;
+    --fg-subtle: #b8aab3;
+    --accent: #f4a9c3;
+    --accent-fg: #1d1219;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+    --accent-2: #2a3b31;
+    --accent-2-fg: #b9e3c9;
+    --pos: #3ecf8e;
+    --pos-soft: color-mix(in srgb, var(--pos) 14%, var(--surface));
+    --warn: #e0a458;
+    --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    --danger: #ff6b6b;
+    --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+    --info: #6ea8ff;
+    --info-soft: color-mix(in srgb, var(--info) 14%, var(--surface));
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
+    --shadow-md: 0 10px 30px -12px var(--shadow-color);
+    --shadow-lg: 0 24px 60px -20px var(--shadow-color);
+    --shadow-lift: 0 2px 4px color-mix(in srgb, var(--shadow-color) 91.67%, transparent), 0 14px 34px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
+    --scrim-photo: rgba(10, 6, 10, 0.62);
+    --scrim: rgba(6, 4, 8, 0.6);
+    --scrim-sheet: rgba(6, 4, 8, 0.6);
+    --nl-on-danger: var(--bg);
+  }
+}
+
+:root[data-skin="soft"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16121a;
+  --surface: #1f1a24;
+  --surface-2: #26202c;
+  --surface-3: #2f2836;
+  --border: #3a3141;
+  --border-strong: #4a3f52;
+  --border-control: #8a7c8f;
+  --fg: #f7eff4;
+  --fg-muted: #d2c4cd;
+  --fg-subtle: #b8aab3;
+  --accent: #f4a9c3;
+  --accent-fg: #1d1219;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+  --accent-2: #2a3b31;
+  --accent-2-fg: #b9e3c9;
+  --pos: #3ecf8e;
+  --pos-soft: color-mix(in srgb, var(--pos) 14%, var(--surface));
+  --warn: #e0a458;
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  --danger: #ff6b6b;
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  --info: #6ea8ff;
+  --info-soft: color-mix(in srgb, var(--info) 14%, var(--surface));
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
+  --shadow-md: 0 10px 30px -12px var(--shadow-color);
+  --shadow-lg: 0 24px 60px -20px var(--shadow-color);
+  --shadow-lift: 0 2px 4px color-mix(in srgb, var(--shadow-color) 91.67%, transparent), 0 14px 34px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
+  --scrim-photo: rgba(10, 6, 10, 0.62);
+  --scrim: rgba(6, 4, 8, 0.6);
+  --scrim-sheet: rgba(6, 4, 8, 0.6);
+  --nl-on-danger: var(--bg);
+}
