@@ -14,9 +14,15 @@
  * The config names the customer surface the page is on (`surface`, Adminium
  * 0.3.83). A surface whose key was revoked, or a host whose surface is gone,
  * answers `503 SURFACE_CLOSED`: the shop is closed there, and says so.
+ *
+ * The config says where the owner's live Landing pages are read (`pages`,
+ * Adminium 0.3.83; only on a surface open to everyone from 0.3.91), while a
+ * Landing pages add-on is attached and on: two paths on the shop's own host,
+ * taken as nothing else.
  */
 import type { ShopServed } from "./door.ts";
 import { servedLegalOf } from "./legal-texts.ts";
+import { pagesOf } from "./pages-read.ts";
 import type { ShopSurface } from "./port.ts";
 
 /**
@@ -125,6 +131,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     const surface = surfaceOf(doc["surface"]);
     // What this install takes of the legal texts (Adminium 0.3.86): absent for an install not updated yet.
     const legal = servedLegalOf(doc["legal"]);
+    // Where the owner's live Landing pages are read: two paths on this host, or none.
+    const pages = pagesOf(doc["pages"]);
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
       publishableKey: key,
@@ -137,6 +145,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
       ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
       ...(surface === null ? {} : { surface }),
       ...(legal === null ? {} : { legal }),
+      ...(pages === null ? {} : { pages }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

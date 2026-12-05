@@ -164,3 +164,9 @@
 .nl-missing-search .nl-input { flex: 1; min-inline-size: 0; min-block-size: 48px; }
 .nl-missing-search .nl-btn { min-block-size: 48px; }
 .nl-missing > .nl-btn { margin-block-start: 6px; }
+/* The 404's words inside an owner's page the kit could not draw: the screen's own frame around it. */
+.nl-missing--inside { margin-inline: auto; }
+
+/* ── the owner's pages (`/pages/<address>`, the kit's page renderer on the shop's tokens) ───────────── */
+
+.nl-page.nl-owner-page { max-inline-size: 960px; padding-block-end: clamp(32px, 6vw, 64px); }

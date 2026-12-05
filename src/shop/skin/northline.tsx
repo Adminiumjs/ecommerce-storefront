@@ -24,7 +24,7 @@ import { createContext, useContext, type ComponentType, type ReactNode } from "r
 
 import { CategoryIcon, Picture, ShopLink, StockTag } from "../parts.tsx";
 import { Mono } from "../words.tsx";
-import { Host } from "./hosts.tsx";
+import { Host, NavHost } from "./hosts.tsx";
 import type { Image, Rich, Run, SlotId, SlotProps, Target } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
@@ -92,7 +92,7 @@ export function BrandMark({ logo, size }: { logo: Image; size: "md" | "xs" }) {
   );
 }
 
-function Header({ brand }: SlotProps["header"]) {
+function Header({ brand, pages }: SlotProps["header"]) {
   return (
     <header className="nl-header">
       <div className="nl-header-row">
@@ -102,7 +102,8 @@ function Header({ brand }: SlotProps["header"]) {
           {/* A logo carries the name already: the name is then read, not shown twice. */}
           <span className={brand.logo !== null ? "nl-sr" : "nl-brand-name"}>{brand.name}</span>
         </SkinLink>
-        <Host id="nav" />
+        {/* The shop's own nav, the owner's pages after its places (contract 1.4): Northline's own placing of the host. */}
+        <NavHost pages={pages} />
         <div className="nl-header-tools">
           <Host id="search" />
           <Host id="account" />
@@ -261,7 +262,7 @@ export function Card({ item, t, compact = false }: SlotProps["product.card"] & {
   );
 }
 
-function Footer({ brand, address, email, shop, help, about, t }: SlotProps["footer"]) {
+function Footer({ brand, address, email, shop, help, about, pages, t }: SlotProps["footer"]) {
   const column = (label: string, links: SlotProps["footer"]["shop"]) => (
     <nav aria-label={label} className="nl-footer-col">
       <h2 className="nl-eyebrow">{label}</h2>
@@ -278,8 +279,8 @@ function Footer({ brand, address, email, shop, help, about, t }: SlotProps["foot
         <Host id="news" />
         {column(t.shop, shop)}
         {column(t.help, help)}
-        {/* Northline heads its third column with the shop's own name. */}
-        {column(brand.name || t.shop, about)}
+        {/* Northline heads its third column with the shop's own name; the owner's pages follow its own (contract 1.4). */}
+        {column(brand.name || t.shop, pages.length === 0 ? about : [...about, ...pages])}
       </div>
       <div className="nl-footer-base">
         <div className="nl-footer-base-row">

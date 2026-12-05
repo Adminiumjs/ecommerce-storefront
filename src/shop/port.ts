@@ -7,6 +7,7 @@
  * estimated. Money stays the decimal Adminium sent ("189.00", or 189) until it
  * is formatted.
  */
+import type { PageEntry, ServedPage } from "./pages-read.ts";
 import type { Target } from "./skin/props.ts";
 import type { AfterPort } from "./after-port.ts";
 import type { TaxMode } from "../vat.ts";
@@ -512,6 +513,13 @@ export interface ShopPort {
   rereadLegal?(base: ShopBase): Promise<ShopBase>;
   /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
   onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
+  /**
+   * The owner's live Landing pages (`pages-read.ts`), in Adminium's order: none where Adminium serves none to this
+   * install (no Landing pages add-on, a surface that keeps visitors out, an older Adminium). Never throws. Absent: none.
+   */
+  landingPages?(): Promise<PageEntry[]>;
+  /** One live Landing page by its address; null for a draft, a page switched off and one never made alike. Never throws. */
+  landingPage?(address: string): Promise<ServedPage | null>;
 }
 
 /** The add-ons the shop's pages change with: Forms makes the newsletter's confirm mail, Offers the codes and gift cards, Inventory the stock words. */

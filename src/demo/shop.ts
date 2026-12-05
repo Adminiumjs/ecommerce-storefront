@@ -47,6 +47,8 @@ import {
 } from "../shop/port.ts";
 import { wordsToSend, wordsTrouble } from "../shop/lettering.ts";
 import { byId, cents, closuresIn, codeRefusal, deriveLine, deriveOrderMoney, freezeGift, freezeLine, freezeOrder, lineDiscounts, money, n, same, set, stampPlaced, type Code } from "./rules.ts";
+import type { PageEntry, ServedPage } from "../shop/pages-read.ts";
+import { demoPage, demoPageList } from "./pages.ts";
 import { STOCK, type Row } from "./sample.ts";
 import { CUSTOMER, DemoRefusal, type DemoWorld } from "./world.ts";
 
@@ -515,6 +517,15 @@ export class DemoShop implements ShopPort {
 
   after(): AfterPort {
     return this.afterDoor;
+  }
+
+  /** Northline's live Landing pages (`./pages.ts`): served only with `?pages=1`, as an install with the add-on. */
+  landingPages(): Promise<PageEntry[]> {
+    return answer(() => demoPageList());
+  }
+
+  landingPage(address: string): Promise<ServedPage | null> {
+    return answer(() => demoPage(address));
   }
 }
 
