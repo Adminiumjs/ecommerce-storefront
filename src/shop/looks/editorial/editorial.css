@@ -1,0 +1,1211 @@
+/*
+ * EDITORIAL: THE SKIN'S FACES AND RULES, loaded only while the shop wears it.
+ *
+ * Square corners, rules not boxes, big pictures; Fraunces for the shop's name
+ * and its headings, Libre Franklin for text, Markazi Text for Arabic letters
+ * only, and every price, count and date in the shop's mono face. Every rule is
+ * scoped to `:root[data-skin="editorial"]`: the slots Editorial draws itself
+ * (`index.tsx`) by their `ed-` classes, the shop's own controls a slot places
+ * (the nav, the search, the account, the basket, the menu, the theme and
+ * language switches, the newsletter box), and the shop's own blocks on its
+ * screens (CD43: restyled only, their controls, names, order and keyboard
+ * path the shop's). Logical properties only; every radius, size, weight, face
+ * and colour reads a token (`drawn.test.tsx` scans this file).
+ *
+ * NEVER A RULE ON THE CONTRACT BUTTON (CD32, the comp check's FIX 2): it is
+ * `.kit-contract`, and its classes are also the shop's accent button's
+ * (`nl-btn nl-btn--accent`), so every rule on those says `:not(.kit-contract)`
+ * and no rule names an element it could be. Its face, its words, its colours
+ * and its corners are the shop's (`drawn.test.tsx` proves no selector here
+ * matches it or anything inside it).
+ */
+@import "./tokens.css";
+
+/*
+ * Fraunces, variable, roman and italic; Latin and Latin Extended. OFL 1.1. Weight and optical size throughout, but
+ * for the Latin Extended italic, which is weight only, as Maker Shop serves it; only the pull quote sets italic.
+ */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-opsz-italic.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-ext-wght-italic.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/*
+ * Libre Franklin, variable weight; Latin and Latin Extended. OFL 1.1. Served at 100 to 600 only, as the comp loads it
+ * (P1 BN 18): the shop's bold and heavy words (700, 800) draw at 600, the face's heaviest, never a synthetic bold.
+ */
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 600;
+  src: url("/fonts/editorial/libre-franklin-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 600;
+  src: url("/fonts/editorial/libre-franklin-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/*
+ * Markazi Text, variable weight, for Arabic letters only: a Latin letter or a Western digit never reaches it, so the
+ * figures stay in the shop's mono face. OFL 1.1. Its letters are drawn small on their body, so the face is set a
+ * fifth larger to sit level with the Latin beside it.
+ */
+@font-face {
+  font-family: "Markazi Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  size-adjust: 120%;
+  src: url("/fonts/editorial/markazi-text-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/*
+ * The sheet's own switches: the small capitals and their tracking every label wears, and the pull quote's italic.
+ * Arabic has neither (Markazi Text has no italic, and Arabic letters no capitals), so both turn off there.
+ */
+:root[data-skin="editorial"] {
+  --ed-caps: all-small-caps;
+  --ed-track: 0.06em;
+  --ed-italic: italic;
+  --ed-head-track: -0.01em;
+}
+:root[data-skin="editorial"][lang|="ar"] {
+  --ed-caps: normal;
+  --ed-track: 0;
+  --ed-italic: normal;
+  --ed-head-track: 0;
+}
+
+/* ── the page ────────────────────────────────────────────────────────────── */
+
+/* The comp's ring: the accent, two pixels clear of what it rings, the page's own ground between (two tones). */
+:root[data-skin="editorial"] .nl-app :focus-visible:not(.kit-contract, .kit-contract *) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+/* Headings in the heading face at its book weight, as the comp's sheet sets every h1 to h3. */
+:root[data-skin="editorial"] .nl-app :is(h1, h2, h3) {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--ed-head-track);
+}
+
+/* The shop's buttons in the text face's small capitals; never the contract button, which is the shop's own. */
+:root[data-skin="editorial"] .nl-app .nl-btn:not(.kit-contract) {
+  font-family: var(--font-text);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+}
+
+/* Fields are a rule to write on: no box, the control's edge under the words. */
+:root[data-skin="editorial"] .nl-app :is(.nl-input, .nl-textarea, .nl-search-input, .nl-select, .nl-pref-select) {
+  border-width: 0 0 1px;
+  border-color: var(--border-control);
+  border-radius: 0;
+  background-color: transparent;
+}
+:root[data-skin="editorial"] .nl-app :is(.nl-input, .nl-textarea, .nl-search-input, .nl-select)[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+/* No gradients: a picture's stand-in is the paper, its glyph the quiet ink; a loading block is a plain block. */
+:root[data-skin="editorial"] .nl-app .nl-pic--stand,
+:root[data-skin="editorial"] .nl-app .nl-pic--stand:not(.nl-pic--tinted) {
+  background: var(--nl-pic-light);
+  color: var(--nl-glyph);
+}
+:root[data-skin="editorial"] .nl-app .nl-skel {
+  background: var(--surface-3);
+}
+
+/* A table in a dialog (the size guide): rules, not a box. */
+:root[data-skin="editorial"] .nl-app [role="dialog"] .nl-table {
+  border: 0;
+  border-radius: 0;
+}
+:root[data-skin="editorial"] .nl-app [role="dialog"] .nl-table th {
+  background: transparent;
+  border-block-end: 1px solid var(--fg);
+}
+
+/* A list of cards: three a row on a wide screen, two otherwise, as the comp lays the shop's grid. */
+:root[data-skin="editorial"] .nl-app .nl-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 32px) clamp(14px, 2.4vw, 24px);
+}
+@media (min-width: 1100px) {
+  :root[data-skin="editorial"] .nl-app .nl-grid--list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── shared parts ────────────────────────────────────────────────────────── */
+
+:root[data-skin="editorial"] .ed-section {
+  margin-block-start: clamp(48px, 6vw, 80px);
+}
+:root[data-skin="editorial"] .ed-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 22px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .nl-app .ed-h2 {
+  margin: 0;
+  font-size: clamp(calc(var(--text-2xl) + 2px), 3vw, calc(var(--text-3xl) + 2px));
+  line-height: 1.15;
+}
+:root[data-skin="editorial"] .nl-app .ed-h3 {
+  margin: 0;
+  font-size: calc(var(--text-2xl) + 2px);
+  line-height: 1.2;
+}
+:root[data-skin="editorial"] .nl-app .ed-h4 {
+  margin-block: 10px 0;
+  margin-inline: 0;
+  font-size: calc(var(--text-lg) + 1px);
+  line-height: 1.3;
+}
+:root[data-skin="editorial"] .nl-app .ed-eyebrow {
+  margin-block: 0 8px;
+  margin-inline: 0;
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .nl-app .ed-more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  color: var(--fg);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+:root[data-skin="editorial"] .nl-app .ed-more:hover {
+  color: var(--accent);
+}
+:root[data-skin="editorial"] .nl-app .ed-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 48px;
+  padding-block: 0;
+  padding-inline: 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-text);
+  font-size: calc(var(--text-base) + 1px);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+  white-space: nowrap;
+}
+:root[data-skin="editorial"] .nl-app .ed-button--accent,
+:root[data-skin="editorial"] .nl-app .ed-button--accent:hover {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+:root[data-skin="editorial"] .nl-app .ed-button--accent:hover {
+  background: var(--accent-hover);
+}
+:root[data-skin="editorial"] .nl-app .ed-button--rule {
+  min-block-size: 46px;
+  padding-inline: 18px;
+  border-color: var(--fg);
+  background: transparent;
+  color: var(--fg);
+}
+:root[data-skin="editorial"] .nl-app .ed-button--rule:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ── the masthead ────────────────────────────────────────────────────────── */
+
+:root[data-skin="editorial"] .ed-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+  background: var(--bg);
+  border-block-start: 3px solid var(--fg);
+  border-block-end: 1px solid var(--border-strong);
+}
+:root[data-skin="editorial"] .ed-header-row {
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 4vw, 32px);
+  min-block-size: 66px;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.4vw, 28px);
+}
+:root[data-skin="editorial"] .nl-app .ed-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-block-size: 44px;
+  color: var(--fg);
+}
+:root[data-skin="editorial"] .ed-brand-logo {
+  display: block;
+  block-size: 30px;
+  inline-size: auto;
+  max-inline-size: 120px;
+  object-fit: contain;
+}
+:root[data-skin="editorial"] .ed-brand-name {
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-2xl), 3vw, calc(var(--text-3xl) - 2px));
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* The shop's nav, as words: the current one underlined, the rest in the ink. */
+:root[data-skin="editorial"] .ed-header .nl-nav {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-inline-start: 0;
+}
+:root[data-skin="editorial"] .ed-header .nl-nav-item {
+  min-block-size: 44px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg) !important;
+  font-size: calc(var(--text-md) + 0.5px);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 1.5px;
+}
+:root[data-skin="editorial"] .ed-header .nl-nav-item:hover {
+  color: var(--fg) !important;
+  text-decoration-line: underline;
+}
+:root[data-skin="editorial"] .ed-header .nl-nav-item[aria-current="page"] {
+  background: transparent;
+  font-weight: var(--weight-semibold);
+  text-decoration-line: underline;
+}
+:root[data-skin="editorial"] .ed-header .nl-nav-rule {
+  margin-inline: 0;
+  background: var(--border-strong);
+}
+:root[data-skin="editorial"] .ed-header-tools {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+/* The shop's own buttons, as the masthead's quiet words: no box, the ink. */
+:root[data-skin="editorial"] .ed-header .nl-icon-btn {
+  inline-size: auto;
+  min-inline-size: 44px;
+  padding-block: 0;
+  padding-inline: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  gap: 4px;
+}
+:root[data-skin="editorial"] .ed-header .nl-icon-btn:hover {
+  color: var(--accent);
+}
+/* The basket's count beside its icon, in brackets and the mono face, as the comp prints it: "(2)". */
+:root[data-skin="editorial"] .ed-header .nl-badge {
+  position: static;
+  min-inline-size: 0;
+  block-size: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="editorial"] .ed-header .nl-badge::before {
+  content: "(";
+}
+:root[data-skin="editorial"] .ed-header .nl-badge::after {
+  content: ")";
+}
+/* The account on a phone: its initials, square, in the ink. */
+:root[data-skin="editorial"] .ed-header .nl-avatar {
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg) !important;
+  font-family: var(--font-text);
+  font-weight: var(--weight-semibold);
+}
+/*
+ * The account on a wide screen, in words, as the comp draws it: "Your account" signed in, "Sign in" signed out.
+ * The words are the link's own name (its `aria-label`, the shop's words), shown in place of its initials or icon,
+ * so what a reader hears is what is written.
+ */
+@media (min-width: 1024px) {
+  :root[data-skin="editorial"] .ed-header .nl-avatar,
+  :root[data-skin="editorial"] .ed-header a.nl-icon-btn {
+    inline-size: auto;
+    padding-block: 0;
+    padding-inline: 10px;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+  :root[data-skin="editorial"] .ed-header a.nl-icon-btn svg {
+    display: none;
+  }
+  :root[data-skin="editorial"] .ed-header .nl-avatar::after,
+  :root[data-skin="editorial"] .ed-header a.nl-icon-btn::after {
+    content: attr(aria-label);
+    font-family: var(--font-text);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    font-variant-caps: var(--ed-caps);
+    letter-spacing: var(--ed-track);
+    white-space: nowrap;
+  }
+}
+/* The menu button on a phone: framed in the ink, as the comp frames its "Menu". */
+:root[data-skin="editorial"] .ed-header .nl-narrow.nl-icon-btn {
+  border: 1px solid var(--fg);
+  border-radius: var(--radius-control);
+  margin-inline-start: 4px;
+}
+
+/* ── the owner's line ────────────────────────────────────────────────────── */
+
+:root[data-skin="editorial"] .ed-announce {
+  background: var(--bg);
+  color: var(--fg-muted);
+  border-block-end: 1px solid var(--border);
+}
+:root[data-skin="editorial"] .ed-announce-row {
+  max-inline-size: 1200px;
+  margin: 0 auto;
+  padding-block: 7px;
+  padding-inline: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 10px;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+:root[data-skin="editorial"] .nl-app .ed-announce-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── the hero: a big picture, or a rule, over the headline ───────────────── */
+
+:root[data-skin="editorial"] .ed-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+:root[data-skin="editorial"] .ed-hero-pic {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  min-block-size: 240px;
+  background: var(--surface-3);
+}
+:root[data-skin="editorial"] .ed-hero-pic > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+:root[data-skin="editorial"] .ed-hero-rule {
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .ed-hero-text {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  align-items: end;
+  gap: 14px clamp(20px, 4vw, 56px);
+}
+:root[data-skin="editorial"] .nl-app .ed-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(calc(var(--text-4xl) - 10px), 5.6vw, calc(var(--text-4xl) + 22px));
+  font-weight: var(--weight-medium);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+:root[data-skin="editorial"] .ed-hero-stand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+:root[data-skin="editorial"] .ed-hero-sub {
+  margin: 0;
+  font-size: clamp(var(--text-lg), 1.8vw, var(--text-xl));
+  line-height: 1.55;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+/* ── the cards' rows ─────────────────────────────────────────────────────── */
+
+:root[data-skin="editorial"] .ed-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 32px) clamp(14px, 2.4vw, 24px);
+}
+:root[data-skin="editorial"] .ed-grid > li {
+  display: flex;
+  min-inline-size: 0;
+}
+/* New this season: two a row, the pictures wide. */
+:root[data-skin="editorial"] .ed-grid--new {
+  gap: clamp(14px, 3vw, 32px);
+}
+:root[data-skin="editorial"] .ed-grid--new .ed-card-pic {
+  aspect-ratio: 4 / 3;
+}
+/* Featured: the first piece large, across two columns. */
+:root[data-skin="editorial"] .ed-grid--feat {
+  gap: clamp(18px, 3vw, 32px) clamp(14px, 2.4vw, 28px);
+}
+:root[data-skin="editorial"] .ed-grid--feat > li:first-child {
+  grid-column: span 2;
+}
+:root[data-skin="editorial"] .ed-grid--feat > li:first-child .ed-card-pic {
+  aspect-ratio: 16 / 10;
+}
+:root[data-skin="editorial"] .ed-grid--feat > li:first-child .ed-card-name {
+  font-size: clamp(var(--text-2xl), 2.6vw, var(--text-3xl));
+}
+@media (min-width: 1024px) {
+  :root[data-skin="editorial"] .ed-grid--feat,
+  :root[data-skin="editorial"] .ed-grid--related {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* On a wide screen the large piece is two rows tall too, its picture filling what its words leave. */
+  :root[data-skin="editorial"] .ed-grid--feat > li:first-child {
+    grid-row: span 2;
+  }
+  :root[data-skin="editorial"] .ed-grid--feat > li:first-child .ed-card-pic {
+    flex: 1;
+    aspect-ratio: auto;
+    min-block-size: 360px;
+  }
+}
+
+/* ── the card: edge to edge, a rule under the picture, the line in mono ──── */
+
+:root[data-skin="editorial"] .nl-app .ed-card {
+  inline-size: 100%;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--fg);
+  transition: opacity 0.16s linear;
+}
+:root[data-skin="editorial"] .nl-app .ed-card:hover {
+  color: var(--fg);
+  opacity: 0.88;
+}
+:root[data-skin="editorial"] .ed-card-pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--nl-pic-light);
+}
+:root[data-skin="editorial"] .ed-card-pic > .nl-pic {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  block-size: 100%;
+}
+:root[data-skin="editorial"] .ed-card-new {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding-block: 4px;
+  padding-inline: 10px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+}
+:root[data-skin="editorial"] .ed-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block-start: 10px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .ed-card-cat {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+  color: var(--fg-subtle);
+}
+:root[data-skin="editorial"] .ed-card-name {
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-lg) + 2px);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+:root[data-skin="editorial"] .ed-card-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-card-price {
+  font-weight: var(--weight-semibold);
+  color: var(--fg);
+}
+:root[data-skin="editorial"] .ed-card-note,
+:root[data-skin="editorial"] .ed-card-stock {
+  font-family: var(--font-text);
+}
+/* The stock word in its state's colour, as the comp's: in stock, few left, and sold out in the quiet ink. */
+:root[data-skin="editorial"] .ed-card-stock--in {
+  color: var(--pos);
+}
+:root[data-skin="editorial"] .ed-card-stock--low {
+  color: var(--warn);
+}
+:root[data-skin="editorial"] .ed-card-stock--out {
+  color: var(--fg-subtle);
+}
+
+/* ── the categories: a numbered list between rules ───────────────────────── */
+
+:root[data-skin="editorial"] .ed-cats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--border-strong);
+}
+:root[data-skin="editorial"] .nl-app .ed-cat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  padding-block: 16px;
+  border-block-end: 1px solid var(--border-strong);
+  color: var(--fg);
+}
+:root[data-skin="editorial"] .nl-app .ed-cat:hover {
+  color: var(--accent);
+}
+:root[data-skin="editorial"] .ed-cat-n {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--fg-subtle);
+}
+:root[data-skin="editorial"] .ed-cat-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+  min-inline-size: 0;
+}
+:root[data-skin="editorial"] .ed-cat-name {
+  font-family: var(--font-heading);
+  font-size: clamp(calc(var(--text-xl) + 2px), 3vw, var(--text-3xl));
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+}
+:root[data-skin="editorial"] .ed-cat-count {
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-cat-pic {
+  position: relative;
+  display: block;
+  inline-size: clamp(96px, 12vw, 140px);
+  aspect-ratio: 4 / 3;
+  background: var(--surface-3);
+}
+:root[data-skin="editorial"] .ed-cat-pic > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+:root[data-skin="editorial"] .ed-cat-icon {
+  display: flex;
+  color: var(--fg-muted);
+}
+
+/* ── the promises, between rules ─────────────────────────────────────────── */
+
+:root[data-skin="editorial"] .ed-promises {
+  margin-block-start: clamp(40px, 5vw, 64px);
+  display: flex;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .ed-promise {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 14px;
+  padding-inline: clamp(12px, 2vw, 24px);
+  margin-inline-start: -1px;
+  border-inline-start: 1px solid var(--border-strong);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="editorial"] .ed-promise-icon {
+  display: flex;
+  color: var(--fg-muted);
+}
+
+/* ── the shop's own words: a pull quote beside its picture ───────────────── */
+
+:root[data-skin="editorial"] .ed-story {
+  margin-block-start: clamp(48px, 6vw, 80px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+}
+:root[data-skin="editorial"] .ed-story--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-skin="editorial"] .ed-story-pic {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  background: var(--surface-3);
+}
+:root[data-skin="editorial"] .ed-story-pic > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+:root[data-skin="editorial"] .ed-story-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding-block-start: 18px;
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .ed-story-quote {
+  margin: 0;
+  max-inline-size: 34em;
+  font-family: var(--font-heading);
+  font-size: clamp(var(--text-2xl), 2.8vw, calc(var(--text-3xl) + 2px));
+  font-style: var(--ed-italic);
+  font-weight: var(--weight-normal);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* ── a product's page ────────────────────────────────────────────────────── */
+
+:root[data-skin="editorial"] .ed-product .nl-pic--main {
+  border: 0;
+  border-radius: var(--radius-card);
+  background-color: var(--nl-pic-light);
+}
+:root[data-skin="editorial"] .ed-product .nl-thumb[aria-pressed="true"] {
+  border-color: var(--fg);
+}
+:root[data-skin="editorial"] .ed-buy {
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .ed-buy-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 7px;
+}
+:root[data-skin="editorial"] .nl-app .ed-buy-cat {
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+}
+:root[data-skin="editorial"] .ed-buy-sku {
+  font-size: var(--text-xs);
+  color: var(--fg-subtle);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:root[data-skin="editorial"] .nl-app .ed-product-title {
+  margin: 0;
+  font-size: clamp(calc(var(--text-2xl) + 2px), 3.6vw, calc(var(--text-3xl) + 4px));
+  line-height: 1.06;
+}
+:root[data-skin="editorial"] .ed-buy-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+:root[data-skin="editorial"] .ed-price {
+  font-size: clamp(var(--text-2xl), 3vw, calc(var(--text-3xl) - 2px));
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+}
+:root[data-skin="editorial"] .nl-app .ed-price-note {
+  align-self: flex-start;
+  margin-block-start: -8px;
+  min-block-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-skin="editorial"] .ed-blurb {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-buy-promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--border);
+}
+:root[data-skin="editorial"] .ed-buy-promise {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-buy-promise > svg {
+  color: var(--pos);
+}
+/* The shop's own choices, square and ruled: the chosen size in the ink. */
+:root[data-skin="editorial"] .ed-buy .nl-size[aria-pressed="true"] {
+  border-color: var(--fg);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+/* Its details beside its specs, under a rule. */
+:root[data-skin="editorial"] .ed-details {
+  margin-block-start: clamp(36px, 5vw, 64px);
+  padding-block-start: 18px;
+  border-block-start: 1px solid var(--fg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  align-items: start;
+  gap: 28px clamp(24px, 4vw, 56px);
+}
+:root[data-skin="editorial"] .ed-details-words {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+:root[data-skin="editorial"] .ed-prose > :is(p, ul, ol) {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.7;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+:root[data-skin="editorial"] .ed-prose > :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-block-start: 1em;
+}
+:root[data-skin="editorial"] .ed-ruled {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--border-strong);
+}
+:root[data-skin="editorial"] .ed-ruled > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--border-strong);
+  font-size: var(--text-base);
+}
+:root[data-skin="editorial"] .ed-ruled-icon {
+  display: flex;
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-specs {
+  inline-size: 100%;
+  margin-block-start: 12px;
+  border-collapse: collapse;
+  border-block: 1px solid var(--fg);
+  font-size: calc(var(--text-md) + 0.5px);
+}
+:root[data-skin="editorial"] .ed-specs th {
+  inline-size: 42%;
+  padding-block: 12px;
+  padding-inline: 0 16px;
+  border-block-end: 1px solid var(--border-strong);
+  text-align: start;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-specs td {
+  padding-block: 12px;
+  padding-inline: 0;
+  border-block-end: 1px solid var(--border-strong);
+  font-weight: var(--weight-medium);
+}
+
+/* ── a text page, as a long read ─────────────────────────────────────────── */
+
+:root[data-skin="editorial"] .ed-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px clamp(24px, 5vw, 72px);
+}
+@media (min-width: 900px) {
+  :root[data-skin="editorial"] .ed-page--toc {
+    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  }
+}
+:root[data-skin="editorial"] .ed-page-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block-start: 16px;
+  border-block-start: 3px solid var(--fg);
+}
+:root[data-skin="editorial"] .nl-app .ed-page-title {
+  margin: 0;
+  font-size: clamp(calc(var(--text-3xl) + 6px), 5vw, calc(var(--text-4xl) + 10px));
+  line-height: 1.05;
+}
+:root[data-skin="editorial"] .ed-page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border-strong);
+}
+:root[data-skin="editorial"] .ed-page-changed {
+  font-family: var(--app-font-mono);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-page-meta .nl-legal-print {
+  margin-inline-start: auto;
+  border-color: var(--fg);
+  background: transparent;
+}
+:root[data-skin="editorial"] .ed-toc {
+  position: sticky;
+  inset-block-start: 96px;
+}
+:root[data-skin="editorial"] .nl-app .ed-toc-h {
+  margin-block: 0 8px;
+  margin-inline: 0;
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .nl-app .ed-toc-link {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--border-strong);
+  color: var(--fg);
+  font-size: var(--text-base);
+}
+:root[data-skin="editorial"] .nl-app .ed-toc-link:hover {
+  color: var(--accent);
+}
+:root[data-skin="editorial"] .ed-toc-n,
+:root[data-skin="editorial"] .ed-part-n {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--fg-subtle);
+}
+:root[data-skin="editorial"] .ed-page-body {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+:root[data-skin="editorial"] .ed-part {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+}
+:root[data-skin="editorial"] .ed-part-n {
+  padding-block-start: 8px;
+}
+:root[data-skin="editorial"] .nl-app .ed-part-h {
+  margin: 0;
+  font-size: clamp(calc(var(--text-xl) + 2px), 2.4vw, calc(var(--text-2xl) + 2px));
+  outline-offset: 4px;
+}
+:root[data-skin="editorial"] .ed-part > .ed-prose {
+  grid-column: 2;
+}
+:root[data-skin="editorial"] .ed-prose--page {
+  max-inline-size: 660px;
+}
+:root[data-skin="editorial"] .ed-prose--page > :is(p, ul, ol) {
+  line-height: 1.75;
+}
+
+/* ── the colophon ────────────────────────────────────────────────────────── */
+
+:root[data-skin="editorial"] .ed-footer {
+  margin-block-start: clamp(56px, 8vw, 104px);
+  border-block-start: 3px solid var(--fg);
+  background: var(--bg);
+}
+:root[data-skin="editorial"] .ed-footer-in {
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding-block: clamp(24px, 4vw, 40px) 24px;
+  padding-inline: clamp(16px, 4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4vw, 44px);
+}
+:root[data-skin="editorial"] .ed-footer-mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-block-end: 20px;
+  border-block-end: 1px solid var(--border-strong);
+}
+:root[data-skin="editorial"] .ed-footer-name {
+  margin: 0;
+  min-inline-size: 0;
+  font-family: var(--font-display);
+  font-size: clamp(calc(var(--text-4xl) + 6px), 10vw, calc(var(--text-4xl) * 2.56));
+  font-weight: var(--weight-medium);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+:root[data-skin="editorial"] .ed-footer-tag {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 28px clamp(20px, 3vw, 40px);
+}
+:root[data-skin="editorial"] .ed-footer-col {
+  display: flex;
+  flex-direction: column;
+}
+:root[data-skin="editorial"] .ed-footer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+:root[data-skin="editorial"] .nl-app .ed-footer-link {
+  min-block-size: 32px;
+  display: flex;
+  align-items: center;
+  color: var(--fg);
+  font-size: var(--text-base);
+}
+:root[data-skin="editorial"] .nl-app .ed-footer-link:hover,
+:root[data-skin="editorial"] .nl-app .ed-footer-mail:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+:root[data-skin="editorial"] .ed-footer-address {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+  font-style: normal;
+  font-weight: var(--weight-medium);
+  line-height: 1.6;
+}
+:root[data-skin="editorial"] .nl-app .ed-footer-mail {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 28px;
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-skin="editorial"] .ed-footer-own {
+  margin-block: 4px 0;
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The shop's newsletter box, as a column of the colophon. */
+:root[data-skin="editorial"] .ed-footer-news .nl-news {
+  gap: 10px;
+}
+:root[data-skin="editorial"] .nl-app .ed-footer-news .nl-news-title {
+  font-size: calc(var(--text-xl) + 2px);
+}
+:root[data-skin="editorial"] .ed-footer-news .nl-news-sub {
+  font-size: calc(var(--text-md) + 0.5px);
+}
+:root[data-skin="editorial"] .ed-footer-news .nl-label {
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+}
+:root[data-skin="editorial"] .ed-footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--border-strong);
+}
+/* The shop's language and theme switches, as the colophon's small capitals in the ink. */
+:root[data-skin="editorial"] .ed-footer-base .nl-pref-label {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+}
+:root[data-skin="editorial"] .ed-footer-base .nl-seg {
+  padding: 0;
+  gap: 0;
+  border-color: var(--fg);
+  background: transparent;
+}
+:root[data-skin="editorial"] .ed-footer-base .nl-seg-btn {
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: 0;
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: var(--ed-caps);
+  letter-spacing: var(--ed-track);
+}
+:root[data-skin="editorial"] .ed-footer-base .nl-seg-btn[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ── a phone ─────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1023.98px) {
+  :root[data-skin="editorial"] .ed-header-row {
+    min-block-size: 62px;
+    gap: 8px;
+  }
+}

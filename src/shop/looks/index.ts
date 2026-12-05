@@ -25,6 +25,7 @@
 import { useEffect, useLayoutEffect, type ComponentType } from "react";
 
 import type { SlotId, SlotProps } from "../skin/props.ts";
+import { EDITORIAL } from "./editorial/index.tsx";
 import { isSkinId, SKIN_IDS, SKIN_NAMES, type SkinId } from "./ids.ts";
 
 export { isSkinId, SKIN_IDS, SKIN_NAMES, type SkinId };
@@ -41,7 +42,7 @@ export interface BuiltInSkin {
 const SKINS: Record<SkinId, BuiltInSkin> = {
   northline: { drawings: {} },
   soft: { drawings: {} },
-  editorial: { drawings: {} },
+  editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css") },
   poster: { drawings: {} },
   fieldkit: { drawings: {} },
 };
