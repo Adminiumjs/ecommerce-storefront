@@ -1,0 +1,662 @@
+/*
+ * FIELD KIT: THE SKIN'S FACES AND RULES, loaded only while the shop wears it
+ * (`../index.ts`).
+ *
+ * The Online Shop's own skin, as the comp draws it (`NorthlineFieldKit.dc.html`,
+ * its `fieldkit` look block and `lkFk` markup): a kit room in canvas and moss,
+ * hi-vis yellow for what matters; Archivo wide for the name, the headings and
+ * the tags, Barlow for the words, labels and buttons, Mada for Arabic letters
+ * only, every figure in the shop's mono face; 1 px edges and stitched (dashed)
+ * inner borders instead of shadows; motion 120 ms, opacity only.
+ *
+ * Every rule is scoped to `:root[data-skin="fieldkit"]`: the slots Field Kit
+ * draws (`index.tsx`) by their `fk-` classes, the shop's own controls a slot
+ * places (the hosts), and the shop's own blocks on its screens in Field Kit's
+ * shape (CD43: the controls, names, order and keyboard path stay the shop's,
+ * and what Field Kit adds is decoration: the fabric chip's name is the
+ * button's own accessible name, drawn from it). Logical properties only;
+ * every colour reads a token.
+ *
+ * NEVER THE CONTRACT BUTTON (N7, CD32). No rule here can reach `.kit-contract`
+ * or anything inside it: a rule on the shop's buttons says
+ * `:not(.kit-contract)`, no rule names a bare element or `*`, and
+ * `drawn.test.tsx` matches every selector of this sheet against a checkout's
+ * Pay step to prove it. Barlow never reaches it (comp check FIX 2): the kit
+ * pins its face to the shop's own. On a rules screen the main content's words
+ * and figures keep the shop's own faces (K-D1, as the kit's loader does for a
+ * skin package); its headings stay Field Kit's, in their own case.
+ *
+ * Capitals, tracking and width live in three properties (`--fk-caps`,
+ * `--fk-track`, `--fk-wide`): right to left (Arabic) they turn off, so no
+ * rule spaces Arabic letters apart or stretches them.
+ */
+@import "./tokens.css";
+
+/* ── faces (OFL 1.1; each licence beside its files in /fonts/fieldkit/, SOURCES.txt says where each came from) ── */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("/fonts/fieldkit/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("/fonts/fieldkit/archivo-latin-ext-wdth-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/fieldkit/barlow-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/fieldkit/barlow-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/fieldkit/barlow-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/fieldkit/barlow-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* The 600 answers every bolder weight the shop asks of its words (700, 800): drawn as 600, never synthesised (BN 18). */
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 900;
+  src: url("/fonts/fieldkit/barlow-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 900;
+  src: url("/fonts/fieldkit/barlow-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* The Arabic companion: only Arabic's range, so Latin stays in the faces above. */
+@font-face {
+  font-family: "Mada";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("/fonts/fieldkit/mada-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* ── the page ── */
+:root[data-skin="fieldkit"] {
+  --fk-caps: uppercase;
+  --fk-track: 1;
+  --fk-wide: 125%;
+  --fk-semi: 112%;
+  /* The sticky header (two rows on a wide screen) never covers what the focus moves to. */
+  scroll-padding-block-start: 130px;
+}
+/* Arabic has no capitals, and its letters join: no tracking, no stretching. */
+:root[data-skin="fieldkit"][dir="rtl"] {
+  --fk-caps: none;
+  --fk-track: 0;
+  --fk-wide: 100%;
+  --fk-semi: 100%;
+}
+:root[data-skin="fieldkit"] .nl-app { font-size: var(--text-base); }
+:root[data-skin="fieldkit"] .nl-app :is(h1, h2, h3) { font-family: var(--font-heading); font-stretch: var(--fk-semi); letter-spacing: calc(0.01em * var(--fk-track)); }
+/* The free screens' titles in heavy capitals; a rules screen's keep their own case. */
+:root[data-skin="fieldkit"] .nl-app > .nl-slot:not([data-kit-rules-main]) main :is(h1, h2) { font-weight: var(--weight-heavy); letter-spacing: calc(0.03em * var(--fk-track)); text-transform: var(--fk-caps); }
+/* On a rules screen the main content's words and figures are the shop's own (K-D1), as the kit's loader sets them. */
+:root[data-skin="fieldkit"] [data-kit-rules-main] { --font-text: var(--app-font-text); --font-mono: var(--app-font-mono); }
+:root[data-skin="fieldkit"] :where([data-kit-rules-main]) { font-family: var(--app-font-text); }
+
+/* Motion 120 ms, opacity only: a fade, never a slide or a lift. */
+:root[data-skin="fieldkit"] .nl-fade { animation: fk-in 120ms linear; }
+:root[data-skin="fieldkit"] :is(.nl-dialog, .nl-drawer, .nl-menu, .nl-filters--sheet, .nl-toast) { animation: fk-in 120ms linear; }
+:root[data-skin="fieldkit"] .nl-skel { background: var(--surface-3); animation: fk-pulse 1.2s linear infinite alternate; }
+:root[data-skin="fieldkit"] .nl-app :is(a, button):not(.kit-contract) { transition: opacity 120ms linear, background-color 120ms linear, border-color 120ms linear, color 120ms linear; }
+:root[data-skin="fieldkit"] .nl-btn--accent:not(.kit-contract):hover:not(:disabled) { filter: none; opacity: 0.92; }
+/* Never from 0: a slot's first frame must show what it placed (the shop's `nl-fade` says why). */
+@keyframes fk-in {
+  from { opacity: 0.01; }
+  to { opacity: 1; }
+}
+@keyframes fk-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+
+/* The two-tone ring: the accent with the page's ground round it; on the hi-vis yellow, its near-black words with the yellow round them. */
+:root[data-skin="fieldkit"] .nl-app :focus-visible:not(.kit-contract) { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: 0 0 0 4px var(--bg); }
+:root[data-skin="fieldkit"] [data-fk-ring="accent-2"] :focus-visible { outline-color: var(--accent-2-fg); box-shadow: 0 0 0 4px var(--accent-2); }
+
+/* No gradient and no blurred shadow anywhere: flat grounds, 1 px edges. */
+:root[data-skin="fieldkit"] .nl-pic--stand,
+:root[data-skin="fieldkit"] .nl-pic--stand:not(.nl-pic--tinted) { background: var(--nl-pic-light); color: var(--nl-glyph); }
+:root[data-skin="fieldkit"] .nl-pic--stand.nl-pic--tinted { background: color-mix(in srgb, var(--tint) 18%, var(--nl-pic-light)); color: color-mix(in srgb, var(--tint) 60%, var(--fg)); }
+:root[data-skin="fieldkit"] .nl-pic--main { border-radius: var(--radius-card); border-color: var(--border-strong); }
+:root[data-skin="fieldkit"] .nl-thumb { border-radius: var(--radius-control); }
+:root[data-skin="fieldkit"] :is(.nl-dialog, .nl-search-layer) { border-color: var(--border-strong); box-shadow: var(--shadow-lg); }
+:root[data-skin="fieldkit"] .nl-drawer { border-inline-start-color: var(--border-strong); box-shadow: none; }
+:root[data-skin="fieldkit"] .nl-menu { border-block-end: 2px solid var(--fg); }
+:root[data-skin="fieldkit"] :is(.nl-toast, .nl-filters--sheet) { box-shadow: var(--shadow-lg); }
+:root[data-skin="fieldkit"] :is(.nl-scrim) { backdrop-filter: none; }
+:root[data-skin="fieldkit"] :is(.nl-panel, .nl-skel-card) { border-color: var(--border-strong); }
+
+/* ── Field Kit's own buttons: outlined in the control's edge, words in tracked capitals ── */
+:root[data-skin="fieldkit"] .fk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--fg) !important;
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: calc(0.06em * var(--fk-track));
+  text-transform: var(--fk-caps);
+  white-space: nowrap;
+}
+:root[data-skin="fieldkit"] .fk-btn:hover { background: var(--surface-2); }
+:root[data-skin="fieldkit"] .fk-btn--accent,
+:root[data-skin="fieldkit"] .fk-btn--accent:hover { border-color: var(--accent); background: var(--accent); color: var(--accent-fg) !important; letter-spacing: calc(0.08em * var(--fk-track)); }
+:root[data-skin="fieldkit"] .fk-btn--accent:hover { opacity: 0.92; }
+:root[data-skin="fieldkit"] .fk-btn--big { gap: 10px; min-block-size: 52px; padding: 0 24px; font-size: calc(var(--text-base) + 1px); }
+:root[data-skin="fieldkit"] .fk-btn--small { min-block-size: 40px; padding: 0 12px; font-size: calc(var(--text-sm) + 0.5px); letter-spacing: 0; text-transform: none; }
+
+/* A tag's or a label's stitching: a dashed line just inside its edge. */
+:root[data-skin="fieldkit"] .fk-stitch { position: absolute; inset: 6px; border: 1px dashed var(--border-strong); border-radius: 2px; pointer-events: none; }
+:root[data-skin="fieldkit"] .fk-label { position: relative; border: 1px solid var(--border-strong); border-radius: var(--radius-block); background: var(--surface); }
+:root[data-skin="fieldkit"] .fk-label > :not(.fk-stitch) { position: relative; }
+
+/* ── the header: the name in wide capitals, the tools outlined, the basket a moss button with its count in a yellow disc ── */
+:root[data-skin="fieldkit"] .fk-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-block-end: 2px solid var(--fg);
+}
+:root[data-skin="fieldkit"] .fk-header-row {
+  max-inline-size: 1200px;
+  min-block-size: 66px;
+  margin-inline: auto;
+  padding: 0 clamp(12px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 16px);
+}
+:root[data-skin="fieldkit"] .fk-brand { display: flex; align-items: center; gap: 10px; min-block-size: 44px; min-inline-size: 0; color: var(--fg) !important; }
+:root[data-skin="fieldkit"] .fk-brand-mark,
+:root[data-skin="fieldkit"] .fk-hero-logo {
+  inline-size: 36px;
+  block-size: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+:root[data-skin="fieldkit"] :is(.fk-brand-mark, .fk-hero-logo) img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+:root[data-skin="fieldkit"] .fk-brand-text { display: flex; flex-direction: column; min-inline-size: 0; }
+:root[data-skin="fieldkit"] .fk-brand-name {
+  font-family: var(--font-display);
+  font-stretch: var(--fk-wide);
+  font-weight: var(--weight-heavy);
+  font-size: clamp(19px, 2.1vw, 26px);
+  line-height: 1;
+  letter-spacing: calc(0.07em * var(--fk-track));
+  text-transform: var(--fk-caps);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-skin="fieldkit"] .fk-brand-tagline { margin-block-start: 5px; font-size: var(--text-xs); font-weight: var(--weight-semibold); letter-spacing: calc(0.08em * var(--fk-track)); text-transform: var(--fk-caps); color: var(--fg-subtle); white-space: nowrap; }
+:root[data-skin="fieldkit"] .fk-header-tools { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; }
+:root[data-skin="fieldkit"] .fk-header .nl-icon-btn { border-color: var(--border-control); background: var(--surface); color: var(--fg); }
+:root[data-skin="fieldkit"] .fk-header .nl-avatar { border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--surface-2); color: var(--fg) !important; font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+:root[data-skin="fieldkit"] .fk-header .nl-basket-btn { inline-size: auto; min-inline-size: 44px; gap: 10px; padding: 0 12px; border: 0; background: var(--accent); color: var(--accent-fg); }
+:root[data-skin="fieldkit"] .fk-header .nl-badge {
+  position: static;
+  min-inline-size: 26px;
+  block-size: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+/* The second row: the categories and the owner's pages as tracked capitals, the current one underlined in moss. */
+:root[data-skin="fieldkit"] .fk-header-nav { border-block-start: 1px dashed var(--border-strong); }
+:root[data-skin="fieldkit"] .fk-header-nav-row { max-inline-size: 1200px; margin-inline: auto; padding: 0 clamp(12px, 3vw, 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+:root[data-skin="fieldkit"] .fk-header .nl-nav { margin-inline-start: 0; justify-content: flex-start; flex-wrap: wrap; gap: 0 4px; }
+:root[data-skin="fieldkit"] .fk-header .nl-nav-rule { background: var(--border-strong); }
+:root[data-skin="fieldkit"] .fk-pages { display: flex; flex-wrap: wrap; gap: 0 4px; }
+:root[data-skin="fieldkit"] .fk-header .nl-nav-item,
+:root[data-skin="fieldkit"] .fk-page-link {
+  min-block-size: 46px;
+  padding: 0 12px;
+  border-radius: 0;
+  border-block-end: 3px solid transparent;
+  background: transparent;
+  color: var(--fg-muted) !important;
+  font-size: calc(var(--text-sm) + 0.5px);
+  font-weight: var(--weight-semibold);
+  letter-spacing: calc(0.08em * var(--fk-track));
+  text-transform: var(--fk-caps);
+  white-space: nowrap;
+}
+:root[data-skin="fieldkit"] .fk-header .nl-nav-item:hover,
+:root[data-skin="fieldkit"] .fk-page-link:hover { color: var(--fg) !important; border-block-end-color: var(--border-strong); }
+:root[data-skin="fieldkit"] .fk-header .nl-nav-item[aria-current="page"],
+:root[data-skin="fieldkit"] .fk-page-link[aria-current="page"] { background: transparent; color: var(--fg) !important; border-block-end-color: var(--accent); }
+@media (max-width: 1023.98px) {
+  :root[data-skin="fieldkit"] .fk-header-nav,
+  :root[data-skin="fieldkit"] .fk-brand-tagline { display: none; }
+  :root[data-skin="fieldkit"] { scroll-padding-block-start: 80px; }
+}
+
+/* ── the announcement: a hi-vis strip ── */
+:root[data-skin="fieldkit"] .fk-announce { background: var(--accent-2); color: var(--accent-2-fg); }
+:root[data-skin="fieldkit"] .fk-announce-row {
+  max-inline-size: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 14px;
+  text-align: center;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: calc(0.02em * var(--fk-track));
+}
+:root[data-skin="fieldkit"] .fk-announce-link,
+:root[data-skin="fieldkit"] .fk-announce-link:hover { display: inline-flex; align-items: center; min-block-size: 24px; color: var(--accent-2-fg) !important; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* ── the home page ── */
+/* The hero runs the page's whole width (the shop's container), flush under the header when it comes first. */
+:root[data-skin="fieldkit"] .fk-hero {
+  position: relative;
+  margin-inline: calc(50% - 50cqw);
+  padding-block-end: 44px;
+  background: var(--surface-2);
+  border-block-end: 1px solid var(--border-strong);
+}
+:root[data-skin="fieldkit"] .nl-page > .nl-slot:first-child .fk-hero { margin-block-start: calc(-1 * var(--nl-page-top, 0px)); }
+:root[data-skin="fieldkit"] .fk-hero-pic { position: relative; aspect-ratio: 25 / 18; overflow: hidden; background: var(--surface-3); border-block-end: 1px solid var(--border-strong); }
+:root[data-skin="fieldkit"] .fk-hero-pic img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+:root[data-skin="fieldkit"] .fk-contour { position: absolute; inset: 0; display: block; overflow: hidden; color: var(--border-strong); pointer-events: none; }
+:root[data-skin="fieldkit"] .fk-contour svg { display: block; }
+:root[data-skin="fieldkit"] .fk-hero-glyph { position: absolute; inset-block-start: 24px; inset-inline-end: 24px; display: flex; color: var(--fg-subtle); }
+/* The plain margin under the picture: contour lines in a band on a phone, beside the block on a wide screen; never behind words. */
+:root[data-skin="fieldkit"] .fk-hero-margin { inset: auto 0 0 0; block-size: 44px; }
+:root[data-skin="fieldkit"] .fk-hero-inner { position: relative; max-inline-size: 1200px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 32px); }
+:root[data-skin="fieldkit"] .fk-hero-block {
+  position: relative;
+  max-inline-size: 860px;
+  margin-block-start: -34px;
+  padding: clamp(22px, 3.4vw, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+:root[data-skin="fieldkit"] .fk-hero-block > :not(.fk-stitch) { position: relative; }
+:root[data-skin="fieldkit"] .fk-hero-block > .fk-stitch { inset: 7px; }
+:root[data-skin="fieldkit"] .fk-hero-logo { inline-size: 40px; block-size: 40px; }
+:root[data-skin="fieldkit"] .nl-app .fk-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--fk-semi);
+  font-weight: var(--weight-heavy);
+  font-size: calc(var(--text-4xl) - 8px);
+  line-height: 0.95;
+  text-transform: var(--fk-caps);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+:root[data-skin="fieldkit"][dir="rtl"] .nl-app .fk-hero-title { line-height: 1.2; }
+:root[data-skin="fieldkit"] .fk-hero-sub { margin: 0; max-inline-size: 500px; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.5; color: var(--fg-muted); }
+@media (min-width: 1024px) {
+  :root[data-skin="fieldkit"] .fk-hero { padding-block-end: 72px; }
+  :root[data-skin="fieldkit"] .fk-hero-pic { aspect-ratio: auto; block-size: 520px; }
+  :root[data-skin="fieldkit"] .fk-hero-margin { inset-block: 520px 0; inset-inline: max(62%, 760px) 0; block-size: auto; }
+  :root[data-skin="fieldkit"] .fk-hero-block { margin-block-start: -196px; }
+  :root[data-skin="fieldkit"] .nl-app .fk-hero-title { font-size: clamp(64px, 5.4vw, 88px); }
+}
+
+:root[data-skin="fieldkit"] .fk-section { margin-block-start: clamp(40px, 6vw, 72px); }
+:root[data-skin="fieldkit"] .fk-section--goes { margin-block-start: clamp(34px, 5vw, 56px); }
+:root[data-skin="fieldkit"] .fk-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-block-end: 22px;
+  padding-block-end: 12px;
+  border-block-end: 2px solid var(--fg);
+}
+:root[data-skin="fieldkit"] .fk-section-head--flush { margin-block-end: 0; }
+:root[data-skin="fieldkit"] .nl-app .fk-h2 { margin: 0; font-size: clamp(24px, 3.2vw, 38px); line-height: 1; }
+:root[data-skin="fieldkit"] .nl-app .fk-h2--small { font-size: clamp(20px, 2.4vw, 26px); }
+:root[data-skin="fieldkit"] .fk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+@media (min-width: 1024px) {
+  :root[data-skin="fieldkit"] .fk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* The shop's own list, in the comp's columns: two, and three from 1100px. */
+:root[data-skin="fieldkit"] .nl-grid--list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+@media (min-width: 1100px) {
+  :root[data-skin="fieldkit"] .nl-grid--list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ── the product card: a gear tag ── */
+:root[data-skin="fieldkit"] .fk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--fg) !important;
+}
+:root[data-skin="fieldkit"] .fk-card:hover { border-color: var(--fg-subtle); }
+:root[data-skin="fieldkit"] .fk-card-pic { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; border-block-end: 1px solid var(--border-strong); background: var(--nl-pic-light); }
+:root[data-skin="fieldkit"] .fk-card-pic .nl-pic { block-size: 100%; }
+/* "New": a hi-vis strip across the tag's corner, mirrored right to left. */
+:root[data-skin="fieldkit"] .fk-card-new {
+  position: absolute;
+  inset-block-start: 18px;
+  inset-inline-end: -40px;
+  z-index: 2;
+  inline-size: 150px;
+  padding: 5px 0;
+  text-align: center;
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+  font-family: var(--font-heading);
+  font-stretch: var(--fk-wide);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-xs);
+  letter-spacing: calc(0.14em * var(--fk-track));
+  text-transform: var(--fk-caps);
+  transform: rotate(45deg);
+}
+:root[data-skin="fieldkit"][dir="rtl"] .fk-card-new { transform: rotate(-45deg); }
+:root[data-skin="fieldkit"] .fk-card-body { position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; min-inline-size: 0; padding: 16px; }
+:root[data-skin="fieldkit"] .fk-card-body > :not(.fk-stitch) { position: relative; }
+:root[data-skin="fieldkit"] .fk-card-cat { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+:root[data-skin="fieldkit"] .fk-card-hole { inline-size: 12px; block-size: 12px; flex-shrink: 0; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--bg); }
+:root[data-skin="fieldkit"] .fk-card-cat-name { min-inline-size: 0; font-size: calc(var(--text-xs) - 0.5px); font-weight: var(--weight-semibold); letter-spacing: calc(0.08em * var(--fk-track)); text-transform: var(--fk-caps); color: var(--fg-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-skin="fieldkit"] .fk-card-name { font-family: var(--font-heading); font-stretch: var(--fk-semi); font-size: calc(var(--text-base) + 1px); font-weight: var(--weight-heavy); letter-spacing: calc(0.03em * var(--fk-track)); line-height: 1.2; text-transform: var(--fk-caps); overflow-wrap: anywhere; }
+:root[data-skin="fieldkit"] .fk-card-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-block-start: auto; padding-block-start: 4px; }
+:root[data-skin="fieldkit"] .fk-card-price { font-size: var(--text-base); font-weight: var(--weight-semibold); unicode-bidi: isolate; direction: ltr; }
+:root[data-skin="fieldkit"] .fk-card-note { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--fg-muted); }
+/* Stock as a small stencilled word, in its state's colour. */
+:root[data-skin="fieldkit"] .fk-stock { font-family: var(--font-heading); font-stretch: var(--fk-wide); font-size: var(--text-2xs); font-weight: var(--weight-heavy); letter-spacing: calc(0.14em * var(--fk-track)); text-transform: var(--fk-caps); }
+:root[data-skin="fieldkit"] .fk-stock--in { color: var(--pos); }
+:root[data-skin="fieldkit"] .fk-stock--low { color: var(--warn); }
+:root[data-skin="fieldkit"] .fk-stock--out { color: var(--fg-subtle); }
+
+/* ── the categories: a kit list ── */
+:root[data-skin="fieldkit"] .fk-kit { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(20px, 4vw, 48px); }
+@media (min-width: 1024px) {
+  :root[data-skin="fieldkit"] .fk-kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+:root[data-skin="fieldkit"] .fk-kit-row { border-block-end: 1px solid var(--border-strong); }
+:root[data-skin="fieldkit"] .fk-kit-link { display: flex; align-items: center; gap: 14px; min-block-size: 70px; padding: 10px 4px; color: var(--fg) !important; }
+:root[data-skin="fieldkit"] .fk-kit-link:hover { background: var(--surface-2); }
+:root[data-skin="fieldkit"] .fk-kit-box { inline-size: 22px; block-size: 22px; flex-shrink: 0; border: 2px solid var(--border-control); border-radius: 2px; background: var(--surface); }
+:root[data-skin="fieldkit"] .fk-kit-pic { position: relative; inline-size: 64px; block-size: 64px; flex-shrink: 0; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--nl-pic-light); }
+:root[data-skin="fieldkit"] .fk-kit-pic img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+:root[data-skin="fieldkit"] .fk-kit-icon { display: flex; flex-shrink: 0; color: var(--accent); }
+:root[data-skin="fieldkit"] .fk-kit-name { flex: 1; min-inline-size: 0; font-family: var(--font-heading); font-stretch: var(--fk-semi); font-size: clamp(17px, 1.8vw, 21px); font-weight: var(--weight-heavy); letter-spacing: calc(0.04em * var(--fk-track)); line-height: 1.15; text-transform: var(--fk-caps); overflow-wrap: anywhere; }
+:root[data-skin="fieldkit"] .fk-kit-count { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--fg-muted); white-space: nowrap; unicode-bidi: isolate; }
+:root[data-skin="fieldkit"] .fk-kit-arrow { display: flex; color: var(--fg-subtle); }
+
+/* ── the promises: three stitched patches ── */
+:root[data-skin="fieldkit"] .fk-patches { margin-block-start: clamp(36px, 5vw, 56px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 14px; }
+:root[data-skin="fieldkit"] .fk-patch { position: relative; display: flex; align-items: center; gap: 14px; min-block-size: 76px; padding: 16px 20px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface-2); }
+:root[data-skin="fieldkit"] .fk-patch > :not(.fk-stitch) { position: relative; }
+:root[data-skin="fieldkit"] .fk-patch-icon { inline-size: 40px; block-size: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); border-radius: 2px; background: var(--surface); color: var(--accent); }
+:root[data-skin="fieldkit"] .fk-patch-label { font-family: var(--font-heading); font-stretch: var(--fk-semi); font-size: calc(var(--text-md) + 0.5px); font-weight: var(--weight-bold); letter-spacing: calc(0.05em * var(--fk-track)); line-height: 1.3; text-transform: var(--fk-caps); }
+
+/* ── the story: a picture beside a stitched label ── */
+:root[data-skin="fieldkit"] .fk-story {
+  margin-block-start: clamp(40px, 6vw, 72px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+:root[data-skin="fieldkit"] .fk-story--plain { grid-template-columns: minmax(0, 1fr); }
+:root[data-skin="fieldkit"] .fk-story-pic { position: relative; min-block-size: clamp(240px, 30vw, 380px); background: var(--surface-3); }
+:root[data-skin="fieldkit"] .fk-story-pic img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+:root[data-skin="fieldkit"] .fk-story-body { position: relative; padding: clamp(26px, 4vw, 48px); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px; }
+:root[data-skin="fieldkit"] .fk-story-body > .fk-stitch { inset: 8px; }
+:root[data-skin="fieldkit"] .fk-story-body > :not(.fk-stitch) { position: relative; }
+:root[data-skin="fieldkit"] .fk-eyebrow { font-family: var(--font-heading); font-stretch: var(--fk-wide); font-size: var(--text-sm); font-weight: var(--weight-heavy); letter-spacing: calc(0.14em * var(--fk-track)); text-transform: var(--fk-caps); color: var(--fg-subtle); }
+:root[data-skin="fieldkit"] .fk-story-text { margin: 0; font-size: clamp(18px, 2vw, 22px); font-weight: var(--weight-medium); line-height: 1.55; color: var(--fg); text-wrap: pretty; }
+:root[data-skin="fieldkit"] .fk-story-body .fk-btn { min-block-size: 48px; padding: 0 20px; font-size: var(--text-base); }
+
+/* ── the footer: the inside of a jacket ── */
+:root[data-skin="fieldkit"] .fk-footer { margin-block-start: clamp(48px, 7vw, 88px); background: var(--surface-3); border-block-start: 2px solid var(--fg); }
+:root[data-skin="fieldkit"] .fk-footer-grid {
+  max-inline-size: 1200px;
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 48px) clamp(16px, 4vw, 32px) 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: clamp(24px, 3vw, 40px);
+}
+:root[data-skin="fieldkit"] .fk-footer-label { align-self: start; padding: 20px 20px 18px; }
+:root[data-skin="fieldkit"] .fk-footer-name { margin: 0; font-family: var(--font-display); font-stretch: var(--fk-wide); font-size: var(--text-xl); font-weight: var(--weight-heavy); letter-spacing: calc(0.08em * var(--fk-track)); text-transform: var(--fk-caps); overflow-wrap: anywhere; }
+:root[data-skin="fieldkit"] .fk-footer-tagline { margin: 4px 0 0; font-size: calc(var(--text-xs) + 0.5px); font-weight: var(--weight-semibold); letter-spacing: calc(0.08em * var(--fk-track)); text-transform: var(--fk-caps); color: var(--fg-subtle); }
+/* The care label's printed lines: the address and the contact, in the mono face, each on its own rule. */
+:root[data-skin="fieldkit"] .fk-footer-address { margin-block-start: 12px; display: flex; flex-direction: column; border-block-start: 2px solid var(--fg); font-style: normal; font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 1.45; }
+:root[data-skin="fieldkit"] .fk-footer-line { padding: 8px 0; border-block-end: 1px solid var(--border-strong); overflow-wrap: anywhere; }
+:root[data-skin="fieldkit"] .fk-footer-mail,
+:root[data-skin="fieldkit"] .fk-footer-mail:hover { min-block-size: 40px; display: flex; align-items: center; color: var(--fg) !important; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-skin="fieldkit"] .fk-footer-own { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+:root[data-skin="fieldkit"] .fk-footer-navs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 20px; align-content: start; }
+:root[data-skin="fieldkit"] .fk-footer-stack { display: flex; flex-direction: column; gap: 18px; }
+:root[data-skin="fieldkit"] .fk-footer-col { display: flex; flex-direction: column; }
+:root[data-skin="fieldkit"] .fk-footer-h,
+:root[data-skin="fieldkit"] .fk-footer-news .nl-news-title {
+  margin: 0 0 8px;
+  padding-block-end: 6px;
+  border-block-end: 2px solid var(--fg);
+  font-family: var(--font-heading);
+  font-stretch: var(--fk-semi);
+  font-size: var(--text-md);
+  font-weight: var(--weight-heavy);
+  letter-spacing: calc(0.1em * var(--fk-track));
+  text-transform: var(--fk-caps);
+}
+:root[data-skin="fieldkit"] .fk-footer-news .nl-news-title { margin: 0; }
+:root[data-skin="fieldkit"] .fk-footer-link { min-block-size: 36px; display: flex; align-items: center; color: var(--fg) !important; font-size: var(--text-base); font-weight: var(--weight-medium); }
+:root[data-skin="fieldkit"] .fk-footer-link:hover { text-decoration: underline; }
+:root[data-skin="fieldkit"] .fk-footer-news { align-self: start; display: flex; }
+:root[data-skin="fieldkit"] .fk-footer-news .nl-news-sub { font-size: calc(var(--text-md) + 0.5px); line-height: 1.5; }
+:root[data-skin="fieldkit"] .fk-footer-news .nl-btn:not(.kit-contract) { min-block-size: 48px; padding: 0 22px; font-size: var(--text-base); font-weight: var(--weight-semibold); letter-spacing: calc(0.08em * var(--fk-track)); text-transform: var(--fk-caps); }
+:root[data-skin="fieldkit"] .fk-footer-prefs {
+  max-inline-size: 1200px;
+  margin: 0 auto;
+  padding: 16px clamp(16px, 4vw, 32px) 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  border-block-start: 1px dashed var(--border-strong);
+}
+:root[data-skin="fieldkit"] .fk-footer-prefs .nl-pref-label { color: var(--fg); font-weight: var(--weight-semibold); }
+:root[data-skin="fieldkit"] .fk-footer-prefs :is(.nl-pref-select, .nl-seg) { border-color: var(--border-control); background-color: var(--surface); }
+
+/* ── a product's page ── */
+:root[data-skin="fieldkit"] .fk-price-note,
+:root[data-skin="fieldkit"] .fk-price-note:hover { margin-block-start: -8px; align-self: flex-start; display: inline-flex; align-items: center; min-block-size: 24px; font-size: var(--text-sm); color: var(--fg-muted); text-decoration: underline; text-underline-offset: 3px; }
+:root[data-skin="fieldkit"] .fk-product-title { line-height: 1; }
+/* The stock words as a stencilled tag: an outline in the state's colour, no fill. */
+:root[data-skin="fieldkit"] .fk-buy .nl-stock-status .nl-pill {
+  padding: 4px 9px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-card);
+  background: transparent;
+  font-family: var(--font-heading);
+  font-stretch: var(--fk-wide);
+  font-size: calc(var(--text-xs) - 0.5px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: calc(0.14em * var(--fk-track));
+  text-transform: var(--fk-caps);
+}
+:root[data-skin="fieldkit"] .fk-buy .nl-stock-status .nl-pill--out { color: var(--fg-muted); }
+/*
+ * Colours as fabric chips: a square of the cloth and its name. The name is the button's own accessible name
+ * (`aria-label`), drawn from it, so the chip says what a reader already hears; the button, its order and its keys
+ * stay the shop's (CD43).
+ */
+:root[data-skin="fieldkit"] .fk-buy .nl-swatches--big { gap: 8px; }
+:root[data-skin="fieldkit"] .fk-buy .nl-swatch--big {
+  inline-size: auto;
+  block-size: auto;
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 3px;
+  padding-inline: 3px 14px;
+  border: 2px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="fieldkit"] .fk-buy .nl-swatch--big::before {
+  content: "";
+  display: block;
+  inline-size: 34px;
+  block-size: 34px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--swatch);
+  outline: 1px dashed var(--surface);
+  outline-offset: -4px;
+}
+:root[data-skin="fieldkit"] .fk-buy .nl-swatch--big::after { content: attr(aria-label); }
+:root[data-skin="fieldkit"] .fk-buy .nl-swatch--big[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-2); box-shadow: none; }
+/* Sizes square-cornered; the Add button's words in tracked capitals. */
+:root[data-skin="fieldkit"] .fk-buy .nl-size { border-radius: 0; border-color: var(--border-control); }
+:root[data-skin="fieldkit"] .fk-buy .nl-size--none { border-color: var(--border-strong); }
+:root[data-skin="fieldkit"] .fk-buy .nl-qty { border-color: var(--border-control); border-radius: var(--radius-control); }
+:root[data-skin="fieldkit"] .fk-buy .nl-btn--add:not(.kit-contract) { font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: calc(0.08em * var(--fk-track)); text-transform: var(--fk-caps); }
+:root[data-skin="fieldkit"] .fk-buy .nl-buy-promises { border-block-start-color: var(--border-strong); }
+/* The filters' colours as small squares and their sizes square-cornered, as on the product. */
+:root[data-skin="fieldkit"] .nl-filters .nl-swatch { border-radius: 2px; }
+:root[data-skin="fieldkit"] .nl-filters .nl-chip { border-radius: 0; border-color: var(--border-control); }
+
+/* The details beside the specs, each under a heading ruled off in ink. */
+:root[data-skin="fieldkit"] .fk-details { margin-block-start: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: clamp(22px, 3vw, 40px); align-items: start; }
+:root[data-skin="fieldkit"] .fk-details-part { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-inline-size: 0; }
+:root[data-skin="fieldkit"] .fk-details-part > :is(.fk-h3, .fk-care, .fk-promise-list) { align-self: stretch; }
+:root[data-skin="fieldkit"] .nl-app .fk-h3 { margin: 0; padding-block-end: 10px; border-block-end: 2px solid var(--fg); font-size: clamp(20px, 2.4vw, 26px); line-height: 1; }
+:root[data-skin="fieldkit"] .nl-app .fk-h4 { margin: 8px 0 0; font-size: var(--text-base); font-weight: var(--weight-heavy); letter-spacing: calc(0.06em * var(--fk-track)); text-transform: var(--fk-caps); }
+:root[data-skin="fieldkit"] .fk-prose { margin: 0; max-inline-size: 680px; font-size: var(--text-base); line-height: 1.7; color: var(--fg-muted); }
+:root[data-skin="fieldkit"] .fk-promise-list { gap: 0; border-block-start: 1px solid var(--border-strong); }
+:root[data-skin="fieldkit"] .fk-promise-list .nl-promise-small { min-block-size: 44px; border-block-end: 1px solid var(--border-strong); font-size: calc(var(--text-md) + 0.5px); font-weight: var(--weight-medium); color: var(--fg); }
+/* The specs as a sewn-in care label: a stitched border, a printed header, ruled rows, a symbol with each name. */
+:root[data-skin="fieldkit"] .fk-care { padding: 14px 18px 16px; }
+:root[data-skin="fieldkit"] .fk-care-head { display: flex; justify-content: flex-end; padding: 4px 0 10px; border-block-end: 2px solid var(--fg); }
+:root[data-skin="fieldkit"] .fk-care-sku { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--fg-muted); unicode-bidi: isolate; direction: ltr; }
+:root[data-skin="fieldkit"] .fk-care-table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-md); }
+:root[data-skin="fieldkit"] .fk-care-table th { padding-block: 10px; padding-inline: 0 12px; border-block-end: 1px solid var(--border-strong); text-align: start; vertical-align: top; font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: calc(0.06em * var(--fk-track)); text-transform: var(--fk-caps); color: var(--fg-muted); }
+:root[data-skin="fieldkit"] .fk-care-table td { padding-block: 10px; border-block-end: 1px solid var(--border-strong); font-size: var(--text-sm); color: var(--fg); }
+:root[data-skin="fieldkit"] .fk-care-table td .nl-mono { font-weight: var(--weight-medium); }
+:root[data-skin="fieldkit"] .fk-care-name { display: inline-flex; align-items: center; gap: 8px; }
+:root[data-skin="fieldkit"] .fk-care-name svg { flex-shrink: 0; color: var(--fg); }
+
+/* The size guide as a sewn-in care label: a stitched border inside the edge, ruled rows, the sizes in capitals. */
+:root[data-skin="fieldkit"] .nl-dialog--guide .nl-table {
+  padding: 12px 14px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-block);
+  border-collapse: separate;
+  background: var(--surface);
+  outline: 1px dashed var(--border-strong);
+  outline-offset: -6px;
+}
+:root[data-skin="fieldkit"] .nl-dialog--guide .nl-table :is(th, td) { padding: 10px 12px; border-block-start: 0; border-block-end: 1px solid var(--border-strong); }
+:root[data-skin="fieldkit"] .nl-dialog--guide .nl-table thead th { border-block-end: 2px solid var(--fg); background: transparent; font-size: var(--text-xs); font-weight: var(--weight-semibold); letter-spacing: calc(0.06em * var(--fk-track)); color: var(--fg-muted); vertical-align: bottom; }
+:root[data-skin="fieldkit"] .nl-dialog--guide .nl-table tbody th { font-family: var(--font-heading); font-size: var(--text-md); font-weight: var(--weight-heavy); }
+:root[data-skin="fieldkit"] .nl-dialog--guide .nl-table td { white-space: nowrap; }
+
+/* ── a page of text, in the shop's own layout (the comp's Outfitter legal page), on Field Kit's tokens ── */
+:root[data-skin="fieldkit"] .fk-text { display: flex; flex-wrap: wrap; gap: clamp(18px, 3vw, 36px); align-items: flex-start; }
+:root[data-skin="fieldkit"] .fk-toc { flex: 0 1 230px; min-inline-size: min(210px, 100%); position: sticky; inset-block-start: 130px; padding: 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-block); background: var(--surface); }
+:root[data-skin="fieldkit"] .nl-app .fk-toc-h { margin: 0 0 8px; font-size: var(--text-xs); color: var(--fg-subtle); }
+:root[data-skin="fieldkit"] .fk-toc-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+:root[data-skin="fieldkit"] .fk-toc-link { display: flex; align-items: center; gap: 10px; min-block-size: 38px; padding: 0 8px; border-radius: var(--radius-control); color: var(--fg-muted) !important; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-bold); }
+:root[data-skin="fieldkit"] .fk-toc-link:hover { background: var(--surface-2); color: var(--fg) !important; }
+:root[data-skin="fieldkit"] .fk-toc-n { font-size: calc(var(--text-xs) - 0.5px); font-weight: var(--weight-medium); color: var(--fg-subtle); }
+:root[data-skin="fieldkit"] .fk-text-body { flex: 1 1 520px; min-inline-size: 0; display: flex; flex-direction: column; gap: 18px; }
+:root[data-skin="fieldkit"] .fk-text-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; }
+:root[data-skin="fieldkit"] .fk-text-titles { flex: 1 1 auto; min-inline-size: 0; }
+:root[data-skin="fieldkit"] .nl-app .fk-text-title { margin: 0; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.1; overflow-wrap: anywhere; }
+:root[data-skin="fieldkit"] .fk-text-changed { margin-block-start: 5px; font-size: var(--text-sm); color: var(--fg-muted); }
+:root[data-skin="fieldkit"] .fk-text-head .nl-legal-print:not(.kit-contract) { border-color: var(--border-control); }
+:root[data-skin="fieldkit"] .fk-text-sheet { display: flex; flex-direction: column; gap: 20px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--border-strong); border-radius: var(--radius-block); background: var(--surface); }
+:root[data-skin="fieldkit"] .fk-part { display: flex; flex-direction: column; gap: 6px; outline: none; }
+:root[data-skin="fieldkit"] .nl-app .fk-part-h { margin: 0; font-size: var(--text-lg); }
+:root[data-skin="fieldkit"] .fk-text .fk-prose { white-space: pre-line; }
+
+/* Motion only where welcome: nothing fades or pulses under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="fieldkit"] .nl-fade,
+  :root[data-skin="fieldkit"] :is(.nl-dialog, .nl-drawer, .nl-menu, .nl-filters--sheet, .nl-toast, .nl-skel) { animation: none; }
+  :root[data-skin="fieldkit"] .nl-app :is(a, button):not(.kit-contract) { transition: none; }
+}
