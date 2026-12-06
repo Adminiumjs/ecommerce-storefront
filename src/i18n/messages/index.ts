@@ -26,6 +26,7 @@ import { gate } from "../strings/gate.ts";
 import { legal } from "../strings/legal.ts";
 import { lettering } from "../strings/lettering.ts";
 import { pages } from "../strings/pages.ts";
+import { pagesOwn } from "../strings/pages-own.ts";
 import { pay } from "../strings/pay.ts";
 import { shop } from "../strings/shop.ts";
 import { skins } from "../strings/skins.ts";
@@ -55,7 +56,10 @@ const AREAS: [
 
   // Plan 84 §1c: the built-in skins and the owner's theme layer.
   Area<(typeof skins)["en-US"]>,
-] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate, counter, skins];
+
+  // Plan 84 §1c (A5): the owner's Landing pages inside the shop.
+  Area<(typeof pagesOwn)["en-US"]>,
+] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate, counter, skins, pagesOwn];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -74,4 +78,5 @@ export type MessageKey =
   | keyof (typeof lettering)["en-US"]
   | keyof (typeof gate)["en-US"]
   | keyof (typeof counter)["en-US"]
-  | keyof (typeof skins)["en-US"];
+  | keyof (typeof skins)["en-US"]
+  | keyof (typeof pagesOwn)["en-US"];

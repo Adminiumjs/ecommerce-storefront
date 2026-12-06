@@ -9,14 +9,15 @@
  *
  *   group   states                                  looks                                   shots
  *   A       home, a category, a product             light/dark × 390/1280 en-US, light 390 ar-EG   15
- *   B       about, a legal page, 404                light 390, dark 1280 en-US                6
+ *   B       about, a legal page, 404, an owner's    light 390, dark 1280 en-US                8
+ *           page (`pages/our-story?pages=1`)
  *   C       basket page, checkout, your order       light 1280, dark 390 en-US                6
  *   D       phone menu (light 390 ar-EG: the skin's one Arabic overlay), filter sheet
  *           (light 390), size guide (dark 1280), basket drawer (light 390)                 4
  *   E       the announcement on, home's top         light 390 en-US                           1
  *   F       the contract button in German           light 390 de-DE                           1
- *                                                                                           33
- * (Group B's landing page joins with A5: `extra` takes states a skin's spec adds.)
+ *                                                                                           35
+ * (Group B's landing page joined with A5; `extra` takes states a skin's spec adds.)
  *
  * Long pages are drawn viewport-only; only the home at 1280 is a full page,
  * where the sections' rhythm is the point. Every shot is swept by axe with
@@ -64,6 +65,8 @@ export const SKIN_STATES: SkinState[] = [
   { id: "about", path: "about", proof: "[data-slot='page.text']", looks: [L390, D1280] },
   { id: "legal-notice", path: "legal-notice", proof: ".nl-legal-print", looks: [L390, D1280] },
   { id: "missing", path: "no/such/page", proof: ".nl-missing-code", looks: [L390, D1280] },
+  // A5: the owner's live Landing page inside the skin's header and footer (the demo serves it with `?pages=1`).
+  { id: "pages", path: "pages/our-story?pages=1", proof: ".kit-page .kit-page-hero", looks: [L390, D1280] },
   // C. Rules screens: the skin's tokens only, and its header and footer.
   { id: "basket", path: "./", drive: (p) => shortcut(p, "fill-basket"), proof: ".nl-summary", looks: [L1280, D390] },
   { id: "checkout", path: "./", drive: (p) => shortcut(p, "fill-details"), proof: ".nl-co-speed--on", looks: [L1280, D390] },

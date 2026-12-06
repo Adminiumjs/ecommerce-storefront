@@ -14,6 +14,7 @@ import { count, isZero, money } from "../format.ts";
 import { stockWords } from "../parts.tsx";
 import type { Category, Product, ShopSettings, Variant } from "../port.ts";
 import { homeOfferOf, isNew, NONE, useShop, type ShopState } from "../store.ts";
+import { useOwnerPages } from "./kit.tsx";
 import { CardTints } from "./northline.tsx";
 import { usePriceNote } from "./price-note.ts";
 import type { BenefitItem, CardItem, CategoryItem, ContactLine, FreeFrom, Image, Link, OwnLink, Rich, RouteId, TextSection } from "./props.ts";
@@ -25,7 +26,6 @@ import { useLook } from "../Preferences.tsx";
 
 /** The shop's text as rich text: a paragraph for each run of lines between blank lines, its line breaks kept. */
 /** Empty lists that keep their identity, so a slot's props do not change on every draw. */
-const NO_LINKS: Link[] = [];
 const NO_CONTACT: ContactLine[] = [];
 const NO_OWN_LINKS: OwnLink[] = [];
 const NO_SECTIONS: TextSection[] = [];
@@ -109,7 +109,9 @@ export function HeaderSlot() {
   const settings = useShop((s) => s.base?.settings ?? null);
   const freeFrom = useFreeFrom();
   const theme = useLook();
-  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null }, freeFrom, theme, pages: NO_LINKS }} />;
+  // The owner's live pages (contract 1.4), as the footer has them.
+  const pages = useOwnerPages();
+  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null }, freeFrom, theme, pages }} />;
 }
 
 /** The owner's line above the header (N6): drawn only while it is on and has words; off by default. */
@@ -262,7 +264,8 @@ export function FooterSlot() {
   // The pages the legal host leaves out, for a footer that places it (1.2): it carries shipping, privacy and terms.
   const info = [...help, ...about].filter((l) => !LEGAL_ROUTES.has(l.to));
   const theme = useLook();
-  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about, info, theme, tagline: null, contact: NO_CONTACT, links: NO_OWN_LINKS, pages: NO_LINKS }} />;
+  const pages = useOwnerPages();
+  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about, info, theme, tagline: null, contact: NO_CONTACT, links: NO_OWN_LINKS, pages }} />;
 }
 
 /** About: the shop's own words, through `page.text`. Privacy and Terms are the shop's own screens. */
