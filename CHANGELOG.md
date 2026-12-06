@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.2.33 (6 December 2026)
+
+Needs Adminium 0.3.91. Update Adminium first, then the shop. The update adds
+columns to the shop's settings only; the shop looks as it did (Outfitter, the
+home's usual sections) until you choose otherwise.
+
+### Five skins, and your own colours over them
+
+- **Skin** on the desk (for the owner and the manager): choose how the shop
+  looks. Outfitter is the shop's own, as before; Soft, Editorial and Poster
+  are the skins every Adminium shop app offers; Field Kit is new, made for
+  this shop. Each draws the same pages with the same behaviour.
+- Over the chosen skin: your accent and second accent, page and surface
+  colours (light and dark), the faces for headings and text, the corners, a
+  tagline, a hero and a story picture (each with its description), the home
+  page's six sections in your order (hide any), the announcement's link words,
+  and footer lines for your contact and up to six links to your social
+  pages. A colour that would leave text hard to read is shown darker or
+  lighter, and the pane says "Shown as #… so text stays readable".
+- **Preview** opens the shop in a new tab with your unsaved changes, marked
+  "Preview: not live"; **Make it live** there or on the pane. Customers see
+  nothing until you do.
+- The "Order and pay" button keeps the shop's own face, corners and colours
+  in every skin and under any colours you choose.
+- A skin package installed in Adminium still wins over the built-in skins;
+  your colours, faces and corners apply over it too.
+
+### Your landing pages inside the shop
+
+- A live page from the Landing pages add-on now opens at
+  `/pages/<address>` inside the shop, with the shop's header and footer, and
+  is linked from both. A draft's address is the shop's own "not found" page.
+  The Skin pane lists your landing pages with their state and a link to edit
+  each.
+
+### How your contract is made
+
+- The checkout shows "How your contract is made" (folded, above the order
+  button) and the terms page shows it in full: the steps to an order, that
+  the shop keeps the contract text, and the languages it is made in, in
+  Adminium's shared legal wording (legal-kit).
+
+### Small changes
+
+- The announcement is its own named region, so a screen reader can find it
+  and skip it.
+- A skin may show "incl. VAT, plus delivery" under a price while your
+  prices include tax, and the chosen variant's SKU beside a product's
+  details.
+- The shop's name in the desk and in Adminium's sidebar is now "Online Shop"
+  in every language (it said "Northline" where no shop name was set).
+- The demo shows made-up product photos while a skin other than Outfitter is
+  worn; a real shop never carries them.
+
+### For skin authors
+
+- Skin contract **1.4** (kit 1.1) only adds: the legal pages as routes, the
+  live landing pages in the header and footer and as their own page view
+  (`/pages/<address>`), the footer's tagline, contact lines and own links,
+  the hero's count of new products, a price's note, the variant's SKU, and a
+  text page's sections, contents and Print button. A skin written for 1.3
+  works unchanged.
+
+### After updating
+
+1. Open **Skin** on the desk, choose a skin and press **Preview** to see it
+   before customers do.
+2. If you use Landing pages, check that the pages you want in the shop are
+   live.
+
 ## 0.2.32 (3 December 2026)
 
 Needs Adminium 0.3.87. Update Adminium first, then the shop. A server that

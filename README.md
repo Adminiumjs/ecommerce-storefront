@@ -13,7 +13,7 @@ cut-off — and the shop ships Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.3.70** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.3.91** or later, on SQLite, Postgres or MySQL.
 - Nothing else is required: browsing, ordering, paying, packing and shipping work on
   Adminium alone. Eight add-ons are offered at install, four of them ticked:
   - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it
@@ -50,6 +50,13 @@ payment panel, Packing (a pick list by SKU, packing slips, packed and shipped), 
 Products with their variants grid and stock, Reviews, Customers and Settings. Two roles:
 **owner** (everything, refunds, recording a bank transfer) and **packer** (packing,
 shipping and receiving returns; never money, never a customer's e-mail address).
+
+**Its looks**: five built-in skins (Outfitter, the shop's own; Soft, Editorial and
+Poster, shared by every Adminium shop app; Field Kit), or a skin package installed in
+Adminium. On the desk's **Skin** pane the owner sets colours, faces, corners, a tagline,
+pictures, the home page's sections, the announcement and the footer's lines over the
+skin, with a preview before it goes live. Live landing pages open inside the shop at
+`/pages/<address>`.
 
 **In Adminium's console** (the Online shop section): the Overview, every record, and the
 shop's price lists: shipping services and prices, states with their sales tax, closures,
