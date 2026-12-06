@@ -33,6 +33,7 @@ import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { CUTOFF, SHIP_DAYS } from "./settings.ts";
 import { SKIN_IDS, SKIN_NAMES } from "../shop/looks/ids.ts";
+import { FACE_IDS, FACES } from "../shop/looks/data.ts";
 
 type Tone = "pos" | "warn" | "danger" | "info" | "neutral" | "accent";
 
@@ -286,6 +287,42 @@ export function settleEuSwitch(tables: Table[]): void {
  */
 const WITHDRAWALS = withdrawalsTable() as unknown as Table;
 
+/** A face's name in a choice list: its own, or what the device's stack is. */
+const DEVICE_FACES: Record<string, string> = { system: "The device's own", serif: "Serif", rounded: "Rounded" };
+const FACE_CHOICES = Object.fromEntries(FACE_IDS.map((id) => [id, FACES[id]!.name ?? DEVICE_FACES[id] ?? id]));
+/** The owner's own words on the shop's pages: a business's, never a person's. */
+const shown = { ...opt, rules: { personal: false } } as const;
+
+/**
+ * THE OWNER'S THEME LAYER over the chosen skin, on the settings row (`src/shop/theme.ts` reads every one; the desk's
+ * Skin pane writes them). Each colour a light value and an optional dark one, held to AA before a shopper sees it
+ * (`src/shop/brand.ts`); a face from the worn skin's own list; the corners; the home page's sections in the owner's
+ * order (`-` hidden); the announcement link's words; the footer's contact lines and own links (a network and its
+ * `https:` address); the home page's hero and story pictures, served as the logo is, and what each shows.
+ */
+export const THEME_SETTINGS: Column[] = [
+  text("tagline", 60, "Tagline", shown),
+  text("accent", 7, "Accent colour", opt),
+  text("accent_dark", 7, "Accent colour, dark theme", opt),
+  text("accent_2", 7, "Second accent", opt),
+  text("accent_2_dark", 7, "Second accent, dark theme", opt),
+  text("page_bg", 7, "Page background", opt),
+  text("page_bg_dark", 7, "Page background, dark theme", opt),
+  text("surface_bg", 7, "Surface colour", opt),
+  text("surface_bg_dark", 7, "Surface colour, dark theme", opt),
+  choice("heading_face", "Heading face", FACE_CHOICES, opt),
+  choice("text_face", "Text face", FACE_CHOICES, opt),
+  choice("shape", "Corners", { square: "Square", soft: "Slightly rounded", round: "Round" }, opt),
+  text("home_sections", 120, "Home page sections", opt),
+  text("announcement_link_label", 40, "Announcement link label", shown),
+  text("footer_contact", 400, "Footer contact lines", shown),
+  text("footer_links", 1000, "Footer links", shown),
+  picture("hero_picture", "Hero picture"),
+  text("hero_picture_alt", 160, "Hero picture, described", shown),
+  picture("story_picture", "Story picture"),
+  text("story_picture_alt", 160, "Story picture, described", shown),
+];
+
 export const TABLES: Table[] = [
   {
     ref: "settings",
@@ -371,6 +408,9 @@ export const TABLES: Table[] = [
       // The built-in skin the shop wears (plan 84 §1c): Outfitter, the shop's own, when empty. A skin package of the
       // install's own (Studio) is drawn over it; the chosen skin is its fallback.
       choice("skin", "Skin", Object.fromEntries(SKIN_IDS.map((id) => [id, SKIN_NAMES[id]])), opt),
+      // The owner's theme over the skin (plan 84 §1c, A4), set in the desk's Skin pane: every one empty keeps the skin
+      // as it is (`src/shop/theme.ts`, `brand.ts`).
+      ...THEME_SETTINGS,
       { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
       { ref: "terms", type: "text", nullable: true, label: l("Terms") },
       // The shipping page in the shop's own words: set, each replaces what the page says on its own (delivery,
