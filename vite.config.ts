@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 
 import { surfaceJsonPlugin } from "./surface-emit.ts";
 import { demoJsonPlugin } from "./demo-emit.ts";
+import { demoAssetsPlugin } from "./demo-assets.ts";
 import { demoNotePlugin } from "./demo-note.ts";
 import { CARD_MESSAGES, DEMO_CARD } from "./src/demo/card.ts";
 import { MESSAGES } from "./src/i18n/messages/index.ts";
@@ -59,6 +60,8 @@ const config: ViteWithVitest = {
      */
     demoJsonPlugin({ ...DEMO_CARD, messages: CARD_MESSAGES }),
     demoNotePlugin({ labelKey: "note.demo", messages: CARD_MESSAGES }),
+    // The demo's made-up photos ship in the demo build only (`demo-assets.ts`).
+    demoAssetsPlugin(),
   ],
   /*
    * How long a suite may take, here rather than as a flag on the command
