@@ -1,0 +1,34 @@
+Field Kit's faces: where each file came from (fetched 2026-12-06).
+
+Every file is copied unchanged from a Fontsource package on npm, fetched with
+`npm pack` (registry.npmjs.org). Fontsource builds its files from Google
+Fonts' own (google/fonts), already cut into the same unicode subsets the
+shop's other skins serve: latin, latin-ext, and the Arabic companion for
+Arabic letters only. Each licence file is the package's LICENSE, as shipped.
+
+@fontsource-variable/archivo 5.3.0
+  integrity sha512-HogK8FJelrD1o7TlZlkIVtHgc20bO5PZRWE7mUeUTdMN055alznQV6/00J00IBeu8FQAH4s3zW9UJNvKExXf+g==
+  archivo-latin-wdth-normal.woff2       files/archivo-latin-wdth-normal.woff2      (weight 100-900, width 62-125%)
+  archivo-latin-ext-wdth-normal.woff2   files/archivo-latin-ext-wdth-normal.woff2
+  OFL-Archivo.txt                       LICENSE
+  SIL OFL 1.1, "Copyright 2020 The Archivo Project Authors"; no Reserved Font Name.
+
+@fontsource/barlow 5.3.0
+  integrity sha512-tGR0y6QObRtKv71MOth44222+mdNFM/ZWFWDV1VLzNbG4oK9PNRlyJzmkck4vHAi9ibHBXgt4SlY51amFP55CA==
+  barlow-latin-400-normal.woff2, -500-, -600-        files/ (the same names)
+  barlow-latin-ext-400-normal.woff2, -500-, -600-    files/ (the same names)
+  OFL-Barlow.txt                        LICENSE
+  SIL OFL 1.1, "Copyright 2017 The Barlow Project Authors"; no Reserved Font Name.
+  Barlow is static: 400, 500 and 600 only (the comp loads those). The 600 file
+  also answers 700-900 (`fieldkit.css`), so a bold the shop asks for draws as
+  600 and is never synthesised (comp check BN 18).
+
+@fontsource-variable/mada 5.3.0
+  integrity sha512-nWIjGUUL/JiEnK80VKk0iz7umgw7Hdfpz0RoCcbOGkTuLuGLmMjs1KgyDRGC3+59Z0ZVlzNzTmm8K10wGK8h9A==
+  mada-arabic-wght-normal.woff2         files/mada-arabic-wght-normal.woff2        (weight 200-900)
+  OFL-Mada.txt                          LICENSE
+  SIL OFL 1.1, "Copyright 2015-2022 The Mada Project Authors, with Reserved
+  Font Name "Source"" (Mada grew from Source Sans). The file is served under
+  its own name, Mada, which does not use the reserved name: no conflict.
+
+JetBrains Mono (every figure) is the shop's own face, served from /fonts/.
