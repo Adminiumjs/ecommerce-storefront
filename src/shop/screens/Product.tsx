@@ -166,7 +166,7 @@ export function ProductScreen() {
 
       {/* Contract 1.1: a free screen. Its top, its details and "Goes well with" are slots; the breadcrumbs and reviews stay the shop's. */}
       <ProductInfoSlot product={product} variant={variant} category={category} />
-      <ProductDetailsSlot product={product} />
+      <ProductDetailsSlot product={product} sku={variant?.sku ?? null} />
 
       <Reviews />
 

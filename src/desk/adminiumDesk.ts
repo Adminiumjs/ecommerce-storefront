@@ -25,7 +25,7 @@ import type { ShipFromValues, ShippingStatus, LegalNeed } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
-import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, StaffPayments, StockRows, Table } from "./door.ts";
+import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, StaffLandingPages, StaffPayments, StockRows, Table } from "./door.ts";
 import { ApiError, type Id, type Row } from "./wire.ts";
 import { loadConnectedAddOns, type ConnectedProblem } from "../add-ons/connected.ts";
 import { createRegistry, type AddOnRegistry } from "../add-ons/host.ts";
@@ -50,7 +50,7 @@ export const MOMENTS: Readonly<Partial<Record<Table | string, readonly string[]>
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table | string, readonly string[]>>> = {
-  settings: ["taking_orders", "transfer_on", "refund_shipping_faulty", "sells_eu"],
+  settings: ["taking_orders", "transfer_on", "refund_shipping_faulty", "sells_eu", "announcement_on"],
   withdrawals: ["checked"],
   products: ["featured"],
   variants: ["active", "sold_out"],
@@ -572,6 +572,60 @@ export class AdminiumDesk implements DeskDoor {
 
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(() => this.change("settings", settings.id, values));
+  }
+
+  /** The shop beside the desk: Adminium serves an app's two sides as `/apps/<key>[/<slug>]/staff/` and `…/customer/`. */
+  customerAddress(): string | null {
+    if (typeof window === "undefined") return null;
+    const m = /^(\/apps\/[^/]+\/(?:[^/]+\/)?)staff\//.exec(window.location.pathname);
+    return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
+  }
+
+  /** The install's own skin package the shop wears, by its name: what a shopper's page reads (`surface-config.json`). */
+  async skinPackage(): Promise<string | null> {
+    const at = this.customerAddress();
+    if (at === null) return null;
+    try {
+      const res = await this.fetchImpl(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return null;
+      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown } | null }).skin;
+      const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
+      return typeof name === "string" && name !== "" ? name : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** This install's Landing pages, every state, each with the dashboard's editor link where this person may open it. */
+  landingPages(): Promise<StaffLandingPages> {
+    return this.run(async () => {
+      const reply = await this.t.get<{ data?: { addOns?: unknown; pages?: unknown } }>(`/api/v1/apps/${APP_KEY}/landing-pages`);
+      const list = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.filter((v): v is Record<string, unknown> => v !== null && typeof v === "object") : []);
+      const words = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
+      return {
+        addOns: list(reply.data?.addOns).map((one) => ({ key: words(one["key"]) ?? "", address: words(one["address"]) ?? "", name: words(one["name"]) ?? "", href: words(one["href"]) })),
+        pages: list(reply.data?.pages).map((one) => ({ addOn: words(one["addOn"]) ?? "", key: words(one["key"]) ?? "", title: words(one["title"]) ?? "", address: words(one["address"]), state: words(one["state"]) ?? "draft", href: words(one["href"]) })),
+      };
+    });
+  }
+
+  /**
+   * A picture for one of the settings row's picture columns: the file as the body, uploaded for that column (Adminium
+   * checks its type and size against the column's own `file` rule) and attached when the column is written.
+   */
+  uploadPicture(column: string, file: File): Promise<{ ref: string; name: string }> {
+    return this.run(async () => {
+      const query = new URLSearchParams({ filename: file.name, connectionId: await this.conn(), table: this.real("settings"), column });
+      const res = await this.fetchImpl(`/api/v1/files?${query.toString()}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": file.type || "application/octet-stream", ...(this.cfg.csrfToken === null ? {} : { "x-adminium-csrf": this.cfg.csrfToken }) },
+        body: file,
+      });
+      const body = (await res.json().catch(() => null)) as { ref?: unknown; data?: { filename?: unknown }; error?: { code?: unknown; message?: unknown } } | null;
+      if (!res.ok || typeof body?.ref !== "string") throw new ApiError(res.status, typeof body?.error?.code === "string" ? body.error.code : "UPLOAD_REFUSED", typeof body?.error?.message === "string" ? body.error.message : `upload refused (${String(res.status)})`, {});
+      return { ref: body.ref, name: typeof body.data?.filename === "string" ? body.data.filename : file.name };
+    });
   }
 
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean; staff_note?: string | null }): Promise<Row> {

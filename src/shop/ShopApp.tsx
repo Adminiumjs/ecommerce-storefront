@@ -5,20 +5,33 @@
  * the screen the address names. Each screen is drawn by its own module under
  * `screens/`.
  */
+import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
 import { CircleCheck, Info } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
 
 // The contract button's look with no skin on (the kit's), before the shop's own sheet.
 import "@adminiumjs/skin-kit/contract.css";
+// The owner's pages as the kit draws them (`screens/OwnerPage.tsx`), on the shop's tokens, under the shop's own sheet.
+import "@adminiumjs/skin-kit/page.css";
 import "./shop.css";
+// The owner's theme layer as Outfitter draws it: the tagline, the footer's own lines, the preview's band.
+import "./owner.css";
+// Last of the shop's own sheets: the contract button keeps the shop's look under a built-in skin (CD32).
+import "./contract-lock.css";
 
 import { useI18n } from "../i18n/index.tsx";
 import { attachShopUrl, type Place } from "./route.ts";
 import { drawnView, go, goView, loadShop, onShopNavigate, useShop, type DrawnView } from "./store.ts";
 import { LegalBand } from "./LegalBand.tsx";
+import { forgetPages, readPageList } from "./pages.ts";
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
-import { isRulesScreen, ShopSkin } from "./skin/kit.tsx";
+import { skinOf, useWornSkin, WornSkin } from "./looks/index.ts";
+import { isRulesScreen, ShopSkin, SKIN } from "./skin/kit.tsx";
+import { applyBrand, packageLook } from "./brand.ts";
+import { LOOKS } from "./looks/data.ts";
+import { useOwnerLook } from "./owner-look.ts";
+import { PreviewBand } from "./PreviewBand.tsx";
 import { AnnouncementSlot, FooterSlot, HeaderSlot } from "./skin/points.tsx";
 import { BasketDrawer, BasketScreen } from "./screens/Basket.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
@@ -29,6 +42,10 @@ import { AccountScreen, FindScreen, OrderReturnScreen, OrderScreen, SignInScreen
 import { AboutScreen, GiftBalanceScreen, GiftCardsScreen, HelpContactScreen, HelpShippingScreen, HelpSizesScreen, MissingScreen, NewsThanksScreen, PrivacyScreen, TermsScreen } from "./screens/Pages.tsx";
 import { LegalNoticeScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { GateScreen } from "./screens/Gate.tsx";
+import { OwnerPageScreen } from "./screens/OwnerPage.tsx";
+
+/** Before the paint in a browser; after it where there is no page to paint (a server's render). */
+const useBeforePaint = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
 function Screen({ view }: { view: DrawnView }): ReactNode {
   switch (view) {
@@ -80,6 +97,9 @@ function Screen({ view }: { view: DrawnView }): ReactNode {
       return <WithdrawScreen />;
     case "newsThanks":
       return <NewsThanksScreen />;
+    // One of the owner's pages: a Landing page, a skin package's own, or the 404.
+    case "page":
+      return <OwnerPageScreen />;
     case "missing":
       return <MissingScreen />;
   }
@@ -181,8 +201,15 @@ export default function ShopApp() {
     const url = attachShopUrl(openFromAddress);
     useShop.setState({ place: url.current(), view: url.current().view });
     onShopNavigate((next) => url.push(next));
-    void loadShop();
+    // The owner's live pages are read once the shop is, and again when the tab is shown again: a page switched on or
+    // off meanwhile shows, and one opened again is read again.
+    void loadShop().then(() => readPageList());
+    const stopPages = onVisibleAgain(() => {
+      forgetPages();
+      void readPageList();
+    }, 0);
     return () => {
+      stopPages();
       onShopNavigate(null);
       url.detach();
     };
@@ -199,16 +226,31 @@ export default function ShopApp() {
   const name = useShop((s) => s.base?.settings.name ?? "");
   const { t } = useI18n();
   const bare = useShop((s) => s.gate !== null && s.base === null);
+  // An owner's page puts its own title in the tab (`screens/OwnerPage.tsx`), and the shop's name back after it.
+  const ownPage = view === "page";
   useEffect(() => {
+    if (ownPage) return;
     if (name !== "") document.title = name;
     else if (bare) document.title = t("gate.closed.title");
-  }, [name, bare, t]);
+  }, [name, bare, t, ownPage]);
 
   // The tab's icon is the shop's own from Settings: its tab icon, else its logo; without either, the icon the build ships.
   const tabIcon = useShop((s) => s.base?.settings.tabIconUrl ?? s.base?.settings.logoUrl ?? null);
   useEffect(() => {
     if (tabIcon !== null) showTabIcon(tabIcon);
   }, [tabIcon]);
+
+  // The built-in skin the owner chose (or Outfitter; a preview's while this tab is one), worn before the paint; a skin
+  // package draws over it.
+  const look = useOwnerLook();
+  const worn = skinOf(look.skin);
+  useWornSkin(worn);
+  // Then the owner's theme (`theme.ts`), every colour held to AA in both themes over the look worn, a skin package's
+  // own colours where one is loaded (`brand.ts`): before the paint, so the first frame is drawn in both. Taken away
+  // with the shop's pages (the demo draws the desk on the same page).
+  const pkg = useSyncExternalStore(SKIN.subscribe, () => SKIN.getState().skin, () => null);
+  const themeKey = JSON.stringify(look.theme);
+  useBeforePaint(() => applyBrand(JSON.parse(themeKey) as typeof look.theme, packageLook(LOOKS[worn], pkg?.tokens ?? null), { packageWorn: pkg !== null }), [themeKey, worn, pkg]);
 
   // A new screen starts at its top.
   useEffect(() => {
@@ -229,10 +271,13 @@ export default function ShopApp() {
     );
   }
   return (
+    <WornSkin.Provider value={worn}>
     <ShopSkin view={view}>
     <div className="nl-app">
       <LiveRegion />
       <SkipLink />
+      {/* A skin preview's band, while this tab is one the desk's Skin pane opened: above everything, in no slot. */}
+      <PreviewBand />
       {/* The checkout wears the shop's own header and footer too (skin contract 1.3, owner 2026-12-01). */}
       <AnnouncementSlot />
       <HeaderSlot />
@@ -250,6 +295,7 @@ export default function ShopApp() {
       <Toasts />
     </div>
     </ShopSkin>
+    </WornSkin.Provider>
   );
 }
 

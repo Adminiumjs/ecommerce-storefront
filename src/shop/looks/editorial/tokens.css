@@ -1,0 +1,179 @@
+/*
+ * EDITORIAL: THE SKIN'S TOKENS, the family's, as Maker Shop shipped them and
+ * Hotel Reservations wears them: every colour, shadow, corner and face
+ * unchanged. A magazine about the goods: paper grounds, ink text, an oxblood
+ * accent and a navy second one, square corners, rules for shadows, Fraunces
+ * for display and headings, Libre Franklin for text, Markazi Text for Arabic.
+ *
+ * Scoped to the skin, loaded only while it is worn (`editorial.css` imports
+ * this): light on `:root[data-skin="editorial"]`, dark twice (the device's
+ * preference and the shopper's own choice, `src/styles/tokens.css`'s
+ * pattern), each dark block one step more specific than the light one so a
+ * dark page never reads a light value. `tokens.test.ts` beside this file
+ * measures every pair a skin is held to, in both themes, and holds `look.ts`
+ * to these values.
+ *
+ * What is the shop's own, not the family's:
+ *   - the accent is set as `--accent` itself, never `--accent-light` or
+ *     `--accent-dark` (Maker's names): in the shop those two colour the
+ *     contract button, which no skin moves (CD32, `src/styles/tokens.css`);
+ *   - the accent's tint is the contract's derived one, the accent at 12% over
+ *     `--surface` in both themes (`derived` in the contract);
+ *   - the shop's own named colours (`--nl-*`: a picture's stand-in, the
+ *     hero's landscape, the "any colour" swatch, words on danger) are mapped
+ *     onto the skin's grounds as the comp maps them; words on a danger ground
+ *     are the page's own ground in dark (CD46). Maker's `--ms-on-tone` is
+ *     Maker's, and is not here;
+ *   - the scrims behind a dialog and the menu sheet are the ink, not the
+ *     shop's blue-black;
+ *   - `--radius-block`, a box that is no control: square, as every corner.
+ *
+ * The figures (prices, dates, sizes, counts) stay in the shop's mono face:
+ * nothing here touches `--app-font-mono`, `--font-mono` or `--app-font-text`.
+ */
+
+:root[data-skin="editorial"] {
+  color-scheme: light;
+
+  --bg: #f4f0e8;
+  --surface: #fbf9f4;
+  --surface-2: #f7f3ec;
+  --surface-3: #ebe5d9;
+  --border: #ddd5c5;
+  --border-strong: #c9bfac;
+  --border-control: #8c8270;
+  --fg: #17150f;
+  --fg-muted: #47423a;
+  --fg-subtle: #57513f;
+
+  /* Oxblood; the owner's accent replaces it (the theme layer). */
+  --accent: #8a1d14;
+  --accent-fg: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-hover: color-mix(in srgb, var(--accent) 84%, #000);
+  --accent-border: color-mix(in srgb, var(--accent) 26%, transparent);
+  --focus-ring: var(--accent);
+  /* Navy, with white words on it. */
+  --accent-2: #1f3a5f;
+  --accent-2-fg: #ffffff;
+
+  /* Darker than the shop's tones, so each reads on the paper and on its own chip. */
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+  /* Rules, not boxes: a hairline under a card, one soft drop under an overlay. */
+  --shadow-color: rgba(23, 21, 15, 0.35);
+  --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 30%, transparent);
+  --shadow-md: 0 1px 0 color-mix(in srgb, var(--shadow-color) 60%, transparent);
+  --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+
+  /* Words over a photo: white on the ink at .62, over a white photo, is 5.4:1. */
+  --scrim-photo: rgba(23, 21, 15, 0.62);
+  --scrim-fg: #ffffff;
+  /* Behind a dialog or the menu: the ink, not the shop's blue-black. */
+  --scrim: rgba(23, 21, 15, 0.5);
+  --scrim-sheet: rgba(23, 21, 15, 0.55);
+
+  /* Square corners: the comp's 2 px, everywhere a radius is drawn. */
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --radius-chip: 2px;
+  --radius-pill: 2px;
+  --radius-block: 2px;
+
+  /* Latin in the skin's own faces; an Arabic letter falls through to Markazi Text, served for Arabic only. */
+  --font-display: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-heading: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-text: "Libre Franklin", "Markazi Text", system-ui, sans-serif;
+
+  /* The shop's own named colours, on the skin's grounds (the comp's mapping). */
+  --nl-tint: var(--surface-2);
+  --nl-glyph: var(--fg-subtle);
+  --nl-pic-light: var(--surface-3);
+  --nl-hero-from: var(--surface-2);
+  --nl-hero-to: var(--surface-3);
+  --nl-any-1: var(--surface-2);
+  --nl-any-2: var(--surface-3);
+  --nl-any-3: var(--accent-2);
+  --nl-any-4: var(--surface-2);
+  --nl-any-5: var(--surface-3);
+  --nl-on-danger: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="editorial"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12110e;
+    --surface: #1a1915;
+    --surface-2: #211f1a;
+    --surface-3: #2b2822;
+    --border: #35322b;
+    --border-strong: #48443a;
+    --border-control: #8d8676;
+    --fg: #f2eee4;
+    --fg-muted: #c8c1b2;
+    --fg-subtle: #ada596;
+    --accent: #f2a091;
+    --accent-fg: #17150f;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+    --accent-2: #a9c2e3;
+    --accent-2-fg: #12110e;
+    --pos: #3ecf8e;
+    --warn: #e0a458;
+    --danger: #ff6b6b;
+    --info: #6ea8ff;
+    --pos-soft: color-mix(in srgb, var(--pos) 14%, var(--surface));
+    --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+    --info-soft: color-mix(in srgb, var(--info) 14%, var(--surface));
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+    --shadow-md: 0 1px 0 var(--shadow-color);
+    --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+    --scrim: rgba(6, 5, 4, 0.6);
+    --scrim-sheet: rgba(6, 5, 4, 0.6);
+    --nl-on-danger: var(--bg);
+  }
+}
+
+:root[data-skin="editorial"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12110e;
+  --surface: #1a1915;
+  --surface-2: #211f1a;
+  --surface-3: #2b2822;
+  --border: #35322b;
+  --border-strong: #48443a;
+  --border-control: #8d8676;
+  --fg: #f2eee4;
+  --fg-muted: #c8c1b2;
+  --fg-subtle: #ada596;
+  --accent: #f2a091;
+  --accent-fg: #17150f;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+  --accent-2: #a9c2e3;
+  --accent-2-fg: #12110e;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --pos-soft: color-mix(in srgb, var(--pos) 14%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 14%, var(--surface));
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+  --shadow-md: 0 1px 0 var(--shadow-color);
+  --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+  --scrim: rgba(6, 5, 4, 0.6);
+  --scrim-sheet: rgba(6, 5, 4, 0.6);
+  --nl-on-danger: var(--bg);
+}

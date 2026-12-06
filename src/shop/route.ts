@@ -6,7 +6,15 @@
  * same bundle reads the same paths wherever it is placed. An order's own link
  * is `/o#<code>`: the code rides the fragment, never the path, and the page
  * exchanges it for a session and clears it.
+ *
+ * The owner's pages are at `pages/<address>` (skin contract 1.4's
+ * `pages.prefix`): a live Landing page, or the worn skin package's own; an
+ * address no page may have (the kit's rule, its reserved words) is the
+ * not-found page.
  */
+import { isPageAddress } from "@adminiumjs/skin-kit";
+
+import { PAGES_PREFIX } from "./nav.ts";
 
 export type ShopView =
   | "home"
@@ -33,6 +41,8 @@ export type ShopView =
   | "withdrawalInfo"
   | "withdraw"
   | "newsThanks"
+  // One of the owner's pages, at `pages/<address>`: a free screen.
+  | "page"
   | "missing";
 
 /** Every view of the shop's router, as a list (the skin contract's conformance test reads it). */
@@ -60,6 +70,7 @@ export const SHOP_VIEWS = [
   "withdrawalInfo",
   "withdraw",
   "newsThanks",
+  "page",
   "missing",
 ] as const satisfies readonly ShopView[];
 // Every view is in the list: a view added to `ShopView` and not here fails to compile.
@@ -72,6 +83,8 @@ export interface Place {
   slug?: string | null;
   /** A search's words. */
   q?: string | null;
+  /** One of the owner's pages: its address after `pages/`. */
+  address?: string | null;
 }
 
 /** The screens with a fixed path, by that path. */
@@ -116,6 +129,8 @@ export function placeOf(relative: string, search = ""): Place {
   if (first === "p" && second !== undefined && parts.length === 2) return { view: "product", slug: second };
   // The sign-in link Adminium e-mails lands on `/c#<code>`: the sign-in page continues it.
   if (first === "c" && parts.length === 1) return { view: "signIn" };
+  // `pages/<address>`: one of the owner's pages; an address no page may have is no page.
+  if (first === PAGES_PREFIX && parts.length === 2) return isPageAddress(second) ? { view: "page", address: second! } : { view: "missing" };
   const joined = parts.join("/");
   const fixed = (Object.entries(PATHS) as [ShopView, string][]).find(([, path]) => path === joined);
   if (fixed !== undefined) return { view: fixed[0] };
@@ -134,6 +149,8 @@ export function pathOf(place: Place): string {
       return `search?q=${encodeURIComponent(place.q ?? "")}`;
     case "product":
       return `p/${encodeURIComponent(place.slug ?? "")}`;
+    case "page":
+      return `${PAGES_PREFIX}/${encodeURIComponent(place.address ?? "")}`;
     default:
       return PATHS[place.view];
   }

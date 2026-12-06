@@ -8,7 +8,8 @@
 #                  Forms & surveys, on a BUILT Adminium on SQLite, Postgres 16
 #                  and MySQL 8.4 — a shopper's order and what follows it, the
 #                  stock and code races, payments, returns, reviews, the
-#                  desk's roles, every e-mail sent to the SMTP sink, and the
+#                  desk's roles, every e-mail sent to the SMTP sink, the
+#                  owner's Landing pages drawn inside the built shop, and the
 #                  rework installed into a database still holding the old
 #                  example's tables. It skips
 #                  without the checkouts; here `ADMINIUM_REQUIRE_CONTRACT=1`
@@ -29,7 +30,7 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.3.87
+  ADMINIUM_REF: v0.3.91
   ADD_ONS_REF: v1.0.39
 
 jobs:
@@ -93,12 +94,13 @@ jobs:
           pnpm turbo run build --filter="@adminium/e2e..."
 
       # The add-ons the contract installs: the four the shop ticks at install,
-      # and DHL and Barcode labels, which the desk mounts.
+      # DHL and Barcode labels, which the desk mounts, and Landing pages, whose
+      # live pages the shop shows inside itself (`pages.contract.test.ts`).
       - name: Build the add-ons the shop names
         run: |
           cd .add-ons
           npm ci
-          for key in inventory offers invoices forms shipping-dhl barcode-labels; do npm run build -w "packages/$key"; done
+          for key in inventory offers invoices forms shipping-dhl barcode-labels pages; do npm run build -w "packages/$key"; done
 
       - name: Move the checkouts out of the workspace
         run: |

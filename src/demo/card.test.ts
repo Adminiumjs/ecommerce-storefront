@@ -46,14 +46,14 @@ describe("demo.json", () => {
     expect(() => demoNote({ labelKey: "note.missing", messages: CARD_MESSAGES })).toThrow(/no en-US string/);
   });
 
-  it("offers the shopper's fourteen screens and the shop desk's eight, with no Overview (R7)", () => {
+  it("offers the shopper's fourteen screens and the shop desk's nine, with no Overview (R7)", () => {
     expect(doc.screens.filter((s) => s.persona === "shopper").map((s) => s.id)).toEqual(["home", "shop", "product", "basket", "checkout", "paying", "confirmation", "order", "find", "account", "sendback", "gift", "help", "404"]);
-    expect(doc.screens.filter((s) => s.persona === "desk").map((s) => s.labels["en-US"])).toEqual(["Today", "Orders", "Packing", "Returns", "Products", "Reviews", "Customers", "Settings"]);
+    expect(doc.screens.filter((s) => s.persona === "desk").map((s) => s.labels["en-US"])).toEqual(["Today", "Orders", "Packing", "Returns", "Products", "Reviews", "Customers", "Settings", "Skin"]);
     expect(doc.personas?.map((p) => [p.id, p.icon, p.labels["en-US"]])).toEqual([
       ["shopper", "shopping-bag", "Shopper"],
       ["desk", "store", "Shop desk"],
     ]);
-    expect(doc.screens.flatMap((s) => s.shortcuts ?? [])).toHaveLength(20);
+    expect(doc.screens.flatMap((s) => s.shortcuts ?? [])).toHaveLength(23);
     expect(doc.clock).toEqual({ advance: [{ id: "day", labels: expect.objectContaining({ "en-US": "+1 business day" }) }], reset: { labels: expect.objectContaining({ "en-US": "Back to Tuesday morning" }) } });
   });
 
@@ -107,7 +107,7 @@ describe("demo.json", () => {
   it("has no screen or shortcut the bridge does not answer to", () => {
     expect(doc.screens.map((s) => s.id).filter((id) => !SCREEN_IDS.includes(id))).toEqual([]);
     expect(doc.screens.flatMap((s) => s.shortcuts ?? []).map((s) => s.id).filter((id) => !SHORTCUT_IDS.includes(id))).toEqual([]);
-    expect(SCREEN_IDS).toHaveLength(22);
-    expect(SHORTCUT_IDS).toHaveLength(20);
+    expect(SCREEN_IDS).toHaveLength(23);
+    expect(SHORTCUT_IDS).toHaveLength(23);
   });
 });

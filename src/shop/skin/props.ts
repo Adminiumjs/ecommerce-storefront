@@ -29,9 +29,10 @@
 import type { Figure, Image, Link as KitLink, Picture, Rich, RichBlock, RichRun } from "@adminiumjs/skin-kit";
 
 /** The fixed routes a slot may link to; `category:<slug>` and `product:<slug>` name one category or product. */
-export const FIXED_ROUTES = ["home", "shop", "new", "search", "basket", "find", "sign-in", "account", "gift-cards", "gift-balance", "help-shipping", "help-sizes", "help-contact", "about", "privacy", "terms"] as const;
+export const FIXED_ROUTES = ["home", "shop", "new", "search", "basket", "find", "sign-in", "account", "gift-cards", "gift-balance", "help-shipping", "help-sizes", "help-contact", "about", "privacy", "terms", "legal-notice", "withdrawal-info", "withdraw"] as const;
 export type FixedRoute = (typeof FIXED_ROUTES)[number];
-export type RouteId = FixedRoute | `category:${string}` | `product:${string}`;
+/** Contract 1.4 adds the legal pages (`legal-notice`, `withdrawal-info`, `withdraw`) and a landing page, `page:<address>`. */
+export type RouteId = FixedRoute | `category:${string}` | `product:${string}` | `page:${string}`;
 
 /** A link a slot may follow: one of the shop's routes, or an address the shop checked. */
 export type Target = RouteId | `https://${string}` | `mailto:${string}` | `tel:${string}`;
@@ -62,6 +63,8 @@ export interface CardItem {
   stock: Stock | null;
   stockLabel: string | null;
   variants: Figure | null;
+  /** Contract 1.4: what the price holds, "incl. VAT, plus delivery" while prices include VAT; null otherwise. */
+  priceNote: string | null;
 }
 
 export interface CategoryItem {
@@ -95,11 +98,33 @@ type Words<K extends string> = { readonly [k in K]: string };
  */
 export type FreeFrom = Figure | null;
 
+/** One line of the owner's footer contact (contract 1.4): words, or words with a link the shop checked. */
+export interface ContactLine {
+  text: string;
+  to: Target | null;
+}
+
+/** One of the owner's own links in the footer (contract 1.4): a network's name and an `https:` address. */
+export interface OwnLink {
+  label: string;
+  to: Target;
+}
+
+/** One section of a text page (contract 1.4): a heading and its text; a page without headings has none. */
+export interface TextSection {
+  title: string;
+  body: Rich;
+}
+
 export interface SlotProps {
-  /** `theme` (contract 1.2): the look the page is drawn in now, so a skin can draw a logo made for a dark ground. */
-  header: { brand: { name: string; logo: Image; tagline: string | null }; freeFrom: FreeFrom; theme: "light" | "dark"; t: Words<"home"> };
+  /**
+   * `theme` (contract 1.2): the look the page is drawn in now, so a skin can draw a logo made for a dark ground.
+   * `pages` (1.4): the owner's live landing pages shown in the nav, each a `page:<address>` route.
+   */
+  header: { brand: { name: string; logo: Image; tagline: string | null }; freeFrom: FreeFrom; theme: "light" | "dark"; pages: Link[]; t: Words<"home"> };
   announcement: { text: string; link: { label: string; to: Target } | null; freeFrom: FreeFrom; t: Words<never> };
-  "home.hero": { title: string; sub: string | null; logo: Image; picture: Image; cta: Link; t: Words<never> };
+  /** `figure` (1.4): how many products are new, for a skin that draws it (Poster's sticker); null with none. */
+  "home.hero": { title: string; sub: string | null; logo: Image; picture: Image; cta: Link; figure: Figure | null; t: Words<never> };
   "home.new": { items: CardItem[]; seeAll: RouteId; t: Words<"title" | "seeAll"> };
   "home.featured": { items: CardItem[]; seeAll: RouteId; t: Words<"title" | "seeAll"> };
   "home.categories": { items: CategoryItem[]; t: Words<"title"> };
@@ -117,9 +142,20 @@ export interface SlotProps {
     info: Link[];
     /** Contract 1.2: the look the page is drawn in now (as the header's). */
     theme: "light" | "dark";
+    /** Contract 1.4: the shop's tagline, the owner's contact lines, own links (a network and its address) and live landing pages. */
+    tagline: string | null;
+    contact: ContactLine[];
+    links: OwnLink[];
+    pages: Link[];
     t: Words<"shop" | "help" | "about" | "getInTouch">;
   };
-  "page.text": { title: string; body: Rich; t: Words<never> };
+  /**
+   * A page of text: About, and the legal pages a built-in skin draws (CD5). Contract 1.4: `changed`, the date of the
+   * version shown ("Last changed …", already in words) or null; `sections`, its headings and their text (empty for a
+   * page without headings: `body` is all of it); `toc`, whether a list of the sections fits above them. The `print`
+   * host is the shop's Print button, off where the page has none.
+   */
+  "page.text": { title: string; body: Rich; changed: string | null; sections: TextSection[]; toc: boolean; t: Words<never> };
   /**
    * Contract 1.1: a product's page, a free screen from 1.1, in three
    * slots. `product.info` is its top: the name, category, chosen variant's
@@ -128,8 +164,10 @@ export interface SlotProps {
    * (`stock`) and rating link (`rating`) placed as hosts. A skin never draws
    * a control of the purchase itself.
    */
-  "product.info": { name: string; category: Link | null; price: Figure; sku: Figure | null; blurb: string | null; promises: BenefitItem[]; t: Words<never> };
-  "product.details": { text: Rich; specs: SpecItem[]; promises: BenefitItem[]; more: RouteId; t: Words<"details" | "specs" | "shipping"> };
+  /** `priceNote` (1.4): as the card's, with a link to the shipping page where a skin draws it. */
+  "product.info": { name: string; category: Link | null; price: Figure; sku: Figure | null; blurb: string | null; promises: BenefitItem[]; priceNote: string | null; t: Words<never> };
+  /** `sku` (1.4): the chosen variant's, for a skin that draws it beside the details (Field Kit's care label). */
+  "product.details": { text: Rich; specs: SpecItem[]; promises: BenefitItem[]; more: RouteId; sku: Figure | null; t: Words<"details" | "specs" | "shipping"> };
   "product.related": { items: CardItem[]; t: Words<"title"> };
 }
 
@@ -143,7 +181,7 @@ export const SLOT_IDS = ["header", "announcement", "home.hero", "home.new", "hom
  * basket drawer, the sign-in sheet) draw outside every slot. `news` may be
  * drawn as off.
  */
-export const HOST_IDS = ["search", "basket", "account", "menu", "nav", "theme", "language", "news", "gallery", "buy", "stock", "rating", "legal"] as const;
+export const HOST_IDS = ["search", "basket", "account", "menu", "nav", "theme", "language", "news", "gallery", "buy", "stock", "rating", "legal", "print"] as const;
 export type HostId = (typeof HOST_IDS)[number];
 
 /** Which hosts each slot may place, as the contract lists them. */
@@ -151,6 +189,7 @@ export const SLOT_HOSTS: Partial<Record<SlotId, readonly HostId[]>> = {
   header: ["search", "basket", "account", "menu", "nav"],
   footer: ["news", "language", "theme", "legal"],
   "product.info": ["gallery", "buy", "stock", "rating"],
+  "page.text": ["print"],
 };
 
 /** Screens where only these slots draw (the rules screens, N4; the checkout among them since contract 1.3). */

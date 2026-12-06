@@ -18,29 +18,39 @@
  * lists in neither `rules` nor `bare`, and the shop does not name in `FREE`,
  * is a rules screen. `FREE` is every view contract 1.3 left free, by name, so
  * no screen turns into a rules screen by the kit's change and a view added
- * later is a rules screen until it is listed here. The surface's gate is in no
+ * later is a rules screen until it is listed here; contract 1.4 adds the
+ * owner's pages (`page`, at `/pages/<address>`). The surface's gate is in no
  * list: a rules screen, the shop's own.
+ *
+ * THE HOSTS ARE READ AS A SCREEN IS DRAWN (kit 0.3.91, `hosts: () => …`):
+ * the nav's phone menu names the owner's pages through this module's own
+ * boot (`useOwnerPages`), so the hosts module imports this one; read when
+ * this module loads, the hosts would be a cycle that breaks in one load
+ * order.
  */
 import { fits, type SkinContract } from "@adminiumjs/skin-kit";
-import { createSkinBoot, HOST_OFF } from "@adminiumjs/skin-kit/boot";
+import { createSkinBoot, HOST_OFF, type SkinHosts } from "@adminiumjs/skin-kit/boot";
 import type { SkinLinkProps } from "@adminiumjs/skin-kit/react";
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 
 import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { useI18n } from "../../i18n/index.tsx";
 import { CategoryIcon } from "../parts.tsx";
+import { usePages } from "../pages.ts";
+import { ownerPages } from "../pages-read.ts";
 import { useShop, type DrawnView } from "../store.ts";
 import { languageChoice } from "../Preferences.tsx";
 import { Host } from "./hosts.tsx";
 import { BENEFIT_ICONS, SkinLink } from "./northline.tsx";
-import { HOST_IDS, type Target } from "./props.ts";
+import { HOST_IDS, type Link, type Target } from "./props.ts";
+import { pageRoute } from "./routes.ts";
 import { WORDS } from "./slot.tsx";
 
 /** The contract this build speaks: the same file is served beside `index.html`, where Adminium reads it. */
 export const CONTRACT = CONTRACT_JSON as unknown as SkinContract;
 
-/** The views a skin may dress, as the contract names screens: every view contract 1.3 left free. */
-export const FREE = ["home", "shop", "search", "product", "about", "legal-notice", "withdrawal-info", "withdraw", "missing"] as const;
+/** The views a skin may dress, as the contract names screens: every view contract 1.3 left free, and 1.4's owner's pages. */
+export const FREE = ["home", "shop", "search", "product", "about", "legal-notice", "withdrawal-info", "withdraw", "missing", "page"] as const;
 
 function renderLink({ to, className, label, children }: SkinLinkProps): ReactNode {
   return (
@@ -55,16 +65,49 @@ function renderIcon(name: string, className: string | undefined): ReactNode {
   return <span className={className}>{Benefit !== undefined ? <Benefit size={20} aria-hidden="true" /> : <CategoryIcon name={name} size={20} />}</span>;
 }
 
-/** A shop with one language (Settings) offers no language menu, nor before its settings say: the skin's `language` host is drawn as off. */
-const hostOff = (id: (typeof HOST_IDS)[number]): boolean => id === "language" && !languageChoice(useShop.getState().base);
+/** The pages with a Print button (contract 1.4's `print` host on `page.text`): the legal pages. */
+const PRINTED: ReadonlySet<string> = new Set(["privacy", "terms", "legalNotice", "withdrawalInfo"]);
+
+/**
+ * A host drawn as off: `language` in a shop with one language (Settings), nor before its settings say; `print` on
+ * any page but a legal one.
+ */
+const hostOff = (id: (typeof HOST_IDS)[number]): boolean => {
+  if (id === "language") return !languageChoice(useShop.getState().base);
+  if (id === "print") return !PRINTED.has(useShop.getState().view);
+  return false;
+};
 
 /** The shop's skin start-up: the loaded skin, its store, and the screens it draws on. */
+/** Every host, by its id: what it draws, or `HOST_OFF`. Made once, when the first screen is drawn. */
+let hosts: SkinHosts | null = null;
+const hostsNow = () => (hosts ??= Object.fromEntries(HOST_IDS.map((id) => [id, () => (hostOff(id) ? HOST_OFF : <Host id={id} />)])));
+
 export const SKIN = createSkinBoot(CONTRACT, {
-  hosts: Object.fromEntries(HOST_IDS.map((id) => [id, () => (hostOff(id) ? HOST_OFF : <Host id={id} />)])),
+  hosts: hostsNow,
   icon: renderIcon,
   free: FREE,
   renderLink,
 });
+
+/** No pages: one list that keeps its identity, so the header's and footer's props do not change on every draw. */
+const NO_PAGES: Link[] = [];
+
+/**
+ * The owner's pages the nav, the phone menu and the footer name, as links (`page:<address>`): the live Landing pages
+ * in Adminium's order, then the worn skin package's own at any other address; none behind a customer surface's gate
+ * (`../gate.ts`). Below `ShopSkin`.
+ */
+export function useOwnerPages(): Link[] {
+  const landing = usePages((s) => s.list);
+  const skin = SKIN.usePages();
+  const gated = useShop((s) => s.gate !== null);
+  return useMemo(() => {
+    if (gated) return NO_PAGES;
+    const all = ownerPages(landing, skin);
+    return all.length === 0 ? NO_PAGES : all.map((p) => ({ label: p.title, to: pageRoute(p.address) }));
+  }, [gated, landing, skin]);
+}
 
 /** Load and apply the config's skin. Never throws: any failure is the shop's own look. */
 export const bootSkin = (entry: unknown, reread?: () => Promise<unknown>): Promise<void> => SKIN.boot(entry, reread);

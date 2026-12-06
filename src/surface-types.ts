@@ -40,4 +40,29 @@ export interface SurfaceNavEntry<View extends string = string> {
    * separate sidebar item; the app decides what it means.
    */
   persona?: string;
+  /**
+   * The app's right a reader must hold to be offered the row
+   * (`column:@settings.skin:update`): Adminium 0.3.91 offers it only to them
+   * (0.3.89 named a table right only; an older one ignores it). The screen
+   * still opens by its address.
+   */
+  requires?: string;
+}
+
+/**
+ * A screen reached by a path that carries ONE parameter: `pages/<address>`.
+ *
+ * A nav entry names a whole path, so an owner's page at `pages/our-story`
+ * matches none. A parameter entry names the path before the parameter and
+ * what the parameter may be (`rest`: one segment, never a `/`). It has no
+ * sidebar row: it is not in `SURFACE_NAV`, so `surface.json` never offers it.
+ */
+export interface SurfaceParamEntry<View extends string = string> {
+  id: string;
+  /** The path before the parameter, without slashes: `pages`. */
+  path: string;
+  view: View;
+  side: 'staff' | 'customer';
+  /** What the parameter may be (the whole segment, decoded). */
+  rest: RegExp;
 }

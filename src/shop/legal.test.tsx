@@ -8,6 +8,7 @@
  * them. The whole shop side is mounted against the stand-in for Adminium
  * (`testing.ts`). Product research, not legal advice.
  */
+import { CONTRACT_STEP_WORDS } from "@adminiumjs/legal-kit";
 import { contractButtonProblems } from "@adminiumjs/skin-kit/testing";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -160,7 +161,7 @@ describe("the legal text pages", () => {
     Object.assign(settings(), { terms: "## Delivery\n\nWe ship in 2 days.\n\n- One\n- Two\n\nSee [our page](https://example.com/terms) or [this](ftp://example.com/x).\n\n<b>not bold</b>" });
     await mount("/terms");
     expect(words($(".nl-legal-h"))).toBe("Delivery");
-    expect($$(".nl-legal-list li").map(words)).toEqual(["One", "Two"]);
+    expect($$(".nl-help-body > .nl-legal-list li").map(words)).toEqual(["One", "Two"]);
     const links = $$(".nl-help-body a[href^='https']");
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["https://example.com/terms"]);
     expect(main()).toContain("this (ftp://example.com/x)");
@@ -438,7 +439,13 @@ describe("the checkout's legal lines", () => {
     const before = $("[data-legal='before-order']")!;
     expect(before.compareDocumentPosition($(".nl-co-pay")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(words(before.querySelector("h3"))).toBe("What you’re ordering");
-    expect([...before.querySelectorAll("li")].map(words)).toEqual(["Basalt Rain Shell · Ember · M × 1$189.00", "Wool Beanie · Moss × 1$28.00", "Delivery · Standard$0.00", "Total$217.00"].map((w) => w));
+    // "How your contract is made" (legal-kit's), folded above the button: its title, the shop's own steps, the press.
+    const steps = before.querySelector("details[data-legal='contract-steps']")!;
+    expect(steps.hasAttribute("open")).toBe(false);
+    expect(words(steps.querySelector("summary"))).toBe(CONTRACT_STEP_WORDS["en-US"].title);
+    expect(words(steps)).toContain("Contact");
+    expect(words(steps)).toContain("Order and pay");
+    expect([...before.querySelectorAll("li")].filter((li) => li.closest("[data-legal='contract-steps']") === null).map(words)).toEqual(["Basalt Rain Shell · Ember · M × 1$189.00", "Wool Beanie · Moss × 1$28.00", "Delivery · Standard$0.00", "Total$217.00"].map((w) => w));
     expect(before.querySelector("[data-legal='guarantee']")).toBeNull();
     expect([...before.querySelectorAll(".nl-co-accept a")].map((a) => [words(a), a.getAttribute("href"), a.getAttribute("target")])).toEqual([
       ["Terms of sale", "/terms", "_blank"],

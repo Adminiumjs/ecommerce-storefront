@@ -24,6 +24,10 @@ export const DESK_NAV = [
   { id: "reviews", path: "reviews", view: "reviews", side: "staff", icon: "star", labelKey: "desk.nav.reviews" },
   { id: "customers", path: "customers", view: "customers", side: "staff", icon: "users", labelKey: "desk.nav.customers" },
   { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "desk.nav.settings" },
+  // The shop's look (plan 84 §1c, A4): offered in Adminium's sidebar only to who may write the settings row's skin
+  // (the owner and the manager; Adminium 0.3.91 reads a column's write, EV10). Typed by anyone else, the address says
+  // only the owner opens it, as Settings does.
+  { id: "skin", path: "skin", view: "skin", side: "staff", icon: "palette", labelKey: "desk.nav.skin", requires: "column:@settings.skin:update" },
 ] as const satisfies readonly DeskNavEntry[];
 
 /** The section a screen belongs to, for the sidebar's lit entry. */

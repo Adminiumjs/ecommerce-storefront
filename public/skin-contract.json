@@ -1,8 +1,8 @@
 {
-  "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.1 adds freeFrom (header, announcement) and wide home sections: a skin written for 1.1 or later gets home.hero and home.story across the page's whole width, the hero flush under the header, and sets its own inner width. 1.1 also makes a product's page a free screen cut into product.info (its top, with the shop's own gallery, buy, stock and rating as hosts), product.details and product.related; a skin without them gets the shop's own, as before. The language host may be drawn as off (a shop with one language). 1.2 adds the legal host and the footer's info list (its pages the legal host does not carry): a footer may place the shop's legal links, and the legal band after the footer steps aside while they are seen; and theme (light or dark, the look the page is drawn in) on header and footer, for a logo made for a dark ground. 1.3 draws the header, announcement and footer on the checkout too, as on the rules screens (it was bare): the checkout looks like the rest of the shop (owner, 2026-12-01).",
+  "$comment": "The Online Shop's skin contract (plan 83 OS-C1). A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.1 adds freeFrom (header, announcement) and wide home sections: a skin written for 1.1 or later gets home.hero and home.story across the page's whole width, the hero flush under the header, and sets its own inner width. 1.1 also makes a product's page a free screen cut into product.info (its top, with the shop's own gallery, buy, stock and rating as hosts), product.details and product.related; a skin without them gets the shop's own, as before. The language host may be drawn as off (a shop with one language). 1.2 adds the legal host and the footer's info list (its pages the legal host does not carry): a footer may place the shop's legal links, and the legal band after the footer steps aside while they are seen; and theme (light or dark, the look the page is drawn in) on header and footer, for a logo made for a dark ground. 1.3 draws the header, announcement and footer on the checkout too, as on the rules screens (it was bare): the checkout looks like the rest of the shop (owner, 2026-12-01). 1.4 (plan 84 §1c) adds, for the built-in skins and the owner's theme layer: the legal pages as routes (legal-notice, withdrawal-info, withdraw); the header's and footer's live landing pages (pages); the footer's tagline, the owner's contact lines (contact) and own links (links); the hero's count of new products (figure); what a price holds (priceNote, on the card's item and the product's top); the chosen variant's SKU beside the details (sku); and a text page's parts (changed, sections, toc) with the shop's Print button as its print host, drawn as off on any page but a legal one. 1.4 also speaks kit 1.1 and shows the owner's pages at /pages/<address> (pages.prefix): a live Landing page, else the worn skin's own page of that address, inside the shop's header and footer; the page view is a free screen, and another page is linked as the route page:<address>.",
   "app": "ecommerce-shop",
-  "contract": "1.3",
-  "kit": "1.0",
+  "contract": "1.4",
+  "kit": "1.1",
   "container": "shop",
   "reservedFaces": [
     "Manrope",
@@ -51,8 +51,14 @@
     "help-contact",
     "about",
     "privacy",
-    "terms"
+    "terms",
+    "legal-notice",
+    "withdrawal-info",
+    "withdraw"
   ],
+  "pages": {
+    "prefix": "/pages/"
+  },
   "icons": [
     "backpack",
     "bed-double",
@@ -93,7 +99,10 @@
     "buy": {},
     "stock": {},
     "rating": {},
-    "legal": {}
+    "legal": {},
+    "print": {
+      "mayBeOff": true
+    }
   },
   "slots": {
     "header": {
@@ -124,6 +133,21 @@
             "light",
             "dark"
           ]
+        },
+        "pages": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          },
+          "optional": true
         }
       },
       "words": [
@@ -200,6 +224,10 @@
               "kind": "route"
             }
           }
+        },
+        "figure": {
+          "kind": "figure",
+          "optional": true
         }
       }
     },
@@ -248,6 +276,10 @@
               },
               "variants": {
                 "kind": "figure",
+                "optional": true
+              },
+              "priceNote": {
+                "kind": "text",
                 "optional": true
               }
             }
@@ -307,6 +339,10 @@
               },
               "variants": {
                 "kind": "figure",
+                "optional": true
+              },
+              "priceNote": {
+                "kind": "text",
                 "optional": true
               }
             }
@@ -438,6 +474,10 @@
             "variants": {
               "kind": "figure",
               "optional": true
+            },
+            "priceNote": {
+              "kind": "text",
+              "optional": true
             }
           }
         }
@@ -541,6 +581,56 @@
             "light",
             "dark"
           ]
+        },
+        "tagline": {
+          "kind": "text",
+          "optional": true
+        },
+        "contact": {
+          "kind": "list",
+          "optional": true,
+          "of": {
+            "kind": "object",
+            "props": {
+              "text": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "target",
+                "optional": true
+              }
+            }
+          }
+        },
+        "links": {
+          "kind": "list",
+          "optional": true,
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "target"
+              }
+            }
+          }
+        },
+        "pages": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          },
+          "optional": true
         }
       },
       "words": [
@@ -571,8 +661,34 @@
         },
         "body": {
           "kind": "rich"
+        },
+        "changed": {
+          "kind": "text",
+          "optional": true
+        },
+        "sections": {
+          "kind": "list",
+          "optional": true,
+          "of": {
+            "kind": "object",
+            "props": {
+              "title": {
+                "kind": "text"
+              },
+              "body": {
+                "kind": "rich"
+              }
+            }
+          }
+        },
+        "toc": {
+          "kind": "bool",
+          "optional": true
         }
-      }
+      },
+      "hosts": [
+        "print"
+      ]
     },
     "product.info": {
       "props": {
@@ -615,6 +731,10 @@
               }
             }
           }
+        },
+        "priceNote": {
+          "kind": "text",
+          "optional": true
         }
       },
       "hosts": [
@@ -667,6 +787,10 @@
         },
         "more": {
           "kind": "route"
+        },
+        "sku": {
+          "kind": "figure",
+          "optional": true
         }
       },
       "words": [
@@ -720,6 +844,10 @@
               },
               "variants": {
                 "kind": "figure",
+                "optional": true
+              },
+              "priceNote": {
+                "kind": "text",
                 "optional": true
               }
             }

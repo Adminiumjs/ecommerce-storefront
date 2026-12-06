@@ -23,7 +23,7 @@ import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.32";
+export const VERSION = "0.2.33";
 
 /**
  * The Adminium release that first reads everything below: shoppers' filters,
@@ -49,7 +49,7 @@ export const VERSION = "0.2.32";
  * holds a receipt past its daily cap (`dailyCap`) and keeps the legal lines in an
  * edited e-mail (`mustCarry`).
  */
-export const MIN_ADMINIUM = "0.3.87";
+export const MIN_ADMINIUM = "0.3.91";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as
@@ -68,7 +68,7 @@ export const LEGAL = {
 };
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
-export const SKIN_CONTRACT = "1.3";
+export const SKIN_CONTRACT = "1.4";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

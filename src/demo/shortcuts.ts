@@ -25,6 +25,8 @@ import WORLD from "../sample/northline-data.json";
 import { demoAdminium, renewDemo, useDemo, type Persona } from "./adminium.ts";
 import { MARCUS_PAID, PACK_CODE, PRIYA, PRIYA_SHIPPED, SHELL, SHELL_PICKS } from "./card.ts";
 import { payInDemo, settle, type Outcome } from "./pay.ts";
+import { photosOn, productPhoto } from "./photos.ts";
+import { dressInOwnerTheme, previewOwnerTheme } from "./skinPreview.ts";
 import { n, same, set as filled } from "./rules.ts";
 
 const demo = () => demoAdminium();
@@ -68,6 +70,7 @@ const DESK_SCREENS: Record<string, DeskView> = {
   reviews: "reviews",
   customers: "customers",
   settings: "settings",
+  skin: "skin",
 };
 
 export const SCREEN_IDS = [...Object.keys(SHOP_SCREENS), ...Object.keys(DESK_SCREENS)];
@@ -98,6 +101,8 @@ function lineFor(sku: string, qty = 1): BasketLine | null {
     label: [v["colour_label"], v["size_label"]].filter((x) => filled(x)).join(" · ") || null,
     sku,
     categoryIcon: (w.get("categories", p["category_id"])?.["icon"] as string | null | undefined) ?? null,
+    // The photo a shopper's Add to basket would have taken, while the demo shows its photos; no field at all otherwise.
+    ...(photosOn(w.settings()["skin"]) ? { picture: productPhoto(String(p["slug"])) } : {}),
   };
 }
 
@@ -335,7 +340,24 @@ async function handOver(): Promise<void> {
   if (ready.length > 0) openSheet({ kind: "dispatch", orderIds: ready.map((o) => o.id), at: 0 });
 }
 
+/**
+ * The owner's announcement switched on, as they would write it in Settings: a line of their own words and a link to
+ * one of the shop's pages (never a figure the server knows, CD14). On the home screen's card, and the skins' visual run.
+ */
+async function announce(): Promise<void> {
+  await setPersona("shopper");
+  const w = world();
+  const row = w.settings();
+  w.update("settings", row.id, { announcement_on: 1, announcement_text: "Autumn shells are in: rain-ready, packable, made to last.", announcement_link: "category:clothing" });
+  w.changed();
+  await loadShop();
+}
+
 const SHORTCUTS: Record<string, () => void | Promise<void>> = {
+  announce,
+  // The owner's theme (plan 84 §1c, A4): made live, or shown unsaved as the Skin pane's Preview does.
+  "owner-theme": () => dressInOwnerTheme(),
+  "skin-preview": () => previewOwnerTheme(),
   "shell-low": () => chooseShell(...SHELL_PICKS.low),
   "shell-out": () => chooseShell(...SHELL_PICKS.out),
   "shell-none": () => chooseShell(...SHELL_PICKS.none),

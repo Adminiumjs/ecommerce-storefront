@@ -10,6 +10,7 @@
  */
 import { WORDS } from "./words.ts";
 import { LEGAL_WORDS } from "./words-legal.ts";
+import { THEME_WORDS } from "./words-theme.ts";
 
 export const LOCALES = ["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"] as const;
 export type Tag = (typeof LOCALES)[number];
@@ -23,7 +24,7 @@ const missing = new Set<string>();
 
 /** One label in every language it has. */
 export function l(en: string): Labels {
-  const found = WORDS[en] ?? LEGAL_WORDS[en];
+  const found = WORDS[en] ?? LEGAL_WORDS[en] ?? THEME_WORDS[en];
   if (found === undefined) {
     missing.add(en);
     return { "en-US": en };

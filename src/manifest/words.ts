@@ -64,6 +64,13 @@ export const WORDS: Record<string, Translation> = {
   "Show the announcement": { "de-DE": "Ankündigung anzeigen", "fr-FR": "Afficher l’annonce", "da-DK": "Vis meddelelsen", "cs-CZ": "Zobrazit oznámení", "ar-EG": "إظهار الإعلان", "zh-CN": "显示公告", "zh-TW": "顯示公告" },
   "Announcement": { "de-DE": "Ankündigung", "fr-FR": "Annonce", "da-DK": "Meddelelse", "cs-CZ": "Oznámení", "ar-EG": "الإعلان", "zh-CN": "公告", "zh-TW": "公告" },
   "Announcement link (a page of the shop, https: or mailto:)": { "de-DE": "Link der Ankündigung (eine Seite des Shops, https: oder mailto:)", "fr-FR": "Lien de l’annonce (une page de la boutique, https: ou mailto:)", "da-DK": "Link i meddelelsen (en side i butikken, https: eller mailto:)", "cs-CZ": "Odkaz oznámení (stránka obchodu, https: nebo mailto:)", "ar-EG": "رابط الإعلان (صفحة من المتجر أو https: أو mailto:)", "zh-CN": "公告链接（本店页面、https: 或 mailto:）", "zh-TW": "公告連結（本店頁面、https: 或 mailto:）" },
+  // Plan 84 §1c: the built-in skins. Soft, Editorial and Poster are the family's own names, the same in every language.
+  "Skin": { "de-DE": "Skin", "fr-FR": "Skin", "da-DK": "Skin", "cs-CZ": "Skin", "ar-EG": "المظهر", "zh-CN": "外观", "zh-TW": "外觀" },
+  "Outfitter": { "de-DE": "Ausrüster", "fr-FR": "Équipementier", "da-DK": "Udstyrer", "cs-CZ": "Výstrojce", "ar-EG": "المُجهِّز", "zh-CN": "装备店", "zh-TW": "裝備店" },
+  "Soft": { "de-DE": "Soft", "fr-FR": "Soft", "da-DK": "Soft", "cs-CZ": "Soft", "ar-EG": "Soft", "zh-CN": "Soft", "zh-TW": "Soft" },
+  "Editorial": { "de-DE": "Editorial", "fr-FR": "Editorial", "da-DK": "Editorial", "cs-CZ": "Editorial", "ar-EG": "Editorial", "zh-CN": "Editorial", "zh-TW": "Editorial" },
+  "Poster": { "de-DE": "Poster", "fr-FR": "Poster", "da-DK": "Poster", "cs-CZ": "Poster", "ar-EG": "Poster", "zh-CN": "Poster", "zh-TW": "Poster" },
+  "Field Kit": { "de-DE": "Feldausrüstung", "fr-FR": "Kit de terrain", "da-DK": "Feltudstyr", "cs-CZ": "Polní výbava", "ar-EG": "عُدّة الميدان", "zh-CN": "野外装备", "zh-TW": "野外裝備" },
   "Shop language": { "de-DE": "Sprache des Shops", "fr-FR": "Langue de la boutique", "da-DK": "Butikkens sprog", "cs-CZ": "Jazyk obchodu", "ar-EG": "لغة المتجر", "zh-CN": "商店语言", "zh-TW": "商店語言" },
   "Home page line": { "de-DE": "Zeile unter der Überschrift der Startseite", "fr-FR": "Ligne sous le titre de la page d’accueil", "da-DK": "Linje under forsidens overskrift", "cs-CZ": "Řádek pod nadpisem úvodní stránky", "ar-EG": "السطر تحت عنوان الصفحة الرئيسية", "zh-CN": "首页标题下的文字", "zh-TW": "首頁標題下的文字" },
   "About us": { "de-DE": "Über uns", "fr-FR": "À propos", "da-DK": "Om os", "cs-CZ": "O nás", "ar-EG": "من نحن", "zh-CN": "关于我们", "zh-TW": "關於我們" },

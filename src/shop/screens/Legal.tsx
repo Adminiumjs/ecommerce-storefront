@@ -50,7 +50,8 @@ export function printPart(part: "page" | "form"): void {
   }
 }
 
-function PrintButton({ part = "page", label }: { part?: "page" | "form"; label: string }) {
+/** The Print button: the `print` host of `page.text` (contract 1.4) on a legal page, and the legal screens' own. */
+export function PrintButton({ part = "page", label }: { part?: "page" | "form"; label: string }) {
   return (
     <button type="button" className="nl-btn nl-btn--quiet nl-btn--sm nl-legal-print" data-noprint="" onClick={() => printPart(part)}>
       <Printer size={15} aria-hidden="true" />

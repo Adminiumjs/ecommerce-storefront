@@ -20,7 +20,9 @@ import { legalAnswerOf, versionToSend, withLegal, type LegalAnswer, type ServedL
 import type { AfterPort } from "./after-port.ts";
 import { ADD_ON_REFS, KEYS, linkRefs, shopRefs, type LinkRefs, type ShopRefs } from "./refs.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
+import { readPages, type PageEntry, type PagesAt, type ServedPage } from "./pages-read.ts";
 import { checkTarget } from "./skin/routes.ts";
+import { LOOK_COLUMNS, PICTURE_COLUMNS, PICTURES } from "./theme.ts";
 import { countryCode } from "../address.ts";
 import { isLocaleTag, type LocaleTag } from "../i18n/locales.ts";
 import { taxModeOf } from "../vat.ts";
@@ -80,6 +82,11 @@ export interface ShopServed {
   surface?: ShopSurface;
   /** What the install takes of the legal texts (Adminium 0.3.86, `legal`); absent: it takes no version. */
   legal?: ServedLegal;
+  /**
+   * Where this install's live Landing pages are read (`_pages/`, two paths on the shop's host), while Adminium serves
+   * any to it: a Landing pages add-on attached and on, on a surface open to everyone (0.3.91). Absent: no pages.
+   */
+  pages?: PagesAt;
 }
 
 export interface ShopDoorOptions {
@@ -251,6 +258,11 @@ export function settingsOf(row: Row): ShopSettings {
     homeSub: text(row["home_sub"]),
     shopLanguage: isLocaleTag(text(row["shop_language"])) ? (text(row["shop_language"]) as LocaleTag) : null,
     announcement: { on: yes(row["announcement_on"]), text: text(row["announcement_text"])?.slice(0, 200) ?? null, link: checkTarget(text(row["announcement_link"])) },
+    skin: text(row["skin"]),
+    // The owner's look, unread (`theme.ts`): only the columns the row has, so an install a release behind reads as empty.
+    look: Object.fromEntries(LOOK_COLUMNS.filter((column) => Object.hasOwn(row, column)).map((column) => [column, row[column]])),
+    heroPictureUrl: null,
+    storyPictureUrl: null,
     homeCountry: countryCode(row["home_country"]) || "US",
     taxMode: taxModeOf(row["tax_mode"]),
     vatRate: text(row["vat_rate"]),
@@ -564,6 +576,14 @@ export class AdminiumShop implements ShopPort {
         const config = await this.clientConfig();
         base.settings.tabIconUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "tab_icon", row["tab_icon"]);
       }
+      // The home page's hero and story pictures (the theme layer's), served the same way.
+      for (const slot of PICTURES) {
+        const column = PICTURE_COLUMNS[slot].file;
+        if (row === undefined || text(row[column]) === null) continue;
+        const url = pictureUrl(this.served.baseUrl, await this.clientConfig(), r.settings, String(row["id"]), column, row[column]);
+        if (slot === "hero") base.settings.heroPictureUrl = url;
+        else base.settings.storyPictureUrl = url;
+      }
       // A category's tile photo, served the same way.
       const pictured = categories!.filter((c) => text(c["picture"]) !== null);
       if (pictured.length > 0) {
@@ -858,6 +878,18 @@ export class AdminiumShop implements ShopPort {
 
   onSurfaceRefused(listener: ((gate: SurfaceGate) => void) | null): void {
     this.refused = listener;
+  }
+
+  /** The owner's live Landing pages, read beside the shop as plain data with the shop's own cookies only; none where Adminium serves none. */
+  landingPages(): Promise<PageEntry[]> {
+    const at = this.served.pages;
+    return at === undefined ? Promise.resolve([]) : readPages(at, this.fetchImpl).list();
+  }
+
+  /** One live Landing page by its address: null for a draft, a page switched off and one never made alike. */
+  landingPage(address: string): Promise<ServedPage | null> {
+    const at = this.served.pages;
+    return at === undefined ? Promise.resolve(null) : readPages(at, this.fetchImpl).page(address);
   }
 
   /**

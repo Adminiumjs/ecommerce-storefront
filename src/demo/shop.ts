@@ -47,7 +47,10 @@ import {
 } from "../shop/port.ts";
 import { wordsToSend, wordsTrouble } from "../shop/lettering.ts";
 import { byId, cents, closuresIn, codeRefusal, deriveLine, deriveOrderMoney, freezeGift, freezeLine, freezeOrder, lineDiscounts, money, n, same, set, stampPlaced, type Code } from "./rules.ts";
+import type { PageEntry, ServedPage } from "../shop/pages-read.ts";
+import { demoPage, demoPageList } from "./pages.ts";
 import { STOCK, type Row } from "./sample.ts";
+import { categoryPhoto, DEMO_HERO, DEMO_STORY, photosOn, productPhoto } from "./photos.ts";
 import { CUSTOMER, DemoRefusal, type DemoWorld } from "./world.ts";
 
 /** Where the demo's pay step is: an address no browser opens, so it can never leave the page. */
@@ -118,6 +121,20 @@ export class DemoShop implements ShopPort {
     return this.world.all("variants").filter((v) => v["active"] !== false && v["product_status"] === "active");
   }
 
+  /** Whether the made-up photos show: the address as the page opened, else any skin but Outfitter (`photos.ts`). */
+  private photos(): boolean {
+    return photosOn(this.world.settings()["skin"]);
+  }
+
+  /** A product's one photo while the photos show: the generator's shot of it, named as the product is. */
+  private photoOf(productId: Id): Picture[] {
+    if (!this.photos()) return [];
+    const row = this.world.get("products", productId);
+    const url = row === undefined ? null : productPhoto(String(row["slug"] ?? ""));
+    if (row === undefined || url === null) return [];
+    return [{ id: `photo-${String(row["slug"])}`, productId: row.id, colourId: null, url, alt: String(row["name"] ?? "") }];
+  }
+
   config(): Promise<ShopConfig> {
     return answer(() => ({ timezone: this.world.zone, currency: this.world.currency, now: this.world.nowIso() }));
   }
@@ -126,7 +143,7 @@ export class DemoShop implements ShopPort {
     return answer(() => {
       const w = this.world;
       const active = (table: string) => w.all(table).filter((r) => r["active"] !== false);
-      return baseFrom({
+      const base = baseFrom({
         settings: [w.settings()],
         categories: w.all("categories"),
         regions: active("regions"),
@@ -138,6 +155,13 @@ export class DemoShop implements ShopPort {
         sizeGuides: w.all("size_guides"),
         options: w.all("option_values").filter((o) => o["product_status"] === "active"),
       });
+      if (this.photos()) base.categories = base.categories.map((c) => ({ ...c, pictureUrl: categoryPhoto(c.slug) }));
+      // The home page's hero and story pictures (the theme layer's): one the owner put in the demo's Skin pane, else,
+      // while the photos show, the demo's own made-up pair. Outfitter with no photos draws none, as it always did.
+      const own = (column: string): string | null => (typeof w.settings()[column] === "string" && String(w.settings()[column]) !== "" ? String(w.settings()[column]) : null);
+      base.settings.heroPictureUrl = own("hero_picture") ?? (this.photos() ? DEMO_HERO : null);
+      base.settings.storyPictureUrl = own("story_picture") ?? (this.photos() ? DEMO_STORY : null);
+      return base;
     });
   }
 
@@ -193,7 +217,7 @@ export class DemoShop implements ShopPort {
         .filter((o) => same(o["product_id"], productId))
         .map(optionOf)
         .sort((a, b) => a.position - b.position || Number(a.id) - Number(b.id)),
-      pictures: [],
+      pictures: this.photoOf(productId),
     }));
   }
 
@@ -205,9 +229,9 @@ export class DemoShop implements ShopPort {
     return answer(() => this.publicVariants().filter((v) => productIds.some((id) => same(id, v["product_id"]))).map((v) => variantOf(copy(v))));
   }
 
-  /** The demo's products have no photos: every card keeps its tinted stand-in. */
-  picturesOf(_productIds: readonly Id[]): Promise<Picture[]> {
-    return answer(() => []);
+  /** The made-up photos while they show (one a product); none otherwise, and every card keeps its tinted stand-in. */
+  picturesOf(productIds: readonly Id[]): Promise<Picture[]> {
+    return answer(() => productIds.flatMap((id) => this.photoOf(id)));
   }
 
   coloursOf(productIds: readonly Id[]): Promise<OptionValue[]> {
@@ -515,6 +539,15 @@ export class DemoShop implements ShopPort {
 
   after(): AfterPort {
     return this.afterDoor;
+  }
+
+  /** Northline's live Landing pages (`./pages.ts`): served only with `?pages=1`, as an install with the add-on. */
+  landingPages(): Promise<PageEntry[]> {
+    return answer(() => demoPageList());
+  }
+
+  landingPage(address: string): Promise<ServedPage | null> {
+    return answer(() => demoPage(address));
   }
 }
 

@@ -14,11 +14,11 @@ import { isShopError } from "../port.ts";
 import type { ShopView } from "../route.ts";
 import { useShop } from "../store.ts";
 
-/** The shop's name as its owner typed it; the brand's own words only until the settings arrive. */
+/** The shop's name as its owner typed it; the app's own name ("Online Shop") only until the settings arrive, never another shop's. */
 export function useShopName(): string {
   const { t } = useI18n();
   const name = useShop((s) => s.base?.settings.name ?? "");
-  return name.trim() === "" ? t("brand.name") : name;
+  return name.trim() === "" ? t("app.name") : name;
 }
 
 /** The shop's address on one line, as its settings give it ("1400 NW Kearney St, Suite 210, Portland, OR 97209"). */

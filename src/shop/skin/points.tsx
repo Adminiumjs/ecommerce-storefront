@@ -14,15 +14,22 @@ import { count, isZero, money } from "../format.ts";
 import { stockWords } from "../parts.tsx";
 import type { Category, Product, ShopSettings, Variant } from "../port.ts";
 import { homeOfferOf, isNew, NONE, useShop, type ShopState } from "../store.ts";
+import { useOwnerPages } from "./kit.tsx";
 import { CardTints } from "./northline.tsx";
-import type { BenefitItem, CardItem, CategoryItem, FreeFrom, Image, Link, Rich, RouteId } from "./props.ts";
+import { usePriceNote } from "./price-note.ts";
+import type { BenefitItem, CardItem, CategoryItem, FreeFrom, Image, Link, Rich, RouteId, TextSection } from "./props.ts";
 import { categoryRoute, productRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
 import { useLook } from "../Preferences.tsx";
+import { useOwnerLook } from "../owner-look.ts";
+import type { HomeSection } from "../theme.ts";
 
 // ── building props ──────────────────────────────────────────────────────────
 
 /** The shop's text as rich text: a paragraph for each run of lines between blank lines, its line breaks kept. */
+/** Empty lists that keep their identity, so a slot's props do not change on every draw. */
+const NO_SECTIONS: TextSection[] = [];
+
 export function richOf(text: string | null): Rich {
   return kitRichOf(text, { lines: "keep" });
 }
@@ -39,6 +46,8 @@ interface CardSource {
   categories: readonly Category[];
   stock: ShopState["cardStock"];
   pictures: ShopState["cardPicture"];
+  /** What a price holds (contract 1.4), the same on every card of the shop. */
+  priceNote: string | null;
 }
 
 /** One product as a card shows it. `fresh` false keeps the "New" tag off (the Featured row's). */
@@ -56,6 +65,7 @@ export function cardItem(product: Product, from: CardSource, fresh = true): Card
     stock: said?.tone ?? null,
     stockLabel: said?.label ?? null,
     variants: product.variantsCount > 0 ? count(product.variantsCount, from.locale) : null,
+    priceNote: from.priceNote,
   };
 }
 
@@ -69,6 +79,7 @@ function useCardSource(): CardSource {
     categories: useShop((s) => s.base?.categories ?? NONE),
     stock: useShop((s) => s.cardStock),
     pictures: useShop((s) => s.cardPicture),
+    priceNote: usePriceNote(),
   };
 }
 
@@ -98,17 +109,28 @@ export function HeaderSlot() {
   const settings = useShop((s) => s.base?.settings ?? null);
   const freeFrom = useFreeFrom();
   const theme = useLook();
-  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline: null }, freeFrom, theme }} />;
+  // The owner's live pages (contract 1.4), as the footer has them.
+  const pages = useOwnerPages();
+  // The line under the name (contract 1.4), the owner's own from the Skin pane; none by default.
+  const { tagline } = useOwnerLook();
+  return <Slot id="header" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings), tagline }, freeFrom, theme, pages }} />;
 }
 
-/** The owner's line above the header (N6): drawn only while it is on and has words; off by default. */
+/**
+ * The owner's line above the header (N6): drawn only while it is on and has words; off by default. Its link's words
+ * are the owner's (the Skin pane), else the shop's own "More". The line sits in a landmark of its own, named, so it is
+ * never content outside every landmark, whatever draws it (the slot's drawing stays a plain block).
+ */
 export function AnnouncementSlot() {
   const { t } = useI18n();
-  const a = useShop((s) => s.base?.settings.announcement ?? null);
+  const a = useOwnerLook().announcement;
   const freeFrom = useFreeFrom();
-  const text = a?.text?.trim() ?? "";
-  if (a === null || !a.on || text === "") return null;
-  return <Slot id="announcement" props={{ text, link: a.link === null ? null : { label: t("shop.announcement.more"), to: a.link }, freeFrom }} />;
+  if (a === null) return null;
+  return (
+    <aside className="nl-announce-region" aria-label={t("theme.announcement")}>
+      <Slot id="announcement" props={{ text: a.text, link: a.link === null ? null : { label: a.link.label ?? t("shop.announcement.more"), to: a.link.to }, freeFrom }} />
+    </aside>
+  );
 }
 
 /** A product's card on a list, through the `product.card` slot. */
@@ -136,6 +158,7 @@ export function ProductInfoSlot({ product, variant, category }: { product: Produ
   const { locale } = useI18n();
   const currency = useShop((s) => s.config.currency);
   const promises = usePromises();
+  const priceNote = usePriceNote();
   return (
     <Slot
       id="product.info"
@@ -146,15 +169,16 @@ export function ProductInfoSlot({ product, variant, category }: { product: Produ
         sku: variant?.sku ?? null,
         blurb: product.blurb,
         promises,
+        priceNote,
       }}
     />
   );
 }
 
 /** A product's details, specs and shipping promises (contract 1.1). */
-export function ProductDetailsSlot({ product }: { product: Product }) {
+export function ProductDetailsSlot({ product, sku = null }: { product: Product; sku?: string | null }) {
   const promises = usePromises();
-  return <Slot id="product.details" props={{ text: richOf(product.description ?? product.blurb), specs: product.specs.map(([label, value]) => ({ label, value })), promises, more: "help-shipping" }} />;
+  return <Slot id="product.details" props={{ text: richOf(product.description ?? product.blurb), specs: product.specs.map(([label, value]) => ({ label, value })), promises, more: "help-shipping", sku }} />;
 }
 
 /** "Goes well with" (contract 1.1): its cards, as every list gives them. */
@@ -168,35 +192,50 @@ export function ProductRelatedSlot({ products }: { products: readonly Product[] 
   );
 }
 
-/** The home page's sections, in their order: the hero, New this season, Featured, the categories, a story, the promises. */
+/**
+ * The home page's sections, in the owner's order (the Skin pane; the shop's own order by default): the hero, New
+ * this season, Featured, the categories, a story, the promises. A hidden hero leaves the page its one heading, the
+ * shop's name, read but not shown. The hero and story pictures are the owner's (the theme layer's).
+ */
 export function HomeSlots() {
   const { t, locale } = useI18n();
   const home = useShop((s) => s.home);
   const categories = useShop((s) => s.base?.categories ?? NONE);
   const settings = useShop((s) => s.base?.settings ?? null);
+  const look = useOwnerLook();
   const source = useCardSource();
   const all: Link = { label: t("shop.nav.all"), to: "shop" };
   const cats: CategoryItem[] = categories.map((c) => ({ name: c.name, to: categoryRoute(c.slug), icon: c.icon ?? "package", count: count(c.count, locale), countLabel: t("shop.home.products", { n: count(c.count, locale) }, c.count), picture: c.pictureUrl === null ? null : { url: c.pictureUrl, alt: c.name } }));
   const benefits = usePromises();
-  return (
-    <>
-      {/* The shop's own words from Settings; with none, its name alone. Never another shop's heading. */}
-      <Slot id="home.hero" props={{ title: settings?.homeTitle ?? settings?.name ?? "", sub: settings?.homeSub ?? null, logo: logoOf(settings), picture: null, cta: all }} />
-      {home.fresh.length > 0 && (
-        <Tinted products={home.fresh}>
+  const drawn: Record<HomeSection, ReactNode> = {
+    // The shop's own words from Settings; with none, its name alone. Never another shop's heading.
+    hero: <Slot key="hero" id="home.hero" props={{ title: settings?.homeTitle ?? settings?.name ?? "", sub: settings?.homeSub ?? null, logo: logoOf(settings), picture: look.heroPicture, cta: all, figure: home.fresh.length > 0 ? count(home.fresh.length, locale) : null }} />,
+    new:
+      home.fresh.length > 0 ? (
+        <Tinted key="new" products={home.fresh}>
           <Slot id="home.new" props={{ items: home.fresh.map((p) => cardItem(p, source)), seeAll: "new" }} />
         </Tinted>
-      )}
-      {home.state === "busy" && home.featured.length === 0 ? (
-        <FeaturedLoading />
+      ) : null,
+    featured:
+      home.state === "busy" && home.featured.length === 0 ? (
+        <FeaturedLoading key="featured" />
       ) : (
-        <Tinted products={home.featured}>
+        <Tinted key="featured" products={home.featured}>
           <Slot id="home.featured" props={{ items: home.featured.map((p) => cardItem(p, source, false)), seeAll: "shop" }} />
         </Tinted>
+      ),
+    categories: <Slot key="categories" id="home.categories" props={{ items: cats }} />,
+    story: <Slot key="story" id="home.story" props={{ text: richOf(settings?.about ?? null), more: "about", picture: look.storyPicture }} />,
+    benefits: <Slot key="benefits" id="home.benefits" props={{ items: benefits }} />,
+  };
+  return (
+    <>
+      {look.sections.includes("hero") ? null : (
+        <h1 key="name" className="nl-sr">
+          {settings?.name ?? ""}
+        </h1>
       )}
-      <Slot id="home.categories" props={{ items: cats }} />
-      <Slot id="home.story" props={{ text: richOf(settings?.about ?? null), more: "about", picture: null }} />
-      <Slot id="home.benefits" props={{ items: benefits }} />
+      {look.sections.map((section) => drawn[section])}
     </>
   );
 }
@@ -249,10 +288,13 @@ export function FooterSlot() {
   // The pages the legal host leaves out, for a footer that places it (1.2): it carries shipping, privacy and terms.
   const info = [...help, ...about].filter((l) => !LEGAL_ROUTES.has(l.to));
   const theme = useLook();
-  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about, info, theme }} />;
+  const pages = useOwnerPages();
+  // The owner's own (contract 1.4, the Skin pane): the line under the name, contact lines and links elsewhere; none by default.
+  const { tagline, contact, links } = useOwnerLook();
+  return <Slot id="footer" props={{ brand: { name: settings?.name ?? "", logo: logoOf(settings) }, address, email: email === null ? null : { label: email, to: `mailto:${email}` }, shop, help, about, info, theme, tagline, contact, links, pages }} />;
 }
 
 /** About: the shop's own words, through `page.text`. Privacy and Terms are the shop's own screens. */
 export function AboutSlot({ title, text }: { title: string; text: string | null }) {
-  return <Slot id="page.text" props={{ title, body: richOf(text) }} />;
+  return <Slot id="page.text" props={{ title, body: richOf(text), changed: null, sections: NO_SECTIONS, toc: false }} />;
 }

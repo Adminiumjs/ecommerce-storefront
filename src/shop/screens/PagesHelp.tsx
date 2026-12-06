@@ -25,6 +25,7 @@ import type { ShopView } from "../route.ts";
 import { announce, NONE, today, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { AboutSlot } from "../skin/points.tsx";
+import { ContractStepsBlock } from "./CheckoutLegal.tsx";
 import { ArrowLink, HelpFrame, helpTitle, refusalWords, refusedColumn, useShopAddress, useShopName } from "./PagesParts.tsx";
 
 // ── shipping & returns ────────────────────────────────────────────────────
@@ -446,7 +447,7 @@ function Words({ runs }: { runs: Inline[] }) {
 }
 
 /** A legal text's blocks, each where the page's own paragraphs stand (direct children of the page's body). */
-function LegalBlocks({ blocks }: { blocks: Block[] }) {
+export function LegalBlocks({ blocks }: { blocks: Block[] }) {
   return (
     <>
       {blocks.map((block, i) => {
@@ -496,6 +497,11 @@ export function AboutScreen() {
 export function PrivacyScreen() {
   return <TextPage view="privacy" text={useShop((s) => s.base?.settings.privacy ?? null)} />;
 }
+/** Terms, with "How your contract is made" open after the text (legal-kit's, from the shop's facts). */
 export function TermsScreen() {
-  return <TextPage view="terms" text={useShop((s) => s.base?.settings.terms ?? null)} />;
+  return (
+    <TextPage view="terms" text={useShop((s) => s.base?.settings.terms ?? null)}>
+      <ContractStepsBlock />
+    </TextPage>
+  );
 }

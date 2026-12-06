@@ -1,6 +1,7 @@
 /**
- * The words both sides share: the brand, and the two sides' names as
- * Adminium lists them.
+ * The words both sides share: the app's own name (never the demo shop's: a
+ * shop's name is its owner's, from its settings), and the two sides' names
+ * as Adminium lists them.
  *
  * English is the source of truth; the seven translations must carry every one
  * of its keys or `messages/index.ts` fails to compile. Catalogue values (a
@@ -9,50 +10,42 @@
 
 export const chrome = {
   "en-US": {
-    "brand.name": "Northline",
-    "brand.tagline": "Outdoor gear, Portland",
+    "app.name": "Online Shop",
     "nav.shop": "Shop",
     "nav.desk": "Shop desk",
   },
   "de-DE": {
-    "brand.name": "Northline",
-    "brand.tagline": "Outdoor-Ausrüstung, Portland",
+    "app.name": "Onlineshop",
     "nav.shop": "Shop",
     "nav.desk": "Shop-Pult",
   },
   "fr-FR": {
-    "brand.name": "Northline",
-    "brand.tagline": "Équipement de plein air, Portland",
+    "app.name": "Boutique en ligne",
     "nav.shop": "Boutique",
     "nav.desk": "Comptoir de la boutique",
   },
   "da-DK": {
-    "brand.name": "Northline",
-    "brand.tagline": "Friluftsudstyr, Portland",
+    "app.name": "Webshop",
     "nav.shop": "Butik",
     "nav.desk": "Butikkens skrivebord",
   },
   "cs-CZ": {
-    "brand.name": "Northline",
-    "brand.tagline": "Outdoorové vybavení, Portland",
+    "app.name": "E-shop",
     "nav.shop": "Obchod",
     "nav.desk": "Pult obchodu",
   },
   "ar-EG": {
-    "brand.name": "Northline",
-    "brand.tagline": "معدات الهواء الطلق، بورتلاند",
+    "app.name": "المتجر الإلكتروني",
     "nav.shop": "المتجر",
     "nav.desk": "مكتب المتجر",
   },
   "zh-CN": {
-    "brand.name": "Northline",
-    "brand.tagline": "户外装备，波特兰",
+    "app.name": "网店",
     "nav.shop": "商店",
     "nav.desk": "店铺后台",
   },
   "zh-TW": {
-    "brand.name": "Northline",
-    "brand.tagline": "戶外裝備，波特蘭",
+    "app.name": "網店",
     "nav.shop": "商店",
     "nav.desk": "店鋪後台",
   },

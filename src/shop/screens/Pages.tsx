@@ -17,12 +17,16 @@ export { GiftBalanceScreen, GiftCardsScreen } from "./PagesGift.tsx";
 export { AboutScreen, HelpContactScreen, HelpShippingScreen, HelpSizesScreen, PrivacyScreen, TermsScreen } from "./PagesHelp.tsx";
 export { NewsBox, NewsThanksScreen } from "./PagesNews.tsx";
 
-/** Any address the shop does not know: say so, and offer a search and the whole shop. */
-export function MissingScreen() {
+/**
+ * Any address the shop does not know: say so, and offer a search and the whole shop. `inside`: drawn inside a screen's
+ * own `main` (an owner's page the kit could not draw), the same words in a `div`.
+ */
+export function MissingScreen({ inside = false }: { inside?: boolean }) {
   const { t } = useI18n();
   const [q, setQ] = useState("");
+  const Frame = inside ? "div" : "main";
   return (
-    <main id="main" className="nl-page nl-missing nl-fade">
+    <Frame {...(inside ? {} : { id: "main" })} className={inside ? "nl-missing nl-missing--inside" : "nl-page nl-missing nl-fade"}>
       <div className="nl-missing-code nl-mono" aria-hidden="true">
         404
       </div>
@@ -46,6 +50,6 @@ export function MissingScreen() {
         {t("shop.nav.all")}
         <ArrowRight size={16} aria-hidden="true" className="nl-flip" />
       </ShopLink>
-    </main>
+    </Frame>
   );
 }

@@ -25,6 +25,11 @@
  * menu and the newsletter box draw nothing: there is nothing behind them to
  * open. The theme and language menus and the legal links stay.
  *
+ * The owner's pages (contract 1.4, `/pages/<address>`) are named after the
+ * shop's own places: in the phone's menu sheet, for every skin, and in the
+ * header's nav where Northline's own header draws it (`NavHost`'s `pages`,
+ * its slot's own props); a skin package draws its header's `pages` itself.
+ *
  * A product's page (contract 1.1) adds four, for `product.info` only: its
  * pictures (`gallery`), its choices and Add to basket (`buy`), Inventory's
  * words (`stock`) and the link to its reviews (`rating`, empty with none).
@@ -41,10 +46,13 @@ import { LanguagePicker, ThemePicker } from "../Preferences.tsx";
 import { NewsBox } from "../screens/PagesNews.tsx";
 import { BuyHost, GalleryHost, RatingHost, StockHost } from "../screens/ProductParts.tsx";
 import { LegalHost } from "../LegalBand.tsx";
+import { PrintButton } from "../screens/Legal.tsx";
 import { useNarrow } from "../narrow.ts";
 import { basketPieces, go, NONE, openDrawer, useShop, type ShopView } from "../store.ts";
 import { Mono } from "../words.tsx";
-import type { HostId } from "./props.ts";
+import { useOwnerPages } from "./kit.tsx";
+import type { HostId, Link } from "./props.ts";
+import { placeOfRoute } from "./routes.ts";
 
 /** Below this width the categories and the search live in the menu sheet: drawn once, so a reader meets one of each. */
 const WIDE = 1024;
@@ -167,8 +175,17 @@ const MENU_EXTRAS: [ShopView, MessageKey][] = [
   ["helpShipping", "shop.nav.help"],
 ];
 
-/** The categories, the current one marked, then gift cards and help: in the header on a wide screen, in the menu sheet on a narrow one. */
-function NavHost() {
+/** Whether a page's link is the page on screen. */
+function onPage(view: ShopView, place: { address?: string | null }, to: Link["to"]): "page" | undefined {
+  const at = placeOfRoute(to);
+  return at !== null && at.view === "page" && view === "page" && place.address === at.address ? "page" : undefined;
+}
+
+/**
+ * The categories, the current one marked, then gift cards and help: in the header on a wide screen, in the menu sheet
+ * on a narrow one. `pages`, the owner's pages after them, where Northline's own header places it (its slot's props).
+ */
+export function NavHost({ pages = [] }: { pages?: readonly Link[] }) {
   const { t } = useI18n();
   const narrow = useNarrow(WIDE);
   const view = useShop((s) => s.view);
@@ -193,6 +210,16 @@ function NavHost() {
           {t(key)}
         </ShopLink>
       ))}
+      {pages.flatMap((page) => {
+        const at = placeOfRoute(page.to);
+        return at === null
+          ? []
+          : [
+              <ShopLink key={page.to} to={at} className="nl-nav-item nl-nav-extra" aria-current={onPage(view, place, page.to)}>
+                {page.label}
+              </ShopLink>,
+            ];
+      })}
     </nav>
   );
 }
@@ -253,6 +280,12 @@ function MenuHost() {
   );
 }
 
+/** Print this page: the `print` host of `page.text` (contract 1.4), on a legal page only (`kit.tsx` draws it off elsewhere). */
+function PrintHost() {
+  const { t } = useI18n();
+  return <PrintButton label={t("legal.print")} />;
+}
+
 function NewsHost() {
   return useGated() ? null : <NewsBox />;
 }
@@ -272,6 +305,7 @@ export const HOSTS: Record<HostId, ComponentType> = {
   stock: StockHost,
   rating: RatingHost,
   legal: LegalHost,
+  print: PrintHost,
 };
 
 /** A host where a slot places it: the shop's own control, drawn by the shop. */
@@ -280,12 +314,15 @@ export function Host({ id }: { id: HostId }) {
   return <Draw />;
 }
 
-/** The phone's menu: the search, the categories with their counts, gift cards, help, and sign-in or the account. */
+/** The phone's menu: the search, the categories with their counts, gift cards, help, sign-in or the account, and the owner's pages. */
 function MenuSheet() {
   const { t, locale } = useI18n();
   const open = useHosts((s) => s.menu);
   const categories = useShop((s) => s.base?.categories ?? NONE);
   const signedIn = useShop((s) => s.customer !== null);
+  const view = useShop((s) => s.view);
+  const place = useShop((s) => s.place);
+  const pages = useOwnerPages();
   const total = categories.reduce((n, c) => n + c.count, 0);
   const close = () => {
     useHosts.setState({ menu: false });
@@ -327,6 +364,16 @@ function MenuSheet() {
           <ShopLink to={{ view: signedIn ? "account" : "signIn" }} className="nl-menu-item nl-menu-item--extra" onClick={leave}>
             {signedIn ? t("shop.nav.account") : t("shop.nav.signIn")}
           </ShopLink>
+          {pages.flatMap((page) => {
+            const at = placeOfRoute(page.to);
+            return at === null
+              ? []
+              : [
+                  <ShopLink key={page.to} to={at} className="nl-menu-item nl-menu-item--extra" aria-current={onPage(view, place, page.to)} onClick={leave}>
+                    {page.label}
+                  </ShopLink>,
+                ];
+          })}
         </nav>
       </div>
     </div>

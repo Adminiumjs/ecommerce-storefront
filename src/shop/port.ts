@@ -7,6 +7,7 @@
  * estimated. Money stays the decimal Adminium sent ("189.00", or 189) until it
  * is formatted.
  */
+import type { PageEntry, ServedPage } from "./pages-read.ts";
 import type { Target } from "./skin/props.ts";
 import type { AfterPort } from "./after-port.ts";
 import type { TaxMode } from "../vat.ts";
@@ -196,6 +197,17 @@ export interface ShopSettings {
   shopLanguage: LocaleTag | null;
   /** The line above the header: shown only while on and worded; its link checked (a route id, https: or mailto:), else none. */
   announcement: { on: boolean; text: string | null; link: Target | null };
+  /** The built-in skin the owner chose (`skin`), as typed; `skinOf` reads it (an unknown or empty one is Outfitter). */
+  skin: string | null;
+  /**
+   * The owner's look as the row keeps it (`theme.ts` `LOOK_COLUMNS`: the skin, the theme layer's columns and the
+   * announcement's), unread: the shop reads it through `theme.ts`, with a skin preview's values over it while the tab
+   * is one (`preview.ts`). A column an install a release behind does not have is absent.
+   */
+  look: Readonly<Record<string, unknown>>;
+  /** The home page's two pictures (`hero_picture`, `story_picture`) as addresses the shop can load; null without one. */
+  heroPictureUrl: string | null;
+  storyPictureUrl: string | null;
   /** The shop's own country (ISO 3166-1 alpha-2): "US" for a shop that never said. */
   homeCountry: string;
   /** Sales tax added at checkout, or prices that include VAT at `vatRate`. */
@@ -510,6 +522,13 @@ export interface ShopPort {
   rereadLegal?(base: ShopBase): Promise<ShopBase>;
   /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
   onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
+  /**
+   * The owner's live Landing pages (`pages-read.ts`), in Adminium's order: none where Adminium serves none to this
+   * install (no Landing pages add-on, a surface that keeps visitors out, an older Adminium). Never throws. Absent: none.
+   */
+  landingPages?(): Promise<PageEntry[]>;
+  /** One live Landing page by its address; null for a draft, a page switched off and one never made alike. Never throws. */
+  landingPage?(address: string): Promise<ServedPage | null>;
 }
 
 /** The add-ons the shop's pages change with: Forms makes the newsletter's confirm mail, Offers the codes and gift cards, Inventory the stock words. */

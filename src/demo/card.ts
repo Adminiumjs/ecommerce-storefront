@@ -1,6 +1,6 @@
 /**
  * What the website's demo card offers for Northline — the shopper's fourteen
- * screens and the shop desk's eight (no Overview: R7), the shortcuts that do
+ * screens and the shop desk's nine (no Overview: R7), the shortcuts that do
  * something on them, the two people, the shop clock — and the card's words in
  * its eight languages. `vite.config.ts` writes `demo.json` from it in the
  * demo build; the bridge answers to its ids.
@@ -76,6 +76,7 @@ const WORDS: Record<string, Eight<string>> = {
   "screen.help": ["Help", "Hilfe", "Aide", "Hjælp", "Nápověda", "المساعدة", "帮助", "說明"],
   "screen.404": ["404", "404", "404", "404", "404", "404", "404", "404"],
 
+  "do.announce": ["Show the owner's announcement", "Ankündigung des Shops zeigen", "Afficher l’annonce de la boutique", "Vis butikkens meddelelse", "Zobrazit oznámení obchodu", "أظهر إعلان المتجر", "显示店铺公告", "顯示商店公告"],
   "do.fill-basket": ["Fill Priya's basket", "Priyas Warenkorb füllen", "Remplir le panier de Priya", "Fyld Priyas kurv", "Naplnit košík pro Priyu", "املأ سلة Priya", "填入 Priya 的购物篮", "填入 Priya 的購物籃"],
   "do.one-fleece": ["One fleece — not free shipping yet", "Ein Fleece — noch kein Gratisversand", "Une polaire — livraison pas encore offerte", "Én fleece — endnu ikke gratis fragt", "Jedna mikina — zatím bez dopravy zdarma", "سترة صوف واحدة — الشحن ليس مجانيًا بعد", "一件抓绒衣 — 还不能免运费", "一件刷毛衣 — 還不能免運費"],
   "do.fill-details": ["Fill Priya's details", "Priyas Angaben eintragen", "Remplir les coordonnées de Priya", "Udfyld Priyas oplysninger", "Vyplnit údaje Priyi", "املأ بيانات Priya", "填入 Priya 的信息", "填入 Priya 的資料"],
@@ -90,6 +91,8 @@ const WORDS: Record<string, Eight<string>> = {
   "do.fill-code": ["Fill the code", "Code eintragen", "Saisir le code", "Udfyld koden", "Vyplnit kód", "املأ الرمز", "填入验证码", "填入驗證碼"],
   "do.return-back": ["A return comes back", "Eine Rücksendung kommt an", "Un retour arrive", "En returnering kommer tilbage", "Přijde vratka", "يصل مرتجع", "退货寄回", "退貨寄回"],
   "do.dhl": ["Hand over to DHL", "An DHL übergeben", "Remettre à DHL", "Overdrag til DHL", "Předat DHL", "التسليم إلى DHL", "交给 DHL", "交給 DHL"],
+  "do.owner-theme": ["Dress the shop in the owner's own look", "Den Shop im eigenen Look des Inhabers zeigen", "Habiller la boutique du look du propriétaire", "Klæd butikken i ejerens eget look", "Obléct obchod do vzhledu majitele", "ألبس المتجر مظهر المالك الخاص", "用店主自己的外观装扮店铺", "用店主自己的外觀裝扮商店"],
+  "do.skin-preview": ["Preview an unsaved skin", "Ungespeicherten Skin in der Vorschau zeigen", "Aperçu d’un skin non enregistré", "Forhåndsvis et ikke-gemt skin", "Náhled neuloženého skinu", "معاينة مظهر غير محفوظ", "预览未保存的外观", "預覽未儲存的外觀"],
 
   "persona.shopper": ["Shopper", "Kundschaft", "Client", "Kunde", "Zákazník", "المتسوق", "顾客", "顧客"],
   "persona.desk": ["Shop desk", "Shop-Team", "Équipe", "Butikken", "Obchod", "مكتب المتجر", "店铺后台", "商店後台"],
@@ -179,7 +182,7 @@ function phraseValues(): Record<string, Record<string, string>> {
 }
 
 /** The desk's own section names the card borrows, by the app's keys. */
-const APP_KEYS = ["desk.nav.today", "desk.nav.orders", "desk.nav.packing", "desk.nav.returns", "desk.nav.products", "desk.nav.reviews", "desk.nav.customers", "desk.nav.settings"] as const;
+const APP_KEYS = ["desk.nav.today", "desk.nav.orders", "desk.nav.packing", "desk.nav.returns", "desk.nav.products", "desk.nav.reviews", "desk.nav.customers", "desk.nav.settings", "desk.nav.skin"] as const;
 
 export const CARD_MESSAGES: Record<Locale, Record<string, string>> = Object.fromEntries(
   LOCALES.map((locale, i) => {
@@ -218,7 +221,7 @@ export const DEMO_CARD: Omit<DemoEmitOptions, "messages"> = {
     { id: "desk", icon: "store", labelKey: "persona.desk" },
   ],
   screens: [
-    shopper("home", "home", "house"),
+    shopper("home", "home", "house", [["announce", "megaphone"]]),
     shopper("shop", "shop", "store"),
     shopper("product", "product", "shirt", [
       ["shell-low", "shirt"],
@@ -266,6 +269,10 @@ export const DEMO_CARD: Omit<DemoEmitOptions, "messages"> = {
     desk("reviews", "star"),
     desk("customers", "users"),
     desk("settings", "settings"),
+    desk("skin", "palette", [
+      ["owner-theme", "paintbrush"],
+      ["skin-preview", "eye"],
+    ]),
   ],
   clock: { advance: [{ id: "day", labelKey: "clock.day" }], reset: { labelKey: "clock.reset" } },
 };

@@ -125,7 +125,7 @@ function ReviewCard({ review }: { review: Row }) {
       )}
       {text(review["reply"]) !== null && !replying && (
         <div className="dk-reply">
-          <div className="dk-label">{t("desk.rv.replyFrom", { shop: text(data.settings?.["shop_name"]) ?? t("brand.name") })}</div>
+          <div className="dk-label">{t("desk.rv.replyFrom", { shop: text(data.settings?.["shop_name"]) ?? t("app.name") })}</div>
           {text(review["reply"])}
         </div>
       )}

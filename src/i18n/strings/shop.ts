@@ -56,7 +56,6 @@ const en = {
   "shop.toast.added": "{name} is in your basket",
 
   "shop.home.title": "Gear for wet trails and long days",
-  "shop.home.sub": "Shells, packs and camp kit, sent from our shop in Portland, Oregon.",
   "shop.home.new": "New this season",
   "shop.home.featured": "Featured",
   "shop.home.categories": "Categories",
@@ -221,7 +220,6 @@ export const shop = {
     "shop.toast.added": "{name} liegt in deinem Warenkorb",
 
     "shop.home.title": "Ausrüstung für nasse Wege und lange Tage",
-    "shop.home.sub": "Wetterjacken, Rucksäcke und Campingausrüstung, verschickt aus unserem Laden in Portland, Oregon.",
     "shop.home.new": "Neu in dieser Saison",
     "shop.home.featured": "Empfohlen",
     "shop.home.categories": "Kategorien",
@@ -382,7 +380,6 @@ export const shop = {
     "shop.toast.added": "{name} est dans votre panier",
 
     "shop.home.title": "Du matériel pour les sentiers mouillés et les longues journées",
-    "shop.home.sub": "Vestes, sacs à dos et matériel de camping, expédiés depuis notre boutique de Portland, dans l’Oregon.",
     "shop.home.new": "Nouveautés de la saison",
     "shop.home.featured": "À la une",
     "shop.home.categories": "Catégories",
@@ -543,7 +540,6 @@ export const shop = {
     "shop.toast.added": "{name} ligger nu i din kurv",
 
     "shop.home.title": "Udstyr til våde stier og lange dage",
-    "shop.home.sub": "Skaljakker, rygsække og campingudstyr, sendt fra vores butik i Portland, Oregon.",
     "shop.home.new": "Nyt i denne sæson",
     "shop.home.featured": "Udvalgte",
     "shop.home.categories": "Kategorier",
@@ -704,7 +700,6 @@ export const shop = {
     "shop.toast.added": "{name} je ve vašem košíku",
 
     "shop.home.title": "Vybavení na mokré stezky a dlouhé dny",
-    "shop.home.sub": "Bundy, batohy a kempinkové vybavení, posíláme z našeho obchodu v Portlandu v Oregonu.",
     "shop.home.new": "Novinky této sezóny",
     "shop.home.featured": "Doporučujeme",
     "shop.home.categories": "Kategorie",
@@ -865,7 +860,6 @@ export const shop = {
     "shop.toast.added": "{name} في سلتك الآن",
 
     "shop.home.title": "معدات للمسارات المبللة والأيام الطويلة",
-    "shop.home.sub": "سترات وحقائب ظهر ومعدات تخييم، نشحنها من متجرنا في بورتلاند، أوريغون.",
     "shop.home.new": "جديد هذا الموسم",
     "shop.home.featured": "مختارات",
     "shop.home.categories": "الفئات",
@@ -1026,7 +1020,6 @@ export const shop = {
     "shop.toast.added": "{name} 已加入购物车",
 
     "shop.home.title": "为湿滑山径和漫长一天准备的装备",
-    "shop.home.sub": "冲锋衣、背包和露营装备，从我们位于俄勒冈州波特兰的小店发货。",
     "shop.home.new": "本季新品",
     "shop.home.featured": "精选",
     "shop.home.categories": "分类",
@@ -1187,7 +1180,6 @@ export const shop = {
     "shop.toast.added": "{name} 已加入購物車",
 
     "shop.home.title": "為濕滑山徑與漫長一天準備的裝備",
-    "shop.home.sub": "防水外套、背包和露營裝備，從我們位於奧勒岡州波特蘭的小店寄出。",
     "shop.home.new": "本季新品",
     "shop.home.featured": "精選",
     "shop.home.categories": "分類",

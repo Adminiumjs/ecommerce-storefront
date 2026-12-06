@@ -16,6 +16,7 @@
  */
 import { GUARANTEE } from "@adminiumjs/legal-kit";
 import { CreditCard, Truck } from "lucide-react";
+import { useId } from "react";
 
 import "../legal.css";
 
@@ -25,9 +26,11 @@ import { chosenOffer, chosenQuote, serviceName, useCheckout } from "../checkout.
 import { count, money } from "../format.ts";
 import { PrintedWords } from "../parts.tsx";
 import type { Quote, Region } from "../port.ts";
+import { orderSteps } from "../contract-steps.ts";
 import { hrefOf } from "../route.ts";
 import { orderableLines, orderKind, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
+import { LegalBlocks } from "./PagesHelp.tsx";
 
 /** The country a region is in: its own where the shop keeps one (OS-EU), else the US every region was. */
 const countryOf = (region: Region): string => {
@@ -160,6 +163,39 @@ export function GuaranteeBox() {
   );
 }
 
+/** "How your contract is made" in the shopper's language, from the shop's own facts. */
+function useOrderSteps() {
+  const { t, locale } = useI18n();
+  const shopLanguage = useShop((x) => x.base?.settings.shopLanguage ?? null);
+  const emailOptional = useShop((x) => x.base?.settings.emailOptional === true);
+  return orderSteps(locale, t, { shopLanguage, emailOptional });
+}
+
+/** "How your contract is made", open: on the terms page, after the shop's own terms. */
+export function ContractStepsBlock() {
+  const steps = useOrderSteps();
+  const id = useId();
+  return (
+    <section className="nl-made" data-legal="contract-steps" aria-labelledby={id}>
+      <h2 id={id} className="nl-h3 nl-legal-h">
+        {steps.title}
+      </h2>
+      <LegalBlocks blocks={steps.blocks} />
+    </section>
+  );
+}
+
+/** The same above the order button, folded to its title until the shopper opens it. */
+export function ContractStepsFold() {
+  const steps = useOrderSteps();
+  return (
+    <details className="nl-made nl-made--fold" data-legal="contract-steps">
+      <summary className="nl-made-sum">{steps.title}</summary>
+      <LegalBlocks blocks={steps.blocks} />
+    </details>
+  );
+}
+
 /** P4 E: what stands directly above the order button. */
 export function BeforeOrder() {
   const { t } = useI18n();
@@ -177,6 +213,7 @@ export function BeforeOrder() {
     <div className="nl-co-before" data-legal="before-order">
       <MainPoints quote={quote} />
       {euOn && <GuaranteeBox />}
+      <ContractStepsFold />
       <p className="nl-co-accept">
         {euOn
           ? rich(t, "legal.co.acceptEu", { terms: link("terms", "legal.co.terms"), privacy: link("privacy", "legal.co.privacy"), withdrawal: link("withdrawalInfo", "legal.co.withdrawal") })
