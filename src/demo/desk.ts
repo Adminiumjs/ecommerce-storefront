@@ -12,8 +12,10 @@
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
 import type { AddOnRegistry } from "../add-ons/host.ts";
-import type { DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, StaffPayments, Table } from "../desk/door.ts";
+import type { DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, StaffLandingPages, StaffPayments, Table } from "../desk/door.ts";
 import { ApiError, type Id, type Row } from "../desk/wire.ts";
+import { LOOK_COLUMNS } from "../shop/theme.ts";
+import { DRAFT_ADDRESS, pagesAsked, STORY_ADDRESS } from "./pages.ts";
 import { cents, money, n, same } from "./rules.ts";
 import { STOCK, realTable } from "./sample.ts";
 import { DemoRefusal, type By, type DemoWorld } from "./world.ts";
@@ -85,7 +87,8 @@ export class DemoDesk implements DeskDoor {
       const all = (table: string) => w.all(table).map(strip);
       const variants = realTable("variants");
       return {
-        settings: strip(w.settings()),
+        // Every column of the row, as Adminium's data API reads it: one the demo never set reads as empty.
+        settings: { ...Object.fromEntries(LOOK_COLUMNS.map((column) => [column, null])), ...strip(w.settings()) },
         categories: all("categories").sort(byNumber("position")),
         sizeGuides: all("size_guides"),
         products: all("products").sort(byNumber("position")),
@@ -310,6 +313,38 @@ export class DemoDesk implements DeskDoor {
       this.world.changed();
       return strip(row);
     });
+  }
+
+  /** The demo's shop is on the same page: its Skin pane previews there (`skinPreview.ts`), never in a tab. */
+  customerAddress(): string | null {
+    return null;
+  }
+
+  /** The demo wears no skin package of its own. */
+  async skinPackage(): Promise<string | null> {
+    return null;
+  }
+
+  /**
+   * Northline's Landing pages, as an install with the add-on answers them (`?pages=1`, `./pages.ts`): "Our story"
+   * live and "Winter guide" a draft. No dashboard in the demo, so no editor link.
+   */
+  landingPages(): Promise<StaffLandingPages> {
+    return run((): StaffLandingPages => {
+      if (!pagesAsked()) return { addOns: [], pages: [] };
+      return {
+        addOns: [{ key: "landing-pages", address: "landing-pages", name: "Landing pages", href: null }],
+        pages: [
+          { addOn: "landing-pages", key: "1", title: "Our story", address: STORY_ADDRESS, state: "live", href: null },
+          { addOn: "landing-pages", key: "2", title: "Winter guide", address: DRAFT_ADDRESS, state: "draft", href: null },
+        ],
+      };
+    });
+  }
+
+  /** A picture chosen in the demo's Skin pane: kept in the page, its address the column's value. */
+  uploadPicture(_column: string, file: File): Promise<{ ref: string; name: string }> {
+    return run(() => ({ ref: URL.createObjectURL(file), name: file.name }));
   }
 
   /**

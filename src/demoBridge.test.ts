@@ -169,7 +169,7 @@ describe("the demo bridge", () => {
   });
 
   it("answers to every screen and shortcut it lists", () => {
-    expect(SCREEN_IDS).toHaveLength(22);
-    expect(SHORTCUT_IDS).toHaveLength(21);
+    expect(SCREEN_IDS).toHaveLength(23);
+    expect(SHORTCUT_IDS).toHaveLength(23);
   });
 });
