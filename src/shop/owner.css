@@ -1,0 +1,79 @@
+/*
+ * THE OWNER'S THEME LAYER, AS OUTFITTER DRAWS IT (plan 84 §1c, A4): the line under the shop's name, the footer's
+ * own contact lines and links, the announcement's landmark and a skin preview's band. Every rule here reaches only
+ * what the theme layer adds: a shop that sets nothing draws exactly as before. Logical properties throughout.
+ */
+
+/* The announcement's named landmark (`AnnouncementSlot`): it draws no box, so the line lays out as it always did. */
+.nl-announce-region { display: contents; }
+
+/* The line under the name, in the header: under it, on a screen wide enough to hold both. */
+.nl-brand-words { display: flex; flex-direction: column; min-inline-size: 0; line-height: 1.15; gap: 2px; }
+.nl-brand-tagline {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 260px;
+}
+@container shop (max-width: 699px) {
+  .nl-brand-tagline { display: none; }
+}
+
+/* The footer's own: the line under the name beside it, the owner's links above the bottom row, contact in its line. */
+.nl-footer-tagline { font-weight: var(--weight-medium); color: var(--fg-subtle); }
+.nl-footer-tagline::before { content: "·"; margin-inline: 2px 8px; }
+.nl-footer-own { border-block-start: 1px solid var(--border); }
+.nl-footer-own-row {
+  max-inline-size: 1200px;
+  margin: 0 auto;
+  padding: 10px clamp(16px, 4vw, 32px);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.nl-footer-own-link {
+  min-block-size: 32px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--fg-muted) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+.nl-footer-own-link:hover { color: var(--accent) !important; }
+.nl-footer-contact { display: inline-flex; flex-wrap: wrap; gap: 0 4px; }
+
+/* A skin preview's band, across the top: the page's own ground and words turned round, in both themes. */
+.nl-preview { background: var(--fg); color: var(--bg); font-family: var(--app-font-text); }
+.nl-preview-in {
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 10px clamp(14px, 4vw, 32px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: var(--text-sm);
+}
+.nl-preview-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--weight-heavy); }
+.nl-preview-line { flex: 1 1 220px; font-weight: var(--weight-medium); }
+.nl-preview-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.nl-preview-btn {
+  min-block-size: 36px;
+  padding-inline: 12px;
+  border-radius: var(--radius-chip);
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-heavy);
+  cursor: pointer;
+}
+.nl-preview-btn[data-primary] { background: var(--bg); color: var(--fg); border-color: var(--bg); }
+.nl-preview-btn:disabled { opacity: 0.7; cursor: default; }
+.nl-preview .nl-preview-btn:focus-visible { outline: 2px solid var(--bg); outline-offset: 2px; }

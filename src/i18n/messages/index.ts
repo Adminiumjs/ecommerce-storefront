@@ -30,6 +30,7 @@ import { pagesOwn } from "../strings/pages-own.ts";
 import { pay } from "../strings/pay.ts";
 import { shop } from "../strings/shop.ts";
 import { skins } from "../strings/skins.ts";
+import { theme } from "../strings/theme.ts";
 
 type Area<EN extends Record<string, string>> = { "en-US": EN } & Record<Exclude<LocaleTag, "en-US">, Translated<EN>>;
 
@@ -59,7 +60,10 @@ const AREAS: [
 
   // Plan 84 §1c (A5): the owner's Landing pages inside the shop.
   Area<(typeof pagesOwn)["en-US"]>,
-] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate, counter, skins, pagesOwn];
+
+  // Plan 84 §1c (A4): the owner's theme layer, its preview band and the desk's Skin pane.
+  Area<(typeof theme)["en-US"]>,
+] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate, counter, skins, pagesOwn, theme];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -79,4 +83,5 @@ export type MessageKey =
   | keyof (typeof gate)["en-US"]
   | keyof (typeof counter)["en-US"]
   | keyof (typeof skins)["en-US"]
-  | keyof (typeof pagesOwn)["en-US"];
+  | keyof (typeof pagesOwn)["en-US"]
+  | keyof (typeof theme)["en-US"];

@@ -50,7 +50,7 @@ import { byId, cents, closuresIn, codeRefusal, deriveLine, deriveOrderMoney, fre
 import type { PageEntry, ServedPage } from "../shop/pages-read.ts";
 import { demoPage, demoPageList } from "./pages.ts";
 import { STOCK, type Row } from "./sample.ts";
-import { categoryPhoto, photosOn, productPhoto } from "./photos.ts";
+import { categoryPhoto, DEMO_HERO, DEMO_STORY, photosOn, productPhoto } from "./photos.ts";
 import { CUSTOMER, DemoRefusal, type DemoWorld } from "./world.ts";
 
 /** Where the demo's pay step is: an address no browser opens, so it can never leave the page. */
@@ -156,6 +156,11 @@ export class DemoShop implements ShopPort {
         options: w.all("option_values").filter((o) => o["product_status"] === "active"),
       });
       if (this.photos()) base.categories = base.categories.map((c) => ({ ...c, pictureUrl: categoryPhoto(c.slug) }));
+      // The home page's hero and story pictures (the theme layer's): one the owner put in the demo's Skin pane, else,
+      // while the photos show, the demo's own made-up pair. Outfitter with no photos draws none, as it always did.
+      const own = (column: string): string | null => (typeof w.settings()[column] === "string" && String(w.settings()[column]) !== "" ? String(w.settings()[column]) : null);
+      base.settings.heroPictureUrl = own("hero_picture") ?? (this.photos() ? DEMO_HERO : null);
+      base.settings.storyPictureUrl = own("story_picture") ?? (this.photos() ? DEMO_STORY : null);
       return base;
     });
   }

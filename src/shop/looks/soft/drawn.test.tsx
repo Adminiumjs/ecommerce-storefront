@@ -197,9 +197,8 @@ describe("Soft's home", () => {
     const band = slot("announcement")!;
     expect(words(band.querySelector(".sf-announce-row span"))).toBe("Free repairs all winter");
     expect(band.querySelector(".sf-announce-link")?.getAttribute("href")).toBe("/help/shipping");
-    // The band sits outside every landmark, as Outfitter's does: its slot is given no words to name a region by.
-    // The shop's to settle (a label word, or the band inside the header's landmark); kept, named, here.
-    expect(await sweep()).toEqual(['region: div[data-slot="announcement"]']);
+    // The band sits in the shop's own named landmark (`AnnouncementSlot`), as Outfitter's does: no finding left.
+    expect(await sweep()).toEqual([]);
   });
 });
 

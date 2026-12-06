@@ -276,7 +276,8 @@ describe("Editorial's drawings, each from its slot's props", () => {
 
   it("the owner's line: its words and its link", async () => {
     await slot("announcement", { text: "Autumn shells are in.", link: { label: "Find out more", to: "category:clothing" }, freeFrom: null });
-    expect($(".ed-announce")!.tagName).toBe("ASIDE");
+    // A plain block: the shop's `AnnouncementSlot` puts it in a named landmark of its own (no aside inside an aside).
+    expect($(".ed-announce")!.tagName).toBe("DIV");
     expect(words($(".ed-announce"))).toBe("Autumn shells are in.Find out more");
     expect($(".ed-announce-link")!.getAttribute("href")).toBe("/shop/clothing");
   });

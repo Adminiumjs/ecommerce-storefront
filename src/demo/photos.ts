@@ -38,8 +38,8 @@ export const productPhoto = (slug: string): string | null => fileUrl(slug);
 /** A category's tile by its slug, or null. */
 export const categoryPhoto = (slug: string): string | null => fileUrl(`category-${slug}`);
 
-/** The wide picture for a skin's hero (16:9), for the theme layer to place; not wired into a slot yet. */
+/** The wide picture for a skin's hero (16:9): the home page's hero picture while the photos show and the owner set none (`shop.ts`). */
 export const DEMO_HERO: string | null = fileUrl("hero");
 
-/** The portrait picture for a skin's story block (4:5), for the theme layer to place; not wired into a slot yet. */
+/** The portrait picture for a skin's story block (4:5): the story's picture while the photos show and the owner set none (`shop.ts`). */
 export const DEMO_STORY: string | null = fileUrl("story");

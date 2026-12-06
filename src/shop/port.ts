@@ -199,6 +199,15 @@ export interface ShopSettings {
   announcement: { on: boolean; text: string | null; link: Target | null };
   /** The built-in skin the owner chose (`skin`), as typed; `skinOf` reads it (an unknown or empty one is Outfitter). */
   skin: string | null;
+  /**
+   * The owner's look as the row keeps it (`theme.ts` `LOOK_COLUMNS`: the skin, the theme layer's columns and the
+   * announcement's), unread: the shop reads it through `theme.ts`, with a skin preview's values over it while the tab
+   * is one (`preview.ts`). A column an install a release behind does not have is absent.
+   */
+  look: Readonly<Record<string, unknown>>;
+  /** The home page's two pictures (`hero_picture`, `story_picture`) as addresses the shop can load; null without one. */
+  heroPictureUrl: string | null;
+  storyPictureUrl: string | null;
   /** The shop's own country (ISO 3166-1 alpha-2): "US" for a shop that never said. */
   homeCountry: string;
   /** Sales tax added at checkout, or prices that include VAT at `vatRate`. */
