@@ -101,7 +101,7 @@ function Hero({ title, sub, picture, cta }: SlotProps["home.hero"]) {
         </h1>
         <div className="ed-hero-stand">
           {sub !== null && (
-            <p className="ed-hero-sub">
+            <p className="ed-hero-sub" dir="auto">
               {sub}
             </p>
           )}
