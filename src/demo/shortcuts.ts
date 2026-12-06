@@ -25,6 +25,7 @@ import WORLD from "../sample/northline-data.json";
 import { demoAdminium, renewDemo, useDemo, type Persona } from "./adminium.ts";
 import { MARCUS_PAID, PACK_CODE, PRIYA, PRIYA_SHIPPED, SHELL, SHELL_PICKS } from "./card.ts";
 import { payInDemo, settle, type Outcome } from "./pay.ts";
+import { photosOn, productPhoto } from "./photos.ts";
 import { n, same, set as filled } from "./rules.ts";
 
 const demo = () => demoAdminium();
@@ -98,6 +99,8 @@ function lineFor(sku: string, qty = 1): BasketLine | null {
     label: [v["colour_label"], v["size_label"]].filter((x) => filled(x)).join(" · ") || null,
     sku,
     categoryIcon: (w.get("categories", p["category_id"])?.["icon"] as string | null | undefined) ?? null,
+    // The photo a shopper's Add to basket would have taken, while the demo shows its photos; no field at all otherwise.
+    ...(photosOn(w.settings()["skin"]) ? { picture: productPhoto(String(p["slug"])) } : {}),
   };
 }
 
