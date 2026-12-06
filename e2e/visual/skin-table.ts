@@ -148,7 +148,8 @@ export function skinTable(skin: string, opts: { allowed?: readonly Allowed[]; ex
               const root = getComputedStyle(document.documentElement);
               return { face: s.fontFamily, radius: s.borderTopLeftRadius, caps: s.textTransform, faceWant: root.getPropertyValue("--app-font-text").trim(), radiusWant: root.getPropertyValue("--app-contract-radius").trim() };
             });
-            expect(look.face.replace(/\s/g, "")).toBe(look.faceWant.replace(/\s/g, ""));
+            // Chrome drops the quotes of a one-word family in a computed value: compare without quotes or spaces.
+            expect(look.face.replace(/["\s]/g, "")).toBe(look.faceWant.replace(/["\s]/g, ""));
             expect(look.radius).toBe(look.radiusWant);
             expect(look.caps).toBe("none");
           }
