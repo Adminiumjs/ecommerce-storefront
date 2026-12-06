@@ -176,7 +176,7 @@ export function ContractStepsBlock() {
   const steps = useOrderSteps();
   const id = useId();
   return (
-    <section className="nl-steps" data-legal="contract-steps" aria-labelledby={id}>
+    <section className="nl-made" data-legal="contract-steps" aria-labelledby={id}>
       <h2 id={id} className="nl-h3 nl-legal-h">
         {steps.title}
       </h2>
@@ -189,8 +189,8 @@ export function ContractStepsBlock() {
 export function ContractStepsFold() {
   const steps = useOrderSteps();
   return (
-    <details className="nl-steps nl-steps--fold" data-legal="contract-steps">
-      <summary className="nl-steps-sum">{steps.title}</summary>
+    <details className="nl-made nl-made--fold" data-legal="contract-steps">
+      <summary className="nl-made-sum">{steps.title}</summary>
       <LegalBlocks blocks={steps.blocks} />
     </details>
   );

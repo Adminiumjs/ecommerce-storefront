@@ -175,11 +175,11 @@
 .nl-help-body > .nl-legal-list li + li { margin-block-start: 4px; }
 
 /* "How your contract is made" (legal-kit's `contractSteps`): folded above the order button, open on the terms page. */
-.nl-steps { max-inline-size: 640px; }
-.nl-steps .nl-prose { margin-block: 6px 0; }
-.nl-steps .nl-legal-list { white-space: normal; padding-inline-start: 22px; margin-block: 6px 0; }
-.nl-help-body > .nl-steps { margin-block-start: 22px; }
-.nl-steps--fold { margin-block-end: 12px; font-size: var(--text-sm); color: var(--fg-muted); }
-.nl-steps--fold .nl-prose { font-size: var(--text-sm); }
-.nl-steps-sum { cursor: pointer; font-weight: var(--weight-bold); color: var(--fg); min-block-size: 24px; display: list-item; }
-.nl-steps-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nl-made { max-inline-size: 640px; }
+.nl-made .nl-prose { margin-block: 6px 0; }
+.nl-made .nl-legal-list { white-space: normal; padding-inline-start: 22px; margin-block: 6px 0; }
+.nl-help-body > .nl-made { margin-block-start: 22px; }
+.nl-made--fold { margin-block-end: 12px; font-size: var(--text-sm); color: var(--fg-muted); }
+.nl-made--fold .nl-prose { font-size: var(--text-sm); }
+.nl-made-sum { cursor: pointer; font-weight: var(--weight-bold); color: var(--fg); min-block-size: 24px; display: list-item; }
+.nl-made-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

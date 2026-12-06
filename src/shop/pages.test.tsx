@@ -335,8 +335,8 @@ describe("the help pages", () => {
   ])("draws %s from the shop's own text, a paragraph per blank line", async (path, title, paragraphs) => {
     await mount(path);
     expect(words($("h1"))).toBe(title);
-    // The shop's own paragraphs; Terms also draws "How your contract is made" after them (`.nl-steps`).
-    expect($$(".nl-prose--text").filter((p) => p.closest(".nl-steps") === null).length).toBe(paragraphs);
+    // The shop's own paragraphs; Terms also draws "How your contract is made" after them (`.nl-made`).
+    expect($$(".nl-prose--text").filter((p) => p.closest(".nl-made") === null).length).toBe(paragraphs);
     expect(byText("a", "Back to the shop")).not.toBeNull();
   });
 
