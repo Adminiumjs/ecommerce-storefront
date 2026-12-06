@@ -173,6 +173,8 @@ describe.skipIf(why !== null)(`the owner's theme over the shop, as the shop's ro
 
       it("refuses a packer's write of the shop's look, whatever a screen shows", async () => {
         const door = await doorOf(people.packer);
+        // The desk loads before it can write anything (the transport takes the CSRF token there).
+        expect((await door.load()).settings, "the packer reads the settings").toBeTruthy();
         const before = (await stand.rows("settings"))[0] as Row;
         const refused = await door.saveSettings(before, { skin: "soft", tagline: "Free gear" }).then(
           () => null,
