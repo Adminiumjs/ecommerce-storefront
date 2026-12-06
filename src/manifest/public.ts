@@ -28,7 +28,7 @@
  */
 import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 import { NEWS_TICK } from "./people.ts";
-import { LETTERING_MOST, setting } from "./tables.ts";
+import { LETTERING_MOST, setting, THEME_SETTINGS } from "./tables.ts";
 
 export const LINK_KEY = "link";
 export const PUBLIC_KEYS = { [LINK_KEY]: {} };
@@ -157,7 +157,7 @@ export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt"
 export const LEGAL_SELECT = ["eu_on", "legal_notice", "withdrawal_info"];
 
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
-export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "skin", "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
+export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "skin", ...THEME_SETTINGS.map((c) => c.ref), "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
 
 const CATALOGUE = [
   {
@@ -202,7 +202,7 @@ const CATALOGUE = [
   { table: "gift_amounts", methods: ["GET"], select: ["id", "amount", "position"], filters: [{ column: "active", op: "eq", value: true }] },
   // On every customer surface (Adminium 0.3.83), a closed one too: they carry the legal texts and whether the EU parts
   // show, and the shop's name and look the legal pages are drawn in beside them.
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "tab_icon"], everySurface: true },
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "tab_icon", "hero_picture", "story_picture"], everySurface: true },
 ];
 
 // ── placing an order ─────────────────────────────────────────────────────────

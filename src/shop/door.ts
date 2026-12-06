@@ -22,6 +22,7 @@ import { ADD_ON_REFS, KEYS, linkRefs, shopRefs, type LinkRefs, type ShopRefs } f
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { readPages, type PageEntry, type PagesAt, type ServedPage } from "./pages-read.ts";
 import { checkTarget } from "./skin/routes.ts";
+import { LOOK_COLUMNS, PICTURE_COLUMNS, PICTURES } from "./theme.ts";
 import { countryCode } from "../address.ts";
 import { isLocaleTag, type LocaleTag } from "../i18n/locales.ts";
 import { taxModeOf } from "../vat.ts";
@@ -258,6 +259,10 @@ export function settingsOf(row: Row): ShopSettings {
     shopLanguage: isLocaleTag(text(row["shop_language"])) ? (text(row["shop_language"]) as LocaleTag) : null,
     announcement: { on: yes(row["announcement_on"]), text: text(row["announcement_text"])?.slice(0, 200) ?? null, link: checkTarget(text(row["announcement_link"])) },
     skin: text(row["skin"]),
+    // The owner's look, unread (`theme.ts`): only the columns the row has, so an install a release behind reads as empty.
+    look: Object.fromEntries(LOOK_COLUMNS.filter((column) => Object.hasOwn(row, column)).map((column) => [column, row[column]])),
+    heroPictureUrl: null,
+    storyPictureUrl: null,
     homeCountry: countryCode(row["home_country"]) || "US",
     taxMode: taxModeOf(row["tax_mode"]),
     vatRate: text(row["vat_rate"]),
@@ -570,6 +575,14 @@ export class AdminiumShop implements ShopPort {
       if (row !== undefined && text(row["tab_icon"]) !== null) {
         const config = await this.clientConfig();
         base.settings.tabIconUrl = pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "tab_icon", row["tab_icon"]);
+      }
+      // The home page's hero and story pictures (the theme layer's), served the same way.
+      for (const slot of PICTURES) {
+        const column = PICTURE_COLUMNS[slot].file;
+        if (row === undefined || text(row[column]) === null) continue;
+        const url = pictureUrl(this.served.baseUrl, await this.clientConfig(), r.settings, String(row["id"]), column, row[column]);
+        if (slot === "hero") base.settings.heroPictureUrl = url;
+        else base.settings.storyPictureUrl = url;
       }
       // A category's tile photo, served the same way.
       const pictured = categories!.filter((c) => text(c["picture"]) !== null);

@@ -10,7 +10,7 @@
  * refuses anyway.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Banknote, ClipboardList, Gift, LayoutGrid, LogOut, Menu, PackageCheck, ReceiptText, Search, Settings, Shirt, Star, Store, Undo2, Users, X, Lock } from "lucide-react";
+import { Banknote, ClipboardList, Gift, LayoutGrid, LogOut, Menu, PackageCheck, Palette, ReceiptText, Search, Settings, Shirt, Star, Store, Undo2, Users, X, Lock } from "lucide-react";
 
 import { useData, useEnv } from "./env.tsx";
 import { isManager, isOwner, returnsIn, reviewsIn, search, toPack } from "./facts.ts";
@@ -28,6 +28,7 @@ import { ProductScreen, ProductsScreen } from "./screens/Products.tsx";
 import { ReviewsScreen } from "./screens/Reviews.tsx";
 import { CustomerScreen, CustomersScreen } from "./screens/Customers.tsx";
 import { SettingsScreen } from "./screens/Settings.tsx";
+import { SkinScreen } from "./screens/Skin.tsx";
 import { Sheets } from "./screens/Sheets.tsx";
 import { SellScreen } from "./screens/Sell.tsx";
 import { CardsScreen } from "./screens/Cards.tsx";
@@ -44,6 +45,7 @@ const ICON: Record<string, ReactNode> = {
   star: <Star size={18} aria-hidden="true" />,
   users: <Users size={18} aria-hidden="true" />,
   settings: <Settings size={18} aria-hidden="true" />,
+  palette: <Palette size={18} aria-hidden="true" />,
 };
 
 /** The sections a person's roles reach, by nav id. */
@@ -56,6 +58,9 @@ export function sectionsFor(who: Person, data: DeskData): string[] {
         return who.can("customers", "read") && isOwner(who);
       case "settings":
         return isOwner(who);
+      // The shop's look: whoever may write the settings row (the owner and the manager), as Adminium's sidebar offers it.
+      case "skin":
+        return isOwner(who) && who.can("settings", "update");
       case "sell":
         return isOwner(who) && who.can("orders", "create") && who.can("payments", "create");
       case "cards":
@@ -147,6 +152,8 @@ function Shell() {
         <a
           href="#main"
           className="dk-brand"
+          // Its words are hidden on the rail and the closed drawer: the shop's name still names the link there.
+          title={text(data.settings?.["shop_name"]) ?? t("app.name")}
           onClick={(e) => {
             e.preventDefault();
             go("today");
@@ -269,6 +276,8 @@ function Screen({ view }: { view: View }) {
       return <CustomerScreen />;
     case "settings":
       return <SettingsScreen />;
+    case "skin":
+      return <SkinScreen />;
     case "denied":
       return <Denied />;
     default:

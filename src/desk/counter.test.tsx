@@ -43,7 +43,7 @@ describe("the person's language and light/dark", () => {
 describe("the manager", () => {
   it("has the owner's whole desk, named as the manager, with no way into the console", async () => {
     await mount(new FakeDoor("manager"));
-    expect(navLabels()).toEqual(["Today", "Sell", "Orders", "Packing", "Returns", "Products", "Reviews", "Customers", "Settings"]);
+    expect(navLabels()).toEqual(["Today", "Sell", "Orders", "Packing", "Returns", "Products", "Reviews", "Customers", "Settings", "Skin"]);
     expect($(".dk-side-role")?.textContent).toBe("Manager");
     await clickEl($$(".dk-nav-link").find((a) => a.textContent?.includes("Settings"))!);
     expect($$("a.dk-link[target=_top]")).toEqual([]);

@@ -1,0 +1,152 @@
+/*
+ * The desk's Skin pane (`screens/Skin.tsx`; comp P7 part C), in the desk's own idiom: its cards, fields, buttons and
+ * switches are the desk's (`desk.css`); these rules draw only what the pane adds (the bar, the thumbnails, the colour
+ * fields, the corner marks, the sections' list, the picture slots). Logical properties throughout; the desk's tokens
+ * only, never a colour of its own.
+ */
+
+/* The bar: what is live, what is not yet, what can't be; Preview and "Make it live". Kept in sight while scrolling. */
+.sk-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+.sk-bar[data-tone="warn"] { border-color: color-mix(in srgb, var(--warn) 45%, var(--border-strong)); }
+.sk-bar[data-tone="danger"] { border-color: var(--danger); }
+.sk-bar-line { flex: 1 1 240px; margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 13px; font-weight: 700; line-height: 1.45; }
+.sk-bar-line > svg { flex-shrink: 0; margin-block-start: 1px; }
+.sk-bar[data-tone="pos"] .sk-bar-line > svg { color: var(--pos); }
+.sk-bar[data-tone="warn"] .sk-bar-line > svg { color: var(--warn); }
+.sk-bar[data-tone="danger"] .sk-bar-line > svg { color: var(--danger); }
+
+/* The skins: a thumbnail each, its radio, name and note. */
+.sk-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.sk-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-inline-size: 0;
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.sk-thumb:hover { border-color: var(--border-control); }
+.sk-thumb[data-checked] { border-color: var(--accent); background: var(--accent-soft); }
+.sk-thumb:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sk-mini { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 160 / 96; border-radius: 6px; border: 1px solid var(--border); }
+.sk-thumb-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sk-thumb-note { font-size: 12px; color: var(--fg-muted); line-height: 1.35; }
+.sk-radio { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+.sk-radio:focus-visible { outline: none; }
+
+/* A colour: its name and help, then its light and dark fields. */
+.sk-crow {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+  gap: 10px 14px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--border);
+}
+@media (max-width: 760px) {
+  .sk-crow { grid-template-columns: minmax(0, 1fr); }
+}
+.sk-hex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px 4px;
+  min-block-size: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.sk-hex:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sk-hex[data-invalid] { border-color: var(--danger); }
+.sk-hex input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 38px;
+  border: 0;
+  background: transparent;
+  padding-inline: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+}
+.sk-sw { inline-size: 26px; block-size: 26px; flex-shrink: 0; font-family: var(--app-font-text); }
+.sk-sw-box { stroke: var(--border-strong); }
+.sk-msg { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--fg-muted); }
+.sk-msg > svg { flex-shrink: 0; margin-block-start: 2px; }
+.sk-msg[data-tone="danger"] { color: var(--danger); }
+.sk-msg[data-tone="warn"] { color: var(--warn); }
+.sk-msg[data-tone="pos"] { color: var(--pos); }
+
+/* The faces' samples and the corners. */
+.sk-sample { font-size: 14px; line-height: 1.5; color: var(--fg); overflow-wrap: anywhere; }
+.sk-sample[data-heading] { font-size: 21px; font-weight: 800; line-height: 1.2; margin-block-start: 4px; }
+.sk-corners { display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sk-corner[data-checked] { border-color: var(--accent); background: var(--accent-soft); }
+.sk-corner:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sk-corner-mark { inline-size: 22px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+
+/* The home page's sections, top to bottom. */
+.sk-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.sk-item { display: flex; align-items: center; gap: 8px; padding-block: 8px; padding-inline: 14px 10px; border-block-end: 1px solid var(--border); background: var(--surface); }
+.sk-item:last-child { border-block-end: 0; }
+.sk-n { inline-size: 16px; font-size: 12px; color: var(--fg-subtle); }
+.sk-item-words { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 1px; }
+.sk-item-words[data-off] > .dk-strong { color: var(--fg-muted); text-decoration: line-through; }
+.sk-item .dk-iconbtn:disabled { opacity: 0.45; cursor: default; }
+
+/* A picture's slot: what is set, choose or replace it, take it away. */
+.sk-slot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; padding: 10px; border: 1.5px dashed var(--border-control); border-radius: 12px; }
+.sk-ph {
+  inline-size: 96px;
+  block-size: 64px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--fg-subtle);
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 8px, var(--border-strong) 8px 9px);
+}
+.sk-slot-words { flex: 1 1 160px; min-inline-size: 0; font-size: 13px; color: var(--fg-muted); overflow-wrap: anywhere; }
+
+/* The footer's lines and links: two columns where they fit, each wide enough for an address. */
+.sk-foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.sk-lines { display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
+.sk-rowfield { display: flex; gap: 6px; align-items: center; min-inline-size: 0; }
+.sk-rowfield > .dk-input { flex: 1 1 0; inline-size: auto; min-inline-size: 0; }
+.sk-rowfield > .dk-iconbtn { flex: none; }
+.sk-rowfield > .sk-network { flex: 0 0 124px; }
+.sk-add { align-self: flex-start; min-block-size: 36px; }
+
+/* The Landing pages. */
+.sk-pages { border: 1px solid var(--border); border-radius: 12px; }
+.dk-table th.sk-page { text-align: start; font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: normal; color: var(--fg); background: none; white-space: normal; }
+.sk-page > * { display: block; }
+.sk-page-path { font-size: 11.5px; color: var(--fg-muted); }

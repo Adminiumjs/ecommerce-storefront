@@ -100,7 +100,15 @@ function Header({ brand, pages }: SlotProps["header"]) {
         <SkinLink to="home" className="nl-brand">
           <BrandMark logo={brand.logo} size="md" />
           {/* A logo carries the name already: the name is then read, not shown twice. */}
-          <span className={brand.logo !== null ? "nl-sr" : "nl-brand-name"}>{brand.name}</span>
+          {brand.tagline === null ? (
+            <span className={brand.logo !== null ? "nl-sr" : "nl-brand-name"}>{brand.name}</span>
+          ) : (
+            // The owner's line under the name (contract 1.4): under it, on a screen wide enough.
+            <span className="nl-brand-words">
+              <span className={brand.logo !== null ? "nl-sr" : "nl-brand-name"}>{brand.name}</span>
+              <span className="nl-brand-tagline">{brand.tagline}</span>
+            </span>
+          )}
         </SkinLink>
         {/* The shop's own nav, the owner's pages after its places (contract 1.4): Northline's own placing of the host. */}
         <NavHost pages={pages} />
@@ -131,7 +139,9 @@ function Announcement({ text, link }: SlotProps["announcement"]) {
 }
 
 function Hero({ title, sub, logo, picture, cta }: SlotProps["home.hero"]) {
-  const side = logo ?? picture;
+  // The owner's hero picture (the theme layer's) where there is one, else the shop's logo.
+  const shown = picture !== null ? "picture" : logo !== null ? "logo" : null;
+  const side = picture ?? logo;
   return (
     <section className="nl-hero">
       <div className="nl-hero-text">
@@ -145,8 +155,8 @@ function Hero({ title, sub, logo, picture, cta }: SlotProps["home.hero"]) {
         </div>
       </div>
       {side !== null && (
-        <div className={logo !== null ? "nl-hero-pic nl-hero-pic--logo" : "nl-hero-pic"} aria-hidden={logo !== null ? true : undefined}>
-          <img src={side.url} alt={logo !== null ? "" : side.alt} />
+        <div className={shown === "logo" ? "nl-hero-pic nl-hero-pic--logo" : "nl-hero-pic"} aria-hidden={shown === "logo" || side.alt === "" ? true : undefined}>
+          <img src={side.url} alt={shown === "logo" ? "" : side.alt} />
         </div>
       )}
     </section>
@@ -262,7 +272,7 @@ export function Card({ item, t, compact = false }: SlotProps["product.card"] & {
   );
 }
 
-function Footer({ brand, address, email, shop, help, about, pages, t }: SlotProps["footer"]) {
+function Footer({ brand, address, email, shop, help, about, pages, tagline, contact, links, t }: SlotProps["footer"]) {
   const column = (label: string, links: SlotProps["footer"]["shop"]) => (
     <nav aria-label={label} className="nl-footer-col">
       <h2 className="nl-eyebrow">{label}</h2>
@@ -282,13 +292,44 @@ function Footer({ brand, address, email, shop, help, about, pages, t }: SlotProp
         {/* Northline heads its third column with the shop's own name; the owner's pages follow its own (contract 1.4). */}
         {column(brand.name || t.shop, pages.length === 0 ? about : [...about, ...pages])}
       </div>
+      {/* The owner's own links elsewhere (contract 1.4), above the bottom row: each named by its network. */}
+      {links.length > 0 && (
+        <div className="nl-footer-own">
+          <ul className="nl-footer-own-row" aria-label={t.getInTouch}>
+            {links.map((l) => (
+              <li key={l.to}>
+                <SkinLink to={l.to} className="nl-footer-own-link">
+                  {l.label}
+                </SkinLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="nl-footer-base">
         <div className="nl-footer-base-row">
           <span className="nl-footer-brand">
             <BrandMark logo={brand.logo} size="xs" />
             {brand.name}
+            {tagline !== null && <span className="nl-footer-tagline">{tagline}</span>}
           </span>
-          {(address.length > 0 || email !== null) && (
+          {/* The owner's contact lines (contract 1.4) in the address line's place; the shop's own address otherwise. */}
+          {contact.length > 0 ? (
+            <span className="nl-footer-contact">
+              {contact.map((line, i) => (
+                <span key={i}>
+                  {i > 0 && " · "}
+                  {line.to === null ? (
+                    <bdi>{line.text}</bdi>
+                  ) : (
+                    <SkinLink to={line.to} className="nl-footer-mail">
+                      <bdi>{line.text}</bdi>
+                    </SkinLink>
+                  )}
+                </span>
+              ))}
+            </span>
+          ) : (address.length > 0 || email !== null) && (
             <span>
               {address.join(", ")}
               {email !== null && (

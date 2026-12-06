@@ -79,6 +79,11 @@ const REDUCED: Look[] = [
   { theme: "dark", width: 1280, lang: "en-US" },
   { theme: "light", width: 390, lang: "ar-EG" },
 ];
+/** The owner's theme layer's states (A4): light and dark at 1280. */
+const THEMED: Look[] = [
+  { theme: "light", width: 1280, lang: "en-US" },
+  { theme: "dark", width: 1280, lang: "en-US" },
+];
 const PHONE: Look[] = [
   { theme: "light", width: 390, lang: "en-US" },
   { theme: "dark", width: 390, lang: "en-US" },
@@ -192,6 +197,24 @@ const STATES: State[] = [
   { id: "paying-bank", path: "./", drive: (p) => shortcut(p, "bank"), proof: ".nl-co-paying-icon--warn", looks: REDUCED },
   { id: "paying-failed", path: "./", drive: (p) => shortcut(p, "didnt"), proof: ".nl-co-paying-icon--danger", looks: REDUCED },
   { id: "confirmation", path: "./", drive: (p) => go(p, "confirmation"), proof: ".nl-co-thanks", looks: REDUCED },
+
+  // A4 (plan 84 §1c): the owner's theme layer. The home in the owner's own look (a line under the name, a green accent,
+  // a warm page, a serif, round corners, the promises hidden, the announcement's own link words, the footer's contact
+  // lines and links, the hero picture); the shop as a skin preview, under its band; and the desk's Skin pane with that
+  // theme live. New states only: every state above is drawn with every theme column empty, as the demo's row has them.
+  { id: "theme-home", path: "./", drive: (p) => shortcut(p, "owner-theme"), proof: ".nl-footer-own", looks: [THEMED[0]!, THEMED[1]!, PHONE[0]!] },
+  { id: "theme-preview", path: "./", drive: (p) => shortcut(p, "skin-preview"), proof: ".nl-preview", looks: [THEMED[0]!, PHONE[0]!] },
+  {
+    id: "skin-pane",
+    path: "./",
+    drive: async (p) => {
+      await shortcut(p, "owner-theme");
+      await expect(p.locator(".nl-footer-own")).toBeVisible();
+      await go(p, "skin");
+    },
+    proof: ".sk-bar",
+    looks: [THEMED[0]!, THEMED[1]!, PHONE[0]!],
+  },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────

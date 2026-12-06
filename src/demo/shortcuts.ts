@@ -26,6 +26,7 @@ import { demoAdminium, renewDemo, useDemo, type Persona } from "./adminium.ts";
 import { MARCUS_PAID, PACK_CODE, PRIYA, PRIYA_SHIPPED, SHELL, SHELL_PICKS } from "./card.ts";
 import { payInDemo, settle, type Outcome } from "./pay.ts";
 import { photosOn, productPhoto } from "./photos.ts";
+import { dressInOwnerTheme, previewOwnerTheme } from "./skinPreview.ts";
 import { n, same, set as filled } from "./rules.ts";
 
 const demo = () => demoAdminium();
@@ -69,6 +70,7 @@ const DESK_SCREENS: Record<string, DeskView> = {
   reviews: "reviews",
   customers: "customers",
   settings: "settings",
+  skin: "skin",
 };
 
 export const SCREEN_IDS = [...Object.keys(SHOP_SCREENS), ...Object.keys(DESK_SCREENS)];
@@ -353,6 +355,9 @@ async function announce(): Promise<void> {
 
 const SHORTCUTS: Record<string, () => void | Promise<void>> = {
   announce,
+  // The owner's theme (plan 84 §1c, A4): made live, or shown unsaved as the Skin pane's Preview does.
+  "owner-theme": () => dressInOwnerTheme(),
+  "skin-preview": () => previewOwnerTheme(),
   "shell-low": () => chooseShell(...SHELL_PICKS.low),
   "shell-out": () => chooseShell(...SHELL_PICKS.out),
   "shell-none": () => chooseShell(...SHELL_PICKS.none),

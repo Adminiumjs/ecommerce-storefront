@@ -7,13 +7,15 @@
  */
 import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
 import { CircleCheck, Info } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
 
 // The contract button's look with no skin on (the kit's), before the shop's own sheet.
 import "@adminiumjs/skin-kit/contract.css";
 // The owner's pages as the kit draws them (`screens/OwnerPage.tsx`), on the shop's tokens, under the shop's own sheet.
 import "@adminiumjs/skin-kit/page.css";
 import "./shop.css";
+// The owner's theme layer as Outfitter draws it: the tagline, the footer's own lines, the preview's band.
+import "./owner.css";
 // Last of the shop's own sheets: the contract button keeps the shop's look under a built-in skin (CD32).
 import "./contract-lock.css";
 
@@ -25,7 +27,11 @@ import { forgetPages, readPageList } from "./pages.ts";
 import { applyTheme, savedTheme } from "./Preferences.tsx";
 import { HostLayers, resetHosts } from "./skin/hosts.tsx";
 import { skinOf, useWornSkin, WornSkin } from "./looks/index.ts";
-import { isRulesScreen, ShopSkin } from "./skin/kit.tsx";
+import { isRulesScreen, ShopSkin, SKIN } from "./skin/kit.tsx";
+import { applyBrand, packageLook } from "./brand.ts";
+import { LOOKS } from "./looks/data.ts";
+import { useOwnerLook } from "./owner-look.ts";
+import { PreviewBand } from "./PreviewBand.tsx";
 import { AnnouncementSlot, FooterSlot, HeaderSlot } from "./skin/points.tsx";
 import { BasketDrawer, BasketScreen } from "./screens/Basket.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
@@ -37,6 +43,9 @@ import { AboutScreen, GiftBalanceScreen, GiftCardsScreen, HelpContactScreen, Hel
 import { LegalNoticeScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { GateScreen } from "./screens/Gate.tsx";
 import { OwnerPageScreen } from "./screens/OwnerPage.tsx";
+
+/** Before the paint in a browser; after it where there is no page to paint (a server's render). */
+const useBeforePaint = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
 function Screen({ view }: { view: DrawnView }): ReactNode {
   switch (view) {
@@ -231,10 +240,17 @@ export default function ShopApp() {
     if (tabIcon !== null) showTabIcon(tabIcon);
   }, [tabIcon]);
 
-  // The built-in skin the owner chose (or Outfitter), worn before the paint; a skin package draws over it.
-  const chosen = useShop((s) => s.base?.settings.skin ?? null);
-  const worn = skinOf(chosen);
+  // The built-in skin the owner chose (or Outfitter; a preview's while this tab is one), worn before the paint; a skin
+  // package draws over it.
+  const look = useOwnerLook();
+  const worn = skinOf(look.skin);
   useWornSkin(worn);
+  // Then the owner's theme (`theme.ts`), every colour held to AA in both themes over the look worn, a skin package's
+  // own colours where one is loaded (`brand.ts`): before the paint, so the first frame is drawn in both. Taken away
+  // with the shop's pages (the demo draws the desk on the same page).
+  const pkg = useSyncExternalStore(SKIN.subscribe, () => SKIN.getState().skin, () => null);
+  const themeKey = JSON.stringify(look.theme);
+  useBeforePaint(() => applyBrand(JSON.parse(themeKey) as typeof look.theme, packageLook(LOOKS[worn], pkg?.tokens ?? null), { packageWorn: pkg !== null }), [themeKey, worn, pkg]);
 
   // A new screen starts at its top.
   useEffect(() => {
@@ -260,6 +276,8 @@ export default function ShopApp() {
     <div className="nl-app">
       <LiveRegion />
       <SkipLink />
+      {/* A skin preview's band, while this tab is one the desk's Skin pane opened: above everything, in no slot. */}
+      <PreviewBand />
       {/* The checkout wears the shop's own header and footer too (skin contract 1.3, owner 2026-12-01). */}
       <AnnouncementSlot />
       <HeaderSlot />

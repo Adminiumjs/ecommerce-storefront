@@ -26,6 +26,7 @@ import { useShop } from "../shop/store.ts";
 import { attachDemoBridge, clearTab } from "../demoBridge.ts";
 import { demoAdminium, useDemo } from "./adminium.ts";
 import { payInDemo } from "./pay.ts";
+import { previewHere } from "./skinPreview.ts";
 
 export { DEMO_PAY_MS } from "./pay.ts";
 
@@ -54,7 +55,8 @@ export function DemoRoot() {
   const persona = useDemo((s) => s.persona);
   const generation = useDemo((s) => s.generation);
   const env = useMemo<DeskEnv>(
-    () => ({ door: demoAdminium().desk }),
+    // The Skin pane's Preview shows the demo's own shop, on this page.
+    () => ({ door: demoAdminium().desk, previewHere }),
     // A fresh world is a new door.
     [generation],
   );

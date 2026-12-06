@@ -70,7 +70,8 @@ function Header({ brand }: SlotProps["header"]) {
 /** The owner's line, a landmark of its own above the masthead (an `aside`: it is beside the page, not its banner). */
 function Announcement({ text, link }: SlotProps["announcement"]) {
   return (
-    <aside className="ed-announce">
+    // A plain block: the shop puts the line in its own named landmark (`AnnouncementSlot`).
+    <div className="ed-announce">
       <p className="ed-announce-row">
         <span>{text}</span>
         {link !== null && (
@@ -79,7 +80,7 @@ function Announcement({ text, link }: SlotProps["announcement"]) {
           </SkinLink>
         )}
       </p>
-    </aside>
+    </div>
   );
 }
 

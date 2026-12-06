@@ -111,6 +111,26 @@ export interface DeskData {
   legalNeeds?: LegalNeed[];
 }
 
+/** The Landing pages add-ons attached to this install and their pages (engine 0.3.91, `GET /api/v1/apps/:key/landing-pages`). */
+export interface StaffLandingPages {
+  /** Each attached Landing pages add-on; `href` is its editor's list in the dashboard, or null. */
+  addOns: { key: string; address: string; name: string; href: string | null }[];
+  pages: StaffLandingPage[];
+}
+
+/** One page, never its content. */
+export interface StaffLandingPage {
+  addOn: string;
+  key: string;
+  title: string;
+  /** Its address in the shop (`pages/<address>`); null when it has none. */
+  address: string | null;
+  /** `draft`, `live` or `off`. */
+  state: string;
+  /** The Landing pages editor on this page, a dashboard path; null when this person cannot open it there. */
+  href: string | null;
+}
+
 /** One thing the install's legal texts still need: a text, the business named on them, or the earlier texts copied in. */
 export type LegalNeed = "legalNotice" | "privacy" | "terms" | "withdrawal" | "identity" | "import";
 
@@ -298,6 +318,18 @@ export interface DeskDoor {
   saveReview(review: Row, values: Record<string, unknown>): Promise<Row>;
 
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
+
+  /** The shop beside the desk, where the Skin pane's Preview opens it; null where it can't be told. */
+  customerAddress?(): string | null;
+  /** The install's own skin package the shop wears, by its name (the customer `surface-config.json`); null for none. */
+  skinPackage?(): Promise<string | null>;
+  /** This install's Landing pages, every state, with the dashboard's editor link where this person may open it (engine 0.3.91). */
+  landingPages?(): Promise<StaffLandingPages>;
+  /**
+   * A picture for one of the settings row's picture columns, uploaded and not yet written: the value to write into
+   * the column (`ref`), and the file's name. Refused for a file the column does not take.
+   */
+  uploadPicture?(column: string, file: File): Promise<{ ref: string; name: string }>;
 
   /** OS-L: a cancellation linked to an order, checked, or noted. What the customer typed is never written. */
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean; staff_note?: string | null }): Promise<Row>;
