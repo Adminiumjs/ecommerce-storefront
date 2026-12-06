@@ -11,6 +11,8 @@
 import { isPaidLabelStopped } from "../add-ons/paid-label.tsx";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
+import type { PreviewValues } from "@adminiumjs/skin-kit/preview";
+
 import type { DeskData, DeskDoor } from "./door.ts";
 import { toast, useDesk } from "./store.ts";
 import { isApiError } from "./wire.ts";
@@ -20,6 +22,11 @@ export interface DeskEnv {
   door: DeskDoor;
   /** Where the desk goes once its person signed out. */
   leave?: () => void;
+  /**
+   * The demo only: its own shop, on the same page, shows the Skin pane's unsaved values, with "Make it live" saving
+   * them as the pane's own button does. A real desk opens the shop in a tab of its own instead.
+   */
+  previewHere?: (values: PreviewValues, makeLive: () => Promise<boolean>) => void;
 }
 
 const Ctx = createContext<DeskEnv | null>(null);

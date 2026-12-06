@@ -40,6 +40,13 @@ export interface SurfaceNavEntry<View extends string = string> {
    * separate sidebar item; the app decides what it means.
    */
   persona?: string;
+  /**
+   * The app's right a reader must hold to be offered the row
+   * (`column:@settings.skin:update`): Adminium 0.3.91 offers it only to them
+   * (0.3.89 named a table right only; an older one ignores it). The screen
+   * still opens by its address.
+   */
+  requires?: string;
 }
 
 /**
