@@ -1,0 +1,199 @@
+/*
+ * POSTER'S TOKENS: loud and modern, screen-printed. Electric blue on a warm
+ * white page, a tomato second accent, ink outlines and hard offset shadows.
+ * The values are the family's, Maker Shop's Poster as it shipped, as Online
+ * Ordering and Print Shop wear them, unchanged; what is the shop's own is
+ * listed below.
+ *
+ * Scoped to the skin (`:root[data-skin="poster"]`), so nothing here applies
+ * until the shop wears it. The light block sets every colour; the dark
+ * blocks set them again, one for the shopper's choice and one for the
+ * device's preference, the same values in both, and each outweighs the
+ * shop's own dark blocks (one more attribute), so the order the sheets land
+ * in never matters.
+ *
+ * What is the shop's own:
+ *   - the accent is set as `--accent`, never as `--accent-light`/`--accent-dark`:
+ *     those are the contract button's (`--app-contract-*`, CD32), which no
+ *     skin moves;
+ *   - its tint (`--accent-soft`) is 12% in both themes, as the contract's
+ *     `derived` says: the family's dark 20% read 4.22:1 over `--surface-3`;
+ *   - the shop's own named colours (`--nl-*`), as the comp maps them onto
+ *     the family's (a picture's stand-in, the hero's plain block, the "any
+ *     colour" swatch); the words on a danger ground are white in light and
+ *     the page's own ground in dark (CD46);
+ *   - `--radius-block`, a box that is not a control (skin kit 0.3.91).
+ *
+ * `tokens.test.ts` beside this file measures every pair a skin is held to,
+ * in both themes, on these values, and holds `look.ts` to them.
+ */
+
+:root[data-skin="poster"] {
+  color-scheme: light;
+
+  --bg: #fff8e6;
+  --surface: #ffffff;
+  --surface-2: #fff2d1;
+  --surface-3: #ffe6a6;
+  --border: #18181c;
+  --border-strong: #18181c;
+  --border-control: #18181c;
+  --fg: #111114;
+  --fg-muted: #3b3b43;
+  --fg-subtle: #4a4a53;
+
+  --accent: #1c3dd1;
+  --accent-fg: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-2: #ff6a3d;
+  --accent-2-fg: #111114;
+
+  /* Darker than the shop's in light, so each reads on its chip and on the cream grounds. */
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+  /* Hard offset shadows, no blur: printed, not lit. The colour is at the most a skin may set (.6). */
+  --shadow-color: rgba(17, 17, 20, 0.6);
+  --shadow: 3px 3px 0 var(--shadow-color);
+  --shadow-md: 5px 5px 0 var(--shadow-color);
+  --shadow-lg: 8px 8px 0 var(--shadow-color);
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-chip: 8px;
+  --radius-pill: 999px;
+  --radius-block: 14px;
+
+  /* Arabic falls to Changa, which serves only the Arabic range (`poster.css`); figures stay in the app's mono. */
+  --font-display: "Bricolage Grotesque", "Changa", system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque", "Changa", system-ui, sans-serif;
+  --font-text: "DM Sans", "Changa", system-ui, sans-serif;
+
+  /* Words over a photo: white on this scrim, over a white photo, is 6.5:1. */
+  --scrim-photo: rgba(10, 10, 15, 0.66);
+  --scrim-fg: #ffffff;
+
+  /* The shop's own named colours, on the family's (the comp's mapping). */
+  --nl-tint: var(--surface-2);
+  --nl-glyph: var(--fg-subtle);
+  --nl-pic-light: var(--surface-3);
+  --nl-hero-from: var(--surface-2);
+  --nl-hero-to: var(--surface-3);
+  --nl-any-1: var(--surface-2);
+  --nl-any-2: var(--surface-3);
+  --nl-any-3: var(--accent-2);
+  --nl-any-4: var(--surface-2);
+  --nl-any-5: var(--surface-3);
+  --nl-on-danger: #ffffff;
+}
+
+:root[data-skin="poster"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0e0e11;
+  --surface: #18181d;
+  --surface-2: #202027;
+  --surface-3: #2b2b34;
+  --border: #f3f1ea;
+  --border-strong: #f3f1ea;
+  --border-control: #f3f1ea;
+  --fg: #f8f6f0;
+  --fg-muted: #cecbc3;
+  --fg-subtle: #b3b0a8;
+
+  --accent: #93a8ff;
+  --accent-fg: #0e0e11;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-2: #ff8c66;
+  --accent-2-fg: #0e0e11;
+
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+  /* In dark the print is the accent's: a blue offset under every block. */
+  --shadow-color: rgba(147, 168, 255, 0.6);
+  --shadow: 3px 3px 0 var(--shadow-color);
+  --shadow-md: 5px 5px 0 var(--shadow-color);
+  --shadow-lg: 8px 8px 0 var(--shadow-color);
+
+  --nl-tint: var(--surface-2);
+  --nl-glyph: var(--fg-subtle);
+  --nl-pic-light: var(--surface-3);
+  --nl-hero-from: var(--surface-2);
+  --nl-hero-to: var(--surface-3);
+  --nl-any-1: var(--surface-2);
+  --nl-any-2: var(--surface-3);
+  --nl-any-3: var(--accent-2);
+  --nl-any-4: var(--surface-2);
+  --nl-any-5: var(--surface-3);
+  /* CD46: words on a danger ground are the page's own ground in dark, never white (2.78:1 on the light coral). */
+  --nl-on-danger: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="poster"]:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #0e0e11;
+    --surface: #18181d;
+    --surface-2: #202027;
+    --surface-3: #2b2b34;
+    --border: #f3f1ea;
+    --border-strong: #f3f1ea;
+    --border-control: #f3f1ea;
+    --fg: #f8f6f0;
+    --fg-muted: #cecbc3;
+    --fg-subtle: #b3b0a8;
+
+    --accent: #93a8ff;
+    --accent-fg: #0e0e11;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+    --accent-2: #ff8c66;
+    --accent-2-fg: #0e0e11;
+
+    --pos: #3ecf8e;
+    --warn: #e0a458;
+    --danger: #ff6b6b;
+    --info: #6ea8ff;
+    --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+    --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+    --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+    --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+    --shadow-color: rgba(147, 168, 255, 0.6);
+    --shadow: 3px 3px 0 var(--shadow-color);
+    --shadow-md: 5px 5px 0 var(--shadow-color);
+    --shadow-lg: 8px 8px 0 var(--shadow-color);
+
+    --nl-tint: var(--surface-2);
+    --nl-glyph: var(--fg-subtle);
+    --nl-pic-light: var(--surface-3);
+    --nl-hero-from: var(--surface-2);
+    --nl-hero-to: var(--surface-3);
+    --nl-any-1: var(--surface-2);
+    --nl-any-2: var(--surface-3);
+    --nl-any-3: var(--accent-2);
+    --nl-any-4: var(--surface-2);
+    --nl-any-5: var(--surface-3);
+    --nl-on-danger: var(--bg);
+  }
+}
+
+/* Right to left the print falls the other way: each shadow mirrored, the same in both themes. */
+:root[data-skin="poster"][dir="rtl"] {
+  --shadow: -3px 3px 0 var(--shadow-color);
+  --shadow-md: -5px 5px 0 var(--shadow-color);
+  --shadow-lg: -8px 8px 0 var(--shadow-color);
+}
