@@ -67,9 +67,10 @@ function Header({ brand }: SlotProps["header"]) {
   );
 }
 
+/** The owner's line, a landmark of its own above the masthead (an `aside`: it is beside the page, not its banner). */
 function Announcement({ text, link }: SlotProps["announcement"]) {
   return (
-    <div className="ed-announce">
+    <aside className="ed-announce">
       <p className="ed-announce-row">
         <span>{text}</span>
         {link !== null && (
@@ -78,7 +79,7 @@ function Announcement({ text, link }: SlotProps["announcement"]) {
           </SkinLink>
         )}
       </p>
-    </div>
+    </aside>
   );
 }
 
@@ -95,12 +96,12 @@ function Hero({ title, sub, picture, cta }: SlotProps["home.hero"]) {
         <div className="ed-hero-rule" aria-hidden="true" />
       )}
       <div className="ed-hero-text">
-        <h1 id="ed-hero-title" className="ed-hero-title" dir="auto">
+        <h1 id="ed-hero-title" className="ed-hero-title">
           {title}
         </h1>
         <div className="ed-hero-stand">
           {sub !== null && (
-            <p className="ed-hero-sub" dir="auto">
+            <p className="ed-hero-sub">
               {sub}
             </p>
           )}
@@ -287,7 +288,7 @@ function ProductInfo({ name, category, price, sku, blurb, promises, priceNote }:
             )}
             {sku !== null && <Mono className="ed-buy-sku">{sku}</Mono>}
           </div>
-          <h1 className="ed-product-title" dir="auto">
+          <h1 className="ed-product-title">
             {name}
           </h1>
         </div>
@@ -405,7 +406,7 @@ function PageText({ title, body, changed, sections, toc }: SlotProps["page.text"
   return (
     <div className={listed ? "ed-page ed-page--toc" : "ed-page"}>
       <header className="ed-page-head">
-        <h1 className="ed-page-title" dir="auto">
+        <h1 className="ed-page-title">
           {title}
         </h1>
         {changed !== null && (
@@ -449,7 +450,7 @@ function PageText({ title, body, changed, sections, toc }: SlotProps["page.text"
           parts.map((s) => (
             <section key={s.id} className="ed-part" aria-labelledby={s.id}>
               <Mono className="ed-part-n">{s.n}</Mono>
-              <h2 id={s.id} tabIndex={-1} className="ed-part-h" dir="auto">
+              <h2 id={s.id} tabIndex={-1} className="ed-part-h">
                 {s.title}
               </h2>
               <div className="ed-prose ed-prose--page">
@@ -488,11 +489,11 @@ function Footer({ brand, address, email, shop, help, about, tagline, contact, li
     <footer id="footer" className="ed-footer">
       <div className="ed-footer-in">
         <div className="ed-footer-mast">
-          <p className="ed-footer-name" dir="auto">
+          <p className="ed-footer-name">
             {brand.name}
           </p>
           {tagline !== null && (
-            <p className="ed-footer-tag" dir="auto">
+            <p className="ed-footer-tag">
               {tagline}
             </p>
           )}

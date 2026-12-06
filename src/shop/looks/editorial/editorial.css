@@ -805,9 +805,9 @@
 }
 :root[data-skin="editorial"] .nl-app .ed-buy-cat {
   color: var(--accent);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
-  font-variant-caps: var(--ed-caps);
+  text-transform: uppercase;
   letter-spacing: var(--ed-track);
 }
 :root[data-skin="editorial"] .ed-buy-sku {
@@ -1199,6 +1199,12 @@
 :root[data-skin="editorial"] .ed-footer-base .nl-seg-btn[aria-pressed="true"] {
   background: var(--fg);
   color: var(--bg);
+}
+
+/* ── Arabic: letters join, so nothing is tracked tighter or looser ───────── */
+
+:root[data-skin="editorial"][lang|="ar"] :is(.ed-brand-name, .ed-hero-title, .ed-footer-name) {
+  letter-spacing: 0;
 }
 
 /* ── a phone ─────────────────────────────────────────────────────────────── */

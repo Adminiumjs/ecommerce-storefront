@@ -216,7 +216,7 @@ describe("Editorial's sheet", () => {
   });
 
   it("moves nothing under reduced motion: no hover lift, no transform at all", () => {
-    expect(/\btransform\s*:/.test(SHEET)).toBe(false);
+    expect(/(^|[^-\w])transform\s*:/.test(SHEET)).toBe(false);
   });
 
   it("names no element the contract button could be, and never its class", () => {
@@ -276,6 +276,7 @@ describe("Editorial's drawings, each from its slot's props", () => {
 
   it("the owner's line: its words and its link", async () => {
     await slot("announcement", { text: "Autumn shells are in.", link: { label: "Find out more", to: "category:clothing" }, freeFrom: null });
+    expect($(".ed-announce")!.tagName).toBe("ASIDE");
     expect(words($(".ed-announce"))).toBe("Autumn shells are in.Find out more");
     expect($(".ed-announce-link")!.getAttribute("href")).toBe("/shop/clothing");
   });
