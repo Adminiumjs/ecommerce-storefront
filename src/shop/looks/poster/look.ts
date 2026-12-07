@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * WHAT THE PAGE KNOWS OF POSTER, AS PLAIN DATA: its colours in each theme
  * (the grounds an owner's colours are held to, every text token drawn on

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * EDITORIAL, AS PLAIN DATA: its colours in each theme (the grounds an owner's
  * colours are held to, every text token drawn on them, its accents and their
