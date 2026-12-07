@@ -92,5 +92,7 @@ npm run contract       # the contracts, against a built Adminium (see src/contra
 
 ## License
 
-[AGPL-3.0](LICENSE) © 2026. An example app for Adminium. The sample's catalogue, people,
-orders and the shop itself are made up.
+[AGPL-3.0](LICENSE) © 2026. Skins that use only the published skin contract may be under any
+licence (an additional permission under AGPL § 7, in [LICENSE](LICENSE)); each built-in skin's
+token, face-list and word files are MIT. An example app for Adminium. The sample's catalogue,
+people, orders and the shop itself are made up.
