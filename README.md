@@ -13,7 +13,7 @@ cut-off — and the shop ships Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.3.91** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.3.93** or later, on SQLite, Postgres or MySQL.
 - Nothing else is required: browsing, ordering, paying, packing and shipping work on
   Adminium alone. Eight add-ons are offered at install, four of them ticked:
   - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it
@@ -93,6 +93,6 @@ npm run contract       # the contracts, against a built Adminium (see src/contra
 ## License
 
 [AGPL-3.0](LICENSE) © 2026. Skins that use only the published skin contract may be under any
-licence (an additional permission under AGPL § 7, in [LICENSE](LICENSE)); each built-in skin's
+licence (an additional permission under AGPL section 7, in [LICENSE](LICENSE)); each built-in skin's
 token, face-list and word files are MIT. An example app for Adminium. The sample's catalogue,
 people, orders and the shop itself are made up.

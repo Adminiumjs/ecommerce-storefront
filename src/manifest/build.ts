@@ -47,9 +47,11 @@ export const VERSION = "0.2.33";
  * (`legal`, Studio › Legal texts), stamps the version a new order was placed
  * under (`legalVersion`), prints it in the order e-mails (`{{order.legal.*}}`),
  * holds a receipt past its daily cap (`dailyCap`) and keeps the legal lines in an
- * edited e-mail (`mustCarry`).
+ * edited e-mail (`mustCarry`). 0.3.93 reads skin contract 1.5 (skin kit 1.2:
+ * page titles as headings, the contract button's pinned corner) and says when
+ * the server's admin chose a skin package for every shop (`"set": "server"`).
  */
-export const MIN_ADMINIUM = "0.3.91";
+export const MIN_ADMINIUM = "0.3.93";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as
@@ -68,7 +70,7 @@ export const LEGAL = {
 };
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
-export const SKIN_CONTRACT = "1.4";
+export const SKIN_CONTRACT = "1.5";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

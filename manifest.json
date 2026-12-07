@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.91",
+    "minAdminiumVersion": "0.3.93",
     "engines": [
       "sqlite",
       "postgres",
@@ -94,7 +94,7 @@
       },
       "instances": true,
       "skin": {
-        "contract": "1.4"
+        "contract": "1.5"
       }
     }
   ],
