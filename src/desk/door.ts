@@ -111,6 +111,12 @@ export interface DeskData {
   legalNeeds?: LegalNeed[];
 }
 
+/** The skin package the shop wears: its name, and whether the server's admin chose it for every shop. */
+export interface SkinPackage {
+  name: string;
+  server: boolean;
+}
+
 /** The Landing pages add-ons attached to this install and their pages (engine 0.3.91, `GET /api/v1/apps/:key/landing-pages`). */
 export interface StaffLandingPages {
   /** Each attached Landing pages add-on; `href` is its editor's list in the dashboard, or null. */
@@ -321,8 +327,13 @@ export interface DeskDoor {
 
   /** The shop beside the desk, where the Skin pane's Preview opens it; null where it can't be told. */
   customerAddress?(): string | null;
-  /** The install's own skin package the shop wears, by its name (the customer `surface-config.json`); null for none. */
-  skinPackage?(): Promise<string | null>;
+  /**
+   * The skin package the shop wears, by its name (the customer `surface-config.json`); null for none. `server`: the
+   * server's admin chose it for every shop (the skin entry's `"set": "server"`, Studio's every-install switch).
+   */
+  skinPackage?(): Promise<SkinPackage | null>;
+  /** May this person open Studio › Skins (the bootstrap's `systemActions` holds `manifests.manage`)? Discovery only. */
+  mayOpenStudioSkins?(): Promise<boolean>;
   /** This install's Landing pages, every state, with the dashboard's editor link where this person may open it (engine 0.3.91). */
   landingPages?(): Promise<StaffLandingPages>;
   /**

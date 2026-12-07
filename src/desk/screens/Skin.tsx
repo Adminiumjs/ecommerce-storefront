@@ -6,8 +6,10 @@
  *
  *   - The skin (Outfitter, Soft, Editorial, Poster, Field Kit), each
  *     thumbnail in its own colours, the one picked in the owner's colours and
- *     corners; and the skin package worn over it, when one is (it is attached
- *     in Studio › Apps, CD17/CD28).
+ *     corners; and the skin package worn over it, when one is (chosen in
+ *     Studio › Skins, CD17/CD28; plan 86 N14), said apart when the server's
+ *     admin chose it for every shop, with a link to Studio › Skins for
+ *     someone who may open it.
  *   - The line under the shop's name.
  *   - The colours: the accent, a second accent, the page background and the
  *     surface, each a light value and an optional dark one. Hex values only:
@@ -54,7 +56,7 @@ import { SKIN_IDS, type SkinId } from "../../shop/looks/ids.ts";
 import { COLOUR_COLUMNS, COLOURS, hexOf, MAX, NETWORKS, PICTURE_COLUMNS, PREVIEW_SHAPE, type Colour, type HomeSection, type PictureSlot, type Theme } from "../../shop/theme.ts";
 import { useT, type MessageKey, type TFunction } from "../../i18n/index.tsx";
 import { useData, useEnv, useRun } from "../env.tsx";
-import type { StaffLandingPages } from "../door.ts";
+import type { SkinPackage, StaffLandingPages } from "../door.ts";
 import { changedParts, draftOf, hasProblems, ownerOf, previewOf, problemsOf, saveOf, takes, withSkin, type Part, type SkinDraft } from "../skinDraft.ts";
 import { Card, Chip, Switch } from "../ui.tsx";
 import { text, type Row } from "../wire.ts";
@@ -97,6 +99,8 @@ const LINK_PAGES: [string, MessageKey][] = [
 ];
 const PICTURE_NAME: Record<PictureSlot, MessageKey> = { hero: "dskin.hero", story: "dskin.story" };
 const PICTURE_HINT: Record<PictureSlot, MessageKey> = { hero: "dskin.hero.hint", story: "dskin.story.hint" };
+/** Studio › Skins, where the skin package is chosen (for this shop, or by the server's admin for every one). */
+export const STUDIO_SKINS = "/studio/add-ons#skins";
 const STATE_NAME: Record<string, MessageKey> = { live: "dskin.pages.live", draft: "dskin.pages.draft", off: "dskin.pages.off" };
 
 type Held = ReturnType<typeof holdTheme>;
@@ -267,10 +271,12 @@ function SkinForm({ settings }: { settings: Row }) {
   live.current = { draft, base };
   const [busy, setBusy] = useState(false);
 
-  const [pkg, setPkg] = useState<string | null>(null);
+  const [pkg, setPkg] = useState<SkinPackage | null>(null);
+  const [mayStudio, setMayStudio] = useState(false);
   useEffect(() => {
     let on = true;
-    void door.skinPackage?.().then((name) => on && setPkg(name));
+    void door.skinPackage?.().then((got) => on && setPkg(got));
+    void door.mayOpenStudioSkins?.().then((may) => on && setMayStudio(may));
     return () => {
       on = false;
     };
@@ -420,9 +426,16 @@ function SkinForm({ settings }: { settings: Row }) {
           ))}
         </div>
         {pkg === null ? null : (
-          <p className="dk-banner">
+          <p className="dk-banner sk-package" data-set={pkg.server ? "server" : "shop"}>
             <Package size={16} aria-hidden="true" />
-            <span>{t("dskin.package", { skin: t(NAME[draft.skin]), name: pkg })}</span>
+            <span>{t(pkg.server ? "dskin.package.server" : "dskin.package", { skin: t(NAME[draft.skin]), name: pkg.name })}</span>
+            {/* Studio › Skins, where the package is chosen: only for someone who may open it (discovery only). */}
+            {mayStudio ? (
+              <a className="dk-link" href={STUDIO_SKINS} target="_blank" rel="noopener">
+                {t("dskin.package.open")}
+                <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            ) : null}
           </p>
         )}
       </Card>

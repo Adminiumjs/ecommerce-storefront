@@ -25,7 +25,7 @@ import type { ShipFromValues, ShippingStatus, LegalNeed } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
-import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, StaffLandingPages, StaffPayments, StockRows, Table } from "./door.ts";
+import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, SkinPackage, StaffLandingPages, StaffPayments, StockRows, Table } from "./door.ts";
 import { ApiError, type Id, type Row } from "./wire.ts";
 import { loadConnectedAddOns, type ConnectedProblem } from "../add-ons/connected.ts";
 import { createRegistry, type AddOnRegistry } from "../add-ons/host.ts";
@@ -581,18 +581,32 @@ export class AdminiumDesk implements DeskDoor {
     return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
   }
 
-  /** The install's own skin package the shop wears, by its name: what a shopper's page reads (`surface-config.json`). */
-  async skinPackage(): Promise<string | null> {
+  /**
+   * The skin package the shop wears, by its name: what a shopper's page reads (`surface-config.json`), and whether
+   * the server's admin chose it for every shop (`"set": "server"`, Adminium 0.3.93).
+   */
+  async skinPackage(): Promise<SkinPackage | null> {
     const at = this.customerAddress();
     if (at === null) return null;
     try {
       const res = await this.fetchImpl(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
       if (!res.ok) return null;
-      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown } | null }).skin;
+      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown; set?: unknown } | null }).skin;
       const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
-      return typeof name === "string" && name !== "" ? name : null;
+      return typeof name === "string" && name !== "" ? { name, server: skin?.set === "server" } : null;
     } catch {
       return null;
+    }
+  }
+
+  /** May this person open Studio › Skins: the bootstrap's `systemActions` holds `manifests.manage`. Discovery only; no on a refusal. */
+  async mayOpenStudioSkins(): Promise<boolean> {
+    try {
+      const boot = await this.t.get<{ data?: { systemActions?: unknown } }>("/api/v1/bootstrap");
+      const actions = boot.data?.systemActions;
+      return Array.isArray(actions) && actions.includes("manifests.manage");
+    } catch {
+      return false;
     }
   }
 

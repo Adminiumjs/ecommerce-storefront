@@ -150,3 +150,11 @@
 .dk-table th.sk-page { text-align: start; font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: normal; color: var(--fg); background: none; white-space: normal; }
 .sk-page > * { display: block; }
 .sk-page-path { font-size: 11.5px; color: var(--fg-muted); }
+
+/* The skin package's banner: its words, then Studio › Skins where this person may open it. */
+.sk-package {
+  flex-wrap: wrap;
+}
+.sk-package > span {
+  flex: 1 1 24ch;
+}

@@ -19,7 +19,7 @@ import { buildSurfaceJson } from "../../surface-emit.ts";
 import { MESSAGES } from "../i18n/messages/index.ts";
 import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "../surface-nav.ts";
 import { LOOK_COLUMNS } from "../shop/theme.ts";
-import type { DeskData, StaffLandingPages } from "./door.ts";
+import type { DeskData, SkinPackage, StaffLandingPages } from "./door.ts";
 import { DESK_NAV } from "./nav.ts";
 import { FakeDoor } from "./testing/fakeDoor.ts";
 import { $, $$, button, clickEl, mount, press, settle, type, unmount } from "./testing/mount.tsx";
@@ -33,7 +33,8 @@ const AXE: axe.RunOptions = {
 /** A door whose settings row has the pane's columns, its writes kept on the row, its package and pages as given. */
 class SkinDoor extends FakeDoor {
   pages: StaffLandingPages = { addOns: [], pages: [] };
-  pkg: string | null = null;
+  pkg: SkinPackage | null = null;
+  studio = false;
   constructor(role: "owner" | "manager" | "packer" = "owner", settings: Partial<Row> = {}, columns = true) {
     super(role);
     const look = columns ? Object.fromEntries(LOOK_COLUMNS.map((c) => [c, null])) : {};
@@ -47,8 +48,11 @@ class SkinDoor extends FakeDoor {
   async landingPages(): Promise<StaffLandingPages> {
     return this.pages;
   }
-  async skinPackage(): Promise<string | null> {
+  async skinPackage(): Promise<SkinPackage | null> {
     return this.pkg;
+  }
+  async mayOpenStudioSkins(): Promise<boolean> {
+    return this.studio;
   }
   customerAddress(): string | null {
     return null;
@@ -184,7 +188,7 @@ describe("the Skin pane", () => {
 
   it("names the skin package worn over the skin, and the Landing pages with their state and editor", async () => {
     const door = new SkinDoor();
-    door.pkg = "Fennick House";
+    door.pkg = { name: "Fennick House", server: false };
     door.pages = {
       addOns: [{ key: "landing-pages", address: "landing-pages", name: "Landing pages", href: "/add-ons/landing-pages" }],
       pages: [
@@ -194,12 +198,50 @@ describe("the Skin pane", () => {
     };
     await mount(door, { view: "skin" });
     expect($(".dk-banner")?.textContent).toContain("Your own skin package is worn over Outfitter: Fennick House.");
+    expect($(".dk-banner")?.textContent).toContain("It is chosen in Studio › Skins.");
+    // Not someone who may open Studio: no link.
+    expect($(".sk-package a")).toBeNull();
     const rows = $$(".sk-pages tbody tr").map((r) => r.textContent);
     expect(rows).toEqual(["Our story/pages/our-storyLiveEdit", "Winter guide/pages/winter-guideDraft"]);
     expect($('.sk-pages a[aria-label="Edit Our story"]')?.getAttribute("href")).toBe("/add-ons/landing-pages/pages/page/1");
     // A live page is among the announcement's links.
     expect([...($("#sk-ann-link") as HTMLSelectElement).options].map((o) => o.value)).toContain("page:our-story");
     expect(await sweep()).toEqual([]);
+  });
+
+  it("says no package where the shop wears none", async () => {
+    await mount(new SkinDoor(), { view: "skin" });
+    expect($(".sk-package")).toBeNull();
+    expect(document.body.textContent).not.toContain("Studio › Skins");
+  });
+
+  it("links a package worn to Studio › Skins for someone who may open it, in a tab of its own", async () => {
+    const door = new SkinDoor();
+    door.pkg = { name: "Fennick House", server: false };
+    door.studio = true;
+    await mount(door, { view: "skin" });
+    expect($(".sk-package")?.getAttribute("data-set")).toBe("shop");
+    const link = $(".sk-package a") as HTMLAnchorElement;
+    expect(link.textContent).toBe("Open Studio › Skins");
+    expect(link.getAttribute("href")).toBe("/studio/add-ons#skins");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener");
+    expect(await sweep()).toEqual([]);
+  });
+
+  it("says a package the server's admin chose for every shop, and that only Studio's managers change it", async () => {
+    const door = new SkinDoor();
+    door.pkg = { name: "Fennick House", server: true };
+    await mount(door, { view: "skin" });
+    expect($(".sk-package")?.getAttribute("data-set")).toBe("server");
+    expect($(".sk-package")?.textContent).toBe(
+      "Fennick House was chosen by the server's admin for every shop, over Outfitter. Its layout is the package's; your colours and corners still apply. Only someone who manages Studio can change it.",
+    );
+    expect($(".sk-package a")).toBeNull();
+    await unmount();
+    door.studio = true;
+    await mount(door, { view: "skin" });
+    expect($(".sk-package a")?.textContent).toBe("Open Studio › Skins");
   });
 
   it("asks an install a release behind to update first", async () => {

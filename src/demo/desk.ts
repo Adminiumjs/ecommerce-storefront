@@ -12,7 +12,7 @@
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
 import type { AddOnRegistry } from "../add-ons/host.ts";
-import type { DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, StaffLandingPages, StaffPayments, Table } from "../desk/door.ts";
+import type { DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, SkinPackage, StaffLandingPages, StaffPayments, Table } from "../desk/door.ts";
 import { ApiError, type Id, type Row } from "../desk/wire.ts";
 import { LOOK_COLUMNS } from "../shop/theme.ts";
 import { DRAFT_ADDRESS, pagesAsked, STORY_ADDRESS } from "./pages.ts";
@@ -321,7 +321,7 @@ export class DemoDesk implements DeskDoor {
   }
 
   /** The demo wears no skin package of its own. */
-  async skinPackage(): Promise<string | null> {
+  async skinPackage(): Promise<SkinPackage | null> {
     return null;
   }
 
