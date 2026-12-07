@@ -75,6 +75,12 @@ describe("the shop's skin contract", () => {
     expect(result.problems).toEqual([]);
   });
 
+  it("pins the contract button's corner the shop draws it with (kit 1.2's contractRadius)", () => {
+    const tokens = readFileSync(join(root, "src/styles/tokens.css"), "utf8");
+    const drawn = /--app-contract-radius:\s*([^;]+);/.exec(tokens)?.[1]?.trim();
+    expect(contract.contractRadius).toBe(drawn);
+  });
+
   it("is the contract the manifest says the customer side speaks", () => {
     const manifest = read("manifest.json") as { frontends: { side: string; skin?: { contract: string } }[] };
     expect(manifest.frontends.find((f) => f.side === "customer")?.skin?.contract).toBe(contract.contract);

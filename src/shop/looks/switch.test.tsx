@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { I18nProvider } from "../../i18n/index.tsx";
 import { SKIN_TABLE_LABELS } from "./testing.ts";
 import { isSkinId, SKIN_IDS, skinFor, skinOf, WornSkin } from "./index.ts";
+import CONTRACT from "../../../public/skin-contract.json";
 import { Slot } from "../skin/slot.tsx";
 
 describe("skinOf", () => {
@@ -56,6 +57,41 @@ describe("a slot's drawing", () => {
       expect(host.querySelector('[data-slot="page.text"] h1')?.textContent).toBe("About us");
       act(() => root.unmount());
       host.remove();
+    }
+  });
+});
+
+describe("a page's title (contract 1.5, heading: 1)", () => {
+  /** Each slot whose title the contract names a level-1 heading, with props that draw it. */
+  const TITLED = [
+    { slot: "home.hero", prop: "title", props: { title: "Rain-ready gear", sub: null, logo: null, picture: null, cta: { label: "Shop all", to: "shop" }, figure: null, t: {} } },
+    { slot: "page.text", prop: "title", props: { title: "About us", body: [{ p: [{ text: "We make gear." }] }], changed: null, sections: [], toc: false, t: {} } },
+    { slot: "product.info", prop: "name", props: { name: "Ridge Shell", category: null, price: "$180.00", sku: null, blurb: null, promises: [], priceNote: null, t: {} } },
+  ] as const;
+
+  it("is the slot's one level-1 heading, holding the title alone, in every built-in skin", () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const slots = (CONTRACT as unknown as { slots: Record<string, { props: Record<string, { heading?: number }> }> }).slots;
+    for (const { slot, prop, props } of TITLED) {
+      expect(slots[slot]?.props[prop]?.heading, slot).toBe(1);
+      for (const id of SKIN_IDS) {
+        const host = document.createElement("div");
+        document.body.append(host);
+        const root = createRoot(host);
+        act(() =>
+          root.render(
+            <I18nProvider>
+              <WornSkin.Provider value={id}>
+                <Slot id={slot} props={props as never} />
+              </WornSkin.Provider>
+            </I18nProvider>,
+          ),
+        );
+        const h1s = [...host.querySelectorAll(`[data-slot="${slot}"] h1`)];
+        expect(h1s.map((h) => h.textContent?.trim()), `${id} ${slot}`).toEqual([(props as Record<string, unknown>)[prop]]);
+        act(() => root.unmount());
+        host.remove();
+      }
     }
   });
 });

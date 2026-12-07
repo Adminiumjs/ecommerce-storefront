@@ -93,7 +93,7 @@ describe("an owner's page's address", () => {
     expect(placeOf(`${param.path}/our-story`).view).toBe(param.view);
     // The sidebar offers no page: the parameter has no row in surface.json.
     expect(SURFACE_NAV.some((e) => e.path.startsWith(PAGES_PREFIX))).toBe(false);
-    expect((CONTRACT as unknown as { kit: string; pages?: { prefix: string } }).kit).toBe("1.1");
+    expect((CONTRACT as unknown as { kit: string; pages?: { prefix: string } }).kit).toBe("1.2");
     expect((CONTRACT as unknown as { pages?: { prefix: string } }).pages).toEqual({ prefix: `/${PAGES_PREFIX}/` });
   });
 
