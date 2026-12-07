@@ -44,9 +44,11 @@ export function ownerLookOf(settings: ShopSettings | null, preview: Preview | nu
     announcement_link: has(preview, "announcement_link") ? row["announcement_link"] : said.link,
     announcement_link_label: row["announcement_link_label"],
   });
-  // A picture a preview takes away is gone; a new one is never carried (it is not live yet).
+  // A picture a preview takes away is gone; a new one, not live yet, is shown from its bytes (the tab's object URL).
   const picture = (slot: "hero" | "story", url: string | null): Image => {
     const column = `${slot}_picture`;
+    const unsaved = preview?.pictures?.[column];
+    if (unsaved !== undefined) return { url: unsaved, alt: pictureAltOf(row, slot) ?? "" };
     if (url === null || (has(preview, column) && preview!.settings[column] === null)) return null;
     return { url, alt: pictureAltOf(row, slot) ?? "" };
   };

@@ -56,18 +56,23 @@ export async function dressInOwnerTheme(): Promise<void> {
 
 /** The Skin pane's Preview in the demo: its values over the demo's own shop, with the band's own buttons. */
 export function previewHere(values: PreviewValues, makeLive: () => Promise<boolean>): void {
-  showPreview(values.settings, {
-    makeLive: async () => {
-      const ok = await makeLive();
-      // The shop reads its settings again: what was made live is what it now shows.
-      if (ok) await loadShop();
-      return ok;
+  showPreview(
+    values.settings,
+    {
+      makeLive: async () => {
+        const ok = await makeLive();
+        // The shop reads its settings again: what was made live is what it now shows.
+        if (ok) await loadShop();
+        return ok;
+      },
+      close: () => {
+        stopPreview();
+        void setPersona("desk").then(() => deskGo("skin"));
+      },
     },
-    close: () => {
-      stopPreview();
-      void setPersona("desk").then(() => deskGo("skin"));
-    },
-  });
+    // A picture chosen in the pane and not live yet: its bytes, shown as the tab would show them.
+    values.pictures,
+  );
   void setPersona("shopper").then(() => goView("home"));
 }
 

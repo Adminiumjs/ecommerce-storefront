@@ -115,5 +115,22 @@ describe("a preview's values", () => {
     const removed = previewOf({ ...saved, pictures: { ...saved.pictures, hero: { file: null, name: null, alt: "" } } }, takes(EMPTY));
     expect(removed.settings["hero_picture"]).toBeNull();
     expect(values.lists).toEqual({});
+    expect(values.pictures).toBeUndefined();
+  });
+
+  it("carry the bytes of a picture chosen here while the draft still holds its upload", () => {
+    const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).buffer;
+    const fresh = { story: { ref: "new-ref", picture: { type: "image/png" as const, bytes } } };
+    const saved = draftOf(EMPTY);
+    const chosen = { ...saved, pictures: { ...saved.pictures, story: { file: "new-ref", name: "s.png", alt: "The counter" } } };
+    const values = previewOf(chosen, takes(EMPTY), fresh);
+    expect(values.pictures).toEqual({ story_picture: { type: "image/png", bytes } });
+    expect(Object.hasOwn(values.settings, "story_picture")).toBe(false);
+    expect(values.settings["story_picture_alt"]).toBe("The counter");
+    // Replaced by another upload, or taken away: its bytes no longer go.
+    expect(previewOf({ ...chosen, pictures: { ...chosen.pictures, story: { file: "other-ref", name: "t.png", alt: "" } } }, takes(EMPTY), fresh).pictures).toBeUndefined();
+    expect(previewOf({ ...chosen, pictures: { ...chosen.pictures, story: { file: null, name: null, alt: "" } } }, takes(EMPTY), fresh).pictures).toBeUndefined();
+    // An install a release behind, without the column: none.
+    expect(previewOf(chosen, new Set(["tagline"]), fresh).pictures).toBeUndefined();
   });
 });

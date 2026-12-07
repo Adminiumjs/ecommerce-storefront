@@ -18,7 +18,7 @@
  * has, and writes only those.
  */
 import { allowedFace, isShape, type OwnerTheme } from "@adminiumjs/skin-kit";
-import type { PreviewValues } from "@adminiumjs/skin-kit/preview";
+import type { PreviewPicture, PreviewValues } from "@adminiumjs/skin-kit/preview";
 
 import { FACE_CATALOGUE, LOOKS } from "../shop/looks/data.ts";
 import { isSkinId, type SkinId } from "../shop/looks/ids.ts";
@@ -45,6 +45,12 @@ import {
   type SectionRow,
   type Theme,
 } from "../shop/theme.ts";
+
+/** A picture chosen in the pane and uploaded, not live yet: the column value its upload gave (`ref`), and its bytes. */
+export interface FreshPicture {
+  ref: string;
+  picture: PreviewPicture;
+}
 
 /** One of the home page's pictures as the pane holds it. */
 export interface PictureDraft {
@@ -210,15 +216,20 @@ export function saveOf(d: SkinDraft, saved: SkinDraft, columns: ReadonlySet<stri
 
 /**
  * What Preview hands the shop tab: every column the install has, as the draft stands. A picture chosen here and not
- * live yet stays as saved there (a shopper's page cannot read an upload before it is live); one taken away is gone.
+ * live yet leaves its column as saved there (a shopper's page cannot read an upload before it is live); its bytes go
+ * instead (`fresh`, kit 1.2's `pictures`), while the draft still holds that upload. One taken away is gone.
  */
-export function previewOf(d: SkinDraft, columns: ReadonlySet<string>): PreviewValues {
+export function previewOf(d: SkinDraft, columns: ReadonlySet<string>, fresh: Partial<Record<PictureSlot, FreshPicture>> = {}): PreviewValues {
   const all = columnsOf(d);
+  const pictures: Record<string, PreviewPicture> = {};
   for (const slot of PICTURES) {
     const column = PICTURE_COLUMNS[slot].file;
     if (all[column] !== null) delete all[column];
+    // A picture chosen here and still the draft's: its bytes, for the tab to show (kit 1.2).
+    const chosen = fresh[slot];
+    if (chosen !== undefined && columns.has(column) && d.pictures[slot].file === chosen.ref) pictures[column] = chosen.picture;
   }
-  return { settings: Object.fromEntries(Object.entries(all).filter(([k]) => columns.has(k))), lists: {} };
+  return { settings: Object.fromEntries(Object.entries(all).filter(([k]) => columns.has(k))), lists: {}, ...(Object.keys(pictures).length === 0 ? {} : { pictures }) };
 }
 
 /** The owner's theme as the kit reads it, from the draft: what the thumbnails and "Shown as" are worked out from. */

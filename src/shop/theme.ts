@@ -33,7 +33,7 @@
  * Pure: the shop and the desk both import it.
  */
 import { isShape, parseHex, sectionOrder, type OwnerTheme, type Shape } from "@adminiumjs/skin-kit";
-import type { PreviewShape } from "@adminiumjs/skin-kit/preview";
+import { PREVIEW_PICTURE_MAX, type PreviewShape } from "@adminiumjs/skin-kit/preview";
 
 import { isFaceId } from "./looks/data.ts";
 import { isSkinId } from "./looks/ids.ts";
@@ -269,8 +269,10 @@ const wordsUpTo = (max: number) => (v: string | boolean | null) => v === null ||
 /**
  * What a skin preview may carry from the desk's Skin pane to a shop tab it opened (the kit's handshake,
  * `@adminiumjs/skin-kit/preview`), and each column's check: the same the shop reads a saved row with, so a preview
- * can show nothing a saved skin could not. A column that fails is left as saved. A picture is carried only as
- * taken away (null): a new one is an upload no shopper's page can read until it is live.
+ * can show nothing a saved skin could not. A column that fails is left as saved. A picture column is carried only as
+ * taken away (null): a new one is an upload no shopper's page can read until it is live. Its bytes come instead
+ * (kit 1.2, `pictures`): the hero's and the story's, each a PNG, JPEG, WebP or AVIF its first bytes name, at most
+ * 4 MiB, shown in the tab through an object URL made in its own memory (plan 86 SH-E1).
  */
 export const PREVIEW_SHAPE: PreviewShape = {
   prefix: "shop-skin-preview",
@@ -293,6 +295,7 @@ export const PREVIEW_SHAPE: PreviewShape = {
     story_picture: (v) => v === null,
     story_picture_alt: wordsUpTo(MAX.alt),
   },
+  pictures: Object.fromEntries(PICTURES.map((p) => [PICTURE_COLUMNS[p].file, { maxBytes: PREVIEW_PICTURE_MAX }])),
 };
 
 /** The columns a preview carries. */

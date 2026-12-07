@@ -19,8 +19,13 @@
  * frames the desk, never a preview). "Make it live" in the tab asks the
  * desk's pane to save, as its own button does, and the tab says what came of
  * it.
+ *
+ * A picture the owner chose and hasn't made live comes as its bytes (kit 1.2):
+ * the kit sniffs them and hands this tab an object URL for each, made in its
+ * own memory and dropped with the next values; the shop shows it where the
+ * saved one would be (`owner-look.ts`). Nothing is uploaded from here.
  */
-import { startPreview, type PreviewTab, type PreviewWindow } from "@adminiumjs/skin-kit/preview";
+import { pictureTypeOf, startPreview, type PreviewPicture, type PreviewTab, type PreviewWindow } from "@adminiumjs/skin-kit/preview";
 import { useSyncExternalStore } from "react";
 
 import { PREVIEW_SHAPE } from "./theme.ts";
@@ -28,6 +33,8 @@ import { PREVIEW_SHAPE } from "./theme.ts";
 export interface Preview {
   /** The unsaved columns, each checked. */
   settings: Readonly<Record<string, string | boolean | null>>;
+  /** A picture chosen and not live yet, by its settings column: an object URL this tab made from its bytes. */
+  pictures?: Readonly<Record<string, string>>;
   state: "shown" | "saving" | "live" | "failed";
 }
 
@@ -53,6 +60,19 @@ export const previewNow = (): Preview | null => current;
 /** The preview this tab shows, or null for the live shop. */
 export const usePreview = (): Preview | null => useSyncExternalStore(subscribePreview, previewNow, previewNow);
 
+/** The pictures a preview shows, by column: only the columns the shape takes; none, no field at all. */
+function picturesOf(urls: Readonly<Record<string, string>> | undefined): Pick<Preview, "pictures"> {
+  const kept = Object.entries(urls ?? {}).filter(([column]) => Object.hasOwn(PREVIEW_SHAPE.pictures ?? {}, column));
+  return kept.length === 0 ? {} : { pictures: Object.fromEntries(kept) };
+}
+
+/** The demo's object URLs, made for its own preview's pictures: dropped with the next preview and when it stops. */
+let localUrls: string[] = [];
+function dropLocalUrls(): void {
+  for (const url of localUrls) URL.revokeObjectURL(url);
+  localUrls = [];
+}
+
 /** The fragment as the page opened: the shop's router rewrites the address, and the preview must outlive that. */
 const OPENED_WITH = typeof window === "undefined" ? "" : window.location.hash;
 
@@ -66,7 +86,7 @@ export function startSkinPreview(origins: readonly string[], win?: PreviewWindow
     PREVIEW_SHAPE,
     {
       origins,
-      onValues: (values) => set({ settings: values.settings, state: current?.state === "saving" ? "saving" : "shown" }),
+      onValues: (values) => set({ settings: values.settings, ...picturesOf(values.pictureUrls), state: current?.state === "saving" ? "saving" : "shown" }),
       onSaved: (ok) => {
         if (current !== null) set({ ...current, state: ok ? "live" : "failed" });
       },
@@ -104,17 +124,28 @@ export function stopPreview(): void {
   tab?.stop();
   tab = null;
   local = null;
+  dropLocalUrls();
   set(null);
 }
 
 /**
  * The demo, and tests: show a preview's values, read through the same checks as the handshake's, with the demo's own
- * "Make it live" and "Close preview".
+ * "Make it live" and "Close preview". Its unsaved pictures, as the handshake carries them, are shown through object
+ * URLs made here (only a column the shape takes, only bytes that are the picture they say).
  */
-export function showPreview(settings: Preview["settings"], here: { makeLive: () => Promise<boolean>; close: () => void } | null = null): void {
+export function showPreview(settings: Preview["settings"], here: { makeLive: () => Promise<boolean>; close: () => void } | null = null, pictures: Readonly<Record<string, PreviewPicture>> = {}): void {
   local = here;
   const checked = Object.fromEntries(Object.entries(settings).filter(([column, value]) => PREVIEW_SHAPE.columns[column]?.(value) === true));
-  set({ settings: checked, state: "shown" });
+  dropLocalUrls();
+  const urls: Record<string, string> = {};
+  for (const [column, picture] of Object.entries(pictures)) {
+    const max = PREVIEW_SHAPE.pictures?.[column]?.maxBytes;
+    if (max === undefined || picture.bytes.byteLength === 0 || picture.bytes.byteLength > max || pictureTypeOf(picture.bytes) !== picture.type) continue;
+    const url = URL.createObjectURL(new Blob([picture.bytes], { type: picture.type }));
+    localUrls.push(url);
+    urls[column] = url;
+  }
+  set({ settings: checked, ...picturesOf(urls), state: "shown" });
 }
 
 /** The settings row with a preview's checked values over it: what the shop reads while it is a preview. */

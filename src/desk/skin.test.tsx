@@ -54,8 +54,9 @@ class SkinDoor extends FakeDoor {
   async mayOpenStudioSkins(): Promise<boolean> {
     return this.studio;
   }
+  shopAt: string | null = null;
   customerAddress(): string | null {
-    return null;
+    return this.shopAt;
   }
 }
 
@@ -184,6 +185,45 @@ describe("the Skin pane", () => {
     await type(input("#sk-pic-hero-alt"), "A shell drying on a line");
     await clickEl(button("Make it live")!);
     expect(door.calls.filter((c) => c.op === "saveSettings").map((c) => c.args[0])).toEqual([{ hero_picture: "file-77", hero_picture_alt: "A shell drying on a line" }]);
+  });
+
+  it("shows a picture chosen and not live yet in an open preview tab, from its bytes", async () => {
+    const door = new SkinDoor();
+    door.shopAt = "https://shop.northline.example/apps/ecommerce-shop/customer/";
+    (door as unknown as { uploadPicture: (column: string, file: File) => Promise<{ ref: string; name: string }> }).uploadPicture = async (_column, file) => ({ ref: "file-78", name: file.name });
+    await mount(door, { view: "skin" });
+    const link = $$("a.dk-btn").find((a) => a.textContent?.includes("Preview")) as HTMLAnchorElement;
+    const nonce = /#look-preview=(.+)$/.exec(link.getAttribute("href") ?? "")![1]!;
+    // The tab the link opened says it is ready, from the shop's origin; the pane answers it alone.
+    type Sent = { kind: string; values?: { settings: Record<string, unknown>; pictures?: Record<string, { type: string; bytes: ArrayBuffer }> } };
+    const got: Sent[] = [];
+    const shopTab = { postMessage: (message: Sent) => got.push(message), closed: false };
+    const say = (data: unknown) => {
+      const event = new Event("message");
+      Object.defineProperties(event, { data: { value: data }, origin: { value: "https://shop.northline.example" }, source: { value: shopTab } });
+      window.dispatchEvent(event);
+    };
+    await act(async () => say({ kind: "shop-skin-preview-ready", nonce }));
+    expect(got.at(-1)?.kind).toBe("shop-skin-preview");
+    expect(got.at(-1)?.values?.pictures).toBeUndefined();
+    // A PNG chosen for the story: uploaded, and its bytes go to the open tab.
+    const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+    const picker = $("#sk-pic-story-h")!.closest("section")!.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await act(async () => {
+      Object.defineProperty(picker, "files", { value: [new File([bytes], "counter.png", { type: "image/png" })], configurable: true });
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await settle();
+    const sent = got.at(-1)?.values;
+    expect(Object.keys(sent?.pictures ?? {})).toEqual(["story_picture"]);
+    expect(sent?.pictures?.["story_picture"]?.type).toBe("image/png");
+    expect([...new Uint8Array(sent!.pictures!["story_picture"]!.bytes)]).toEqual([...bytes]);
+    // The column itself stays as saved in the tab: a shopper's page can't read the upload before it is live.
+    expect(Object.hasOwn(sent!.settings, "story_picture")).toBe(false);
+    // Taken away again: no bytes, and the column comes as none.
+    await press("Remove");
+    expect(got.at(-1)?.values?.pictures).toBeUndefined();
+    expect(got.at(-1)?.values?.settings["story_picture"]).toBeNull();
   });
 
   it("names the skin package worn over the skin, and the Landing pages with their state and editor", async () => {

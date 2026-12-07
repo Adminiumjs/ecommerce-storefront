@@ -46,7 +46,7 @@
  * idiom (`../ui.tsx`, `../desk.css`), with its own classes (`../skin.css`).
  */
 import { mix } from "@adminiumjs/skin-kit";
-import { createPreviewHost, type PreviewHost } from "@adminiumjs/skin-kit/preview";
+import { createPreviewHost, pictureTypeOf, PREVIEW_PICTURE_MAX, type PreviewHost } from "@adminiumjs/skin-kit/preview";
 import { ArrowDown, ArrowUp, Check, CircleAlert, CircleCheck, CircleDot, ExternalLink, Eye, FileText, Image as ImageIcon, LayoutList, Megaphone, Moon, Package, Palette, PanelBottom, Plus, Trash2, Type, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -57,7 +57,7 @@ import { COLOUR_COLUMNS, COLOURS, hexOf, MAX, NETWORKS, PICTURE_COLUMNS, PREVIEW
 import { useT, type MessageKey, type TFunction } from "../../i18n/index.tsx";
 import { useData, useEnv, useRun } from "../env.tsx";
 import type { SkinPackage, StaffLandingPages } from "../door.ts";
-import { changedParts, draftOf, hasProblems, ownerOf, previewOf, problemsOf, saveOf, takes, withSkin, type Part, type SkinDraft } from "../skinDraft.ts";
+import { changedParts, draftOf, hasProblems, ownerOf, previewOf, problemsOf, saveOf, takes, withSkin, type FreshPicture, type Part, type SkinDraft } from "../skinDraft.ts";
 import { Card, Chip, Switch } from "../ui.tsx";
 import { text, type Row } from "../wire.ts";
 
@@ -317,6 +317,9 @@ function SkinForm({ settings }: { settings: Row }) {
   const makeLiveRef = useRef(makeLive);
   makeLiveRef.current = makeLive;
 
+  // The pictures chosen here, by slot, with their bytes: an open preview shows one before it is live (kit 1.2).
+  const fresh = useRef<Partial<Record<PictureSlot, FreshPicture>>>({});
+
   // ── Preview: a tab of the shop this pane opened, answered through the kit's handshake ──
   const customerAt = door.customerAddress?.() ?? null;
   const host = useRef<PreviewHost | null>(null);
@@ -324,7 +327,7 @@ function SkinForm({ settings }: { settings: Row }) {
   useEffect(() => {
     if (customerAt === null || previewHere !== undefined) return undefined;
     const shopOrigin = new URL(customerAt, window.location.href).origin;
-    const made = createPreviewHost(PREVIEW_SHAPE, { shopOrigin, values: () => previewOf(live.current.draft, columns), makeLive: () => makeLiveRef.current() });
+    const made = createPreviewHost(PREVIEW_SHAPE, { shopOrigin, values: () => previewOf(live.current.draft, columns, fresh.current), makeLive: () => makeLiveRef.current() });
     host.current = made;
     setNonce(made.issue());
     return () => {
@@ -345,6 +348,11 @@ function SkinForm({ settings }: { settings: Row }) {
     setUploadFailed(null);
     try {
       const got = await door.uploadPicture(PICTURE_COLUMNS[slot].file, file);
+      // Its bytes for a preview, where they are a picture a preview takes (the kit sniffs them again in the tab).
+      const bytes = file.size > 0 && file.size <= PREVIEW_PICTURE_MAX ? await file.arrayBuffer() : null;
+      const type = bytes === null ? null : pictureTypeOf(bytes);
+      if (bytes !== null && type !== null) fresh.current = { ...fresh.current, [slot]: { ref: got.ref, picture: { type, bytes } } };
+      else fresh.current = Object.fromEntries(Object.entries(fresh.current).filter(([s]) => s !== slot));
       setState((prev) => ({ ...prev, draft: { ...prev.draft, pictures: { ...prev.draft.pictures, [slot]: { ...prev.draft.pictures[slot], file: got.ref, name: got.name } } } }));
     } catch {
       setUploadFailed(slot);
@@ -392,7 +400,7 @@ function SkinForm({ settings }: { settings: Row }) {
           <span>{barLine}</span>
         </p>
         {previewHere !== undefined ? (
-          <button type="button" className="dk-btn" onClick={() => previewHere(previewOf(draft, columns), () => makeLiveRef.current())}>
+          <button type="button" className="dk-btn" onClick={() => previewHere(previewOf(draft, columns, fresh.current), () => makeLiveRef.current())}>
             <ExternalLink size={15} aria-hidden="true" />
             {t("dskin.preview")}
           </button>
@@ -478,7 +486,7 @@ function SkinForm({ settings }: { settings: Row }) {
       {/* ── the faces and the corners ── */}
       {has("heading_face") || has("shape") ? (
         <Card id="sk-type-h" title={t("dskin.type")} icon={<Type size={18} />}>
-          <p className="dk-hint">{t("dskin.type.hint", { skin: pkg === null ? t(NAME[draft.skin]) : pkg })}</p>
+          <p className="dk-hint">{t("dskin.type.hint", { skin: pkg === null ? t(NAME[draft.skin]) : pkg.name })}</p>
           {has("heading_face") && has("text_face") ? (
             <div className="dk-grid2">
               {(["heading", "text"] as const).map((use) => (
