@@ -12,13 +12,17 @@ import type { OwnerTheme } from "@adminiumjs/skin-kit";
 import { useMemo } from "react";
 
 import type { ShopSettings } from "./port.ts";
+import { servedLook } from "./looks/choose.ts";
 import { previewed, usePreview, type Preview } from "./preview.ts";
 import type { ContactLine, Image, OwnLink } from "./skin/props.ts";
 import { useShop } from "./store.ts";
 import { announcementOf, contactLinesOf, ownerThemeOf, ownLinksOf, pictureAltOf, shownSections, taglineOf, type Announcement, type HomeSection } from "./theme.ts";
 
 export interface OwnerLook {
-  /** The built-in skin the owner chose (a preview's while this tab is one), as typed. */
+  /**
+   * The built-in skin the owner chose (a preview's while this tab is one), as typed. A served config's `look` (a
+   * preview or throwaway server's) stands in for the stored choice for this page load; a preview tab's still wins.
+   */
   skin: string | null;
   theme: OwnerTheme;
   tagline: string | null;
@@ -53,7 +57,7 @@ export function ownerLookOf(settings: ShopSettings | null, preview: Preview | nu
     return { url, alt: pictureAltOf(row, slot) ?? "" };
   };
   return {
-    skin: has(preview, "skin") ? ((row["skin"] as string | null) ?? null) : (settings?.skin ?? null),
+    skin: has(preview, "skin") ? ((row["skin"] as string | null) ?? null) : (servedLook() ?? settings?.skin ?? null),
     theme: ownerThemeOf(row),
     tagline: taglineOf(row),
     sections: shownSections(row["home_sections"]),

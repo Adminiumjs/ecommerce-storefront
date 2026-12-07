@@ -14,6 +14,7 @@ import { I18nProvider } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
 import type { ShopPort } from "./port.ts";
 import { readShop, resolveShop } from "./served.ts";
+import { takeServedLook } from "./looks/choose.ts";
 import { startSkinPreview } from "./preview.ts";
 import { bootSkin } from "./skin/kit.tsx";
 import ShopApp from "./ShopApp.tsx";
@@ -63,6 +64,8 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
     );
     return;
   }
+  // A preview or throwaway server's built-in look, worn for this page load only (stored nowhere); a package draws over it.
+  takeServedLook(served.look);
   // This install's own skin, within its budget or not at all; the shop draws Northline meanwhile and never swaps in late (D16).
   await bootSkin(served.skin, async () => (await resolveShop())?.skin);
   // A tab the desk's Skin pane opened as a preview: its unsaved values, from the shop's own origin or the Adminium the

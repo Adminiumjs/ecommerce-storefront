@@ -21,6 +21,7 @@ import type { AfterPort } from "./after-port.ts";
 import { ADD_ON_REFS, KEYS, linkRefs, shopRefs, type LinkRefs, type ShopRefs } from "./refs.ts";
 import { browserKey, KEYS as BROWSER_KEYS } from "../browser-keys.ts";
 import { readPages, type PageEntry, type PagesAt, type ServedPage } from "./pages-read.ts";
+import type { SkinId } from "./looks/ids.ts";
 import { checkTarget } from "./skin/routes.ts";
 import { LOOK_COLUMNS, PICTURE_COLUMNS, PICTURES } from "./theme.ts";
 import { countryCode } from "../address.ts";
@@ -78,6 +79,11 @@ export interface ShopServed {
   addOns?: Record<string, { present?: boolean }>;
   /** This install's own skin package, as `surface-config.json` hands it: read by the skin kit, never here (`skin/kit.tsx`). */
   skin?: unknown;
+  /**
+   * One of the shop's built-in looks, by id, as a preview or throwaway server names it in `surface-config.json` (plan
+   * 86 K2): worn for this page load instead of the owner's choice, stored nowhere. A skin package still draws over it.
+   */
+  look?: SkinId;
   /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
   surface?: ShopSurface;
   /** What the install takes of the legal texts (Adminium 0.3.86, `legal`); absent: it takes no version. */

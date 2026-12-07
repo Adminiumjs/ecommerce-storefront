@@ -19,9 +19,14 @@
  * Adminium 0.3.83; only on a surface open to everyone from 0.3.91), while a
  * Landing pages add-on is attached and on: two paths on the shop's own host,
  * taken as nothing else.
+ *
+ * A preview or throwaway server may name one of the shop's built-in looks
+ * (`look`, plan 86 K2): the shop wears it for that page load, stores nothing,
+ * and ignores an id it does not know.
  */
 import type { ShopServed } from "./door.ts";
 import { servedLegalOf } from "./legal-texts.ts";
+import { isSkinId } from "./looks/ids.ts";
 import { pagesOf } from "./pages-read.ts";
 import type { ShopSurface } from "./port.ts";
 
@@ -133,6 +138,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     const legal = servedLegalOf(doc["legal"]);
     // Where the owner's live Landing pages are read: two paths on this host, or none.
     const pages = pagesOf(doc["pages"]);
+    // A preview or throwaway server's built-in look (plan 86 K2): one of the shop's own ids, or nothing.
+    const look = isSkinId(doc["look"]) ? doc["look"] : null;
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
       publishableKey: key,
@@ -143,6 +150,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
       ...(addOns !== null && typeof addOns === "object" && !Array.isArray(addOns) ? { addOns: addOns as Record<string, { present?: boolean }> } : {}),
       // This install's own skin package: the skin kit reads and checks it (plan 83 OS-C3).
       ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
+      ...(look === null ? {} : { look }),
       ...(surface === null ? {} : { surface }),
       ...(legal === null ? {} : { legal }),
       ...(pages === null ? {} : { pages }),
