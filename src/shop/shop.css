@@ -24,12 +24,19 @@
 [dir="rtl"] .nl-app {
   --dirx: -1;
 }
-.nl-app a {
-  color: inherit;
-  text-decoration: none;
-}
-.nl-app a:hover {
-  color: var(--accent);
+/*
+ * The shop's own link rules sit in a layer, declared here before the kit's `kit-guard, skin` layers: an unlayered rule
+ * would beat a skin's link colours inside its slots (accent on an accent ground on hover). Everywhere a skin says
+ * nothing they still apply.
+ */
+@layer nl-base {
+  .nl-app a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .nl-app a:hover {
+    color: var(--accent);
+  }
 }
 .nl-app :focus-visible {
   outline: 2px solid var(--accent);
