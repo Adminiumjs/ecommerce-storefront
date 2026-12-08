@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.34 (December 2026)
+
+Needs Adminium **0.3.93** (it was 0.3.91). Update Adminium first, then the
+shop. The update changes no table; the shop looks as it did.
+
+- **Skins on the published contract may be under any licence.** The Online
+  Shop is AGPL-3.0, with a permission under section 7 of that licence: a skin
+  that uses only the published skin contract is its own work and may carry
+  any licence. The built-in skin files (tokens and faces) are MIT.
+- **The Skin pane says when a skin package is worn or chosen.** When the
+  server's admin has chosen a skin package in Adminium, the pane says so and
+  links to Studio > Skins; the shop's own choice stays saved underneath.
+- **Skin contract 1.5** (skin kit 1.2) only adds: the page titles (the home
+  hero's, a product's name and a text page's title) are marked as headings, a
+  skin may set the order button's corner, and a link keeps a skin's colours
+  inside the skin's own slots. A skin written for 1.4 works unchanged.
+- **Built-in looks, listed for copies.** The skin contract names the five
+  built-in looks (Outfitter, Soft, Editorial, Poster and Field Kit) so a copy
+  of the shop can show and wear them.
+- The preview tab shows a picture you chose but have not saved, from the
+  picture itself, and Studio's tab is named "Skins", as the dashboard names it.
+
 ## 0.2.33 (6 December 2026)
 
 Needs Adminium 0.3.91. Update Adminium first, then the shop. The update adds

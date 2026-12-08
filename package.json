@@ -1,7 +1,7 @@
 {
   "name": "ecommerce-storefront",
   "private": true,
-  "version": "0.2.33",
+  "version": "0.2.34",
   "type": "module",
   "description": "Northline, an online shop for outdoor gear, front and back: an open-source example app for Adminium.",
   "license": "AGPL-3.0-only",
@@ -24,9 +24,9 @@
     "sample": "vite-node scripts/write-sample.ts"
   },
   "dependencies": {
-    "@adminiumjs/legal-kit": "^0.3.93-rc.1",
-    "@adminiumjs/public-client": "^0.3.93-rc.1",
-    "@adminiumjs/skin-kit": "^0.3.93-rc.1",
+    "@adminiumjs/legal-kit": "^0.3.93",
+    "@adminiumjs/public-client": "^0.3.93",
+    "@adminiumjs/skin-kit": "^0.3.93",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
