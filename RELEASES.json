@@ -126,6 +126,12 @@
       "version": "0.2.33",
       "integrity": "sha512-mCz4BXAAKGQhk6AIQ3af23CVWj38k1HilnlcbnocuIG8z+faB8KWL8mG/tpdSNwaFZQMho+HOiaZhFGuqEIwDA==",
       "publishedAt": "2026-12-06T13:33:59.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-ecommerce-shop",
+      "version": "0.2.34",
+      "integrity": "sha512-TLHYBGTVwXRR3zUnKaMIYGbIl/9URRSz7eEyQXfxLwwDuTjp6BduVq1Nh9Angn6EcAJEyT0SJOseAgaRT22Ikw==",
+      "publishedAt": "2026-12-08T10:27:17.000Z"
     }
   ]
 }
