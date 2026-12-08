@@ -16,6 +16,33 @@
     "Menlo",
     "Consolas"
   ],
+  "looks": [
+    {
+      "id": "northline",
+      "name": "Outfitter",
+      "author": "the Online Shop authors"
+    },
+    {
+      "id": "soft",
+      "name": "Soft",
+      "author": "the Online Shop authors"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "author": "the Online Shop authors"
+    },
+    {
+      "id": "poster",
+      "name": "Poster",
+      "author": "the Online Shop authors"
+    },
+    {
+      "id": "fieldkit",
+      "name": "Field Kit",
+      "author": "the Online Shop authors"
+    }
+  ],
   "derived": {
     "--accent-soft": [
       "--accent",
