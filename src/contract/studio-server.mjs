@@ -24,6 +24,9 @@
  *   STUDIO_DIR        what the studio keeps between boots
  *   E2E_ENGINE, E2E_PORT, E2E_SMTP_PORT, E2E_SINK_PORT, E2E_DATABASE,
  *   TEST_POSTGRES_URL, TEST_MYSQL_URL   as the e2e script reads them
+ *   ADMINIUM_EXPERIMENTAL_SITES   handed on to the server when given, which
+ *                     the e2e script never does: the pages contract boots a
+ *                     server with sites here, on a fresh `STUDIO_DIR`
  *
  * Tests only; nothing that ships imports it.
  */
@@ -46,6 +49,8 @@ const HOST = '127.0.0.1';
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'e2e@adminium.local';
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'adminium-e2e-password';
 const CONNECTION_NAME = 'northwind';
+/** `ADMINIUM_EXPERIMENTAL_SITES`, handed on to the server when given: a server with sites, or one without. */
+const SITES = process.env.ADMINIUM_EXPERIMENTAL_SITES;
 
 const log = (message) => console.log(`[studio-server] ${message}`);
 const die = (message) => {
@@ -156,7 +161,12 @@ let sinkHttp = null;
 try {
   const dsn = await sourceDb();
   const env = loadCliEnv(
-    { ADMINIUM_SECRET: readFileSync(secretFile, 'utf8').trim(), ADMINIUM_PUBLIC_API_ORIGINS: 'self' },
+    {
+      ADMINIUM_SECRET: readFileSync(secretFile, 'utf8').trim(),
+      ADMINIUM_PUBLIC_API_ORIGINS: 'self',
+      // Whether the server has sites: a switch the e2e script never hands on (its environment is sealed).
+      ...(SITES === undefined ? {} : { ADMINIUM_EXPERIMENTAL_SITES: SITES }),
+    },
     { port: PORT, host: HOST, dataDir },
   );
   runtime = await openRuntime(env, { blockLoopback: false }); // every contract database is on loopback

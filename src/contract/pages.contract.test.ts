@@ -6,7 +6,8 @@
  * then the Landing pages add-on installed on the same database and attached
  * to it, the privacy notice set (the pages door's rule), and two pages: "Our
  * story" live, "Winter guide" a draft. On each engine, on a server with
- * sites (`ADMINIUM_EXPERIMENTAL_SITES`), where the shop asks for the site
+ * sites (`ADMINIUM_EXPERIMENTAL_SITES`, booted by `studio-server.mjs`: the
+ * e2e script hands the server no switch), where the shop asks for the site
  * page format:
  *  - before the add-on, the config names no pages: the shop needs none, and
  *    `/pages/our-story` is its own not-found page;
@@ -34,7 +35,7 @@
  * kind: clear of every other file's, and of 5060/5061, which fetch refuses to
  * dial.
  */
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -83,11 +84,14 @@ function onAServer(sites: boolean, slot: number) {
       let staff: Caller;
       let connectionId = "";
       let before: { pages?: unknown } = {};
+      let keep: string | undefined;
 
       beforeAll(async () => {
         const port = PORT_BASE + (slot * ENGINES.length + index) * PORTS_PER_ENGINE;
         const kind = sites ? "sites" : "v1";
-        server = await boot(engine as Engine, port, CLOCK, { database: `${DB}_${kind}_${engine}${process.env["CONTRACT_DB_SUFFIX"] ?? ""}`, env: { ADMINIUM_EXPERIMENTAL_SITES: sites ? "true" : "false" } });
+        // The e2e script seals the server's environment: the switch reaches a server only booted as a studio's, afresh.
+        keep = sites ? mkdtempSync(join(tmpdir(), `${DB}-sites-${engine}-`)) : undefined;
+        server = await boot(engine as Engine, port, CLOCK, { database: `${DB}_${kind}_${engine}${process.env["CONTRACT_DB_SUFFIX"] ?? ""}`, env: { ADMINIUM_EXPERIMENTAL_SITES: sites ? "true" : "false" }, ...(keep === undefined ? {} : { keep }) });
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
         if (engine === "sqlite") {
@@ -129,6 +133,7 @@ function onAServer(sites: boolean, slot: number) {
 
       afterAll(async () => {
         await server?.stop();
+        if (keep !== undefined) rmSync(keep, { recursive: true, force: true });
       });
 
       it("names no pages before the add-on is attached: the shop needs none", () => {
