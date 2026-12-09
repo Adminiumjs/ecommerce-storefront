@@ -50,8 +50,11 @@ export const VERSION = "0.2.35";
  * edited e-mail (`mustCarry`). 0.3.93 reads skin contract 1.5 (skin kit 1.2:
  * page titles as headings, the contract button's pinned corner) and says when
  * the server's admin chose a skin package for every shop (`"set": "server"`).
+ * 0.3.96's skin kit (kit 1.3) reads skin contract 1.6, and on a server with
+ * sites serves the owner's Landing pages in the site page format to a shop
+ * that asks for it (`?pages=2`); an older one refuses a kit 1.3 contract.
  */
-export const MIN_ADMINIUM = "0.3.93";
+export const MIN_ADMINIUM = "0.3.96";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as
