@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.35 (December 2026)
+
+Needs Adminium 0.3.93, as 0.2.34 did. The update changes no table and asks for
+no new permission.
+
+- **A product's pictures on the desk.** The product page's Pictures card shows
+  each picture in the shop's order, larger on a click, and lets the owner and
+  the manager add pictures (several at once; PNG, JPEG or WebP of up to 5 MB),
+  replace one, say what it shows, give it a colour, move it earlier or later,
+  and remove it after asking. The manager, whose role opens only the desk,
+  could not do this before: the card counted the pictures and sent people to
+  the console. Pictures are read with the person's own sign-in, so a draft
+  product's pictures show too.
+
 ## 0.2.34 (December 2026)
 
 Needs Adminium **0.3.93** (it was 0.3.91). Update Adminium first, then the
