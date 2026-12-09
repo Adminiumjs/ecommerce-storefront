@@ -288,10 +288,7 @@ export interface BootOptions {
    * first boot in this directory and served again by every later one, of this checkout or another.
    */
   keep?: string;
-  /**
-   * More of the server's environment (a switch it reads at boot, such as `ADMINIUM_EXPERIMENTAL_SITES`). The e2e script
-   * seals the server's own environment, so a switch reaches it only through `studio-server.mjs` (`keep`).
-   */
+  /** More of the server's environment (a switch its e2e boot reads, such as `E2E_EXPERIMENTAL_SITES`). */
   env?: NodeJS.ProcessEnv;
 }
 
