@@ -8,6 +8,7 @@
  *    additive to the current one (the kit's `assertAdditive`).
  *  - The old skin fits the new shop: Fernlight, the example package, still
  *    passes the kit's checks against the current contract.
+ *  - 1.6 (kit 1.3) only takes the owner's pages in the site format.
  *  - The manifest says the contract the build speaks.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -15,7 +16,7 @@ import { join } from "node:path";
 
 import { contractProblems, parseContract, validateSkin, type SkinContract } from "@adminiumjs/skin-kit";
 import { kebabView } from "@adminiumjs/skin-kit/boot";
-import { assertAdditive, contractConformance } from "@adminiumjs/skin-kit/testing";
+import { assertAdditive, contractConformance, diffContracts } from "@adminiumjs/skin-kit/testing";
 import { describe, expect, it } from "vitest";
 
 import type { TFunction } from "../../i18n/index.tsx";
@@ -73,6 +74,15 @@ describe("the shop's skin contract", () => {
     expect(manifest.addOn.skin.of.app).toBe("ecommerce-shop");
     const result = validateSkin(read("skins/fernlight/skin.json"), contract, { files: manifest.addOn.skin.assets });
     expect(result.problems).toEqual([]);
+  });
+
+  it("takes its pages in the site format and changes nothing else (1.6, kit 1.3): a 1.5 skin fits as it is", () => {
+    expect(contract.kit).toBe("1.3");
+    expect(parseContract(contract).pages).toEqual({ prefix: "/pages/", format: 2 });
+    const changes = diffContracts(read("skin-contracts/1.5.json") as SkinContract, contract);
+    expect(changes.map((c) => `${c.kind} ${c.path} ${c.what}`)).toEqual(["additive pages.format takes its pages in the site format"]);
+    const manifest = read("skins/fernlight/manifest.json") as { addOn: { skin: { assets: string[] } } };
+    expect(validateSkin(read("skins/fernlight/skin.json"), contract, { files: manifest.addOn.skin.assets }).problems).toEqual([]);
   });
 
   it("pins the contract button's corner the shop draws it with (kit 1.2's contractRadius)", () => {
