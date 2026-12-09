@@ -286,6 +286,39 @@ export class DemoDesk implements DeskDoor {
     });
   }
 
+  /** A picture chosen in the demo: kept in the page, its address the column's value. */
+  uploadProductPicture(file: File): Promise<{ ref: string; name: string }> {
+    return run(() => ({ ref: URL.createObjectURL(file), name: file.name }));
+  }
+
+  createPicture(values: Record<string, unknown>): Promise<Row> {
+    return run(() => {
+      const row = this.world.insert("product_pictures", { colour_id: null, position: 0, ...values });
+      this.world.changed();
+      return strip(row);
+    });
+  }
+
+  savePicture(picture: Row, values: Record<string, unknown>): Promise<Row> {
+    return run(() => {
+      const row = this.world.update("product_pictures", picture.id, values);
+      this.world.changed();
+      return strip(row);
+    });
+  }
+
+  removePicture(picture: Row): Promise<void> {
+    return run(() => {
+      this.world.remove("product_pictures", picture.id);
+      this.world.changed();
+    });
+  }
+
+  /** The demo keeps a picture as the page's own address. */
+  async pictureSrc(value: string): Promise<string | null> {
+    return value.trim() === "" ? null : value;
+  }
+
   saveReview(review: Row, values: Record<string, unknown>): Promise<Row> {
     return run(() => {
       const w = this.world;

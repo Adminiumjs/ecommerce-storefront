@@ -137,6 +137,24 @@ export class FakeDoor implements DeskDoor {
     this.write("saveVariant", "variants", "update", variant.id, values);
     return { ...variant, ...values };
   }
+  async uploadProductPicture(file: File): Promise<{ ref: string; name: string }> {
+    this.write("uploadProductPicture", "product_pictures", "create", file.name);
+    return { ref: `file_UPLOADED${String(this.calls.length).padStart(15, "0")}`, name: file.name };
+  }
+  async createPicture(values: Record<string, unknown>): Promise<Row> {
+    this.write("createPicture", "product_pictures", "create", values);
+    return { id: 902, ...values };
+  }
+  async savePicture(picture: Row, values: Record<string, unknown>): Promise<Row> {
+    this.write("savePicture", "product_pictures", "update", picture.id, values);
+    return { ...picture, ...values };
+  }
+  async removePicture(picture: Row): Promise<void> {
+    this.write("removePicture", "product_pictures", "delete", picture.id);
+  }
+  async pictureSrc(value: string): Promise<string | null> {
+    return `blob:fake/${value}`;
+  }
   async saveReview(review: Row, values: Record<string, unknown>): Promise<Row> {
     if (this.role !== "owner") throw new ApiError(403, "TABLE_FORBIDDEN", "Not yours to do.");
     this.calls.push({ op: "saveReview", args: [review.id, values] });

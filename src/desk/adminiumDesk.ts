@@ -30,7 +30,14 @@ import { ApiError, type Id, type Row } from "./wire.ts";
 import { loadConnectedAddOns, type ConnectedProblem } from "../add-ons/connected.ts";
 import { createRegistry, type AddOnRegistry } from "../add-ons/host.ts";
 
-export const APP_KEY = "ecommerce-shop";
+export /** A picture column's value as Adminium writes it (`file_…`) or as a content address (`…/api/v1/files/file_…/content`): the file's id. */
+const FILE_REF = /^(?:(file_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{26})$|.*\/api\/v1\/files\/(file_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{26})\/content\/?(?:\?.*)?$)/;
+export const fileIdOf = (value: string): string | null => {
+  const m = FILE_REF.exec(value.trim());
+  return m === null ? null : (m[1] ?? m[2] ?? null);
+};
+
+const APP_KEY = "ecommerce-shop";
 const PAGE = 200;
 
 /** The moments each table holds: SQLite hands them back without a zone. */
@@ -563,6 +570,50 @@ export class AdminiumDesk implements DeskDoor {
     return this.run(() => this.change("variants", variant.id, values));
   }
 
+  uploadProductPicture(file: File): Promise<{ ref: string; name: string }> {
+    return this.run(() => this.upload("product_pictures", "picture", file));
+  }
+
+  createPicture(values: Record<string, unknown>): Promise<Row> {
+    return this.run(() => this.create("product_pictures", values));
+  }
+
+  savePicture(picture: Row, values: Record<string, unknown>): Promise<Row> {
+    return this.run(() => this.change("product_pictures", picture.id, values));
+  }
+
+  removePicture(picture: Row): Promise<void> {
+    return this.run(async () => {
+      await this.t.mutate<unknown>(await this.path(this.real("product_pictures"), `/${encodeURIComponent(String(picture.id))}`), "DELETE");
+    });
+  }
+
+  /**
+   * A file Adminium keeps is read through the person's session (`GET /files/:id/content`, which wants `read` on the
+   * table the file hangs on) and shown from the browser's memory: an `<img>` alone could not say which install it
+   * reads for. Read once per file: a file's bytes never change under its id.
+   */
+  async pictureSrc(value: string): Promise<string | null> {
+    const id = fileIdOf(value);
+    if (id === null) return /^(https?:|blob:|data:image\/)/.test(value.trim()) ? value.trim() : null;
+    const known = this.shown.get(id);
+    if (known !== undefined) return known;
+    const read = (async () => {
+      try {
+        const res = await this.fetchImpl(`/api/v1/files/${encodeURIComponent(id)}/content`, { credentials: "same-origin" });
+        if (!res.ok) return null;
+        return URL.createObjectURL(await res.blob());
+      } catch {
+        return null;
+      }
+    })();
+    this.shown.set(id, read);
+    const src = await read;
+    if (src === null) this.shown.delete(id);
+    return src;
+  }
+  private readonly shown = new Map<string, Promise<string | null>>();
+
   saveReview(review: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(async () => {
       const real = this.realAddOn("forms", "reviews");
@@ -628,8 +679,13 @@ export class AdminiumDesk implements DeskDoor {
    * checks its type and size against the column's own `file` rule) and attached when the column is written.
    */
   uploadPicture(column: string, file: File): Promise<{ ref: string; name: string }> {
-    return this.run(async () => {
-      const query = new URLSearchParams({ filename: file.name, connectionId: await this.conn(), table: this.real("settings"), column });
+    return this.run(() => this.upload("settings", column, file));
+  }
+
+  /** A file uploaded for a column of one of the app's tables (Adminium judges it by that column's `file` rule), not yet written. */
+  private upload(table: Table, column: string, file: File): Promise<{ ref: string; name: string }> {
+    return (async () => {
+      const query = new URLSearchParams({ filename: file.name, connectionId: await this.conn(), table: this.real(table), column });
       const res = await this.fetchImpl(`/api/v1/files?${query.toString()}`, {
         method: "POST",
         credentials: "same-origin",
@@ -639,7 +695,7 @@ export class AdminiumDesk implements DeskDoor {
       const body = (await res.json().catch(() => null)) as { ref?: unknown; data?: { filename?: unknown }; error?: { code?: unknown; message?: unknown } } | null;
       if (!res.ok || typeof body?.ref !== "string") throw new ApiError(res.status, typeof body?.error?.code === "string" ? body.error.code : "UPLOAD_REFUSED", typeof body?.error?.message === "string" ? body.error.message : `upload refused (${String(res.status)})`, {});
       return { ref: body.ref, name: typeof body.data?.filename === "string" ? body.data.filename : file.name };
-    });
+    })();
   }
 
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean; staff_note?: string | null }): Promise<Row> {

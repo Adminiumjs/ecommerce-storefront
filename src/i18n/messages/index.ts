@@ -28,6 +28,7 @@ import { lettering } from "../strings/lettering.ts";
 import { pages } from "../strings/pages.ts";
 import { pagesOwn } from "../strings/pages-own.ts";
 import { pay } from "../strings/pay.ts";
+import { pictures } from "../strings/pictures.ts";
 import { shop } from "../strings/shop.ts";
 import { skins } from "../strings/skins.ts";
 import { theme } from "../strings/theme.ts";
@@ -63,7 +64,10 @@ const AREAS: [
 
   // Plan 84 §1c (A4): the owner's theme layer, its preview band and the desk's Skin pane.
   Area<(typeof theme)["en-US"]>,
-] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate, counter, skins, pagesOwn, theme];
+
+  // The desk's product pictures, for somebody whose role opens only the desk.
+  Area<(typeof pictures)["en-US"]>,
+] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate, counter, skins, pagesOwn, theme, pictures];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -84,4 +88,5 @@ export type MessageKey =
   | keyof (typeof counter)["en-US"]
   | keyof (typeof skins)["en-US"]
   | keyof (typeof pagesOwn)["en-US"]
-  | keyof (typeof theme)["en-US"];
+  | keyof (typeof theme)["en-US"]
+  | keyof (typeof pictures)["en-US"];

@@ -5,7 +5,7 @@
  * stock in Inventory's words and its status; the Low stock and Sold out tabs
  * list the variants themselves (where Today's tile lands).
  *
- * The product: its details, status and flags, its colours and sizes, and the
+ * The product: its details, status and flags, its pictures (`ProductPictures`), its colours and sizes, and the
  * variants grid, one row per made combination with its SKU, price
  * difference, weight, whether it is on sale, and its stock: Inventory's
  * figure with a link to it, or "Not counted — link it in Inventory" (STK-5,
@@ -15,13 +15,14 @@
  * changes nothing (no prices to change).
  */
 import { useState } from "react";
-import { ArrowLeft, Check, ExternalLink, ImageIcon, Plus } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Plus } from "lucide-react";
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import { grid, isManager, isOwner, optionsOf, productStock, skuFor, stockLists, stockOf, variantsOf } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { go, useDesk, type ProductTab } from "../store.ts";
 import { Chip, Fig, FieldError, Switch } from "../ui.tsx";
+import { ProductPictures } from "./ProductPictures.tsx";
 import { num, same, text, type Row } from "../wire.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 
@@ -409,34 +410,7 @@ export function ProductScreen() {
             )}
           </section>
 
-          <section className="dk-card" aria-labelledby="pd-pics">
-            <h2 id="pd-pics" className="dk-card-title dk-card-head">
-              {t("desk.prod.pictures")}
-            </h2>
-            <div className="dk-pics">
-              {(colours.length > 0 ? colours : [null]).map((c) => {
-                const pics = data.pictures.filter((p) => same(p["product_id"], product.id) && (c === null || same(p["colour_id"], c.id)));
-                return (
-                  <div key={String(c?.id ?? "all")} className="dk-pic">
-                    <div className="dk-pic-head">
-                      {c !== null && <span className="dk-swatch" style={{ background: text(c["hex"]) ?? "transparent" }} aria-hidden="true" />}
-                      {c === null ? t("desk.prod.allColours") : text(c["label"])}
-                    </div>
-                    <div className="dk-pic-box">
-                      <ImageIcon size={22} aria-hidden="true" />
-                      <span>{t("desk.prod.picCount", undefined, pics.length)}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {inConsole && (
-              <a className="dk-link" href={consoleRecord("ecommerce-products", product.id)} target="_top">
-                {t("desk.prod.picturesInConsole")}
-                <ExternalLink size={13} aria-hidden="true" />
-              </a>
-            )}
-          </section>
+          <ProductPictures product={product} colours={colours} canEdit={isOwner(who) && who.can("product_pictures", "create") && who.can("product_pictures", "update")} />
 
           <section className="dk-card" aria-labelledby="pd-var">
             <div className="dk-card-head">

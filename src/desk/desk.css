@@ -1404,6 +1404,90 @@ textarea.dk-input {
   color: var(--fg-muted);
   font-size: 12.5px;
 }
+.dk-pics--edit {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dk-pics--edit .dk-pic {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.dk-pic-thumb {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2);
+  cursor: zoom-in;
+  aspect-ratio: 1 / 1;
+  max-block-size: 260px;
+}
+.dk-pic-thumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dk-pic-img {
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  background: var(--surface-2);
+}
+.dk-pic-img--wait {
+  animation: dk-pic-wait 1.2s ease-in-out infinite alternate;
+}
+@keyframes dk-pic-wait {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-pic-img--wait {
+    animation: none;
+  }
+}
+.dk-pic-img--none {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+.dk-pic-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.dk-pic-tools .dk-iconbtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dk-pics-foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.dk-pic-large {
+  display: flex;
+  justify-content: center;
+  block-size: min(70vh, 720px);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.dk-pic-large--small {
+  block-size: 180px;
+}
 .dk-review-body {
   margin: 0;
   line-height: 1.55;

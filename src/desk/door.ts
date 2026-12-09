@@ -320,6 +320,24 @@ export interface DeskDoor {
   createVariant(values: Record<string, unknown>): Promise<Row>;
   saveVariant(variant: Row, values: Record<string, unknown>): Promise<Row>;
 
+  /**
+   * A product picture's file, uploaded for the pictures table's `picture` column and not yet written: the value to
+   * write into the column (`ref`), and the file's name. Refused for a file the column does not take (PNG, JPEG or WebP
+   * of up to 5 MB).
+   */
+  uploadProductPicture(file: File): Promise<{ ref: string; name: string }>;
+  /** A `product_pictures` row: the product, its colour or none, the uploaded `picture`, what it shows and its place. */
+  createPicture(values: Record<string, unknown>): Promise<Row>;
+  /** A picture's own columns: another file, what it shows, its colour, its place. */
+  savePicture(picture: Row, values: Record<string, unknown>): Promise<Row>;
+  /** A picture taken off its product. */
+  removePicture(picture: Row): Promise<void>;
+  /**
+   * An address an `<img>` shows a picture column's value by, read with this person's own session (a draft product's
+   * pictures are not the shop's to serve); null when the value names nothing this person may read.
+   */
+  pictureSrc(value: string): Promise<string | null>;
+
   /** A review of Forms & surveys, moderated: published, hidden with a reason, or replied to. */
   saveReview(review: Row, values: Record<string, unknown>): Promise<Row>;
 
