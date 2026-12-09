@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.36 (December 2026)
+
+Needs Adminium **0.3.96** (it was 0.3.93). Update Adminium first, then the
+shop. The update changes no table; orders, the owner's pages and the shop's
+look stay as they were.
+
+- **Landing pages in the site page format.** The shop asks Adminium for the
+  pages the owner makes with Landing pages in the new site page format, and
+  draws them with the renderer Adminium draws its own pages with. A server that
+  still sends the older page format is drawn as before, so the pages at
+  /pages/ keep showing whichever one Adminium serves.
+- **Skin contract 1.6** (skin kit 1.3) only says the shop takes its pages in
+  the site format. A skin written for 1.5 or earlier works unchanged, and a
+  skin's own pages may now be written in the site format too.
+- A page may show any of the site format's icons, the arrows, menu, search,
+  bag, cutlery, coffee, scissors, camera, music, gift, home and info among
+  them.
+
 ## 0.2.35 (December 2026)
 
 Needs Adminium 0.3.93, as 0.2.34 did. The update changes no table and asks for
