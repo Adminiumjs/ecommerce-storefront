@@ -66,7 +66,7 @@ export const SKIN_STATES: SkinState[] = [
   { id: "legal-notice", path: "legal-notice", proof: ".nl-legal-print", looks: [L390, D1280] },
   { id: "missing", path: "no/such/page", proof: ".nl-missing-code", looks: [L390, D1280] },
   // A5: the owner's live Landing page inside the skin's header and footer (the demo serves it with `?pages=1`).
-  { id: "pages", path: "pages/our-story?pages=1", proof: ".kit-page .kit-page-hero", looks: [L390, D1280] },
+  { id: "pages", path: "pages/our-story?pages=1", proof: ".kit-page .site-section", looks: [L390, D1280] },
   // C. Rules screens: the skin's tokens only, and its header and footer.
   { id: "basket", path: "./", drive: (p) => shortcut(p, "fill-basket"), proof: ".nl-summary", looks: [L1280, D390] },
   { id: "checkout", path: "./", drive: (p) => shortcut(p, "fill-details"), proof: ".nl-co-speed--on", looks: [L1280, D390] },

@@ -119,7 +119,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
   if (opts.hosted === false) return null;
   const base = opts.base ?? configBase(import.meta.env.BASE_URL, opts.pathname ?? window.location.pathname);
   try {
-    const res = await (opts.fetchImpl ?? fetch)(`${base}surface-config.json`, { cache: "no-store" });
+    // `?pages=2`: the shop reads its Landing pages in the site format (kit 1.3), so a server with sites names them.
+    const res = await (opts.fetchImpl ?? fetch)(`${base}surface-config.json?pages=2`, { cache: "no-store" });
     if (!res.ok) return (await closedAnswer(res)) ? "closed" : null;
     const doc = (await res.json()) as Record<string, unknown> | null;
     if (doc === null || typeof doc !== "object") return null;

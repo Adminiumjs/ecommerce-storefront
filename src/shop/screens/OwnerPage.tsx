@@ -21,7 +21,43 @@
  */
 import { isPageAddress } from "@adminiumjs/skin-kit";
 import { PageView, SkinPage, usePageHead } from "@adminiumjs/skin-kit/react";
-import { Calendar, Check, Clock, Heart, Leaf, Lock, Mail, MapPin, Move, Phone, ShieldCheck, Sparkles, Star, ThumbsUp, Truck, Users, VolumeX, Wind, Wrench, Zap, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  Camera,
+  Check,
+  ChevronRight,
+  Clock,
+  Coffee,
+  Gift,
+  Heart,
+  Home,
+  Info,
+  Leaf,
+  Lock,
+  Mail,
+  MapPin,
+  Menu,
+  Move,
+  Music,
+  Phone,
+  Scissors,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  ThumbsUp,
+  Truck,
+  Users,
+  Utensils,
+  VolumeX,
+  Wind,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
@@ -31,7 +67,7 @@ import { pageRoute } from "../skin/routes.ts";
 import { useShop } from "../store.ts";
 import { MissingScreen } from "./Pages.tsx";
 
-/** A page's feature icons: the kit's closed list, each drawn as the shop draws its own. */
+/** A page's icons: the closed list of the site format (the Landing pages' twenty, then its own), each drawn as the shop draws its own. */
 const PAGE_ICONS: Readonly<Record<string, LucideIcon>> = {
   check: Check,
   star: Star,
@@ -53,6 +89,21 @@ const PAGE_ICONS: Readonly<Record<string, LucideIcon>> = {
   wrench: Wrench,
   "thumbs-up": ThumbsUp,
   lock: Lock,
+  // The site format's own, after the Landing pages' twenty.
+  "arrow-right": ArrowRight,
+  "arrow-left": ArrowLeft,
+  "chevron-right": ChevronRight,
+  menu: Menu,
+  search: Search,
+  "shopping-bag": ShoppingBag,
+  utensils: Utensils,
+  coffee: Coffee,
+  scissors: Scissors,
+  camera: Camera,
+  music: Music,
+  gift: Gift,
+  home: Home,
+  info: Info,
 };
 
 function pageIcon(name: string, className: string | undefined): ReactNode {
@@ -64,7 +115,7 @@ function pageIcon(name: string, className: string | undefined): ReactNode {
   );
 }
 
-/** A picture's address as the read gave it (its `file`): only a path on the shop's host, which the kit checks again. */
+/** A picture's address as the read gave it (its `src`, or a version 1 page's `file`): only a path on the shop's host, which the kit checks again. */
 const sitePath = (file: string): string | null => (file.startsWith("/") && !file.startsWith("//") && !file.includes("\\") ? file : null);
 
 /** Another page by its address, followed by the shop's own router; an address no page may have, no link. */

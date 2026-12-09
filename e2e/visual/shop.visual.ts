@@ -139,7 +139,7 @@ const STATES: State[] = [
   { id: "withdrawal", path: "withdrawal", proof: "[data-model-form]", looks: REDUCED },
   { id: "withdraw", path: "withdraw", proof: "#wd-name", looks: REDUCED },
   // A5: one of the owner's pages, a live Landing page inside the shop's header and footer; a draft's address is the 404.
-  { id: "owner-page", path: "pages/our-story?pages=1", proof: ".kit-page .kit-page-hero", looks: REDUCED },
+  { id: "owner-page", path: "pages/our-story?pages=1", proof: ".kit-page .site-section", looks: REDUCED },
   { id: "owner-page-draft", path: "pages/winter-guide?pages=1", proof: ".nl-missing-code", looks: [REDUCED[0]!, REDUCED[3]!] },
 
   // The overlays.
