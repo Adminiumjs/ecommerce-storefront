@@ -159,11 +159,20 @@ export const LEGAL_SELECT = ["eu_on", "legal_notice", "withdrawal_info"];
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
 export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "skin", ...THEME_SETTINGS.map((c) => c.ref), "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
 
+/**
+ * What a look at one of the shop's products is counted under on the owner's Visitors tab (Adminium 0.3.97: "Products:
+ * views", "Top: Products"): a read of one product's row, by its page, and never a list. Nothing else the shop reads is
+ * a look at something for sale: an order, a return, a gift card's balance or a shopper's details never is.
+ */
+export const COUNTED_PRODUCTS = "Products";
+
 const CATALOGUE = [
   {
     table: "products",
     methods: ["GET"],
     select: PRODUCT_SELECT,
+    // A look at one product's page is counted for the Visitors tab, under the name the desk gives them.
+    counted: COUNTED_PRODUCTS,
     filters: [{ column: "status", op: "eq", value: "active" }],
     filterable: [{ column: "id", ops: ["eq", "in"] }, "category_id", { column: "price", ops: ["gte", "lte"] }, "featured", "slug"],
     searchable: ["name", "category_name"],

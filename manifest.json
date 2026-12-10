@@ -18154,6 +18154,7 @@
         "lettering_prompt",
         "lettering_hint"
       ],
+      "counted": "Products",
       "filters": [
         {
           "column": "status",
