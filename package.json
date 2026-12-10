@@ -24,9 +24,9 @@
     "sample": "vite-node scripts/write-sample.ts"
   },
   "dependencies": {
-    "@adminiumjs/legal-kit": "^0.3.96",
-    "@adminiumjs/public-client": "^0.3.96",
-    "@adminiumjs/skin-kit": "^0.3.96",
+    "@adminiumjs/legal-kit": "^0.3.97",
+    "@adminiumjs/public-client": "^0.3.97",
+    "@adminiumjs/skin-kit": "^0.3.97",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

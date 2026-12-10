@@ -53,8 +53,12 @@ export const VERSION = "0.2.36";
  * 0.3.96's skin kit (kit 1.3) reads skin contract 1.6, and on a server with
  * sites serves the owner's Landing pages in the site page format to a shop
  * that asks for it (`?pages=2`); an older one refuses a kit 1.3 contract.
+ * 0.3.97 counts what shoppers look at, for the owner's Visitors tab: a look
+ * at one product (`publicAccess[].counted`; an older one refuses the word),
+ * the shop's own screens by their route names (`pageSeen`), and the visit
+ * banner the skin kit draws from the server's own words.
  */
-export const MIN_ADMINIUM = "0.3.96";
+export const MIN_ADMINIUM = "0.3.97";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as

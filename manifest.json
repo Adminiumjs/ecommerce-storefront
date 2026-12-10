@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.96",
+    "minAdminiumVersion": "0.3.97",
     "engines": [
       "sqlite",
       "postgres",

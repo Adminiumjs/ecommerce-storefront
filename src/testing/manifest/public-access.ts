@@ -143,6 +143,16 @@ export const SITE_PAGE_MOST = 50;
 /** The release that reserved `site`; a manifest with an older floor keeps `site` as an ordinary key name, as with {@link CHAT_KEY_FLOOR}. */
 export const SITE_KEY_FLOOR = '0.3.95';
 
+/**
+ * The release that counts a stranger's look at one row of an entry (`counted`: the Visitors tab's
+ * "Product views"). A manifest that says `counted` needs this release or a later one as its `minAdminiumVersion`; if
+ * the first release to carry the word changes, this line and `WORD_FLOORS` change together.
+ */
+export const COUNTED_FLOOR = '0.3.97';
+
+/** The longest name an entry's counted rows are shown under ("Products"). */
+export const COUNTED_LABEL_MAX = 40;
+
 /** Whether a manifest's `site` is the reserved key: its floor is {@link SITE_KEY_FLOOR} or later. */
 export function siteKeyReserved(m: { compatibility?: { minAdminiumVersion?: string | undefined } | undefined }): boolean {
   const floor = m.compatibility?.minAdminiumVersion;
@@ -1010,6 +1020,22 @@ export const publicAccessSchema = z
      * legal pages, the form to cancel a contract).
      */
     everySurface: z.literal(true).optional(),
+    /**
+     * A look at one of its rows is counted, shown under this name on the
+     * Visitors tab ("Products"): only a read of one row, from the app's own
+     * customer side on its own host, after the row is found, and only while
+     * Tracking counts views at the app. The row's key is what is counted
+     * (one longer than 64 characters is not). Said only on an entry anyone
+     * reads (`GET` alone, no claim, no session) of `records`.
+     */
+    counted: z
+      .string()
+      .trim()
+      .min(1)
+      .max(COUNTED_LABEL_MAX)
+      // eslint-disable-next-line no-control-regex
+      .regex(/^[^\u0000-\u001f\u007f]*$/, 'a name has no control characters')
+      .optional(),
   })
   .strict();
 export type PublicAccess = z.infer<typeof publicAccessSchema>;
@@ -1274,6 +1300,24 @@ function chatEntryIssues(entry: PublicAccess, i: number, entries: readonly Publi
       message: `strangers add rows to "${entry.table}" through chat, and entry ${String(reader)} lets anyone read its rows: everyone could read the questions people left`,
     });
   }
+  return out;
+}
+
+/**
+ * Where `counted` may be said: an entry of rows (`records`) that anyone reads
+ * and nothing else does (`GET` alone; no claim, no row a session reaches, no
+ * session asked), under a key the public API serves. A look at a person's own
+ * order is that person's activity, never a product view.
+ */
+function countedIssues(entry: PublicAccess, i: number, key: string, doorKeys: readonly string[]): ReferenceIssue[] {
+  const at = ['publicAccess', i, 'counted'];
+  const out: ReferenceIssue[] = [];
+  if (entry.kind === 'availability') out.push({ path: at, message: 'an availability entry answers no row, so no look at one is counted: "counted" is said on an entry of records' });
+  if (entry.methods.length !== 1 || entry.methods[0] !== 'GET') out.push({ path: at, message: 'a counted entry only reads: its methods are ["GET"]' });
+  if (entry.claim !== undefined || entry.claimedBy !== undefined || entry.visibleWith !== undefined || entry.level !== undefined) {
+    out.push({ path: at, message: 'a counted entry is one anyone reads: a row a person proved or a session reaches is that person\'s, and a look at it is not counted' });
+  }
+  if (doorKeys.includes(key) || key === SITE_KEY) out.push({ path: at, message: `"${key}" entries are read through their own door, never one row at a time: "counted" is said on an entry of a browser key` });
   return out;
 }
 
@@ -1679,6 +1723,7 @@ export function publicAccessIssues(entries: readonly PublicAccess[], ctx: Public
     else if (key === CHAT_KEY && doorKeys.includes(CHAT_KEY)) out.push(...chatEntryIssues(entry, i, entries, ctx.appKey));
     else if (key === SITE_KEY && ctx.siteReserved === true) out.push(...siteEntryIssues(entry, i, entries));
     else if (entry.source !== undefined) out.push({ path: at('source'), message: 'a source is said only on a forms entry (key "forms"): the column a form\'s fixed "Source" value goes into' });
+    if (entry.counted !== undefined) out.push(...countedIssues(entry, i, key, doorKeys));
 
     for (const list of ['select', 'writable'] as const) {
       for (const ref of entry[list] ?? []) {
