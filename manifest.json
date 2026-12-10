@@ -90,7 +90,9 @@
         "terms": "/terms",
         "legalNotice": "/legal-notice",
         "withdrawal": "/withdrawal",
-        "withdraw": "/withdraw"
+        "withdraw": "/withdraw",
+        "newsThanks": "/news/thanks",
+        "page": "/pages"
       },
       "instances": true,
       "skin": {

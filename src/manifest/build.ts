@@ -113,6 +113,10 @@ export const CUSTOMER_ROUTES = {
   legalNotice: "/legal-notice",
   withdrawal: "/withdrawal",
   withdraw: "/withdraw",
+  // The screens the shop counts for the owner's Visitors tab by these names (Adminium 0.3.97), beside those above: the
+  // thanks after a newsletter sign-up, and one of the owner's pages (`/pages/<address>`).
+  newsThanks: "/news/thanks",
+  page: "/pages",
 };
 
 export function buildManifest(): Record<string, unknown> {

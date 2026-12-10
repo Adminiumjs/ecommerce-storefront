@@ -236,6 +236,10 @@ export interface FakePort extends ShopPort {
   featureSet: ShopFeatures;
   /** The after-order door's stand-in. */
   afterFake: FakeAfter;
+  /** The screens told to Adminium for the Visitors tab, by their route names, in order. */
+  screens: string[];
+  /** The products whose one row was read (a look at each), by id, in order. */
+  looks: string[];
 }
 
 const EST: Record<string, [string, string]> = { standard: ["2026-08-21", "2026-08-25"], express: ["2026-08-20", "2026-08-20"], overnight: ["2026-08-19", "2026-08-19"] };
@@ -521,6 +525,14 @@ export function fakePort(): FakePort {
       return { number: `WD-${String(1000 + port.withdrawals.length)}`, receivedAt: "2026-08-18T14:05:00Z" };
     },
     giftCard: async (code) => (code.toUpperCase().endsWith("7Q2K") ? { balance: "50.00", status: "active", expiresOn: null } : null),
+    screens: [],
+    looks: [],
+    seen: (screen) => {
+      port.screens.push(screen);
+    },
+    looked: (productId) => {
+      port.looks.push(String(productId));
+    },
   };
   return port;
 }

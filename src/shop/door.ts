@@ -886,6 +886,15 @@ export class AdminiumShop implements ShopPort {
     this.refused = listener;
   }
 
+  seen(screen: string): void {
+    this.client.pageSeen(screen);
+  }
+
+  looked(productId: Id): void {
+    // The product's one row, read by its key: Adminium counts that as a look at it. What it answers is not needed.
+    void this.client.get(this.refs.products, String(productId)).catch(() => undefined);
+  }
+
   /** The owner's live Landing pages, read beside the shop as plain data with the shop's own cookies only; none where Adminium serves none. */
   landingPages(): Promise<PageEntry[]> {
     const at = this.served.pages;

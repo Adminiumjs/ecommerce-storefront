@@ -43,6 +43,7 @@ import { AboutScreen, GiftBalanceScreen, GiftCardsScreen, HelpContactScreen, Hel
 import { LegalNoticeScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { GateScreen } from "./screens/Gate.tsx";
 import { OwnerPageScreen } from "./screens/OwnerPage.tsx";
+import { useCountedVisits } from "./visits.ts";
 
 /** Before the paint in a browser; after it where there is no page to paint (a server's render). */
 const useBeforePaint = typeof document === "undefined" ? useEffect : useLayoutEffect;
@@ -251,6 +252,9 @@ export default function ShopApp() {
   const pkg = useSyncExternalStore(SKIN.subscribe, () => SKIN.getState().skin, () => null);
   const themeKey = JSON.stringify(look.theme);
   useBeforePaint(() => applyBrand(JSON.parse(themeKey) as typeof look.theme, packageLook(LOOKS[worn], pkg?.tokens ?? null), { packageWorn: pkg !== null }), [themeKey, worn, pkg]);
+
+  // Each screen the shopper is shown, and each product they look at, told to Adminium once a change (Visitors).
+  useCountedVisits();
 
   // A new screen starts at its top.
   useEffect(() => {
