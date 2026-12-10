@@ -44,6 +44,7 @@ import { LegalNoticeScreen, WithdrawalInfoScreen, WithdrawScreen } from "./scree
 import { GateScreen } from "./screens/Gate.tsx";
 import { OwnerPageScreen } from "./screens/OwnerPage.tsx";
 import { useCountedVisits } from "./visits.ts";
+import { ShopVisitBanner } from "./Visits.tsx";
 
 /** Before the paint in a browser; after it where there is no page to paint (a server's render). */
 const useBeforePaint = typeof document === "undefined" ? useEffect : useLayoutEffect;
@@ -297,6 +298,8 @@ export default function ShopApp() {
       <BasketDrawer />
       <SignInSheet />
       <Toasts />
+      {/* The visit banner, the server's own words: outside every slot, so no skin reaches it. */}
+      <ShopVisitBanner />
     </div>
     </ShopSkin>
     </WornSkin.Provider>

@@ -8,6 +8,7 @@
  * is formatted.
  */
 import type { PageEntry, ServedPage } from "./pages-read.ts";
+import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 import type { Target } from "./skin/props.ts";
 import type { AfterPort } from "./after-port.ts";
 import type { TaxMode } from "../vat.ts";
@@ -533,6 +534,11 @@ export interface ShopPort {
    * the page's read by slug among them, never is). Its answer is not needed; nothing throws. Absent (the demo): nothing.
    */
   looked?(productId: Id): void;
+  /**
+   * The client the visit banner asks and answers (`VisitBanner`, Adminium 0.3.97): what this browser said and is
+   * asked here, in the server's words. The same one on every call. Null or absent (the demo): no banner is drawn.
+   */
+  visits?(): VisitChoiceClient | null;
   /**
    * The owner's live Landing pages (`pages-read.ts`), in Adminium's order: none where Adminium serves none to this
    * install (no Landing pages add-on, a surface that keeps visitors out, an older Adminium). Never throws. Absent: none.

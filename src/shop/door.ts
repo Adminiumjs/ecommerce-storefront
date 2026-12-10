@@ -890,6 +890,10 @@ export class AdminiumShop implements ShopPort {
     this.client.pageSeen(screen);
   }
 
+  visits(): PublicClient {
+    return this.client;
+  }
+
   looked(productId: Id): void {
     // The product's one row, read by its key: Adminium counts that as a look at it. What it answers is not needed.
     void this.client.get(this.refs.products, String(productId)).catch(() => undefined);

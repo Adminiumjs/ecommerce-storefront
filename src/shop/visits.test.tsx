@@ -8,8 +8,11 @@
  * look Adminium counts; the page's own read by slug is a list, never
  * counted); nothing is named before the shop is drawn or for the gate. The
  * door hands the name to the public client's `pageSeen` and reads the product
- * by its key.
+ * by its key. The visit banner is mounted once, "Visit counting" sits in the
+ * legal band, and nothing is drawn where the server says nothing is counted,
+ * or in the demo.
  */
+import type { VisitChoiceClient, VisitChoiceRead, VisitWords } from "@adminiumjs/skin-kit/visits";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -167,11 +170,79 @@ describe("the door", () => {
     expect(pageSeen).toHaveBeenCalledWith("basket");
     shop.looked(7);
     await vi.waitFor(() => expect(asked.filter((a) => a.includes("/records/"))).toEqual([expect.stringMatching(/^GET \/api\/v1\/public\/records\/[a-z_]*products\/7$/)]));
+    // The banner's client is the shop's own, the same on every call: its store (and what it read) is the page's one.
+    expect(shop.visits()).toBe(shop.client);
+    expect(shop.visits()).toBe(shop.visits());
   });
 
   it("never throws when the read of a product fails", async () => {
     const shop = new AdminiumShop({ baseUrl: "https://shop.example.test", publishableKey: "adm_pub_shop" }, { fetch: (async () => { throw new TypeError("offline"); }) as typeof fetch, humanCheck: false });
     expect(() => shop.looked(7)).not.toThrow();
     await vi.advanceTimersByTimeAsync(50);
+  });
+});
+
+/** The banner's words as the server would send them: each its own key, so a test can find it. */
+function words(): VisitWords {
+  const keys = ["title", "text", "acceptAll", "rejectAll", "choose", "save", "footerLink", "optOut", "deleteHistory", "lead", "withYes", "sheetTitle", "sheetText", "sheetFoot", "close", "panelText", "yes", "yesSince", "no", "panelHelp", "change", "noticeLine", "how", "sayNo", "saved", "optedOut", "deleted", "failed", "privacyNotice"] as const;
+  const group = (name: string) => ({ name: `${name}.name`, text: `${name}.text`, doing: `${name}.doing` });
+  return { ...(Object.fromEntries(keys.map((k) => [k, `w.${k}`])) as Omit<VisitWords, "groups">), groups: { measure: group("measure"), remember: group("remember"), link: group("link") } };
+}
+
+/** A public client's visit choice, answering every read with `read`; the languages it was asked in, kept. */
+function visitClient(read: VisitChoiceRead): VisitChoiceClient & { languages: string[] } {
+  const languages: string[] = [];
+  return {
+    languages,
+    visitChoice: async (options) => {
+      languages.push(options?.language ?? "");
+      return read;
+    },
+    answerVisitChoice: async () => read,
+    dontMeasureMyVisits: async () => read,
+    deleteMyHistory: async () => true,
+  };
+}
+
+describe("the visit banner", () => {
+  const drawn = () => document.querySelectorAll("[data-kit-visits]").length;
+
+  it("asks the server in the shop's language, and draws nothing where it says nothing is counted", async () => {
+    const client = visitClient({ state: "not-counted", reason: "no-door" });
+    Object.assign(port, { visits: () => client });
+    await mount();
+    await move(() => goView("terms"));
+    expect(client.languages.length).toBeGreaterThan(0);
+    expect(new Set(client.languages)).toEqual(new Set(["en-US"]));
+    expect(drawn()).toBe(0);
+    expect(document.querySelector(".nl-band")).not.toBeNull();
+  });
+
+  it("draws nothing when the read fails, nor in the demo, which has no client", async () => {
+    // One client for the page, as the door holds it: the banner's store is the client's own.
+    const failing = visitClient({ state: "failed" });
+    Object.assign(port, { visits: () => failing });
+    await mount();
+    expect(drawn()).toBe(0);
+    await act(async () => root?.unmount());
+    root = null;
+    host?.remove();
+    resetShop(fakePort());
+    await mount();
+    expect(drawn()).toBe(0);
+  });
+
+  it("is mounted once, with \"Visit counting\" in the legal band, where the server asks the shopper first", async () => {
+    vi.useRealTimers();
+    const client = visitClient({ state: "ok", ask: ["measure"], groups: ["measure"], said: {}, optOut: false, footer: true, notice: false, held: false, since: {}, words: words(), privacyNotice: null });
+    Object.assign(port, { visits: () => client });
+    await mount();
+    await vi.waitFor(() => expect(document.querySelectorAll('[data-kit-visits="band"]')).toHaveLength(1), { timeout: 5000 });
+    expect(document.body.textContent).toContain("w.acceptAll");
+    // The legal band holds the link, so the banner draws no second one under the page.
+    const links = document.querySelectorAll("[data-kit-visits-link]");
+    expect(links).toHaveLength(1);
+    expect(links[0]!.closest(".nl-band")).not.toBeNull();
+    expect(links[0]!.textContent).toBe("w.footerLink");
   });
 });
