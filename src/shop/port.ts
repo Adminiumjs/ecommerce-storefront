@@ -525,7 +525,7 @@ export interface ShopPort {
   onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
   /**
    * The shopper is shown one of the shop's screens, by the name the manifest's customer `routes` give it, for the
-   * owner's Visitors tab (Adminium 0.3.97). Adminium decides whether it is counted; nothing waits for it, nothing
+   * owner's Visitors tab (Adminium 0.3.98). Adminium decides whether it is counted; nothing waits for it, nothing
    * throws. Absent (the demo): nothing is sent.
    */
   seen?(screen: string): void;
@@ -535,7 +535,7 @@ export interface ShopPort {
    */
   looked?(productId: Id): void;
   /**
-   * The client the visit banner asks and answers (`VisitBanner`, Adminium 0.3.97): what this browser said and is
+   * The client the visit banner asks and answers (`VisitBanner`, Adminium 0.3.98): what this browser said and is
    * asked here, in the server's words. The same one on every call. Null or absent (the demo): no banner is drawn.
    */
   visits?(): VisitChoiceClient | null;

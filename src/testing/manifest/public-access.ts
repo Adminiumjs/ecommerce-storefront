@@ -148,7 +148,7 @@ export const SITE_KEY_FLOOR = '0.3.95';
  * "Product views"). A manifest that says `counted` needs this release or a later one as its `minAdminiumVersion`; if
  * the first release to carry the word changes, this line and `WORD_FLOORS` change together.
  */
-export const COUNTED_FLOOR = '0.3.97';
+export const COUNTED_FLOOR = '0.3.98';
 
 /** The longest name an entry's counted rows are shown under ("Products"). */
 export const COUNTED_LABEL_MAX = 40;

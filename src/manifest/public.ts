@@ -160,7 +160,7 @@ export const LEGAL_SELECT = ["eu_on", "legal_notice", "withdrawal_info"];
 export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "skin", ...THEME_SETTINGS.map((c) => c.ref), "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
 
 /**
- * What a look at one of the shop's products is counted under on the owner's Visitors tab (Adminium 0.3.97: "Products:
+ * What a look at one of the shop's products is counted under on the owner's Visitors tab (Adminium 0.3.98: "Products:
  * views", "Top: Products"): a read of one product's row, by its page, and never a list. Nothing else the shop reads is
  * a look at something for sale: an order, a return, a gift card's balance or a shopper's details never is.
  */

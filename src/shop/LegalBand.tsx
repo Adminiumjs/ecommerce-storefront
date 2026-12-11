@@ -12,7 +12,7 @@
  * information (EU) and shipping, and apart from them the withdrawal button
  * "Cancel a contract" (EU; § 356a BGB, "Vertrag widerrufen"), which needs no
  * sign-in. Product research, not legal advice. "Visit counting" sits beside
- * the links wherever the server counts something here (Adminium 0.3.97).
+ * the links wherever the server counts something here (Adminium 0.3.98).
  *
  * Skin contract 1.2: a skin's footer may place the same links as the `legal`
  * host (`LegalHost`), drawn by the shop and kept whole by the kit like every
@@ -62,7 +62,7 @@ export function LegalHost() {
           {t("legal.band.cancel")}
         </ShopLink>
       )}
-      {/* "Visit counting" (Adminium 0.3.97): drawn only where the server says something is counted here. */}
+      {/* "Visit counting" (Adminium 0.3.98): drawn only where the server says something is counted here. */}
       <ShopVisitLink className="nl-legal-link" />
     </nav>
   );
@@ -91,7 +91,7 @@ export function LegalBand() {
             {t("legal.band.cancel")}
           </ShopLink>
         )}
-        {/* "Visit counting" (Adminium 0.3.97): drawn only where the server says something is counted here. */}
+        {/* "Visit counting" (Adminium 0.3.98): drawn only where the server says something is counted here. */}
         <ShopVisitLink className="nl-band-link" />
       </div>
     </nav>

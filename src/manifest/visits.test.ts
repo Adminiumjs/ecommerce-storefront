@@ -1,5 +1,5 @@
 /**
- * WHAT THE OWNER'S VISITORS TAB COUNTS OF THE SHOP (Adminium 0.3.97): a look at one product, and nothing else; the
+ * WHAT THE OWNER'S VISITORS TAB COUNTS OF THE SHOP (Adminium 0.3.98): a look at one product, and nothing else; the
  * manifest asks for the release that reads the word, passes its validator there, and an older floor refuses it.
  */
 import { describe, expect, it } from "vitest";
@@ -21,8 +21,8 @@ describe("counted entries", () => {
     for (const word of ["claim", "claimedBy", "visibleWith", "level"]) expect(counted[0]![word], word).toBeUndefined();
   });
 
-  it("ask for 0.3.97 and pass its validator; an older floor refuses the word", () => {
-    expect(MIN_ADMINIUM).toBe("0.3.97");
+  it("ask for 0.3.98 and pass its validator; an older floor refuses the word", () => {
+    expect(MIN_ADMINIUM).toBe("0.3.98");
     expect(shipped.compatibility["minAdminiumVersion"]).toBe(MIN_ADMINIUM);
     const now = validateManifest(shipped);
     expect(now.ok ? [] : now.issues).toEqual([]);

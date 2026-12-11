@@ -920,7 +920,7 @@ export const WORD_FLOORS: Readonly<Partial<Record<ManifestWordName, string>>> = 
   // The credit of a remix of a site template: the same release as sites.
   'app.remix': '0.3.95',
   // A look at one row of an entry counted (`COUNTED_FLOOR` in `public-access.ts`).
-  'publicAccess.counted': '0.3.97',
+  'publicAccess.counted': '0.3.98',
 };
 
 /** The kinds of file a column takes from the release that cleans SVG and reads models and fonts whole (`ASSET_FILE_KINDS`). */

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * WHAT THE SHOP TELLS ADMINIUM FOR THE VISITORS TAB (Adminium 0.3.97).
+ * WHAT THE SHOP TELLS ADMINIUM FOR THE VISITORS TAB (Adminium 0.3.98).
  *
  * The whole shop is mounted against a stand-in for Adminium and walked: each
  * screen it is shown is named once, by the manifest's customer route, never
