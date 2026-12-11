@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.37 (December 2026)
+
+Needs Adminium **0.3.98** (it was 0.3.96). Update Adminium first, then the
+shop. The update changes no table and asks for no new permission.
+
+- **A look at a product counts on the Visitors tab.** Opening a product's page
+  reads that product's own row, which Adminium counts under "Products". Lists,
+  orders, baskets, accounts and gift cards are never counted.
+- **The shop names each screen it shows.** Each screen is told to Adminium by
+  its route name in the manifest, with two new names: the thanks after a
+  newsletter sign-up and one of the owner's pages. Adminium decides whether any
+  of it is counted; the demo sends nothing.
+- **The visit banner and "Visit counting".** Where Adminium counts something
+  and asks first, the shop draws the skin kit's banner in the server's own
+  words and the shop's language, and a "Visit counting" link beside the legal
+  links lets a shopper change, stop or delete what was counted. The shop keeps
+  no consent of its own.
+
 ## 0.2.36 (December 2026)
 
 Needs Adminium **0.3.96** (it was 0.3.93). Update Adminium first, then the
