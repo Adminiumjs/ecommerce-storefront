@@ -56,9 +56,14 @@ export const VERSION = "0.2.37";
  * 0.3.98 counts what shoppers look at, for the owner's Visitors tab: a look
  * at one product (`publicAccess[].counted`; an older one refuses the word),
  * the shop's own screens by their route names (`pageSeen`), and the visit
- * banner the skin kit draws from the server's own words.
+ * banner the skin kit draws from the server's own words. 0.3.99 reads the
+ * words people changed in Adminium for this app over its own (the config's
+ * `translations: { v, base }` and `_words/<part>/<tag>.json`), offers the
+ * server's own languages on both sides (the config's `languages`), and serves
+ * the legal kit's words written there in a language the kit does not ship
+ * (`_words/legal`, read through the kit's `kitSetIn`).
  */
-export const MIN_ADMINIUM = "0.3.98";
+export const MIN_ADMINIUM = "0.3.99";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as

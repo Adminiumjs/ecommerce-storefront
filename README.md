@@ -13,7 +13,7 @@ cut-off — and the shop ships Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.3.98** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.3.99** or later, on SQLite, Postgres or MySQL.
 - Nothing else is required: browsing, ordering, paying, packing and shipping work on
   Adminium alone. Eight add-ons are offered at install, four of them ticked:
   - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it

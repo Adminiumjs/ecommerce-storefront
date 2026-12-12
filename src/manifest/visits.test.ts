@@ -21,8 +21,8 @@ describe("counted entries", () => {
     for (const word of ["claim", "claimedBy", "visibleWith", "level"]) expect(counted[0]![word], word).toBeUndefined();
   });
 
-  it("ask for 0.3.98 and pass its validator; an older floor refuses the word", () => {
-    expect(MIN_ADMINIUM).toBe("0.3.98");
+  it("ask for a floor that reads the word (0.3.98 or later) and pass its validator; an older floor refuses it", () => {
+    expect(MIN_ADMINIUM).toBe("0.3.99");
     expect(shipped.compatibility["minAdminiumVersion"]).toBe(MIN_ADMINIUM);
     const now = validateManifest(shipped);
     expect(now.ok ? [] : now.issues).toEqual([]);
