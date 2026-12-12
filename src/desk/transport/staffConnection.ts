@@ -28,6 +28,7 @@
  * blocks boot.
  */
 
+import { setServedWords } from "../../i18n/served.ts";
 import { HOSTED, SURFACE_SIDE } from "../../surface.ts";
 import { INSTALL_HEADER } from "./sessionSource.ts";
 
@@ -264,6 +265,8 @@ export async function loadStaffConfig(opts: StaffConfigOptions = {}): Promise<St
     const doc: unknown = await res.json();
     if (doc === null || typeof doc !== "object") return null;
     const d = doc as Record<string, unknown>;
+    // Where the words people changed are read, and the server's own languages (Adminium 0.3.99).
+    setServedWords(d, "staff");
     const user = record(d.user);
     return {
       connectionId: text(d.connectionId),
@@ -329,6 +332,7 @@ export async function resolveStaffConnectionId(
     if (!res.ok) return null;
     const doc: unknown = await res.json();
     if (doc === null || typeof doc !== "object") return null;
+    setServedWords(doc, "staff");
     const id = (doc as { connectionId?: unknown }).connectionId;
     return typeof id === "string" && id !== "" ? id : null;
   } catch {

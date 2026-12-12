@@ -1,92 +1,63 @@
 /**
- * The message registry.
+ * The message registry: the words this app ships, from `translations/`.
  *
- * The app's strings are split across area modules under `../strings/` so they
- * can be authored without one enormous file. This module is the only place that
- * knows they are separate: it flattens them into one bundle per locale, which
- * is what the runtime looks keys up in.
+ * The screens' words are in the folder Adminium reads (`translations/<part>/<tag>.json`):
+ * `staff` (the desk), `customer` (the shop) and `shared` (both), each key in
+ * one part only. This module is the only place that knows they are separate:
+ * it puts the three parts of a language together, which is what the runtime
+ * looks keys up in, under the words people changed in Adminium. The legal
+ * kit's lines (`../kit-lines.ts`) are laid in too, in the kit's own words.
  *
- * Keys must be unique across areas — a later area silently wins a collision —
- * so they are namespaced (`shop.*`, `desk.*`, `pay.*`).
- *
- * PARITY IS A COMPILE ERROR, NOT A RUNTIME FALLBACK. The `Area<>` type below
- * takes English as the source of truth and requires all seven other locales to
- * carry a string for every one of its keys. A missing translation therefore
- * fails `tsc -b` rather than rendering an English sentence inside an Arabic
- * page.
+ * A word is changed in the folder, never here (see "This app's words" in the
+ * README); a new key goes into every language's file of its part, and
+ * `node scripts/words/convert.mjs` files it where its screen is.
  */
-import type { Translated } from "../untranslated.ts";
-import { LOCALE_TAGS, type LocaleTag } from "../locales.ts";
-import { after } from "../strings/after.ts";
-import { chrome } from "../strings/chrome.ts";
-import { counter } from "../strings/counter.ts";
-import { desk } from "../strings/desk.ts";
-import { eu } from "../strings/eu.ts";
-import { gate } from "../strings/gate.ts";
-import { legal } from "../strings/legal.ts";
-import { lettering } from "../strings/lettering.ts";
-import { pages } from "../strings/pages.ts";
-import { pagesOwn } from "../strings/pages-own.ts";
-import { pay } from "../strings/pay.ts";
-import { pictures } from "../strings/pictures.ts";
-import { shop } from "../strings/shop.ts";
-import { skins } from "../strings/skins.ts";
-import { theme } from "../strings/theme.ts";
+import customerAr from "../../../translations/customer/ar-EG.json" with { type: "json" };
+import customerCs from "../../../translations/customer/cs-CZ.json" with { type: "json" };
+import customerDa from "../../../translations/customer/da-DK.json" with { type: "json" };
+import customerDe from "../../../translations/customer/de-DE.json" with { type: "json" };
+import customerEn from "../../../translations/customer/en-US.json" with { type: "json" };
+import customerFr from "../../../translations/customer/fr-FR.json" with { type: "json" };
+import customerZhCn from "../../../translations/customer/zh-CN.json" with { type: "json" };
+import customerZhTw from "../../../translations/customer/zh-TW.json" with { type: "json" };
+import sharedAr from "../../../translations/shared/ar-EG.json" with { type: "json" };
+import sharedCs from "../../../translations/shared/cs-CZ.json" with { type: "json" };
+import sharedDa from "../../../translations/shared/da-DK.json" with { type: "json" };
+import sharedDe from "../../../translations/shared/de-DE.json" with { type: "json" };
+import sharedEn from "../../../translations/shared/en-US.json" with { type: "json" };
+import sharedFr from "../../../translations/shared/fr-FR.json" with { type: "json" };
+import sharedZhCn from "../../../translations/shared/zh-CN.json" with { type: "json" };
+import sharedZhTw from "../../../translations/shared/zh-TW.json" with { type: "json" };
+import staffAr from "../../../translations/staff/ar-EG.json" with { type: "json" };
+import staffCs from "../../../translations/staff/cs-CZ.json" with { type: "json" };
+import staffDa from "../../../translations/staff/da-DK.json" with { type: "json" };
+import staffDe from "../../../translations/staff/de-DE.json" with { type: "json" };
+import staffEn from "../../../translations/staff/en-US.json" with { type: "json" };
+import staffFr from "../../../translations/staff/fr-FR.json" with { type: "json" };
+import staffZhCn from "../../../translations/staff/zh-CN.json" with { type: "json" };
+import staffZhTw from "../../../translations/staff/zh-TW.json" with { type: "json" };
+import { KIT_LINES, type KitLineKey } from "../kit-lines.ts";
 
-type Area<EN extends Record<string, string>> = { "en-US": EN } & Record<Exclude<LocaleTag, "en-US">, Translated<EN>>;
+type Words = Readonly<Record<string, string>>;
 
-const AREAS: [
-  Area<(typeof chrome)["en-US"]>,
-  Area<(typeof shop)["en-US"]>,
-  Area<(typeof pay)["en-US"]>,
-  Area<(typeof after)["en-US"]>,
-  Area<(typeof pages)["en-US"]>,
-  Area<(typeof desk)["en-US"]>,
-  Area<(typeof eu)["en-US"]>,
+/** The kit's lines in one of the languages the app ships. */
+const kitLines = (tag: string): Record<KitLineKey, string> =>
+  Object.fromEntries(Object.entries(KIT_LINES).map(([key, line]) => [key, line(tag)])) as Record<KitLineKey, string>;
 
-  // OS-L: the legal duties' words, on the shop and the desk.
-  Area<(typeof legal)["en-US"]>,
+/** One language's words: the shared part, then the shop's and the desk's (no key is in two), and the kit's lines. */
+const language = (tag: string, shared: Words, customer: Words, staff: Words): Words => ({ ...shared, ...customer, ...staff, ...kitLines(tag) });
 
-  // Plan 84 §1b: the buyer's words printed on a piece.
-  Area<(typeof lettering)["en-US"]>,
-
-  // A customer surface's gate: closed, sign in, not invited.
-  Area<(typeof gate)["en-US"]>,
-
-  // Selling in person: the person's own language and look, gift cards in batches, orders at the counter.
-  Area<(typeof counter)["en-US"]>,
-
-  // Plan 84 §1c: the built-in skins and the owner's theme layer.
-  Area<(typeof skins)["en-US"]>,
-
-  // Plan 84 §1c (A5): the owner's Landing pages inside the shop.
-  Area<(typeof pagesOwn)["en-US"]>,
-
-  // Plan 84 §1c (A4): the owner's theme layer, its preview band and the desk's Skin pane.
-  Area<(typeof theme)["en-US"]>,
-
-  // The desk's product pictures, for somebody whose role opens only the desk.
-  Area<(typeof pictures)["en-US"]>,
-] = [chrome, shop, pay, after, pages, desk, eu, legal, lettering, gate, counter, skins, pagesOwn, theme, pictures];
-
-export const MESSAGES = Object.fromEntries(
-  LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
-) as Record<LocaleTag, Record<string, string>>;
+/** The words of every language the app ships, by tag. A language the server added has none here: it reads English under its changed words. */
+export const MESSAGES = {
+  "en-US": language("en-US", sharedEn, customerEn, staffEn),
+  "de-DE": language("de-DE", sharedDe, customerDe, staffDe),
+  "fr-FR": language("fr-FR", sharedFr, customerFr, staffFr),
+  "da-DK": language("da-DK", sharedDa, customerDa, staffDa),
+  "cs-CZ": language("cs-CZ", sharedCs, customerCs, staffCs),
+  "ar-EG": language("ar-EG", sharedAr, customerAr, staffAr),
+  "zh-CN": language("zh-CN", sharedZhCn, customerZhCn, staffZhCn),
+  "zh-TW": language("zh-TW", sharedZhTw, customerZhTw, staffZhTw),
+} as const satisfies Record<string, Words>;
 
 /** Keys are typed off English — the source of truth — so a typo is a compile error. */
-export type MessageKey =
-  | keyof (typeof chrome)["en-US"]
-  | keyof (typeof shop)["en-US"]
-  | keyof (typeof pay)["en-US"]
-  | keyof (typeof after)["en-US"]
-  | keyof (typeof pages)["en-US"]
-  | keyof (typeof desk)["en-US"]
-  | keyof (typeof eu)["en-US"]
-  | keyof (typeof legal)["en-US"]
-  | keyof (typeof lettering)["en-US"]
-  | keyof (typeof gate)["en-US"]
-  | keyof (typeof counter)["en-US"]
-  | keyof (typeof skins)["en-US"]
-  | keyof (typeof pagesOwn)["en-US"]
-  | keyof (typeof theme)["en-US"]
-  | keyof (typeof pictures)["en-US"];
+export type MessageKey = keyof typeof sharedEn | keyof typeof customerEn | keyof typeof staffEn | KitLineKey;

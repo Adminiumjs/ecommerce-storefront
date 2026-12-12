@@ -24,6 +24,7 @@
  * (`look`, plan 86 K2): the shop wears it for that page load, stores nothing,
  * and ignores an id it does not know.
  */
+import { setServedWords } from "../i18n/served.ts";
 import type { ShopServed } from "./door.ts";
 import { servedLegalOf } from "./legal-texts.ts";
 import { isSkinId } from "./looks/ids.ts";
@@ -124,6 +125,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     if (!res.ok) return (await closedAnswer(res)) ? "closed" : null;
     const doc = (await res.json()) as Record<string, unknown> | null;
     if (doc === null || typeof doc !== "object") return null;
+    // Where the words people changed are read, and the server's own languages (Adminium 0.3.99).
+    setServedWords(doc, "customer");
     const key = doc["publishableKey"];
     if (typeof key !== "string" || key === "") return null;
     const served = doc["baseUrl"];

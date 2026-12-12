@@ -11,20 +11,21 @@
  * lets a guest order with no e-mail address says nothing about the mail);
  * the shop's languages (its one language, or all eight); no code of conduct.
  */
-import { contractSteps, type ContractSteps, type Locale } from "@adminiumjs/legal-kit";
+import { contractSteps, isLocale, type ContractSteps, type Locale } from "@adminiumjs/legal-kit";
 
 import type { TFunction } from "../i18n/index.tsx";
-import { LOCALE_TAGS, type LocaleTag } from "../i18n/locales.ts";
+import { LOCALE_TAGS, type ShippedTag } from "../i18n/locales.ts";
 
 export interface StepFacts {
   /** The shop's one language, or null for each shopper's own of the eight. */
-  shopLanguage: LocaleTag | null;
+  shopLanguage: ShippedTag | null;
   /** A guest may order with no e-mail address: then not every order gets a confirmation by e-mail. */
   emailOptional: boolean;
 }
 
+/** The steps in the shopper's language; in a language the server added (the kit ships none of it), in English. */
 export function orderSteps(locale: string, t: TFunction, facts: StepFacts): ContractSteps {
-  return contractSteps("order", locale as Locale, {
+  return contractSteps("order", isLocale(locale) ? locale : "en-US", {
     steps: [t("pay.step.contact"), t("pay.step.delivery"), t("pay.step.pay")],
     stored: true,
     ...(facts.emailOptional ? {} : { email: true }),

@@ -19,7 +19,7 @@
  *
  * Product research, not legal advice (`workplan/83-research/D-outside.md`).
  */
-import { MODEL_FORM } from "@adminiumjs/legal-kit";
+import { kitSetIn, MODEL_FORM } from "@adminiumjs/legal-kit";
 import { ArrowLeft, Check, Printer } from "lucide-react";
 import { newClientKey } from "@adminiumjs/public-client";
 import { useEffect, useRef, useState } from "react";
@@ -27,7 +27,6 @@ import { useEffect, useRef, useState } from "react";
 import "../legal.css";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
-import type { Tag } from "../../manifest/labels.ts";
 import { documentLanguage } from "../door.ts";
 import { dayLong, shopDay, shopTime } from "../format.ts";
 import { Field, FieldError, looksLikeEmail, Spinner } from "../parts.tsx";
@@ -82,8 +81,9 @@ export function WithdrawalInfoScreen() {
  * the shop's settings), never another install's; the shop's own settings where Adminium names none.
  */
 export function ModelFormBlock() {
-  const { t, locale } = useI18n();
-  const form = MODEL_FORM[locale as Tag] ?? MODEL_FORM["en-US"];
+  const { t, locale, legal } = useI18n();
+  // The kit's own form in its languages; in a language the server added, its English with the words written there.
+  const form = kitSetIn(MODEL_FORM, "modelForm", locale, legal);
   const name = useShopName();
   const { address, email } = useShopAddress();
   const identity = useShop((s) => s.base?.legal?.identity ?? null);

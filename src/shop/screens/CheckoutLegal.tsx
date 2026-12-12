@@ -14,14 +14,13 @@
  *
  * Every figure is the dry run's or the basket's, as Adminium priced it.
  */
-import { GUARANTEE } from "@adminiumjs/legal-kit";
+import { GUARANTEE, kitSetIn } from "@adminiumjs/legal-kit";
 import { CreditCard, Truck } from "lucide-react";
 import { useId } from "react";
 
 import "../legal.css";
 
 import { useI18n } from "../../i18n/index.tsx";
-import type { Tag } from "../../manifest/labels.ts";
 import { chosenOffer, chosenQuote, serviceName, useCheckout } from "../checkout.ts";
 import { count, money } from "../format.ts";
 import { PrintedWords } from "../parts.tsx";
@@ -143,10 +142,13 @@ function MainPoints({ quote }: { quote: Quote | null }) {
   );
 }
 
-/** The legal-guarantee box, while the EU parts are on (legal-kit's `GUARANTEE` has its words and why). */
+/**
+ * The legal-guarantee box, while the EU parts are on (legal-kit's `GUARANTEE` has its words and why): the kit's own
+ * in its languages, else its English with the words written on the server laid over it (`kitSetIn`).
+ */
 export function GuaranteeBox() {
-  const { locale } = useI18n();
-  const g = GUARANTEE[locale as Tag] ?? GUARANTEE["en-US"];
+  const { locale, legal } = useI18n();
+  const g = kitSetIn(GUARANTEE, "guarantee", locale, legal);
   return (
     <div className="nl-co-guarantee" role="note" aria-labelledby="co-guarantee-h" data-legal="guarantee">
       <span className="nl-co-guarantee-mark" aria-hidden="true">

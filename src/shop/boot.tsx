@@ -10,7 +10,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { I18nProvider } from "../i18n/index.tsx";
+import { I18nProvider, preloadChangedWords } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
 import type { ShopPort } from "./port.ts";
 import { readShop, resolveShop } from "./served.ts";
@@ -51,6 +51,9 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
     notConnected(mount);
     return;
   }
+  // The words people changed in Adminium for the language the shop opens in, before the first frame (none asked
+  // when the config names no folder).
+  await preloadChangedWords();
   // Adminium closed this surface (its key was taken back, or its domain names a surface that is gone): the shop
   // says so to the shopper, in their language, with nothing else to read.
   if (served === "closed") {

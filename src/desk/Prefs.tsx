@@ -14,7 +14,7 @@ import { Monitor, Moon, SlidersHorizontal, Sun } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { browserKey, KEYS } from "../browser-keys.ts";
-import { LOCALES, LOCALE_TAGS, useI18n, type LocaleTag } from "../i18n/index.tsx";
+import { nativeName, offeredTags, useI18n, type LocaleTag } from "../i18n/index.tsx";
 import { useEnv } from "./env.tsx";
 import { useDesk } from "./store.ts";
 
@@ -114,9 +114,9 @@ export function DeskPrefs() {
                 keep({ locale: next });
               }}
             >
-              {LOCALE_TAGS.map((tag) => (
-                <option key={tag} value={tag} lang={LOCALES[tag].tag}>
-                  {LOCALES[tag].native}
+              {offeredTags().map((tag) => (
+                <option key={tag} value={tag} lang={tag}>
+                  {nativeName(tag)}
                 </option>
               ))}
             </select>

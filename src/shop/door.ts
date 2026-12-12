@@ -25,7 +25,7 @@ import type { SkinId } from "./looks/ids.ts";
 import { checkTarget } from "./skin/routes.ts";
 import { LOOK_COLUMNS, PICTURE_COLUMNS, PICTURES } from "./theme.ts";
 import { countryCode } from "../address.ts";
-import { isLocaleTag, type LocaleTag } from "../i18n/locales.ts";
+import { isShippedTag, type ShippedTag } from "../i18n/locales.ts";
 import { taxModeOf } from "../vat.ts";
 import {
   ShopError,
@@ -262,7 +262,7 @@ export function settingsOf(row: Row): ShopSettings {
     tabIconUrl: null,
     homeTitle: text(row["home_title"]),
     homeSub: text(row["home_sub"]),
-    shopLanguage: isLocaleTag(text(row["shop_language"])) ? (text(row["shop_language"]) as LocaleTag) : null,
+    shopLanguage: isShippedTag(text(row["shop_language"])) ? (text(row["shop_language"]) as ShippedTag) : null,
     announcement: { on: yes(row["announcement_on"]), text: text(row["announcement_text"])?.slice(0, 200) ?? null, link: checkTarget(text(row["announcement_link"])) },
     skin: text(row["skin"]),
     // The owner's look, unread (`theme.ts`): only the columns the row has, so an install a release behind reads as empty.

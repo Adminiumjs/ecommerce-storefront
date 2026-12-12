@@ -10,7 +10,7 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 
 import { browserKey, KEYS } from "../browser-keys.ts";
-import { LOCALES, LOCALE_TAGS, useI18n, type LocaleTag } from "../i18n/index.tsx";
+import { nativeName, offeredTags, useI18n, type LocaleTag } from "../i18n/index.tsx";
 import { useShop } from "./store.ts";
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -65,9 +65,9 @@ export function LanguagePicker() {
     <label className="nl-pref">
       <span className="nl-pref-label">{t("shop.footer.language")}</span>
       <select className="nl-pref-select" value={locale} onChange={(e) => setLocale(e.target.value as LocaleTag)}>
-        {LOCALE_TAGS.map((tag) => (
-          <option key={tag} value={tag} lang={LOCALES[tag].tag}>
-            {LOCALES[tag].native}
+        {offeredTags().map((tag) => (
+          <option key={tag} value={tag} lang={tag}>
+            {nativeName(tag)}
           </option>
         ))}
       </select>

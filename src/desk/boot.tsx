@@ -18,7 +18,7 @@ import "../styles/tokens.css";
 import "../styles/base.css";
 import "./desk.css";
 
-import { I18nProvider, useI18n } from "../i18n/index.tsx";
+import { I18nProvider, preloadChangedWords, useI18n } from "../i18n/index.tsx";
 import { resolveLocale } from "../i18n/locales.ts";
 import { APP_KEY } from "../surface-nav.ts";
 import { AdminiumDesk } from "./adminiumDesk.ts";
@@ -74,6 +74,9 @@ export async function bootDesk(mount: HTMLElement): Promise<void> {
    * Inside the dashboard, the dashboard's word below wins.
    */
   hostLocale = cfg.locale ?? null;
+  // The words people changed in Adminium for the language the desk opens in, before the first frame (none asked when
+  // the config names no folder).
+  await preloadChangedWords(hostLocale === null ? undefined : resolveLocale([hostLocale]));
   const look = cfg.theme ?? savedTheme();
   useDesk.setState({ theme: look === "system" ? null : look });
   const transport = createSessionTransport({

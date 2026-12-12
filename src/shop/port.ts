@@ -12,7 +12,7 @@ import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 import type { Target } from "./skin/props.ts";
 import type { AfterPort } from "./after-port.ts";
 import type { TaxMode } from "../vat.ts";
-import type { LocaleTag } from "../i18n/locales.ts";
+import type { ShippedTag } from "../i18n/locales.ts";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -194,8 +194,11 @@ export interface ShopSettings {
   tabIconUrl: string | null;
   homeTitle: string | null;
   homeSub: string | null;
-  /** The shop's one language, or null for each shopper's own: set, the shop is always in it and offers no language menu. */
-  shopLanguage: LocaleTag | null;
+  /**
+   * The shop's one language (one of the eight it ships, as its setting offers them), or null for each shopper's own:
+   * set, the shop is always in it and offers no language menu.
+   */
+  shopLanguage: ShippedTag | null;
   /** The line above the header: shown only while on and worded; its link checked (a route id, https: or mailto:), else none. */
   announcement: { on: boolean; text: string | null; link: Target | null };
   /** The built-in skin the owner chose (`skin`), as typed; `skinOf` reads it (an unknown or empty one is Outfitter). */
