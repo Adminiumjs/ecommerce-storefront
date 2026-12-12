@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.38 (December 2026)
+
+Needs Adminium **0.3.99 or later** (the previous release needed 0.3.98). Update
+Adminium first, then the shop. It updates an install on 0.2.37 in place: the
+update changes no table and asks for no new permission, and the shop, the desk
+and their words read as they did.
+
+- **Change the shop's words on your server.** In Studio › Translations you can
+  change any word the shop and the desk show, for this install or for every
+  install, and your change stays across updates.
+- **Your server's languages in the shop.** A language your server adds is
+  offered in the shop's footer and in the desk's preferences. Until its words
+  are written, the screens show English.
+- **The news tick stays as shipped.** The sentences beside the box a customer
+  ticks for news e-mails, and the lines under them, cannot be changed in the
+  eight languages the shop ships, so they always match the wording the consent
+  log keeps.
+- **The legal lines stay the law's.** The order button, "Cancel a contract",
+  the checkout's fixed lines, the legal guarantee and the model withdrawal form
+  stay as written in the eight languages. In a language your server adds they
+  read what was written there for every app, else English; "How your contract
+  is made" reads English there.
+- **Plurals in French and Czech** follow each language's own plural rules: every
+  count reads as before.
+
 ## 0.2.37 (December 2026)
 
 Needs Adminium **0.3.98** (it was 0.3.96). Update Adminium first, then the
