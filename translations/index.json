@@ -1,0 +1,32 @@
+{
+  "format": "adminium-translations/1",
+  "english": "en-US",
+  "languages": [
+    "en-US",
+    "de-DE",
+    "fr-FR",
+    "da-DK",
+    "cs-CZ",
+    "ar-EG",
+    "zh-CN",
+    "zh-TW"
+  ],
+  "partial": [],
+  "parts": [
+    "staff",
+    "customer",
+    "shared",
+    "manifest"
+  ],
+  "plural": "pipe",
+  "locked": [
+    "pay.news.tick",
+    "pay.news.line",
+    "pages.news.tick",
+    "pages.news.line",
+    "after.news.start",
+    "after.news.line"
+  ],
+  "sensitive": [],
+  "accessibleNames": []
+}
