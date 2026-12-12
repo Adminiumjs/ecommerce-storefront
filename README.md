@@ -79,12 +79,56 @@ size guides and gift card amounts.
   refund is what the customer paid for those pieces, their share of reductions and tax
   included, never the shipping unless the shop says the piece was faulty.
 
+## This app's words
+
+Every word the shop and the desk show is in `translations/`, the folder Adminium reads
+from 0.3.99 (format `adminium-translations/1`), in eight languages: English (US), German,
+French, Danish, Czech, Arabic (Egypt) and Chinese (Simplified and Traditional). On a
+server, the people who run it can change any of these words, add a language of their own,
+and switch one off; the app reads what they wrote over its own words, offers the server's
+languages in the shop's footer and in the desk's preferences, and shows English for a word
+nobody wrote in a language. Update Adminium first: an older one never names a change, and
+the app's own words stand.
+
+- **The parts.** A word only the desk shows is in `translations/staff/`, one only the shop
+  shows in `customer/`, and one both show in `shared/` (the sidebar's words among them).
+  `manifest/` holds the dashboard's labels for this app, keyed by their English. Each key is
+  in one part only.
+- **A new word.** Add its key and English to the English file of the part where its screen
+  is, and its words to each other language's file of that part. `npm run words` moves a key
+  to `shared` once both sides show it; `npm run words -- --check` says whether the folder is
+  in order, and the tests run it. A language that lacks a word is listed as partial in
+  `translations/index.json` and shows the English for it.
+- **Changing a word.** Edit it in its language's file and run `npm test`. The build writes
+  `manifest.json`'s labels from `translations/manifest` (`npm run manifest`), and a test
+  fails when the two differ.
+- **Plurals.** A word that counts is written `{count} item|{count} items`: one form for each
+  of the language's plural categories as `Intl` names them, in the order zero, one, two,
+  few, many, other. English, German and Danish take two forms, French three, Czech four,
+  Arabic six and Chinese one.
+- **Locked words.** The sentences beside the box a customer ticks for news e-mails (at the
+  checkout, in the Landing pages' box and in their own account) and the lines under them
+  are listed in `locked` in `translations/index.json`: Adminium's consent log keeps the
+  tick's wording with each yes, so no server may change them in the eight languages the app
+  ships.
+- **The legal words** are the legal kit's, not in the folder: the order button, "Cancel a
+  contract" and its confirm, the checkout's fixed lines, the legal guarantee, the model
+  withdrawal form and the line that a piece made to the buyer's words cannot be withdrawn
+  from (`src/i18n/kit-lines.ts`). They are locked in the kit's eight languages. In a
+  language the server added they read the words written there for the kit, else the
+  English; "How your contract is made" reads English there.
+- **These stay where they are:** the e-mails' words (`src/manifest/emails*.ts`, written into
+  `manifest.json` with the templates), and the shipping add-ons' own words
+  (`src/add-ons/vendor/shipping-dhl` and `shipping-kit`, copied from the add-ons and kept
+  in step by `scripts/sync-add-ons.sh`).
+
 ## Building it
 
 ```bash
 npm ci
 npm test               # the unit suite
-npm run manifest       # write manifest.json from src/manifest/
+npm run words          # put translations/ in order (`-- --check` to only check)
+npm run manifest       # write manifest.json from src/manifest/ and translations/manifest
 npm run sample         # write the sample files from src/sample/
 npm run build:surface  # both hosted sides
 npm run contract       # the contracts, against a built Adminium (see src/contract/)
