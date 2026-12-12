@@ -7,11 +7,11 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run manifest && tsc -b && vite build",
     "build:demo": "tsc -b && vite build --base=/demo/ecommerce-storefront/app/",
     "build:surface:customer": "VITE_ADMINIUM_SURFACE_SIDE=customer tsc -b && VITE_ADMINIUM_SURFACE_SIDE=customer vite build --base=/apps/ecommerce-shop/customer/ --outDir dist-surface/ecommerce-shop/customer",
     "build:surface:staff": "VITE_ADMINIUM_SURFACE_SIDE=staff tsc -b && VITE_ADMINIUM_SURFACE_SIDE=staff vite build --base=/apps/ecommerce-shop/staff/ --outDir dist-surface/ecommerce-shop/staff",
-    "build:surface": "npm run build:surface:staff && npm run build:surface:customer",
+    "build:surface": "npm run manifest && npm run build:surface:staff && npm run build:surface:customer",
     "preview": "vite preview",
     "dev:staff": "VITE_ADMINIUM_SURFACE_SIDE=staff vite",
     "test": "vitest run",
@@ -20,6 +20,7 @@
     "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots",
     "typecheck": "tsc -b",
     "manifest": "vite-node scripts/write-manifest.ts",
+    "words": "node scripts/words/convert.mjs",
     "manifest:check": "vite-node scripts/check-manifest.ts",
     "sample": "vite-node scripts/write-sample.ts"
   },
