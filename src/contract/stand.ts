@@ -18,7 +18,7 @@ import { rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { addOnBundle, addSample, appBundle, boot, Caller, ok, solve, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, addSample, appBundle, boot, Caller, ok, solve, until, type Bundle, type Engine, type Server } from "./harness.ts";
 import { SHOP_REFS } from "../shop/refs.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
@@ -175,7 +175,7 @@ export interface Stand {
 const tableName = (ref: string) => (ref.includes("_") && /^(inventory|offers|invoices|forms)_/.test(ref) ? ref : `${PREFIX}${ref}`);
 
 /** Boot, install with the four add-ons, set Portland's clock and dollars, add the sample (unless asked not to), and open the shop. */
-export async function standUp(engine: Engine, port: number, name: string, options: { sample?: boolean; clock?: number; built?: boolean } = {}): Promise<Stand> {
+export async function standUp(engine: Engine, port: number, name: string, options: { sample?: boolean; clock?: number; built?: boolean; app?: Bundle & { key: string; version: string } } = {}): Promise<Stand> {
   const clock = options.clock ?? CLOCK;
   const server = await boot(engine, port, clock - 60_000, { database: dbName(name, engine) });
   try {
@@ -196,7 +196,8 @@ export async function standUp(engine: Engine, port: number, name: string, option
       if (![200, 201].includes(staged.status)) throw new Error(`${addOn.key} upload: ${JSON.stringify(staged.body).slice(0, 600)}`);
     }
     // With `built`, the shop's own built sides (`npm run build:surface`), so Adminium reads their `surface.json`.
-    const app = appBundle({ manifest: MANIFEST_TEXT, built: options.built === true });
+    // With `app`, an earlier release's package instead (an update contract installs it, then updates to this build).
+    const app = options.app ?? appBundle({ manifest: MANIFEST_TEXT, built: options.built === true });
     const staged = await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
     if (![200, 201].includes(staged.status)) throw new Error(`upload: ${JSON.stringify(staged.body).slice(0, 1500)}`);
     const body = { key: app.key, version: app.version, connectionId };

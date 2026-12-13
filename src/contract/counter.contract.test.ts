@@ -30,7 +30,7 @@ import type { CounterSale, DeskData } from "../desk/door.ts";
 import { createSessionTransport } from "../desk/transport/sessionSource.ts";
 import { loadStaffConfig } from "../desk/transport/staffConnection.ts";
 import type { Row } from "../desk/wire.ts";
-import { addOnBundle, addSample, ADD_ONS_REPO, ADMINIUM_REPO, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, addSample, ADD_ONS_REPO, ADMINIUM_REPO, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
 const NEEDED = ["inventory", "offers", "invoices", "forms"] as const;
@@ -151,7 +151,7 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
       let lastRead: DeskData;
       const sale = (data: DeskData, more: Partial<CounterSale>): CounterSale => {
         const variant = data.variants.find((v) => v["sku"] === "NL-BEA-SLA")!;
-        return { lines: [{ variantId: variant.id, qty: 2, lettering: null }], name: "Walk-in customer", email: null, phone: null, language: "en-US", delivery: "now", ship: null, note: null, key: `counter-${engine}-${randomBytes(6).toString("hex")}`, ...more };
+        return { lines: [{ variantId: variant.id, qty: 2, lettering: null }], name: "Walk-in customer", email: null, phone: null, language: "en-US", delivery: "now", ship: null, note: null, toldReviews: false, customerId: null, key: `counter-${engine}-${randomBytes(6).toString("hex")}`, ...more };
       };
       const messagesFor = async (orderId: unknown): Promise<Row[]> =>
         ok(await admin.get<{ data: Row[] }>(`/api/v1/data/${connectionId}/${table("messages")}?limit=200`)).data.filter((m) => String(m["order_id"]) === String(orderId));
@@ -190,6 +190,39 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
         const orders = (await doors.manager.load()).orders.filter((o) => o["client_key"] === asked.key || String(o.id) === String(after.id));
         expect(orders.length, String(again)).toBe(1);
       });
+
+      it("asks a counter sale for a review only once the buyer was told, a day after it is handed over (plan 91)", async () => {
+        const first = await doors.owner.load();
+        // Every install starts asking nobody (the settings row is the owner's own): the owner turns it on.
+        expect(first.settings?.["reviews_on"]).toBe(false);
+        await doors.owner.saveSettings(first.settings!, { reviews_on: true });
+        // A review link goes only to a customer's own address: Mia is one of the shop's customers, Leo is not.
+        const mia = ok(await admin.post<{ data: Row }>(`/api/v1/data/${connectionId}/${table("customers")}`, { values: { name: "Mia Chen", email: `mia.${engine}@northline-shoppers.dev`, language: "en-US" } }), 201).data;
+        const data = await doors.owner.load();
+        const told = sale(data, { name: "Mia Chen", email: `mia.${engine}@northline-shoppers.dev`, toldReviews: true, customerId: mia.id as CounterSale["customerId"] });
+        const untold = sale(data, { name: "Leo Hart", email: `leo.${engine}@northline-shoppers.dev` });
+        const toldOrder = await doors.owner.sell(told, (await doors.owner.quoteSale(told)).total);
+        const untoldOrder = await doors.owner.sell(untold, (await doors.owner.quoteSale(untold)).total);
+        const after = await doors.owner.load();
+        const asked = orderOf(after, String(toldOrder["number"]));
+        const notAsked = orderOf(after, String(untoldOrder["number"]));
+        expect([asked["channel"], asked["told_reviews"], String(asked["customer_id"]), Number(asked["review_ask"]), asked["line_id"] === null]).toEqual(["desk", true, String(mia.id), 1, false]);
+        expect([notAsked["channel"], notAsked["told_reviews"], Number(notAsked["review_ask"])]).toEqual(["desk", false, 0]);
+        const mails = await until(async () => {
+          const found = (await messagesFor(asked.id)).filter((m) => String(m["kind"]).startsWith("review-"));
+          return found.length === 2 ? found : undefined;
+        }, "the review request and its reminder queued", 60_000);
+        // 10:00 in Portland (UTC-7 in August) the day after it was handed over, and four days after that.
+        const handedDay = new Date(Date.parse(String(asked["handed_at"])) - 7 * 3_600_000).toISOString().slice(0, 10);
+        const at = (days: number) => Date.parse(`${handedDay}T17:00:00Z`) + days * 86_400_000;
+        expect(mails.map((m) => [m["kind"], Date.parse(String(m["due"])), String(m["line_id"])]).sort()).toEqual(
+          [
+            ["review-reminder", at(5), String(asked["line_id"])],
+            ["review-request", at(1), String(asked["line_id"])],
+          ].sort(),
+        );
+        expect((await messagesFor(notAsked.id)).filter((m) => String(m["kind"]).startsWith("review-"))).toEqual([]);
+      }, 180_000);
 
       it("sells one to collect later: paid, then handed over from the order", async () => {
         const data = await doors.owner.load();

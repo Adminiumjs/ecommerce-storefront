@@ -20,6 +20,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { ENGINES, missing, missingAddOn, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
+import { reviewsSource } from "../reviews-module/index.ts";
+import { ADD_ON_REFS } from "../shop/refs.ts";
 import { ADD_ONS, customer, goodsOrder, num, place, PREFIX, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 
 const why = missing() ?? ADD_ONS.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
@@ -111,6 +113,37 @@ describe.skipIf(why !== null)(`reviews of what Northline sold${why === null ? ""
         await stand.patch("forms_reviews", kept["id"], { state: "published", hide_reason: null });
         expect(await totals(line["product_id"])).toEqual([before[0] + 1, before[1] + 4]);
       }, 120_000);
+
+      it("reads as the reviews module reads them: the totals, the newest page with its count, and the page after a review (plan 91)", async () => {
+        // A second published review, of another customer's line of the same product, five stars.
+        const ines = await signedIn("ines");
+        const [theirs] = (await bought(ines.tab, ines.who, "NL-BSH-EMB-M", true)) as [Row];
+        expect((await send(ines.tab, theirs, { stars: 5, body: "Light, and it packs small." })).status).toBe(201);
+        await stand.patch("forms_reviews", (await reviewOf(theirs))!["id"], { state: "published" });
+        // The shop's browser key, through a raw fetch, as the shop's door reads them (`src/shop/door.ts`).
+        const tab = stand.shopper("shop");
+        const get = async (path: string) => {
+          const reply = await tab.raw("GET", path);
+          if (reply.status !== 200) throw Object.assign(new Error(`${path}: ${String(reply.status)}`), { status: reply.status, code: reply.code });
+          return reply.body;
+        };
+        const source = reviewsSource(get, { reviews: ADD_ON_REFS.reviews, totals: ADD_ON_REFS.reviewTotals }, "products");
+        const about = String(line["product_id"]);
+        const [count, sum] = await totals(line["product_id"]);
+        expect(await source.totals(about)).toEqual(expect.objectContaining({ count, sum }));
+        expect((await source.things()).get(about)?.count).toBe(count);
+        const first = await source.page({ about, stars: null, limit: 1, offset: 0 });
+        expect([first.list.map((r) => r.stars), first.count?.rows, first.next]).toEqual([[5], count, null]);
+        // By the engine's own cursor, as "Older" reads past page 100: read on from the newest, then from its next.
+        const walked = await source.page({ about, stars: null, limit: 1, offset: 1, after: "" });
+        expect(walked.list.map((r) => [r.stars, r.title])).toEqual([[4, "Dry all week"]]);
+        const newest = await source.page({ about, stars: null, limit: 1, offset: 0, after: "" });
+        expect([newest.list.map((r) => r.stars), newest.next === null]).toEqual([[5], false]);
+        const after = await source.page({ about, stars: null, limit: 1, offset: 0, after: newest.next });
+        expect(after.list.map((r) => [r.stars, r.title])).toEqual([[4, "Dry all week"]]);
+        const fives = await source.page({ about, stars: 5, limit: 10, offset: 0 });
+        expect([fives.list.length, fives.count?.rows]).toEqual([1, 1]);
+      }, 240_000);
 
       it("keeps a forgotten customer's stars and words, and drops their name", async () => {
         const forgotten = await priya.tab.raw("DELETE", "/api/v1/public/account");
