@@ -138,3 +138,19 @@ that shows it. A product that takes the buyer's words shows its field above the
 basket button. 130 baselines moved; nothing above the footer moved elsewhere.
 Remade in `mcr.microsoft.com/playwright:v1.62.1-noble` with
 `--update-snapshots=changed`, then the whole run again against them: 191 passed.
+
+## Plan 91: review requests and the shared reviews module
+
+Two states are new and two moved; nothing else moved (the full run matched every other baseline).
+
+- **New: `reviews`** (`/reviews`, every published review), in both themes at 390 and 1280, in English and Arabic
+  (RTL): the shared module's full page, with its average, star bars, filters, ten a page and its pager.
+- **New: `review-link`** (`/review#…`, the page a review e-mail opens), the form with four stars chosen, in both
+  themes at 390 and 1280 in English, and in Arabic at 390 in both themes. The demo's stand-in link reviews Priya's
+  shipped NL-1053.
+- **Moved: `product`** (8 looks): the product page's reviews block is the module's now (`#reviews` kept). Its
+  average and star bars sit beside the newest three, with the line on how reviews are checked and "See all".
+- **Moved: `privacy`** (5 looks): the example privacy text gains its paragraph on review e-mails (LEG-13).
+
+Remade in `mcr.microsoft.com/playwright:v1.62.1-noble` with `--update-snapshots` for those four states only, then
+the whole run again against them.

@@ -330,7 +330,8 @@ describe("the help pages", () => {
 
   it.each([
     ["/about", "About", 2],
-    ["/privacy", "Privacy", 3],
+    // Plan 91 (LEG-13): the review e-mail and the name a review shows.
+    ["/privacy", "Privacy", 4],
     ["/terms", "Terms", 3],
   ])("draws %s from the shop's own text, a paragraph per blank line", async (path, title, paragraphs) => {
     await mount(path);

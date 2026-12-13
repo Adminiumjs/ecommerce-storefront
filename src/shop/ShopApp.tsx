@@ -43,6 +43,7 @@ import { AboutScreen, GiftBalanceScreen, GiftCardsScreen, HelpContactScreen, Hel
 import { LegalNoticeScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { GateScreen } from "./screens/Gate.tsx";
 import { OwnerPageScreen } from "./screens/OwnerPage.tsx";
+import { ReviewLinkScreen, ReviewsScreen } from "./reviews.tsx";
 import { useCountedVisits } from "./visits.ts";
 import { ShopVisitBanner } from "./Visits.tsx";
 
@@ -99,6 +100,10 @@ function Screen({ view }: { view: DrawnView }): ReactNode {
       return <WithdrawScreen />;
     case "newsThanks":
       return <NewsThanksScreen />;
+    case "reviews":
+      return <ReviewsScreen />;
+    case "review":
+      return <ReviewLinkScreen />;
     // One of the owner's pages: a Landing page, a skin package's own, or the 404.
     case "page":
       return <OwnerPageScreen />;

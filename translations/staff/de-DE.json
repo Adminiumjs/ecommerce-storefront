@@ -842,5 +842,20 @@
   "dpic.added": "{count} Bild hinzugefügt|{count} Bilder hinzugefügt",
   "dpic.replaced": "Bild ersetzt",
   "dpic.removed": "Bild entfernt",
-  "dpic.saved": "Bild gespeichert"
+  "dpic.saved": "Bild gespeichert",
+  "desk.sell.toldReviews": "Über die Bewertungs-E-Mail informiert",
+  "desk.sell.toldReviewsSay": "Vorlesen: „Danach bitten wir Sie per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit kostenlos widersprechen: über den Link in dieser E-Mail oder mit einer Nachricht an {email}.“ Erst ankreuzen, wenn Sie es gesagt haben.",
+  "desk.rv.ask.title": "Der Shop bittet noch nicht um Bewertungen",
+  "desk.rv.ask.body": "Schalten Sie in den Einstellungen „Kunden um eine Bewertung bitten“ ein: Nach der Lieferung erhält der Kunde eine E-Mail mit der Frage, wie es war, und eine Erinnerung.",
+  "desk.rv.ask.go": "Einstellungen öffnen",
+  "desk.rv.private": "Der Shop zeigt keine Bewertungen, daher kann keine veröffentlicht werden. Lesen und antworten können Sie weiterhin.",
+  "desk.rv.takenPrivate": "Gesendet, als der Shop keine Bewertungen zeigte: Sie bleibt bei Ihnen und kann nicht veröffentlicht werden.",
+  "desk.set.reviews": "Bewertungen",
+  "desk.set.reviewsOn": "Kunden um eine Bewertung bitten",
+  "desk.set.reviewsOnHint": "Nach der Lieferung erhält der Kunde eine E-Mail mit der Frage, wie es war, und 4 Tage später eine Erinnerung, falls keine Bewertung kam. Ein Verkauf an der Kasse wird nur gefragt, wenn Sie „Über die Bewertungs-E-Mail informiert“ angekreuzt haben. Wer Nein gesagt hat, wird nicht gefragt.",
+  "desk.set.reviewsPublic": "Bewertungen im Shop zeigen",
+  "desk.set.reviewsPublicHint": "Aus: Der Shop zeigt keine Bewertungen und keine Sterne, und eine Bewertung, die in dieser Zeit kommt, wird nie veröffentlicht.",
+  "desk.set.reviewsPublicOff": "Bis zur nächsten Adminium-Version können bereits veröffentlichte Bewertungen weiter über den öffentlichen Schlüssel des Shops gelesen werden. Um eine sofort zu entfernen, blenden Sie sie in der Bewertungsansicht aus.",
+  "desk.rv.reason.authorAsked": "Auf Wunsch der Person, die sie verfasst hat",
+  "desk.sell.toldReviewsNoCustomer": "Keine Bewertungs-E-Mail: Diese Adresse gehört zu keiner Kundin und keinem Kunden des Shops."
 }

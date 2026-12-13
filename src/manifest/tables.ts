@@ -68,6 +68,27 @@ export interface Table {
   columns: Column[];
 }
 
+/** Whether an order is asked for a review (`orders.review_ask`): every condition, nested, since a formula has no "not". */
+const REVIEW_ASK = {
+  if: [
+    { isNull: "review_ask_from" },
+    0,
+    {
+      if: [
+        { isNull: "customer_id" },
+        0,
+        {
+          if: [
+            { isNull: "line_id" },
+            0,
+            { if: [{ eq: ["no_review_request", true] }, 0, { if: [{ or: [{ eq: ["channel", "online"] }, { eq: ["told_reviews", true] }] }, 1, 0] }] },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 /** The record of a sale and its money, kept for the tax years whoever asks to be forgotten. */
 const KEPT_FOR_TAX = { law: "tax" } as const;
 
@@ -419,6 +440,14 @@ export const TABLES: Table[] = [
       { ref: "returns_text", type: "text", nullable: true, label: l("Returns text (replaces the shop's own words)") },
       // The shop's own page on a review site, offered to every customer who wrote a review.
       text("review_link", 400, "Review us elsewhere (link)", { ...opt, rules: { personal: false, validation: { format: "url" } } }),
+      // Plan 91. Off until the owner turns it on, on a new shop and an updated one alike: the shop's settings row is
+      // the owner's own (a name and an address nobody may invent), so no seed can turn it on for a new install.
+      bool("reviews_on", "Ask customers for a review", false),
+      // The shop's pages show its published reviews. On, as they did before.
+      bool("reviews_public", "Show reviews on the shop", true),
+      // When the switch was last turned on: a review taken before it was taken while the shop showed none, and is not
+      // offered for publishing. Empty: on since the install.
+      at("reviews_public_since", "Reviews shown since", { ...opt, rules: { personal: false, ...stamp("now", { column: "reviews_public", values: [true] }) } }),
       ...LEGAL_SETTINGS,
     ],
   },
@@ -991,6 +1020,21 @@ export const TABLES: Table[] = [
       bool("link_stopped", "Link stopped", false),
       // The tick at checkout ("Send me news"): theirs, written by nobody else.
       bool("news", "News e-mails", false),
+      // ── the review request (plan 91) ──
+      // Where it was made: through the shop's own pages, or by staff (the dashboard, the counter). Adminium's, never
+      // typed. Empty on an order from before, which is never asked.
+      choice("channel", "Made", { online: "Online", desk: "By staff" }, { ...opt, rules: { personal: false, stamp: { set: { byOrigin: { public: "online", staff: "desk" } }, on: onCreate, strict: true } } }),
+      // Set when it is written, so an order from before the update (empty) is never asked for a review.
+      at("review_ask_from", "Review request possible from", { ...opt, rules: { personal: false, stamp: { set: "now", on: onCreate, strict: true } } }),
+      // An order made by staff is asked only when they told the buyer about the review e-mail (the counter's tick).
+      bool("told_reviews", "Told about the review e-mail", false),
+      // The checkout's box: ticked, the buyer's "no" to review requests, which Adminium's consent log keeps (Q10).
+      bool("no_review_request", "No review request", false),
+      // The line a review request is about: the most expensive of the order (a gift-cards-only order has none).
+      { ref: "line_id", type: "int", nullable: true, label: l("Line a review is asked for"), rules: { personal: false, rollup: { from: "order_lines", via: "order_id", latest: { of: "id", by: "line" } } } },
+      // 1 when the order may be asked for a review: written after the update, a customer's, with a line, not refused,
+      // and made online or by staff who told the buyer. What both review e-mails wait on.
+      { ref: "review_ask", type: "int", nullable: true, label: l("Asked for a review"), rules: { personal: false, formula: REVIEW_ASK } },
     ],
   },
   {
@@ -1423,6 +1467,8 @@ export const TABLES: Table[] = [
       text("to_address", 254, "Sent to", { ...opt, semantic: "email" }),
       text("language", 16, "Language", opt),
       fk("order_id", "orders", "Order", opt),
+      // The line a review request is about: what its link reviews (copied from the order's own `line_id`).
+      fk("line_id", "order_lines", "Order line", opt),
       fk("return_id", "returns", "Return", opt),
       fk("enquiry_id", "enquiries", "Message", opt),
       fk("customer_id", "customers", "Customer", opt),

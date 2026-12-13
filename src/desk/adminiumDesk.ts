@@ -449,6 +449,7 @@ export class AdminiumDesk implements DeskDoor {
       ...(sale.email === null ? {} : { email: sale.email }),
       ...(sale.phone === null ? {} : { phone: sale.phone }),
       ...(sale.note === null ? {} : { staff_note: sale.note }),
+      ...(sale.email !== null && sale.toldReviews && sale.customerId !== null ? { told_reviews: true, customer_id: sale.customerId } : {}),
       ...(sale.delivery === "ship" && sale.ship !== null
         ? {
             ship_name: sale.ship.ship_name,

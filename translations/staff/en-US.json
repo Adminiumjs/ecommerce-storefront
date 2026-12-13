@@ -842,5 +842,20 @@
   "dpic.added": "{count} picture added|{count} pictures added",
   "dpic.replaced": "Picture replaced",
   "dpic.removed": "Picture removed",
-  "dpic.saved": "Picture saved"
+  "dpic.saved": "Picture saved",
+  "desk.sell.toldReviews": "Told about the review e-mail",
+  "desk.sell.toldReviewsSay": "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, free: use the link in that e-mail or write to {email}.” Tick only once you have said it.",
+  "desk.rv.ask.title": "The shop doesn't ask for reviews yet",
+  "desk.rv.ask.body": "Turn on “Ask customers for a review” in Settings: after an order arrives, the customer gets one e-mail asking how it went, and one reminder.",
+  "desk.rv.ask.go": "Open Settings",
+  "desk.rv.private": "The shop shows no reviews, so none can be published. You can still read them and reply.",
+  "desk.rv.takenPrivate": "Sent while the shop showed no reviews: it stays with you and can't be published.",
+  "desk.set.reviews": "Reviews",
+  "desk.set.reviewsOn": "Ask customers for a review",
+  "desk.set.reviewsOnHint": "After an order arrives, the customer gets one e-mail asking how it went, and one reminder 4 days later if no review came. A counter sale is asked only when you ticked “Told about the review e-mail”. Nobody who said no is asked.",
+  "desk.set.reviewsPublic": "Show reviews on the shop",
+  "desk.set.reviewsPublicHint": "Off: the shop shows no reviews and no stars, and a review sent while it is off is never published.",
+  "desk.set.reviewsPublicOff": "Until the next Adminium release, reviews already published can still be read through the shop's public key. To take one down now, hide it on the Reviews screen.",
+  "desk.rv.reason.authorAsked": "The author asked",
+  "desk.sell.toldReviewsNoCustomer": "No review e-mail: this address is not one of the shop's customers."
 }

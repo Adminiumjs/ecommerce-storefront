@@ -842,5 +842,20 @@
   "dpic.added": "{count} photo ajoutée|{count} photos ajoutées|{count} photos ajoutées",
   "dpic.replaced": "Photo remplacée",
   "dpic.removed": "Photo retirée",
-  "dpic.saved": "Photo enregistrée"
+  "dpic.saved": "Photo enregistrée",
+  "desk.sell.toldReviews": "Informé de l'e-mail d'avis",
+  "desk.sell.toldReviewsSay": "À lire : « Ensuite, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, gratuitement : avec le lien de cet e-mail ou en écrivant à {email}. » Ne cochez qu'une fois la phrase dite.",
+  "desk.rv.ask.title": "La boutique ne demande pas encore d'avis",
+  "desk.rv.ask.body": "Activez « Demander un avis aux clients » dans les réglages : après la livraison, le client reçoit un e-mail lui demandant comment ça s'est passé, puis un rappel.",
+  "desk.rv.ask.go": "Ouvrir les réglages",
+  "desk.rv.private": "La boutique n'affiche aucun avis : aucun ne peut être publié. Vous pouvez toujours les lire et y répondre.",
+  "desk.rv.takenPrivate": "Envoyé quand la boutique n'affichait pas d'avis : il reste chez vous et ne peut pas être publié.",
+  "desk.set.reviews": "Avis",
+  "desk.set.reviewsOn": "Demander un avis aux clients",
+  "desk.set.reviewsOnHint": "Après la livraison, le client reçoit un e-mail lui demandant comment ça s'est passé, et un rappel 4 jours plus tard s'il n'a pas donné d'avis. Une vente au comptoir n'est concernée que si vous avez coché « Informé de l'e-mail d'avis ». Personne qui a dit non n'est sollicité.",
+  "desk.set.reviewsPublic": "Afficher les avis sur la boutique",
+  "desk.set.reviewsPublicHint": "Désactivé : la boutique n'affiche ni avis ni étoiles, et un avis envoyé pendant ce temps n'est jamais publié.",
+  "desk.set.reviewsPublicOff": "Jusqu'à la prochaine version d'Adminium, les avis déjà publiés restent lisibles par la clé publique de la boutique. Pour en retirer un tout de suite, masquez-le dans l'écran Avis.",
+  "desk.rv.reason.authorAsked": "À la demande de la personne qui l’a écrit",
+  "desk.sell.toldReviewsNoCustomer": "Pas d'e-mail d'avis : cette adresse n'est pas celle d'un client de la boutique."
 }

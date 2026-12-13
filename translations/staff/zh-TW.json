@@ -842,5 +842,20 @@
   "dpic.added": "已新增 {count} 張圖片",
   "dpic.replaced": "圖片已替換",
   "dpic.removed": "圖片已移除",
-  "dpic.saved": "圖片已儲存"
+  "dpic.saved": "圖片已儲存",
+  "desk.sell.toldReviews": "已告知評價郵件",
+  "desk.sell.toldReviewsSay": "請唸出：「之後我們會寄郵件請您評價，並提醒一次。您可隨時免費拒絕：使用該郵件中的連結，或寫信至 {email}。」說完後再勾選。",
+  "desk.rv.ask.title": "本店尚未邀請顧客評價",
+  "desk.rv.ask.body": "在「設定」中開啟「邀請顧客評價」：訂單送達後，顧客會收到一封詢問體驗的郵件和一次提醒。",
+  "desk.rv.ask.go": "開啟設定",
+  "desk.rv.private": "本店不展示評價，因此無法發布任何評價。您仍可閱讀和回覆。",
+  "desk.rv.takenPrivate": "在本店不展示評價期間送出：僅您可見，無法發布。",
+  "desk.set.reviews": "評價",
+  "desk.set.reviewsOn": "邀請顧客評價",
+  "desk.set.reviewsOnHint": "訂單送達後，顧客會收到一封詢問體驗的郵件；如 4 天後仍未評價，再寄一次提醒。櫃台銷售僅在您勾選「已告知評價郵件」時才會邀請。拒絕過的人不會再收到。",
+  "desk.set.reviewsPublic": "在商店中展示評價",
+  "desk.set.reviewsPublicHint": "關閉：商店不展示評價和星等，期間送出的評價永不發布。",
+  "desk.set.reviewsPublicOff": "在 Adminium 下一個版本之前，已發布的評價仍可透過商店的公開金鑰讀取。如需立即撤下，請在「評價」頁面將其隱藏。",
+  "desk.rv.reason.authorAsked": "應作者要求",
+  "desk.sell.toldReviewsNoCustomer": "不會寄送評價郵件：此地址不屬於本店的任何顧客。"
 }

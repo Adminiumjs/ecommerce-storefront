@@ -82,7 +82,7 @@ export const LEGAL = {
 };
 
 /** The skin contract the customer build speaks: the `contract` of `public/skin-contract.json`, held by its test. */
-export const SKIN_CONTRACT = "1.6";
+export const SKIN_CONTRACT = "1.7";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -122,6 +122,10 @@ export const CUSTOMER_ROUTES = {
   // thanks after a newsletter sign-up, and one of the owner's pages (`/pages/<address>`).
   newsThanks: "/news/thanks",
   page: "/pages",
+  // Plan 91: every published review, and the page a review mail's link opens (`/review#<token>`, the outbox's
+  // `reviewLinks.page`).
+  reviews: "/reviews",
+  review: "/review",
 };
 
 export function buildManifest(): Record<string, unknown> {

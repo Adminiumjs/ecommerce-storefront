@@ -133,6 +133,11 @@ const STATES: State[] = [
   { id: "terms", path: "terms", proof: ".nl-prose--text", looks: REDUCED },
   { id: "news-thanks", path: "news/thanks", proof: ".nl-plain", looks: REDUCED },
   { id: "missing", path: "no/such/page", proof: ".nl-missing-code", looks: REDUCED },
+  // Plan 91: every published review (the reviews module's full page), in both directions at both widths, and the
+  // "How was it?" page a review e-mail opens. The demo's stand-in link reviews the dearest line of Priya's shipped
+  // NL-1053 (`src/demo/shop.ts`, `DEMO_REVIEW_LINK`), four stars chosen in the e-mail.
+  { id: "reviews", path: "reviews", proof: ".rv-page .rv-card", looks: FULL },
+  { id: "review-link", path: "review#northline-demo-review-link-for-order-NL-1053&star=4", proof: ".rv-form [aria-checked='true']", looks: [...REDUCED, { theme: "dark", width: 390, lang: "ar-EG" }] },
   // OS-L: the legal notice and the withdrawal information (the shop's own text pages), and "Cancel a contract" at step 1.
   // Northline is a US shop: its EU parts are off, so the band shows no "Cancel a contract"; the pages open by address.
   { id: "legal-notice", path: "legal-notice", proof: ".nl-legal-print", looks: REDUCED },

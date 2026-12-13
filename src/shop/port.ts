@@ -14,6 +14,8 @@ import type { AfterPort } from "./after-port.ts";
 import type { TaxMode } from "../vat.ts";
 import type { ShippedTag } from "../i18n/locales.ts";
 
+import type { RvOpen, RvSent, RvSource } from "../reviews-module/index.ts";
+
 export type Id = string | number;
 export type Row = Record<string, unknown>;
 
@@ -188,6 +190,10 @@ export interface ShopSettings {
   returnsText: string | null;
   withdrawalInfo: string | null;
   reviewLink: string | null;
+  /** Plan 91: whether the shop shows its reviews (`reviews_public`): off, no block, no reviews page, no rating. */
+  reviewsPublic: boolean;
+  /** Plan 91: whether the shop e-mails a review request after an order (`reviews_on`): the checkout's box shows with it. */
+  reviewsOn: boolean;
   /** The shop's logo as a picture address the shop can load; null without one. */
   logoUrl: string | null;
   /** The browser tab's icon as a picture address, or null without one (the tab then shows the logo). */
@@ -490,6 +496,12 @@ export interface ShopPort {
   stock(variantIds: readonly Id[]): Promise<Record<string, StockWord>>;
   /** A product's published reviews and totals; null while reviews are off. */
   reviews(productId: Id): Promise<Reviews | null>;
+  /** Plan 91: the shop's published reviews as the reviews module reads them (the block, the full page). One per door. */
+  reviewSource(): RvSource;
+  /** A review mail's link (`/review#<token>`): what it is for, or a throw for one that no longer works. */
+  readReviewLink(token: string): Promise<RvOpen>;
+  /** The review sent through that link. */
+  sendReviewLink(token: string, review: RvSent): Promise<void>;
   /** A dry run of the order through the door open for it. */
   quote(kind: OrderKind, pay: PayMethod, body: OrderBody): Promise<Quote>;
   /** The order, saved once, at the total the shopper was shown. */

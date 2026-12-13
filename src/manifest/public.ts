@@ -157,7 +157,7 @@ export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt"
 export const LEGAL_SELECT = ["eu_on", "legal_notice", "withdrawal_info"];
 
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
-export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "skin", ...THEME_SETTINGS.map((c) => c.ref), "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
+export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "reviews_on", "reviews_public", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "skin", ...THEME_SETTINGS.map((c) => c.ref), "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
 
 /**
  * What a look at one of the shop's products is counted under on the owner's Visitors tab (Adminium 0.3.98: "Products:
@@ -249,6 +249,30 @@ const CODES = { via: "order_id", writable: ["typed"], select: ["id", "typed"], m
 const CARD = { via: "order_id", writable: ["card_code"], select: ["id", "amount", "card_last4"], max: 1 };
 
 type Kind = "goods" | "gift";
+
+/**
+ * The checkout's box (plan 91, Q10): ticked, the buyer's standing "no" to review requests, kept by Adminium's consent
+ * log with the sentence they saw. A "no" is safe from a stranger: it only stops mail. Its own column on the order, by the
+ * engine's rule (the customer's `news` is the newsletter's yes).
+ */
+export const NO_REVIEWS = {
+  column: "no_review_request",
+  purpose: "surveys",
+  means: "no",
+  wording: {
+    version: 1,
+    text: {
+      "en-US": "Don't send me a review request after my order",
+      "de-DE": "Senden Sie mir nach meiner Bestellung keine Bewertungsanfrage",
+      "fr-FR": "Ne m'envoyez pas de demande d'avis après ma commande",
+      "da-DK": "Send mig ikke en anmodning om anmeldelse efter min ordre",
+      "cs-CZ": "Neposílejte mi po objednávce žádost o recenzi",
+      "ar-EG": "لا ترسلوا لي طلب تقييم بعد طلبي",
+      "zh-CN": "下单后请勿向我发送评价请求",
+      "zh-TW": "下單後請勿傳送評價邀請給我",
+    },
+  },
+} as const;
 type Pay = "online" | "transfer";
 
 /**
@@ -280,6 +304,8 @@ function placeOrder(kind: Kind, pay: Pay, pickup = false, noEmail = false) {
       // The legal texts version the page showed (Adminium 0.3.86 `legalVersion`): sent only where the install's config
       // says it takes one (`legal.legalVersion`), so a build serving an install not yet updated sends none.
       "legal_version",
+      // The checkout's "no" to a review request: only where the order has an address to be asked at.
+      ...(noEmail ? [] : ["no_review_request"]),
       ...(sent ? ["ship_name", "address_line1", "address_line2", "city", "zip", "region_id", "offer_id", "phone"] : []),
       ...(pickup ? ["ship_name", "region_id", "offer_id", "phone"] : []),
     ],
@@ -296,6 +322,7 @@ function placeOrder(kind: Kind, pay: Pay, pickup = false, noEmail = false) {
         }
       : { claimedBy: { table: "customers", column: "customer_id" } }),
     shareLink: "link_token",
+    ...(noEmail ? {} : { consent: NO_REVIEWS }),
     anonymous: {
       // Ten orders a day from one address: an unpaid or abandoned order counts too, and three a day locked out a real
       // buyer whose pay page she had left twice (owner, 2026-12-01). The pace per visitor is still six an hour.

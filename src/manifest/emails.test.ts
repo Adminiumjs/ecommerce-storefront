@@ -170,3 +170,45 @@ describe("pieces made with the buyer's words (plan 84 §1b)", () => {
     expect(OUTBOX.producers.find((p) => p.kind === "order-words-changed")).toMatchObject({ onChange: { table: "orders", columns: ["words_changed_at"] } });
   });
 });
+
+describe("the review request and its reminder (plan 91)", () => {
+  const mails = ["review-request", "review-reminder"] as const;
+  const review = producers.filter((p) => (mails as readonly string[]).includes(p.kind)) as (Producer & { due?: { date: string; days: number; at: string }; gate?: unknown; supersede?: string })[];
+
+  it("asks once a day after the order arrives (or is handed over), and once more four days later, while the shop asks", () => {
+    expect(review).toHaveLength(4);
+    for (const p of review) {
+      expect(p.gate).toEqual({ feature: "reviews", setting: { table: "settings", column: "reviews_on" } });
+      expect(p.supersede).toBe("review");
+      expect(p.dropWhen).toEqual([{ column: "review_ask", eq: 0, reason: "no-longer-needed" }]);
+      expect(p.due?.at).toBe("10:00");
+      expect(p.due?.days).toBe(p.kind === "review-request" ? 1 : 5);
+      expect(["arrives_to", "handed_at"]).toContain(p.due?.date);
+    }
+    expect(OUTBOX.purposes).toEqual({ "review-request": "surveys", "review-reminder": "surveys" });
+    expect(OUTBOX.reviewLinks).toEqual({ kinds: [...mails], link: "line", page: "/review" });
+    expect(OUTBOX.links.line).toBe("line_id");
+  });
+
+  it.each(mails.map((kind) => [kind]))("%s: five star links and a button into the review page, the stop link, and a line when there is none", (kind) => {
+    for (const tag of LOCALES) {
+      const t = templateOf(kind, tag);
+      const blocks = t.blocks;
+      const stars = blocks.find((b) => b.id === "stars")!;
+      expect(json(stars)).toContain("{{reviewLink}}&star=1");
+      expect(json(stars)).toContain("{{reviewLink}}&star=5");
+      expect(blocks.find((b) => b.id === "write")?.data["url"]).toBe("{{reviewLink}}");
+      const stop = blocks.find((b) => b.id === "stop")!;
+      expect(stop.data["onlyWith"]).toBe("stopLink");
+      expect(json(stop)).toContain("{{stopLink}}");
+      const fallback = blocks.find((b) => b.id === "no-stop")!;
+      expect(fallback.data["onlyWithout"]).toBe("stopLink");
+      // Engine-made links are never listed as the template's own variables.
+      expect(json(t)).not.toMatch(/"vars":\[[^\]]*"(reviewLink|stopLink)"/);
+    }
+  });
+
+  it("never asks the stars of the shipped mail any more (LEG-7)", () => {
+    for (const tag of LOCALES) expect(json(templateOf("order-shipped", tag))).not.toMatch(/review|Bewertung|avis|anmeld|recenz|تقييم|评价|評價/i);
+  });
+});

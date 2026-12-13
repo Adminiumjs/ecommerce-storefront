@@ -25,6 +25,16 @@
  *                           received, refunded, or declined with the shop's
  *                           reason;
  *   back-in-stock           a variant asked about is in again: once, ever;
+ *   review-request          plan 91: at 10 the day after the latest promised
+ *                           arrival (shipped) or after the hand-over, "how
+ *                           was it?", about the order's most expensive line;
+ *   review-reminder         four days after the request, only while that
+ *                           line has no review. Both are sent for the
+ *                           `surveys` purpose: each carries Adminium's stop
+ *                           link, and a "no" (the link, the checkout's box)
+ *                           stops them. Only for an order the shop may ask
+ *                           (`orders.review_ask`), while "Ask customers for a
+ *                           review" is on and Forms & surveys keeps reviews;
  * and one marketing mail:
  *   news-welcome            "You're on the list", to a newsletter sign-up
  *                           that said yes. Adminium adds its unsubscribe link,
@@ -65,6 +75,8 @@ export const KINDS = [
   "return-refunded",
   "return-declined",
   "back-in-stock",
+  "review-request",
+  "review-reminder",
   "news-welcome",
   "withdrawal-receipt",
   "staff-new-order",
@@ -98,6 +110,8 @@ export const KIND_NAMES: Record<Kind, string> = {
   "return-refunded": "Return refunded",
   "return-declined": "Return declined",
   "back-in-stock": "Back in stock",
+  "review-request": "Review request",
+  "review-reminder": "Review reminder",
   "news-welcome": "Newsletter welcome",
   "withdrawal-receipt": "Cancellation received",
   "staff-new-order": "Shop: a new order",
@@ -129,6 +143,27 @@ const unpaidBy = (other: "online" | "transfer") => ({
  */
 const ONCE_ITS_PIECES_ARE_IN = 60;
 
+/** The review request's reminder: four days after the request, as Bookings (plan 91). */
+export const REVIEW_REMINDER_DAYS = 4;
+
+/**
+ * Both review e-mails hear the move to shipped (dated from the latest promised arrival) or handed over (dated from the
+ * hand-over), only for an order the shop may ask (`review_ask`), and only while the switch is on and Forms keeps
+ * reviews. The reminder overtakes a request still waiting; one sent after the line was reviewed is skipped as reviewed.
+ */
+const reviewMail = (kind: "review-request" | "review-reminder", move: "shipped" | "handed") => ({
+  kind,
+  link: "order_id",
+  gate: { feature: "reviews", setting: { table: "settings", column: "reviews_on" } },
+  ...onOrder(move, { column: "review_ask", eq: 1 }),
+  due: { date: move === "shipped" ? "arrives_to" : "handed_at", days: kind === "review-request" ? 1 : 1 + REVIEW_REMINDER_DAYS, at: "10:00" },
+  supersede: "review",
+  dropWhen: [{ column: "review_ask", eq: 0, reason: "no-longer-needed" }],
+});
+
+/** The two review e-mails: a "no" to the `surveys` purpose stops them, and each prints its line's review link. */
+export const REVIEW_KINDS = ["review-request", "review-reminder"] as const satisfies readonly Kind[];
+
 export const OUTBOX = {
   table: "messages",
   columns: {
@@ -142,7 +177,7 @@ export const OUTBOX = {
     skipReason: "skip_reason",
     repeatKey: "repeat_key",
   },
-  links: { order: "order_id", return: "return_id", enquiry: "enquiry_id", request: "request_id", signup: "signup_id", customer: "customer_id", withdrawal: "withdrawal_id" },
+  links: { order: "order_id", line: "line_id", return: "return_id", enquiry: "enquiry_id", request: "request_id", signup: "signup_id", customer: "customer_id", withdrawal: "withdrawal_id" },
   recipient: {
     via: "customer_id",
     table: "customers",
@@ -159,6 +194,10 @@ export const OUTBOX = {
   pages: { manage: "/o", booking: "/" },
   kinds: Object.fromEntries(KINDS.map((kind) => [kind, `ecommerce-shop-${kind}`])),
   classes: Object.fromEntries(KINDS.filter((kind) => !TO_SHOP.has(kind)).map((kind) => [kind, MARKETING.has(kind) ? "marketing" : "service"])),
+  // The review e-mails are the only ones a customer may refuse (plan 91, Q10): the stop link, the checkout's box.
+  purposes: Object.fromEntries(REVIEW_KINDS.map((kind) => [kind, "surveys"])),
+  // Each prints `{{reviewLink}}`: a link that reviews its one line and nothing else, opening the shop's `/review`.
+  reviewLinks: { kinds: [...REVIEW_KINDS], link: "line", page: "/review" },
   producers: [
     // Paid, online or by a transfer the owner recorded: the receipt and the dates. A gift-cards-only order has its own.
     { kind: "order-paid", link: "order_id", ...onOrder("paid", { column: "kind", eq: "goods" }) },
@@ -198,6 +237,11 @@ export const OUTBOX = {
       link: "request_id",
       onChange: { table: "restock_requests", columns: ["notified_at"], changed: true, where: { column: "notified_at", isNull: false } },
     },
+    // Plan 91: "How was it?", the day after it should have arrived (or after the hand-over), and one reminder.
+    reviewMail("review-request", "shipped"),
+    reviewMail("review-reminder", "shipped"),
+    reviewMail("review-request", "handed"),
+    reviewMail("review-reminder", "handed"),
     // The newsletter box said yes: welcome, once (one message a sign-up, whichever of the two hears it). The consent
     // log is what lets it go. Where the yes waits for the click in Adminium's confirm mail (`NEWS_TICK.confirm`), the
     // sign-up is made with `news` off and the click turns it on as a change of the row: the welcome goes then. Where

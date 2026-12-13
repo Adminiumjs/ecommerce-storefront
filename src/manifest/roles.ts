@@ -44,7 +44,14 @@ const typed = (ref: string, ...leaveOut: string[]): string[] =>
     .filter((c) => !decided(ref).has(c) && !leaveOut.includes(c));
 
 /** The customer's own on an order: their tick, the link's code, their retry key; and what an add-on or the payment decides. */
-export const CUSTOMERS_OWN = ["news", "link_token", "client_key", "discount", "due", "customer_proved", "status", "kind", "pay_method"];
+export const CUSTOMERS_OWN = ["news", "link_token", "client_key", "discount", "due", "customer_proved", "status", "kind", "pay_method", "no_review_request"];
+/**
+ * A line's review stamp is Adminium's (plan 91, MOD-6): set when its review is taken, never cleared by staff, so a line
+ * is reviewed once. (Every other new review column is a stamp, a rollup or a formula, which no role types anyway.)
+ */
+export const REVIEW_DECIDED_ON_LINES = ["reviewed_at"];
+/** Said by staff when they make an order, and only then: that they told the buyer about the review e-mail (MOD-6). */
+export const REVIEW_SAID_AT_SALE = ["told_reviews"];
 /** Adminium's to write: the country of the region an order ships to, and what a bought label says. */
 export const SHIPPING_DECIDED = ["ship_country", "label_carrier", "label_tracking"];
 /** How an order's tax worked when it was placed: the shop's settings then, never typed on the order. */
@@ -161,7 +168,8 @@ const OWNER = {
     ],
     limits: {
       orders: {
-        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED).concat(["status"]),
+        // The review tick is said when the sale is made (the counter's "told them"), never changed after (MOD-6).
+        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...REVIEW_SAID_AT_SALE).concat(["status"]),
         // An order taken at the counter says it was, and that it is paid in cash: the shop's own way to pay, not a door's.
         creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED).concat(["pay_method"]),
         creatableValues: { pay_method: ["cash"] },
@@ -173,6 +181,7 @@ const OWNER = {
       payment_refunds: { creatable: REFUND_WRITTEN, writable: ["reason"] },
       // What the customer typed stays as typed: staff link the order, check it, and note.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
+      order_lines: { writable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES), creatable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES) },
     },
     tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ, ...CARD_BATCHES],
 };

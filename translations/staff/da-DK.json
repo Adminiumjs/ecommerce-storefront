@@ -842,5 +842,20 @@
   "dpic.added": "{count} billede tilføjet|{count} billeder tilføjet",
   "dpic.replaced": "Billede erstattet",
   "dpic.removed": "Billede fjernet",
-  "dpic.saved": "Billede gemt"
+  "dpic.saved": "Billede gemt",
+  "desk.sell.toldReviews": "Fortalt om anmeldelsesmailen",
+  "desk.sell.toldReviewsSay": "Læs op: ”Bagefter skriver vi og beder om en anmeldelse, med én påmindelse. Du kan til enhver tid sige nej, gratis: brug linket i den e-mail, eller skriv til {email}.” Sæt først flueben, når du har sagt det.",
+  "desk.rv.ask.title": "Butikken beder ikke om anmeldelser endnu",
+  "desk.rv.ask.body": "Slå ”Bed kunder om en anmeldelse” til under Indstillinger: når en ordre er kommet frem, får kunden én mail, der spørger, hvordan det gik, og én påmindelse.",
+  "desk.rv.ask.go": "Åbn Indstillinger",
+  "desk.rv.private": "Butikken viser ingen anmeldelser, så ingen kan offentliggøres. Du kan stadig læse dem og svare.",
+  "desk.rv.takenPrivate": "Sendt, mens butikken ikke viste anmeldelser: den bliver hos dig og kan ikke offentliggøres.",
+  "desk.set.reviews": "Anmeldelser",
+  "desk.set.reviewsOn": "Bed kunder om en anmeldelse",
+  "desk.set.reviewsOnHint": "Når en ordre er kommet frem, får kunden én mail, der spørger, hvordan det gik, og én påmindelse 4 dage senere, hvis der ikke kom en anmeldelse. Et salg ved disken spørges kun, når du har sat flueben ved ”Fortalt om anmeldelsesmailen”. Ingen, der har sagt nej, bliver spurgt.",
+  "desk.set.reviewsPublic": "Vis anmeldelser i butikken",
+  "desk.set.reviewsPublicHint": "Fra: butikken viser ingen anmeldelser og ingen stjerner, og en anmeldelse sendt imens bliver aldrig offentliggjort.",
+  "desk.set.reviewsPublicOff": "Indtil næste Adminium-version kan allerede offentliggjorte anmeldelser stadig læses via butikkens offentlige nøgle. Skjul den på skærmen Anmeldelser for at fjerne en med det samme.",
+  "desk.rv.reason.authorAsked": "Forfatteren har bedt om det",
+  "desk.sell.toldReviewsNoCustomer": "Ingen anmeldelsesmail: Adressen tilhører ikke en af butikkens kunder."
 }

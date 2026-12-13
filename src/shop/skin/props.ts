@@ -29,9 +29,12 @@
 import type { Figure, Image, Link as KitLink, Picture, Rich, RichBlock, RichRun } from "@adminiumjs/skin-kit";
 
 /** The fixed routes a slot may link to; `category:<slug>` and `product:<slug>` name one category or product. */
-export const FIXED_ROUTES = ["home", "shop", "new", "search", "basket", "find", "sign-in", "account", "gift-cards", "gift-balance", "help-shipping", "help-sizes", "help-contact", "about", "privacy", "terms", "legal-notice", "withdrawal-info", "withdraw"] as const;
+export const FIXED_ROUTES = ["home", "shop", "new", "search", "basket", "find", "sign-in", "account", "gift-cards", "gift-balance", "help-shipping", "help-sizes", "help-contact", "about", "privacy", "terms", "legal-notice", "withdrawal-info", "withdraw", "reviews"] as const;
 export type FixedRoute = (typeof FIXED_ROUTES)[number];
-/** Contract 1.4 adds the legal pages (`legal-notice`, `withdrawal-info`, `withdraw`) and a landing page, `page:<address>`. */
+/**
+ * Contract 1.4 adds the legal pages (`legal-notice`, `withdrawal-info`, `withdraw`) and a landing page, `page:<address>`;
+ * 1.7 (plan 91) every published review (`reviews`).
+ */
 export type RouteId = FixedRoute | `category:${string}` | `product:${string}` | `page:${string}`;
 
 /** A link a slot may follow: one of the shop's routes, or an address the shop checked. */

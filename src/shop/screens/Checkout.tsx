@@ -178,6 +178,10 @@ function ContactStep({ onNext }: { onNext: () => void }) {
   const email = useCheckout((s) => s.email);
   const name = useCheckout((s) => s.name);
   const news = useCheckout((s) => s.news);
+  const noReviews = useCheckout((s) => s.noReviews);
+  // Plan 91: the shop that asks for reviews says so here, and takes a no (LEG-5); a gift card's order is never asked.
+  const asksReviews = useShop((s) => s.base?.settings.reviewsOn ?? false);
+  const shopEmail = useShop((s) => s.base?.settings.email ?? "");
   const emailError = useError("email");
   const nameError = useError("name");
   const gift = orderKind() === "gift";
@@ -223,6 +227,17 @@ function ContactStep({ onNext }: { onNext: () => void }) {
           </label>
           <div id="co-news-line" className="nl-co-news-line">
             {t("pay.news.line")}
+          </div>
+        </div>
+      )}
+      {asksReviews && !gift && !transferGuest && (
+        <div className="nl-co-news">
+          <label className="nl-check nl-co-news-tick">
+            <input type="checkbox" checked={noReviews} aria-describedby="co-reviews-line" onChange={(e) => setContact({ noReviews: e.target.checked })} />
+            {t("pay.reviews.no")}
+          </label>
+          <div id="co-reviews-line" className="nl-co-news-line">
+            {t("pay.reviews.line", { email: shopEmail })}
           </div>
         </div>
       )}

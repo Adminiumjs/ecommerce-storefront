@@ -14,6 +14,7 @@ import data from "../sample/northline-data.json";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
 import { wordsTrouble } from "./lettering.ts";
 import { vatInside } from "../vat.ts";
+import type { RvOpen, RvReview, RvSent, RvSource, RvTotals } from "../reviews-module/index.ts";
 import {
   ShopError,
   type Id,
@@ -157,6 +158,8 @@ export function sampleWorld() {
       returnsText: null,
       withdrawalInfo: null,
       reviewLink: null,
+      reviewsPublic: true,
+      reviewsOn: false,
       logoUrl: null,
       tabIconUrl: null,
       homeTitle: "Gear for wet trails and long days",
@@ -240,6 +243,9 @@ export interface FakePort extends ShopPort {
   screens: string[];
   /** The products whose one row was read (a look at each), by id, in order. */
   looks: string[];
+  /** Plan 91: the review mails' links the stand-in knows, by their token; and every review sent through one. */
+  reviewLinks: Record<string, RvOpen>;
+  reviewsSent: { token: string; review: RvSent }[];
 }
 
 const EST: Record<string, [string, string]> = { standard: ["2026-08-21", "2026-08-25"], express: ["2026-08-20", "2026-08-20"], overnight: ["2026-08-19", "2026-08-19"] };
@@ -409,8 +415,51 @@ export function fakePort(): FakePort {
   };
 
   const afterFake = fakeAfter();
+  // Plan 91: the sample's published reviews, newest first, as the reviews module reads them.
+  const published = (): RvReview[] =>
+    data.REVIEWS.filter((r) => r.state === "published")
+      .map((r, i) => ({ id: String(i + 1), stars: r.stars, title: r.title, body: r.body, name: r.name, at: `${r.on}T17:00:00Z`, about: String(world.products.find((p) => p.slug === r.product)?.id ?? ""), reply: null }))
+      .sort((a, b) => b.at.localeCompare(a.at));
+  const totalsOf = (list: RvReview[]): RvTotals | null =>
+    list.length === 0 ? null : { count: list.length, sum: list.reduce((n, r) => n + r.stars, 0), bars: [5, 4, 3, 2, 1].map((n) => list.filter((r) => r.stars === n).length) as unknown as RvTotals["bars"] };
+  const reviewSource: RvSource = {
+    totals: (about) => answer(() => totalsOf(published().filter((r) => about === null || r.about === about))),
+    things: () =>
+      answer(() => {
+        const out = new Map<string, RvTotals>();
+        for (const key of new Set(published().map((r) => r.about ?? ""))) out.set(key, totalsOf(published().filter((r) => r.about === key))!);
+        return out;
+      }),
+    page: (query) =>
+      answer(() => {
+        const list = published().filter((r) => (query.about === null || r.about === query.about) && (query.stars === null || r.stars === query.stars));
+          // Past the offsets, by cursor: here a cursor is where the page after it starts.
+          const by = query.after !== undefined && query.after !== null;
+          const from = (by && query.after !== "" ? Number(query.after) : 0) + query.offset;
+          const to = from + query.limit;
+          return { list: list.slice(from, to), count: from === 0 ? { rows: list.length, atLeast: false } : null, next: by && to < list.length ? String(to) : null };
+      }),
+  };
+
   const port: FakePort = {
     world,
+    reviewLinks: {},
+    reviewsSent: [],
+    reviewSource: () => reviewSource,
+    readReviewLink: (token) =>
+      answer(() => {
+        const open = port.reviewLinks[token];
+        if (open === undefined) throw refuse({ code: "PUBLIC_REF_NOT_FOUND", status: 404 });
+        return open;
+      }),
+    sendReviewLink: (token, review) =>
+      answer(() => {
+        const open = port.reviewLinks[token];
+        if (open === undefined || !open.open) throw refuse({ code: "PUBLIC_REF_NOT_FOUND", status: 404 });
+        if (/https?:|www\.|@/.test(review.body ?? "")) throw refuse({ code: "PUBLIC_WRITE_REJECTED", status: 400 });
+        port.reviewsSent.push({ token, review });
+        port.reviewLinks[token] = { ...open, open: false, reviewedAt: "2026-08-19T10:00:00Z" };
+      }),
     featureSet: { forms: true, offers: true, inventory: true },
     afterFake,
     features: () => ({ ...port.featureSet }),

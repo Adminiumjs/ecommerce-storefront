@@ -41,6 +41,9 @@ export type ShopView =
   | "withdrawalInfo"
   | "withdraw"
   | "newsThanks"
+  // Plan 91: every published review (`reviews`, a product's with `?about=`), and the review mail's page (`review#<token>`).
+  | "reviews"
+  | "review"
   // One of the owner's pages, at `pages/<address>`: a free screen.
   | "page"
   | "missing";
@@ -70,6 +73,8 @@ export const SHOP_VIEWS = [
   "withdrawalInfo",
   "withdraw",
   "newsThanks",
+  "reviews",
+  "review",
   "page",
   "missing",
 ] as const satisfies readonly ShopView[];
@@ -85,6 +90,8 @@ export interface Place {
   q?: string | null;
   /** One of the owner's pages: its address after `pages/`. */
   address?: string | null;
+  /** The reviews page with one product's chosen: its id. */
+  about?: string | null;
 }
 
 /** The screens with a fixed path, by that path. */
@@ -108,6 +115,8 @@ export const PATHS = {
   withdrawalInfo: "withdrawal",
   withdraw: "withdraw",
   newsThanks: "news/thanks",
+  reviews: "reviews",
+  review: "review",
 } as const satisfies Partial<Record<ShopView, string>>;
 
 /** The part of a page's path the shop reads: what follows its own mount. */
@@ -127,6 +136,10 @@ export function placeOf(relative: string, search = ""): Place {
   if (first === "shop" && parts.length <= 2) return { view: "shop", slug: second ?? null };
   if (first === "search" && parts.length === 1) return { view: "search", q: new URLSearchParams(search).get("q") ?? "" };
   if (first === "p" && second !== undefined && parts.length === 2) return { view: "product", slug: second };
+  if (first === "reviews" && parts.length === 1) {
+    const about = new URLSearchParams(search).get("about");
+    return about === null || about === "" ? { view: "reviews" } : { view: "reviews", about };
+  }
   // The sign-in link Adminium e-mails lands on `/c#<code>`: the sign-in page continues it.
   if (first === "c" && parts.length === 1) return { view: "signIn" };
   // `pages/<address>`: one of the owner's pages; an address no page may have is no page.
@@ -151,6 +164,8 @@ export function pathOf(place: Place): string {
       return `p/${encodeURIComponent(place.slug ?? "")}`;
     case "page":
       return `${PAGES_PREFIX}/${encodeURIComponent(place.address ?? "")}`;
+    case "reviews":
+      return place.about ? `reviews?about=${encodeURIComponent(place.about)}` : "reviews";
     default:
       return PATHS[place.view];
   }

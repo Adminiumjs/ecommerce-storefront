@@ -10,8 +10,8 @@
 import { Info, Ruler, X } from "lucide-react";
 
 import { useI18n } from "../../i18n/index.tsx";
-import { count, dayShort, shopDay } from "../format.ts";
-import { ShopLink, Stars, useDialog } from "../parts.tsx";
+import { ShopLink, useDialog } from "../parts.tsx";
+import { ProductReviews } from "../reviews.tsx";
 import { ProductDetailsSlot, ProductInfoSlot, ProductRelatedSlot } from "../skin/points.tsx";
 import type { SizeGuide } from "../port.ts";
 import { useShop } from "../store.ts";
@@ -64,64 +64,6 @@ function GuideDialog({ guide, productName, onClose }: { guide: SizeGuide; produc
   );
 }
 
-function Reviews() {
-  const { t, locale } = useI18n();
-  const reviews = useShop((s) => s.product.reviews);
-  const tz = useShop((s) => s.config.timezone);
-  if (reviews === null) return null;
-  const has = reviews.count > 0;
-  // Adminium keeps the sum and the count; the average is the one division its own docs give, to one decimal.
-  const avg = has ? new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(reviews.sum / reviews.count) : "";
-  return (
-    <section id="reviews" aria-labelledby="h-reviews" className="nl-section">
-      <h2 id="h-reviews" className="nl-h2 nl-h2--alone">
-        {t("shop.product.reviews")}
-      </h2>
-      {!has ? (
-        <p className="nl-muted">{t("shop.product.noReviews")}</p>
-      ) : (
-        <div className="nl-reviews">
-          <div className="nl-panel nl-rating">
-            <div className="nl-rating-top">
-              <Mono className="nl-rating-avg">{avg}</Mono>
-              <Stars value={reviews.sum / reviews.count} />
-            </div>
-            <div className="nl-muted nl-small nl-strong">{t("shop.product.ratingSum", { avg, n: count(reviews.count, locale) }, reviews.count)}</div>
-            <div className="nl-bars">
-              {reviews.bars.map((n, i) => (
-                <div key={i} className="nl-bar-row">
-                  <Mono className="nl-bar-label">{`${5 - i}★`}</Mono>
-                  <span className="nl-bar">
-                    <span className="nl-bar-fill" style={{ inlineSize: `${reviews.count === 0 ? 0 : Math.round((n / reviews.count) * 100)}%` }} />
-                  </span>
-                  <Mono className="nl-bar-count">{count(n, locale)}</Mono>
-                </div>
-              ))}
-            </div>
-            <div className="nl-subtle nl-small">{t("shop.product.reviewsNote")}</div>
-          </div>
-          <div className="nl-review-list">
-            {reviews.list.map((r) => (
-              <article key={String(r.id)} className="nl-review">
-                <div className="nl-review-head">
-                  <Stars value={r.stars} label={t("shop.product.stars", { n: count(r.stars, locale) }, r.stars)} />
-                  {r.title !== null && <span className="nl-strong">{r.title}</span>}
-                </div>
-                {r.body !== null && <p className="nl-review-body">{r.body}</p>}
-                <div className="nl-review-foot">
-                  <span className="nl-strong nl-fg">{r.name ?? t("shop.product.aCustomer")}</span>
-                  <span aria-hidden="true">·</span>
-                  <Mono>{dayShort(shopDay(r.at, tz), locale)}</Mono>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
 export function ProductScreen() {
   const { t } = useI18n();
   const page = useShop((s) => s.product);
@@ -168,7 +110,8 @@ export function ProductScreen() {
       <ProductInfoSlot product={product} variant={variant} category={category} />
       <ProductDetailsSlot product={product} sku={variant?.sku ?? null} />
 
-      <Reviews />
+      {/* Plan 91: the reviews module's block, `#reviews`: nothing until the product has a published review. */}
+      <ProductReviews productId={String(product.id)} />
 
       <ProductRelatedSlot products={page.goes} />
 

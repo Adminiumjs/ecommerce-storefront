@@ -50,8 +50,18 @@ import { byId, cents, closuresIn, codeRefusal, deriveLine, deriveOrderMoney, fre
 import type { PageEntry, ServedPage } from "../shop/pages-read.ts";
 import { demoPage, demoPageList } from "./pages.ts";
 import { STOCK, type Row } from "./sample.ts";
+import type { RvOpen, RvReview, RvSent, RvSource, RvTotals } from "../reviews-module/index.ts";
 import { categoryPhoto, DEMO_HERO, DEMO_STORY, photosOn, productPhoto } from "./photos.ts";
 import { CUSTOMER, DemoRefusal, type DemoWorld } from "./world.ts";
+
+/** The demo's stand-in for a review e-mail's link: this, then a shipped order's number (`/review#<it>NL-1003`). */
+export const DEMO_REVIEW_LINK = "northline-demo-review-link-for-order-";
+
+/** A name as a published review shows it: the first name and the last name's initial. */
+const shownNameOf = (full: unknown): string => {
+  const name = String(full ?? "").trim().split(/\s+/).filter(Boolean);
+  return name.length > 1 ? `${name[0]!} ${name.at(-1)!.charAt(0)}.` : (name[0] ?? "");
+};
 
 /** Where the demo's pay step is: an address no browser opens, so it can never leave the page. */
 export const DEMO_PAY = "demo-pay:";
@@ -272,6 +282,87 @@ export class DemoShop implements ShopPort {
         bars: [5, 4, 3, 2, 1].map((s) => n(totals?.[`c${String(s)}`])) as Reviews["bars"],
         list: list.map((r) => ({ id: r.id, stars: n(r["stars"]), title: (r["title"] as string | null) ?? null, body: (r["body"] as string | null) ?? null, name: (r["shown_name"] as string | null) ?? null, at: (r["submitted_at"] as string | null) ?? null })),
       };
+    });
+  }
+
+  private reviewSource$: RvSource | null = null;
+
+  /** Plan 91: the world's published reviews and their totals, as the reviews module reads them. */
+  reviewSource(): RvSource {
+    const published = (): RvReview[] =>
+      this.world
+        .all("forms.reviews")
+        .filter((r) => r["state"] === "published")
+        .sort((a, b) => String(b["submitted_at"]).localeCompare(String(a["submitted_at"])))
+        .map((r) => ({ id: String(r.id), stars: n(r["stars"]), title: (r["title"] as string | null) ?? null, body: (r["body"] as string | null) ?? null, name: (r["shown_name"] as string | null) ?? null, at: (r["submitted_at"] as string | null) ?? null, about: r["about_key"] === null || r["about_key"] === undefined ? null : String(r["about_key"]), reply: (r["reply"] as string | null) ?? null }));
+    const totalsOf = (list: RvReview[]): RvTotals | null =>
+      list.length === 0 ? null : { count: list.length, sum: list.reduce((sum, r) => sum + r.stars, 0), bars: [5, 4, 3, 2, 1].map((s) => list.filter((r) => r.stars === s).length) as unknown as RvTotals["bars"] };
+    this.reviewSource$ ??= {
+      totals: (about) => answer(() => totalsOf(published().filter((r) => about === null || r.about === about))),
+      things: () =>
+        answer(() => {
+          const out = new Map<string, RvTotals>();
+          for (const key of new Set(published().map((r) => r.about ?? ""))) if (key !== "") out.set(key, totalsOf(published().filter((r) => r.about === key))!);
+          return out;
+        }),
+      page: (query) =>
+        answer(() => {
+          const list = published().filter((r) => (query.about === null || r.about === query.about) && (query.stars === null || r.stars === query.stars));
+            // Past the offsets, by cursor: here a cursor is where the page after it starts.
+          const by = query.after !== undefined && query.after !== null;
+          const from = (by && query.after !== "" ? Number(query.after) : 0) + query.offset;
+          const to = from + query.limit;
+          return { list: list.slice(from, to), count: from === 0 ? { rows: list.length, atLeast: false } : null, next: by && to < list.length ? String(to) : null };
+        }),
+    };
+    return this.reviewSource$;
+  }
+
+  /**
+   * The demo sends no review mail, so one link stands for the e-mail's: `DEMO_REVIEW_LINK` and an order's number,
+   * which reviews that shipped order's dearest line, as the e-mail's would (any other link no longer works). It takes
+   * the review as Forms would: waiting, its line stamped.
+   */
+  private reviewLinkLine(token: string): Row {
+    const number = token.startsWith(DEMO_REVIEW_LINK) ? token.slice(DEMO_REVIEW_LINK.length) : "";
+    const order = this.world.all("orders").find((o) => o["number"] === number);
+    const line = order === undefined ? undefined : this.world.all("order_lines").filter((l) => same(l["order_id"], order.id)).sort((a, b) => n(b["line"]) - n(a["line"]) || n(b.id) - n(a.id))[0];
+    if (order === undefined || line === undefined || !this.world.addOns.has("forms") || !["shipped", "handed"].includes(String(order["status"]))) throw refused("PUBLIC_REF_NOT_FOUND", 404);
+    return line;
+  }
+
+  readReviewLink(token: string): Promise<RvOpen> {
+    return answer(() => {
+      const line = this.reviewLinkLine(token);
+      const at = (line["reviewed_at"] as string | null | undefined) ?? null;
+      return { open: at === null, reviewedAt: at, shownName: shownNameOf(this.world.get("orders", line["order_id"])?.["name"]), about: String(line["product_name"] ?? ""), detail: (line["variant_label"] as string | null | undefined) ?? null };
+    });
+  }
+
+  sendReviewLink(token: string, review: RvSent): Promise<void> {
+    return answer(() => {
+      const w = this.world;
+      const line = this.reviewLinkLine(token);
+      if (set(line["reviewed_at"])) throw refused("PUBLIC_UNIQUE", 409);
+      w.insert("forms.reviews", {
+        app: "ecommerce-shop",
+        subject_table: "order_lines",
+        subject_key: String(line.id),
+        about_table: "products",
+        about_key: String(line["product_id"]),
+        about_name: line["product_name"],
+        about_detail: line["variant_label"],
+        stars: review.stars,
+        title: review.title ?? null,
+        body: review.body,
+        shown_name: shownNameOf(w.get("orders", line["order_id"])?.["name"]) || null,
+        state: "waiting",
+        hide_reason: null,
+        reply: null,
+        submitted_at: w.nowIso(),
+      });
+      line["reviewed_at"] = w.nowIso();
+      w.changed();
     });
   }
 
@@ -788,7 +879,6 @@ export class DemoAfter implements AfterPort {
       const line = this.lineOf(via, lineId);
       if (set(line["reviewed_at"])) throw refused("PUBLIC_UNIQUE", 409);
       const order = w.get("orders", line["order_id"]);
-      const name = String(order?.["name"] ?? "").trim().split(/\s+/);
       w.insert("forms.reviews", {
         app: "ecommerce-shop",
         subject_table: "order_lines",
@@ -800,7 +890,7 @@ export class DemoAfter implements AfterPort {
         stars: values.stars,
         title: values.title ?? null,
         body: values.body,
-        shown_name: name.length > 1 ? `${name[0]!} ${name.at(-1)!.charAt(0)}.` : (name[0] ?? null),
+        shown_name: shownNameOf(order?.["name"]) || null,
         state: "waiting",
         hide_reason: null,
         reply: null,

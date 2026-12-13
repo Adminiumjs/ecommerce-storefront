@@ -66,6 +66,8 @@ export interface CheckoutState {
   /** The gift-cards-only order's name: there is no delivery step to type it in. */
   name: string;
   news: boolean;
+  /** Plan 91: the box "Don't send me a review request after my order", sent with the order (`no_review_request`). */
+  noReviews: boolean;
   address: Address;
   /** A number the shop can ring about the order: asked with a pickup, optional with a parcel. */
   phone: string;
@@ -92,6 +94,7 @@ const initial = (): CheckoutState => ({
   email: "",
   name: "",
   news: false,
+  noReviews: false,
   address: EMPTY_ADDRESS,
   phone: "",
   offerId: null,
@@ -224,7 +227,7 @@ export function goStep(step: StepId): void {
   if (steps.indexOf(step) < steps.indexOf(get().step)) set({ step, errors: {} });
 }
 
-export function setContact(patch: Partial<Pick<CheckoutState, "email" | "name" | "news">>): void {
+export function setContact(patch: Partial<Pick<CheckoutState, "email" | "name" | "news" | "noReviews">>): void {
   const errors = { ...get().errors };
   if (patch.email !== undefined) delete errors.email;
   if (patch.name !== undefined) delete errors.name;
@@ -372,7 +375,9 @@ export function orderValues(): Row {
   const phone = tidyPhone(s.phone);
   // A guest who left the e-mail out goes through a door that takes none (`no_email`, never sent: it picks the door).
   const noEmail = customer === null && email === "";
-  const mail: Row = noEmail ? { no_email: true } : { email };
+  // Plan 91: the box's no goes with an address only (the door with none takes no `no_review_request`), and only ticked:
+  // unticked, the order says nothing, and the shop's switch decides.
+  const mail: Row = noEmail ? { no_email: true } : { email, ...(s.noReviews ? { no_review_request: true } : {}) };
   if (offer?.pickup === true) {
     // Collected, not sent: the name to hand it to, the region the offer is for, and a number to ring when it is ready.
     return {

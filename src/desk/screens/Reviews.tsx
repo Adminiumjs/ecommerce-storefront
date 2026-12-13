@@ -8,9 +8,16 @@
  *
  * The average under a product is Forms' own count and sum of its published
  * stars, divided for reading.
+ *
+ * Plan 91: while the shop shows no reviews (`reviews_public` off) nothing is
+ * published, and a review sent before the switch last went on
+ * (`reviews_public_since`) was promised to stay with the shop: it is never
+ * offered Publish. While the shop asks nobody (`reviews_on` off, as every
+ * install starts: the settings row is the owner's own), a card says where to
+ * turn it on.
  */
 import { useRef, useState } from "react";
-import { Eye, EyeOff, MessageSquare, Star } from "lucide-react";
+import { Eye, EyeOff, Info, Mail, MessageSquare, Star } from "lucide-react";
 
 import { useData, useRun } from "../env.tsx";
 import { orderOfReview, reviewsIn, reviewState, totalsOf } from "../facts.ts";
@@ -18,6 +25,7 @@ import { useFmt } from "../format.ts";
 import { go, openSheet, useDesk, type ReviewTab } from "../store.ts";
 import { Fig, FieldError } from "../ui.tsx";
 import { num, text, type Row } from "../wire.ts";
+import type { DeskData } from "../door.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 
 export const HIDE_REASONS: Record<string, MessageKey> = {
@@ -25,7 +33,45 @@ export const HIDE_REASONS: Record<string, MessageKey> = {
   "names-someone": "desk.rv.reason.namesSomeone",
   "not-about-us": "desk.rv.reason.notAboutUs",
   "looks-fake": "desk.rv.reason.looksFake",
+  // Forms 1.0.34: the customer asked to have it taken down (the review page names the shop's address for it).
+  "author-asked": "desk.rv.reason.authorAsked",
 };
+
+/**
+ * Whether a review may be published: the shop shows reviews, and it was sent after they last went on (an empty
+ * stamp: on since the install). The safe side: a review from an earlier "on" spell loses Publish too.
+ */
+export function mayPublish(settings: Row | null, review: Row): boolean {
+  if (settings === null || settings["reviews_public"] === false) return false;
+  const since = text(settings["reviews_public_since"]);
+  if (since === null) return true;
+  const at = text(review["submitted_at"]);
+  return at !== null && Date.parse(at) >= Date.parse(since);
+}
+
+function AskCard({ data }: { data: DeskData }) {
+  const t = useT();
+  if (data.settings === null || data.settings["reviews_on"] === true) return null;
+  return (
+    <div className="dk-banner" role="note">
+      <Mail size={15} aria-hidden="true" />
+      <div>
+        <div className="dk-strong">{t("desk.rv.ask.title")}</div>
+        {t("desk.rv.ask.body")}{" "}
+        <a
+          href="#set-reviews"
+          className="dk-link"
+          onClick={(e) => {
+            e.preventDefault();
+            go("settings");
+          }}
+        >
+          {t("desk.rv.ask.go")}
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export function ReviewsScreen() {
   const t = useT();
@@ -42,6 +88,13 @@ export function ReviewsScreen() {
       <div className="dk-head">
         <h1 className="dk-h1">{t("desk.rv.title")}</h1>
       </div>
+      <AskCard data={data} />
+      {data.settings !== null && data.settings["reviews_public"] === false && (
+        <div className="dk-note">
+          <Info size={15} aria-hidden="true" />
+          {t("desk.rv.private")}
+        </div>
+      )}
       <div role="tablist" aria-label={t("desk.rv.title")} className="dk-tabs">
         {tabs.map((b) => (
           <button key={b.key} type="button" role="tab" aria-selected={tab === b.key} className="dk-tab" onClick={() => useDesk.setState({ reviewTab: b.key })}>
@@ -80,6 +133,9 @@ function ReviewCard({ review }: { review: Row }) {
     replyButton.current?.focus();
   };
   const reason = text(review["hide_reason"]);
+  const publishable = mayPublish(data.settings, review);
+  // Sent while the shop showed no reviews: promised to stay with the shop (LEG-3).
+  const keptPrivate = data.settings !== null && data.settings["reviews_public"] !== false && !publishable;
   return (
     <article className="dk-card dk-review">
       <div className="dk-title-row">
@@ -123,6 +179,12 @@ function ReviewCard({ review }: { review: Row }) {
           {t("desk.rv.hiddenWhy", { reason: t(HIDE_REASONS[reason] ?? "desk.rv.reason.abusive") })}
         </div>
       )}
+      {keptPrivate && state !== "published" && (
+        <div className="dk-note">
+          <Info size={15} aria-hidden="true" />
+          {t("desk.rv.takenPrivate")}
+        </div>
+      )}
       {text(review["reply"]) !== null && !replying && (
         <div className="dk-reply">
           <div className="dk-label">{t("desk.rv.replyFrom", { shop: text(data.settings?.["shop_name"]) ?? t("app.name") })}</div>
@@ -160,7 +222,7 @@ function ReviewCard({ review }: { review: Row }) {
         </div>
       )}
       <div className="dk-moves">
-        {state !== "published" && (
+        {state !== "published" && publishable && (
           <button type="button" className="dk-btn dk-btn--primary dk-btn--sm" disabled={busy} onClick={() => void run(async (d) => (await d.saveReview(review, { state: "published" }), t("desk.toast.published")))}>
             <Eye size={15} aria-hidden="true" />
             {state === "hidden" ? t("desk.rv.showAgain") : t("desk.rv.publish")}

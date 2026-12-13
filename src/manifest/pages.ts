@@ -85,6 +85,8 @@ const SPECS: PageSpec[] = [
         [when("placed_at"), when("pay_by"), day("transfer_by"), when("paid_at"), day("ships_by"), day("arrives_from"), day("arrives_to"), when("packed_at"), f("packed_by"), when("shipped_at"), f("shipped_by")],
         [f("carrier"), f("tracking"), f("cancel_reason", { control: "select" }), when("cancelled_at"), f("cancelled_by"), wide("staff_note")],
         [when("link_expires"), toggle("link_stopped")],
+        // Plan 91: how it was made, and its review request (the line asked about, and whether it asks at all).
+        [f("channel", { control: "segmented" }), toggle("told_reviews"), toggle("no_review_request"), when("review_ask_from"), ref("line_id"), f("review_ask")],
       ),
     },
   },
@@ -226,6 +228,8 @@ const SPECS: PageSpec[] = [
       [f("logo", { control: "image" }), f("tab_icon", { control: "image" }), f("home_title"), wide("home_sub"), f("shop_language")],
       [toggle("announcement_on"), wide("announcement_text"), f("announcement_link")],
       [f("promise_1"), f("promise_2"), f("promise_3"), wide("about"), wide("privacy"), wide("terms"), f("review_link")],
+      // Plan 91: asking for reviews, and showing them on the shop.
+      [toggle("reviews_on"), toggle("reviews_public"), when("reviews_public_since")],
       // OS-L: the legal notice and the withdrawal information beside the privacy and terms, and the EU switch.
       [toggle("sells_eu"), wide("legal_notice"), wide("withdrawal_info")],
     ),

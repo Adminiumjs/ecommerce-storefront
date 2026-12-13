@@ -53,6 +53,15 @@ export function SellScreen() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  // Plan 91: the buyer was read the review e-mail's sentence (LEG-6). Asked only when the shop asks for reviews.
+  const [told, setTold] = useState(false);
+  const asksReviews = data.settings?.["reviews_on"] === true;
+  // A review link goes only to a customer's own address (Adminium's rule): the tick is offered for the shop's customer
+  // whose address was typed, and the sale is linked to them.
+  const known = useMemo(() => {
+    const typed = email.trim().toLowerCase();
+    return typed === "" ? undefined : data.customers.find((c) => String(c["email"] ?? "").trim().toLowerCase() === typed);
+  }, [data.customers, email]);
   const [delivery, setDelivery] = useState<Delivery>("now");
   const [ship, setShip] = useState({ ship_name: "", address_line1: "", address_line2: "", zip: "", city: "", region_id: "", offer_id: "" });
   const [given, setGiven] = useState("");
@@ -109,6 +118,8 @@ export function SellScreen() {
           }
         : null,
     note: note.trim() === "" ? null : note.trim(),
+    toldReviews: asksReviews && told && known !== undefined,
+    customerId: asksReviews && told && known !== undefined ? known.id : null,
     key: key.current,
   };
   // Asked again only when what it costs could change: the pieces, the words, and how it goes.
@@ -147,6 +158,7 @@ export function SellScreen() {
     setEmail("");
     setPhone("");
     setNote("");
+    setTold(false);
     setDelivery("now");
     setShip({ ship_name: "", address_line1: "", address_line2: "", zip: "", city: "", region_id: "", offer_id: "" });
     setGiven("");
@@ -292,6 +304,18 @@ export function SellScreen() {
               </div>
             </div>
             <p className="dk-hint">{t("desk.sell.emailHint")}</p>
+            {asksReviews && email.trim() !== "" && known === undefined && <p className="dk-hint">{t("desk.sell.toldReviewsNoCustomer")}</p>}
+            {asksReviews && known !== undefined && (
+              <div className="dk-field">
+                <label className="dk-check">
+                  <input type="checkbox" checked={told} aria-describedby="sell-told-say" onChange={(e) => setTold(e.target.checked)} />
+                  {t("desk.sell.toldReviews")}
+                </label>
+                <p id="sell-told-say" className="dk-hint">
+                  {t("desk.sell.toldReviewsSay", { email: String(data.settings?.["email"] ?? "") })}
+                </p>
+              </div>
+            )}
           </Card>
 
           <Card id={ids.delivery} title={t("desk.sell.delivery")} icon={<Truck size={18} />}>

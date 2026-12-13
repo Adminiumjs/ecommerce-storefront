@@ -21,13 +21,15 @@
 import { l } from "./labels.ts";
 
 export const ADD_ONS_RANGE = "^1.0.33";
+/** Plan 91: Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
+export const FORMS_RANGE = "^1.0.34";
 
 export const ADD_ONS = {
   suggests: [
     { key: "inventory", range: ADD_ONS_RANGE, checked: true, reason: l("Count each size and colour, hold what is ordered, and show shoppers \"Only 3 left\".") },
     { key: "offers", range: ADD_ONS_RANGE, checked: true, reason: l("Take discount codes and gift cards at checkout, and sell e-gift cards.") },
     { key: "invoices", range: ADD_ONS_RANGE, checked: true, reason: l("Give customers a receipt, and print packing slips for a day's orders.") },
-    { key: "forms", range: ADD_ONS_RANGE, checked: true, reason: l("Take reviews from customers who bought.") },
+    { key: "forms", range: FORMS_RANGE, checked: true, reason: l("Take reviews from customers who bought.") },
     { key: "shipping-dhl", range: ADD_ONS_RANGE, reason: l("Try DHL's dispatch flow on the desk (a demo carrier this release).") },
     { key: "shipping-shippo", range: "^1.0.36", reason: l("Buy shipping labels on your own Shippo account.") },
     { key: "barcode-labels", range: ADD_ONS_RANGE, reason: l("Print SKU labels for the stockroom.") },

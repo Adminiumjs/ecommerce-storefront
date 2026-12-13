@@ -842,5 +842,20 @@
   "dpic.added": "Přidán {count} obrázek|Přidány {count} obrázky|Přidáno {count} obrázků|Přidáno {count} obrázků",
   "dpic.replaced": "Obrázek nahrazen",
   "dpic.removed": "Obrázek odebrán",
-  "dpic.saved": "Obrázek uložen"
+  "dpic.saved": "Obrázek uložen",
+  "desk.sell.toldReviews": "Informován o e-mailu s žádostí o recenzi",
+  "desk.sell.toldReviewsSay": "Přečtěte nahlas: „Potom vás e-mailem požádáme o recenzi a jednou to připomeneme. Kdykoli to můžete zdarma odmítnout: odkazem v tom e-mailu nebo napsáním na {email}.“ Zaškrtněte, až to řeknete.",
+  "desk.rv.ask.title": "Obchod zatím o recenze nežádá",
+  "desk.rv.ask.body": "Zapněte v Nastavení „Žádat zákazníky o recenzi“: po doručení objednávky dostane zákazník jeden e-mail s otázkou, jak byl spokojen, a jedno připomenutí.",
+  "desk.rv.ask.go": "Otevřít Nastavení",
+  "desk.rv.private": "Obchod recenze nezobrazuje, proto nelze žádnou zveřejnit. Číst je a odpovídat můžete dál.",
+  "desk.rv.takenPrivate": "Odesláno v době, kdy obchod recenze nezobrazoval: zůstává u vás a nelze ji zveřejnit.",
+  "desk.set.reviews": "Recenze",
+  "desk.set.reviewsOn": "Žádat zákazníky o recenzi",
+  "desk.set.reviewsOnHint": "Po doručení objednávky dostane zákazník jeden e-mail s otázkou, jak byl spokojen, a za 4 dny připomenutí, pokud recenze nepřišla. Prodej na pokladně se ptá, jen když jste zaškrtli „Informován o e-mailu s žádostí o recenzi“. Nikdo, kdo řekl ne, se ptán nebude.",
+  "desk.set.reviewsPublic": "Zobrazovat recenze v obchodě",
+  "desk.set.reviewsPublicHint": "Vypnuto: obchod nezobrazuje recenze ani hvězdičky a recenze odeslaná v té době se nikdy nezveřejní.",
+  "desk.set.reviewsPublicOff": "Do příští verze Adminium lze již zveřejněné recenze stále číst přes veřejný klíč obchodu. Chcete-li některou stáhnout hned, skryjte ji na obrazovce Recenze.",
+  "desk.rv.reason.authorAsked": "Na žádost autora či autorky",
+  "desk.sell.toldReviewsNoCustomer": "Žádný e-mail s žádostí o recenzi: tato adresa nepatří žádnému zákazníkovi obchodu."
 }

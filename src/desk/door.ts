@@ -240,6 +240,14 @@ export interface CounterSale {
   delivery: "now" | "later" | "ship";
   ship: { ship_name: string; address_line1: string; address_line2: string | null; zip: string; city: string; region_id: Id | null; offer_id: Id | null } | null;
   note: string | null;
+  /**
+   * Plan 91: staff read the buyer the review e-mail's sentence and ticked it (`told_reviews`). Only then is a
+   * counter sale asked for a review, and only for one of the shop's customers: Adminium sends a review link only to
+   * the address on the reviewer's own customer row.
+   */
+  toldReviews: boolean;
+  /** The shop's customer whose e-mail address was typed, linked to the sale when the tick is set; else null. */
+  customerId: Id | null;
   /** One per sale, minted when the screen opens it: sent again after a reply that never came, it makes no second order. */
   key: string;
 }

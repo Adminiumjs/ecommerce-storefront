@@ -25,6 +25,7 @@ import { cleanWords, countWords, wordsTrouble, type WordsTrouble } from "../lett
 import { FieldError, Picture, ShopLink, Spinner, Stars, StockPill } from "../parts.tsx";
 import type { OptionValue } from "../port.ts";
 import { addToBasket, askRestock, choose, chosenVariant, qtyCap, useShop, variantFor, wordOf } from "../store.ts";
+import { useReviewsShown } from "../reviews.tsx";
 import { Mono, rich } from "../words.tsx";
 
 /** What every part of a product's page reads: the product, the choice made, and what that choice comes to. */
@@ -97,11 +98,13 @@ export function StockHost() {
   );
 }
 
-/** The stars and their sum, linking to the reviews; nothing while there are none. */
+/** The stars and their sum, linking to the reviews; nothing while there are none, or while the shop hides them. */
 export function RatingHost() {
   const { t, locale } = useI18n();
   const reviews = useShop((s) => s.product.reviews);
-  if (reviews === null || reviews.count === 0) return null;
+  // Plan 91: the shop's switch hides every rating with the reviews behind it.
+  const shown = useReviewsShown();
+  if (!shown || reviews === null || reviews.count === 0) return null;
   const avg = reviews.sum / reviews.count;
   return (
     <a href="#reviews" className="nl-rating-link">

@@ -35,6 +35,7 @@ const FIXED: Record<FixedRoute, Place> = {
   "legal-notice": { view: "legalNotice" },
   "withdrawal-info": { view: "withdrawalInfo" },
   withdraw: { view: "withdraw" },
+  reviews: { view: "reviews" },
 };
 
 /** A slug as the shop writes them: letters, digits and `-_.~`, nothing that could leave the path. */

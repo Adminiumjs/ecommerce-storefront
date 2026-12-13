@@ -842,5 +842,20 @@
   "dpic.added": "已添加 {count} 张图片",
   "dpic.replaced": "图片已替换",
   "dpic.removed": "图片已移除",
-  "dpic.saved": "图片已保存"
+  "dpic.saved": "图片已保存",
+  "desk.sell.toldReviews": "已告知评价邮件",
+  "desk.sell.toldReviewsSay": "请念出：“之后我们会发邮件请您评价，并提醒一次。您可随时免费拒绝：使用该邮件中的链接，或写信至 {email}。”说完后再勾选。",
+  "desk.rv.ask.title": "本店尚未邀请顾客评价",
+  "desk.rv.ask.body": "在“设置”中打开“邀请顾客评价”：订单送达后，顾客会收到一封询问体验的邮件和一次提醒。",
+  "desk.rv.ask.go": "打开设置",
+  "desk.rv.private": "本店不展示评价，因此无法发布任何评价。您仍可阅读和回复。",
+  "desk.rv.takenPrivate": "在本店不展示评价期间提交：仅您可见，无法发布。",
+  "desk.set.reviews": "评价",
+  "desk.set.reviewsOn": "邀请顾客评价",
+  "desk.set.reviewsOnHint": "订单送达后，顾客会收到一封询问体验的邮件；如 4 天后仍未评价，再发一次提醒。柜台销售仅在您勾选“已告知评价邮件”时才会邀请。拒绝过的人不会再收到。",
+  "desk.set.reviewsPublic": "在店铺中展示评价",
+  "desk.set.reviewsPublicHint": "关闭：店铺不展示评价和星级，期间提交的评价永不发布。",
+  "desk.set.reviewsPublicOff": "在 Adminium 下一个版本之前，已发布的评价仍可通过店铺的公开密钥读取。如需立即撤下，请在“评价”页面将其隐藏。",
+  "desk.rv.reason.authorAsked": "应作者要求",
+  "desk.sell.toldReviewsNoCustomer": "不会发送评价邮件：该地址不属于本店的任何顾客。"
 }

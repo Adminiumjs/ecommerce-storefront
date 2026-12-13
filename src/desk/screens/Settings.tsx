@@ -14,7 +14,7 @@
  * https only.
  */
 import { useState } from "react";
-import { Check, ExternalLink, FileText, Hash, Info, Landmark, Percent, Store, Truck, Undo2, CalendarDays, Boxes } from "lucide-react";
+import { Check, ExternalLink, FileText, Hash, Info, Landmark, Percent, Star, Store, Truck, Undo2, CalendarDays, Boxes } from "lucide-react";
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import { INVENTORY, isManager } from "../facts.ts";
@@ -336,6 +336,18 @@ export function SettingsScreen() {
           </div>
         )}
         {value("transfer_on") === true && <div className="dk-grid2">{TRANSFER.map(input)}</div>}
+      </Card>
+
+      {/* Plan 91: asking customers for a review, and showing reviews on the shop. */}
+      <Card id="set-reviews" title={t("desk.set.reviews")} icon={<Star size={18} />}>
+        {toggle("reviews_on", "desk.set.reviewsOn", "desk.set.reviewsOnHint")}
+        {toggle("reviews_public", "desk.set.reviewsPublic", "desk.set.reviewsPublicHint")}
+        {value("reviews_public") !== true && (
+          <div className="dk-banner dk-banner--warn" role="note">
+            <Info size={15} aria-hidden="true" />
+            {t("desk.set.reviewsPublicOff")}
+          </div>
+        )}
       </Card>
 
       <Card id="set-words" title={t("desk.set.words")} icon={<FileText size={18} />}>
