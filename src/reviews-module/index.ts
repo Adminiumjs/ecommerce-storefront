@@ -1,5 +1,5 @@
 /**
- * The reviews module (plan 91): the reviews block, the full reviews page and the "How was it?" page, the same in
+ * The reviews module: the reviews block, the full reviews page and the "How was it?" page, the same in
  * every app. See `types.ts` for how a copy is kept the same.
  */
 export { ReviewsBlock, type ReviewsBlockProps } from "./ReviewsBlock.tsx";

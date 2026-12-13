@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * The reviews module (plan 91), the same in every app: its files are the master's (`HASHES`), and what it draws.
+ * The reviews module, the same in every app: its files are the master's (`HASHES`), and what it draws.
  */
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";

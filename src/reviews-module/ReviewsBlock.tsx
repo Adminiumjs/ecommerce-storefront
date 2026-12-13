@@ -1,6 +1,6 @@
 /**
  * A short reviews block: one thing's (a product, a room type, a show) or the app's, its average, the star bars, the
- * newest few, and the way to all of them. Nothing at all until there is a published review behind it (SKN-8): no
+ * newest few, and the way to all of them. Nothing at all until there is a published review behind it: no
  * rating is ever shown without one.
  */
 import { useEffect, useState } from "react";
@@ -14,7 +14,7 @@ export interface ReviewsBlockProps {
   about: string | null;
   words: RvWords;
   locale: string;
-  /** The one true line on how reviews are checked here (§5b(3) UWG, LEG-8), in the app's words. */
+  /** The one true line on how reviews are checked here (German unfair-competition law, UWG 5b(3)), in the app's words. */
   howChecked: string;
   /** What a review with no name to show says ("A customer"). */
   fallbackName: string;

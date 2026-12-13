@@ -1,5 +1,5 @@
 /**
- * The reviews module (plan 91): one copy of the same files in every app that shows reviews, byte for byte.
+ * The reviews module: one copy of the same files in every app that shows reviews, byte for byte.
  *
  * Never edit a copy in an app other than the Online Shop's: change the master in
  * `ecommerce-storefront/src/reviews-module/`, run `node scripts/reviews-module-hash.mjs`, and copy the folder whole.
@@ -23,7 +23,7 @@ export const RV_KEYS = [
   "page.allThings",
   "page.noMatch",
   "page.newer",
-  // LEG-9: the fixed list a review may be taken down for, and never for its stars.
+  // The fixed list a review may be taken down for, and never for its stars.
   "page.takenDown",
   "page.older",
   "page.pages",
@@ -132,5 +132,5 @@ export interface RvOpen {
   detail: string | null;
 }
 
-/** The page's promise of what happens to a review, from the app's settings when it is sent (plan 91 §4.2). */
+/** The page's promise of what happens to a review, from the app's settings when it is sent */
 export type RvPromise = "private" | "checked";

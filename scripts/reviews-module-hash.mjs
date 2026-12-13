@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * WRITES THE REVIEWS MODULE'S `HASHES` (plan 91): one line per file, its SHA-256 and its name, sorted.
+ * WRITES THE REVIEWS MODULE'S `HASHES`: one line per file, its SHA-256 and its name, sorted.
  *
  *   node scripts/reviews-module-hash.mjs           write src/reviews-module/HASHES
  *   node scripts/reviews-module-hash.mjs --check   write nothing; exit 1 when a file differs from it

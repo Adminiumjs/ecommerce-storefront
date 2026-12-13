@@ -2,10 +2,10 @@
  * "How was it?": the page a review mail's link opens (`/review#<token>`), or a row the person holds. Its views:
  * loading, the form, thanks, already reviewed, a link that no longer works.
  *
- * From Bookings' page (G10): the stars are a radio group whose arrow keys follow the page's direction, a star
+ * As Bookings' page: the stars are a radio group whose arrow keys follow the page's direction, a star
  * pressed in the mail opens the form with it chosen (nothing is saved until it is sent: mail scanners follow
- * links), and everyone who sends a review, whatever the stars, gets the same "review us elsewhere" button. Plan 91
- * adds an optional title, 2,000 characters of words, and the promise of what happens to it, from the settings.
+ * links), and everyone who sends a review, whatever the stars, gets the same "review us elsewhere" button. This
+ * page adds an optional title, 2,000 characters of words, and the promise of what happens to it, from the settings.
  */
 import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 

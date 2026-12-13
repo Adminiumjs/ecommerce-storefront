@@ -1,5 +1,5 @@
 /*
- * The reviews module (plan 91): its own classes (`rv-`), the skin kit's tokens only, logical properties only, so a
+ * The reviews module: its own classes (`rv-`), the skin kit's tokens only, logical properties only, so a
  * right-to-left page mirrors it. `--rv-star` is the stars' colour: the accent unless a skin says otherwise.
  */
 .rv {

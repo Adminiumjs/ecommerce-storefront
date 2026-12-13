@@ -1,8 +1,8 @@
 /**
- * The full reviews page (Q6 = C): the app's average and star bars, then every published review, newest first, ten a
+ * The full reviews page: the app's average and star bars, then every published review, newest first, ten a
  * page, filtered by stars and by thing. Page numbers come from the totals, which are exact for every filter.
  *
- * When it shows (SKN-8): only once the app has a published review (until then the module draws nothing, and the app
+ * When it shows: only once the app has a published review (until then the module draws nothing, and the app
  * links to no page). The filters show from ten reviews in the app; the thing filter only when two or more things
  * have reviews. A star choice with no review is disabled. The newest 1,000 are paged (the server's offset cap).
  */
