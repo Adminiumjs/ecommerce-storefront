@@ -185,6 +185,25 @@ describe("the review mail's page", () => {
     expect(main()).toContain("This review link no longer works");
   });
 
+  it("promises and thanks as the shop's mode says: on the site now, or read first", async () => {
+    port.world.base.settings = { ...port.world.base.settings, reviewsPublish: "hold" };
+    port.reviewLinks[TOKEN] = { open: true, reviewedAt: null, shownName: "Priya R.", about: "Basalt shell", detail: null };
+    await mount(`/review#${TOKEN}&star=5`);
+    expect(main()).toContain("It goes on our site now, as “\u2068Priya R.\u2069”.");
+    await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
+    await settle();
+    expect(main()).toContain("It's on our site now.");
+    act(() => root?.unmount());
+    host?.remove();
+    port.world.base.settings = { ...port.world.base.settings, reviewsPublish: "check" };
+    port.reviewLinks[TOKEN] = { open: true, reviewedAt: null, shownName: "Priya R.", about: "Basalt shell", detail: null };
+    await mount(`/review#${TOKEN}&star=5`);
+    expect(main()).toContain("We read every review first.");
+    await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
+    await settle();
+    expect(main()).toContain("We'll check it before it goes up.");
+  });
+
   it("says plainly to take out an address", async () => {
     port.reviewLinks[TOKEN] = { open: true, reviewedAt: null, shownName: "", about: "Basalt shell", detail: null };
     await mount(`/review#${TOKEN}&star=5`);

@@ -566,4 +566,17 @@ describe("a review", () => {
     expect(document.querySelector('[role="dialog"][aria-labelledby="nl-rv-title"]')).toBeNull();
     expect(useAfter.getState().review.open).toBe(false);
   });
+
+  it("thanks as Adminium says it went: on the shop now", async () => {
+    port.afterFake.reviewTaken = "published";
+    signedInAsPriya();
+    await mount();
+    await open("NL-1053");
+    await click(byText("button", "Review an item")!);
+    await click(byText('[role="dialog"] .nl-chip', /Ridge Mid/));
+    await click(document.querySelector('[aria-label="4 out of 5 stars"]'));
+    await type("#nl-rv-body", "Dry feet the whole way.");
+    await submit('[role="dialog"] form');
+    expect(text()).toContain("Thanks — it's on the shop now.");
+  });
 });

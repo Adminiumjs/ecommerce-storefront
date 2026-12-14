@@ -179,7 +179,10 @@ describe("a review", () => {
     on("GET", "/api/v1/public/records/ecommerce_shop_order_lines_verified/10531/review", 200, { data: { open: true, reviewedAt: null, shownName: "Priya R." } });
     on("POST", "/api/v1/public/records/ecommerce_shop_order_lines_verified/10531/review", 201, { data: { reviewedAt: "2026-08-20T10:00:00.000Z" } });
     expect(await door.reviewState("mine", 10531)).toEqual({ open: true, reviewedAt: null });
-    expect(await door.sendReview("mine", 10531, { stars: 4, title: "  ", body: " Dry feet. " })).toEqual({ reviewedAt: "2026-08-20T10:00:00.000Z" });
+    expect(await door.sendReview("mine", 10531, { stars: 4, title: "  ", body: " Dry feet. " })).toEqual({ reviewedAt: "2026-08-20T10:00:00.000Z", state: null });
+    // An engine that says what it did with it (0.4.0-rc.5 and later): on the site now, or waiting.
+    on("POST", "/api/v1/public/records/ecommerce_shop_order_lines_verified/10532/review", 201, { data: { reviewedAt: "2026-08-20T10:00:00.000Z", state: "published" } });
+    expect((await door.sendReview("mine", 10532, { stars: 4, body: "Dry feet." })).state).toBe("published");
     expect(sent.at(-1)).toMatchObject({ method: "POST", key: "Bearer pk_shop", body: { stars: 4, body: "Dry feet." } });
     expect(sent.at(-1)!.body).not.toHaveProperty("title");
     expect(sent.at(-1)!.body).not.toHaveProperty("name");
