@@ -22,7 +22,7 @@ describe("counted entries", () => {
   });
 
   it("ask for a floor that reads the words (0.3.98 counts, 0.4.0-rc.5 publishes reviews) and pass its validator; an older floor refuses them", () => {
-    expect(MIN_ADMINIUM).toBe("0.4.0-rc.7");
+    expect(MIN_ADMINIUM).toBe("0.4.0-rc.8");
     expect(shipped.compatibility["minAdminiumVersion"]).toBe(MIN_ADMINIUM);
     const now = validateManifest(shipped);
     expect(now.ok ? [] : now.issues).toEqual([]);
