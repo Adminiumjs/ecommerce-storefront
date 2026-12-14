@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { evaluateFormula } from "../testing/manifest/formula.ts";
+import { evaluateFormula } from "@adminiumjs/manifest";
 import { buildManifest } from "./build.ts";
 import { templateOf } from "./emails.ts";
 import { OUTBOX } from "./outbox.ts";
