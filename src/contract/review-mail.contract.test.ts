@@ -121,12 +121,13 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
 
       it("sends the request at its hour; its link names the product and takes one review, waiting, with its title", async () => {
         const due = tenAfter(String(asked["arrives_to"]), 1);
+        // Adminium sends a review mail only with a stop link, and makes one only on a public https address, as a live
+        // shop's is. Given before the clock moves: a sender that ran first would skip the mail for good. The stand's own
+        // address comes back once the reminder has left the queue (the next case).
+        ok(await stand.staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
         await stand.server.setClock(due + 60_000);
         // A day and more on: the staff session has run out, as a person's would; signed in again.
         await stand.staff.signIn(ADMIN.email, ADMIN.password);
-        // Adminium sends a review mail only with a stop link, and makes one only on a public https address, as a live
-        // shop's is; the stand's own address comes back once the reminder has left the queue (the next case).
-        ok(await stand.staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
         const subject = subjectOf(MANIFEST_TEXT, "review-request");
         const sent = await until(async () => (await sinkMail(stand.server.sink)).find((m) => m.to.includes(who.who.email) && subject.test(m.subject)), "the review request in the sink", 180_000);
         const words = plain(sent.html);

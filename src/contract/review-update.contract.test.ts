@@ -8,8 +8,8 @@
  * updates it. After it:
  *
  *   - nothing is queued for a row from before: no review e-mail at all;
- *   - the settings keep what they were, and the new mode is empty, which reads as checking each review first, with
- *     the one-time note not yet answered;
+ *   - the settings keep what they were, and the new mode takes the manifest's default, checking each review first,
+ *     with the one-time note not yet answered;
  *   - the review taken before is untouched, and so are its product's totals;
  *   - a review taken after the update waits, as checking says, and the staff's holds answer for both;
  *   - switched to holding, plain words go on the shop at once.
@@ -113,13 +113,13 @@ describe.skipIf(why !== null)(`0.2.39 updated to how new reviews go out${why ===
         await stand?.server.stop();
       });
 
-      it("queues nothing for a row from before; the new mode is empty, which reads as checking first, the note unanswered", async () => {
+      it("queues nothing for a row from before; the new mode is the default, checking first, the note unanswered", async () => {
         expect(from).toBe("0.2.39");
         expect(await reviewMails()).toEqual([]);
         const row = await settings();
         expect([row["reviews_on"], row["reviews_public"], row["reviews_public_since"] ?? null]).toEqual([false, true, null]);
-        // An update adds the columns empty: no row is written for the operator.
-        expect([row["reviews_publish"] ?? null, Boolean(num(row["reviews_publish_noted"] ?? 0))]).toEqual([null, false]);
+        // An update adds the columns with the manifest's defaults: checking each review first, the note not answered.
+        expect([row["reviews_publish"] ?? null, Boolean(num(row["reviews_publish_noted"] ?? 0))]).toEqual(["check", false]);
       });
 
       it("keeps the review taken before as it was, and its product's totals", async () => {
