@@ -579,7 +579,8 @@ function layout(kind: Exclude<Kind, "withdrawal-receipt">, all: AllWords, eu: Eu
     case "review-reminder":
       blocks.push(...body);
       // A star opens the page with it chosen, and saves nothing until the customer sends it: mail scanners follow links.
-      blocks.push({ block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${String(n)} ${all.stars[n - 1]!}`, url: `{{reviewLink}}&star=${String(n)}` })) } });
+      // Its figure in the language's own digits (Arabic: ١ … ٥), its word in the language's own plural.
+      blocks.push({ block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${new Intl.NumberFormat(tag).format(n)} ${all.stars[n - 1]!}`, url: `{{reviewLink}}&star=${String(n)}` })) } });
       blocks.push(text("hint", all.starsHint), button("write", all.reviewButton, "{{reviewLink}}"));
       // The way to say no: Adminium's stop link where it could make one, else the shop's address (LEG-4).
       blocks.push(only({ block: "email.social", id: "stop", data: { links: [{ label: all.reviewStop, url: "{{stopLink}}" }] } }, "stopLink"));

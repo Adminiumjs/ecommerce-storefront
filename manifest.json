@@ -40203,23 +40203,23 @@
               "data": {
                 "links": [
                   {
-                    "label": "★ 1 نجمة",
+                    "label": "★ ١ نجمة",
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 نجمتان",
+                    "label": "★★ ٢ نجمتان",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 نجوم",
+                    "label": "★★★ ٣ نجوم",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 نجوم",
+                    "label": "★★★★ ٤ نجوم",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 نجوم",
+                    "label": "★★★★★ ٥ نجوم",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -41035,23 +41035,23 @@
               "data": {
                 "links": [
                   {
-                    "label": "★ 1 نجمة",
+                    "label": "★ ١ نجمة",
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 نجمتان",
+                    "label": "★★ ٢ نجمتان",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 نجوم",
+                    "label": "★★★ ٣ نجوم",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 نجوم",
+                    "label": "★★★★ ٤ نجوم",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 نجوم",
+                    "label": "★★★★★ ٥ نجوم",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]

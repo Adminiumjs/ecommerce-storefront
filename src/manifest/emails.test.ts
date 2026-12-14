@@ -213,7 +213,7 @@ describe("the review request and its reminder (plan 91)", () => {
     expect(labels("en-US")).toEqual(["★ 1 star", "★★ 2 stars", "★★★ 3 stars", "★★★★ 4 stars", "★★★★★ 5 stars"]);
     expect(labels("de-DE")[1]).toBe("★★ 2 Sterne");
     expect(labels("cs-CZ")[4]).toBe("★★★★★ 5 hvězdiček");
-    expect(labels("ar-EG").slice(0, 3)).toEqual(["★ 1 نجمة", "★★ 2 نجمتان", "★★★ 3 نجوم"]);
+    expect(labels("ar-EG").slice(0, 3)).toEqual(["★ ١ نجمة", "★★ ٢ نجمتان", "★★★ ٣ نجوم"]);
   });
 
   it("never asks the stars of the shipped mail any more (LEG-7)", () => {
