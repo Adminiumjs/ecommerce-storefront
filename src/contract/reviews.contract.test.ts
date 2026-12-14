@@ -12,7 +12,12 @@
  *   - a review waits; published by the owner it moves the product's totals,
  *     hidden it leaves them;
  *   - the customer deletes their details: the review keeps its stars and its
- *     words, and loses its name.
+ *     words, and loses its name;
+ *   - how new reviews go out (`reviews_publish`): a new install checks each
+ *     first; holding, plain words go on the shop at once and a phone number
+ *     waits, the staff's holds saying why; while the shop shows none, one is
+ *     taken private for good; and Delete takes a reason and removes it, its
+ *     stars leaving the totals.
  *
  * It runs with `CONTRACT=1` where a built Adminium and a built add-ons
  * checkout are, and says why it skipped otherwise.
@@ -20,7 +25,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { ENGINES, missing, missingAddOn, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
-import { reviewsSource } from "../reviews-module/index.ts";
+import { deleteReview, readHolds, reviewsSource } from "../reviews-module/index.ts";
 import { ADD_ON_REFS } from "../shop/refs.ts";
 import { ADD_ONS, customer, goodsOrder, num, place, PREFIX, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 
@@ -155,6 +160,68 @@ describe.skipIf(why !== null)(`reviews of what Northline sold${why === null ? ""
         expect([num(kept["stars"]), kept["title"], kept["state"]]).toEqual([4, "Dry all week", "published"]);
         expect(kept["shown_name"] ?? "").toBe("");
         expect((await totals(line["product_id"]))[0]).toBeGreaterThan(0);
+      }, 120_000);
+
+      // How new reviews go out, and the staff's two routes, read through the reviews module as the desk reads them.
+      const settingsRow = async () => (await stand.rows("settings"))[0]!;
+      const staffGet = async (path: string) => {
+        const reply = await stand.staff.get(path);
+        if (reply.status !== 200) throw Object.assign(new Error(`${path}: ${String(reply.status)}`), { status: reply.status, code: reply.code });
+        return reply.body;
+      };
+      const staffPost = async (path: string, body: unknown) => {
+        const reply = await stand.staff.post(path, body);
+        if (reply.status !== 200) throw Object.assign(new Error(`${path}: ${String(reply.status)} ${JSON.stringify(reply.body).slice(0, 300)}`), { status: reply.status, code: reply.code });
+        return reply.body;
+      };
+      const reviewed = async (who: string, sku: string, body: Row) => {
+        const p = await signedIn(who);
+        const [l] = (await bought(p.tab, p.who, sku, true)) as [Row];
+        const sent = await send(p.tab, l, body);
+        expect(sent.status, JSON.stringify(sent.body).slice(0, 400)).toBe(201);
+        return { line: l, state: (sent.body.data as Row)["state"], review: (await reviewOf(l))! };
+      };
+
+      it("checks each review first on a new install: the reply says it waits", async () => {
+        const row = await settingsRow();
+        expect([row["reviews_publish"], Boolean(num(row["reviews_publish_noted"] ?? 0))]).toEqual(["check", false]);
+        const ana = await reviewed("ana", "NL-MUG-MOS", { stars: 5, body: "Holds the heat." });
+        expect([ana.state, ana.review["state"]]).toEqual(["waiting", "waiting"]);
+      }, 240_000);
+
+      let published: Row;
+      it("holding: plain words go on the shop at once, a phone number waits, and the holds say why", async () => {
+        await stand.patch("settings", (await settingsRow())["id"], { reviews_publish: "hold", reviews_publish_noted: true });
+        const ben = await reviewed("ben", "NL-MUG-MOS", { stars: 4, body: "Holds the heat all morning." });
+        const cara = await reviewed("cara", "NL-MUG-MOS", { stars: 2, body: "Call me on 503 555 0142 about it." });
+        expect([ben.state, ben.review["state"], cara.state, cara.review["state"]]).toEqual(["published", "published", "waiting", "waiting"]);
+        published = ben.review;
+        const holds = await readHolds(staffGet, stand.connectionId, "forms_reviews", [String(ben.review["id"]), String(cara.review["id"])]);
+        expect(holds.get(String(cara.review["id"]))).toMatchObject({ reasons: ["phone"], private: null, mode: "hold", held: true });
+        expect(holds.get(String(ben.review["id"]))).toMatchObject({ reasons: [], private: null, held: false });
+      }, 360_000);
+
+      it("takes a review private for good while the shop shows none", async () => {
+        const id = (await settingsRow())["id"];
+        await stand.patch("settings", id, { reviews_public: false });
+        const dev = await reviewed("dev", "NL-MUG-MOS", { stars: 5, body: "Good mug." });
+        expect(dev.state).toBe("waiting");
+        await stand.patch("settings", id, { reviews_public: true });
+        const holds = await readHolds(staffGet, stand.connectionId, "forms_reviews", [String(dev.review["id"])]);
+        expect(holds.get(String(dev.review["id"]))?.private).toBe("site-off");
+        // Shown again, the shop still may not publish it.
+        const tried = await stand.staff.send("PATCH", `${stand.data("forms_reviews")}/${String(dev.review["id"])}`, { state: "published" });
+        expect(tried.status).not.toBe(200);
+      }, 240_000);
+
+      it("deletes a review only with a reason from the list, for good, and its stars leave the totals", async () => {
+        const id = String(published["id"]);
+        const before = await totals(published["about_key"]);
+        const bare = await stand.staff.post(`/api/v1/reviews/${encodeURIComponent(stand.connectionId)}/forms_reviews/${id}/delete`, {});
+        expect(bare.status).toBe(400);
+        await deleteReview(staffPost, stand.connectionId, "forms_reviews", id, "looks-fake");
+        expect((await stand.rows("forms_reviews")).find((r) => String(r["id"]) === id)).toBeUndefined();
+        expect(await totals(published["about_key"])).toEqual([before[0] - 1, before[1] - 4]);
       }, 120_000);
     });
   });

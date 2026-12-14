@@ -11,7 +11,7 @@
 #                  desk's roles, every e-mail sent to the SMTP sink, the
 #                  owner's Landing pages drawn inside the built shop, and the
 #                  rework installed into a database still holding the old
-#                  example's tables, and the last release (0.2.38, its
+#                  example's tables, and the last release (0.2.39, its
 #                  package) updated in place to this build. It skips
 #                  without the checkouts; here `ADMINIUM_REQUIRE_CONTRACT=1`
 #                  makes a skip a failure, so it cannot go quietly green.
@@ -103,10 +103,10 @@ jobs:
           npm ci
           for key in inventory offers invoices forms shipping-dhl barcode-labels pages; do npm run build -w "packages/$key"; done
 
-      # The last release, as an operator has it installed: the update contract (plan 91) installs these bytes, checked
+      # The last release, as an operator has it installed: the update contract installs these bytes, checked
       # against RELEASES.json, and updates them in place to this build.
       - name: The last release's package
-        run: curl -fsSL https://downloads.adminium.dev/apps/ecommerce-shop/ecommerce-shop-0.2.38.tgz -o "$RUNNER_TEMP/ecommerce-shop-0.2.38.tgz"
+        run: curl -fsSL https://downloads.adminium.dev/apps/ecommerce-shop/ecommerce-shop-0.2.39.tgz -o "$RUNNER_TEMP/ecommerce-shop-0.2.39.tgz"
 
       - name: Move the checkouts out of the workspace
         run: |
@@ -129,7 +129,7 @@ jobs:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
           ADMINIUM_REQUIRE_CONTRACT: "1"
-          CONTRACT_FROM_0238: ${{ runner.temp }}/ecommerce-shop-0.2.38.tgz
+          CONTRACT_FROM_0239: ${{ runner.temp }}/ecommerce-shop-0.2.39.tgz
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
         # One file at a time: each boots a server on every engine.

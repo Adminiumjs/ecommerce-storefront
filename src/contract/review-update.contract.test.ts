@@ -1,16 +1,18 @@
 /**
- * PLAN 91'S UPDATE CONTRACT: THE LAST RELEASE (0.2.38) UPDATED IN PLACE TO THE REVIEW REQUESTS.
+ * THE UPDATE CONTRACT: THE LAST RELEASE (0.2.39) UPDATED IN PLACE TO HOW NEW REVIEWS GO OUT.
  *
- * On SQLite, Postgres and MySQL, the released package (`CONTRACT_FROM_0238`: the bytes from downloads.adminium.dev,
- * checked against RELEASES.json) installed with its add-ons and its sample at Tuesday 18 August 2026, 11:40 in
- * Portland. Before the update, a customer's order shipped and reviewed (on the order page, as 0.2.38 asks), and a
- * second order paid but not yet shipped. Then THIS build, as an operator updates it. After it:
+ * On SQLite, Postgres and MySQL, the released package (`CONTRACT_FROM_0239`: the bytes from downloads.adminium.dev,
+ * checked against RELEASES.json, or a built checkout of that tag) installed with its add-ons and its sample at Tuesday
+ * 18 August 2026, 11:40 in Portland. Before the update, a customer's order shipped and reviewed (on the order page),
+ * the review published by the owner, and a second order paid but not yet shipped. Then THIS build, as an operator
+ * updates it. After it:
  *
  *   - nothing is queued for a row from before: no review e-mail at all;
- *   - the new settings read their defaults: asking nobody, showing reviews, shown since never set;
- *   - an order from before is never asked (no `review_ask_from`), even shipped after the update with asking on;
+ *   - the settings keep what they were, and the new mode is empty, which reads as checking each review first, with
+ *     the one-time note not yet answered;
  *   - the review taken before is untouched, and so are its product's totals;
- *   - an order placed after the update, with asking on, is asked once it ships.
+ *   - a review taken after the update waits, as checking says, and the staff's holds answer for both;
+ *   - switched to holding, plain words go on the shop at once.
  *
  * It runs with `CONTRACT=1` where a built Adminium, a built add-ons checkout and the released package are, and says
  * why it skipped otherwise. Its ports start at `CONTRACT_PORT_BASE` (5860), three an engine.
@@ -19,8 +21,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { appBundle, earlierBundle, earlierMissing, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
+import { readHolds } from "../reviews-module/index.ts";
 
-/** THIS build, under the version it is released as (0.2.39, the release that brings the review requests). */
+/** THIS build, under the version it is released as. */
 const NEXT = (() => {
   const manifest = JSON.parse(MANIFEST_TEXT) as { version: string };
   return { version: manifest.version, text: MANIFEST_TEXT };
@@ -29,11 +32,11 @@ import { ADD_ONS, customer, goodsOrder, num, place, PREFIX, shopOf, standUp, typ
 
 const base = missing() ?? ADD_ONS.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 if (base !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the review update contract must run here, and cannot: ${base}`);
-const why = base ?? earlierMissing("CONTRACT_FROM_0238");
+const why = base ?? earlierMissing("CONTRACT_FROM_0239");
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5860);
 const LINES = `${PREFIX}order_lines_verified`;
 
-describe.skipIf(why !== null)(`0.2.38 updated to the review requests${why === null ? "" : ` — skipped: ${why}`}`, () => {
+describe.skipIf(why !== null)(`0.2.39 updated to how new reviews go out${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
     describe.skipIf(!available)(`on ${engine}`, () => {
       let stand: Stand;
@@ -68,13 +71,14 @@ describe.skipIf(why !== null)(`0.2.38 updated to the review requests${why === nu
       let reviewBefore: Row;
       let totalsBefore: Row[];
       let from: string;
+      let bo: { tab: Shopper; who: { name: string; email: string } };
 
       beforeAll(async () => {
-        const earlier = earlierBundle(process.env["CONTRACT_FROM_0238"]!);
+        const earlier = earlierBundle(process.env["CONTRACT_FROM_0239"]!);
         from = earlier.version;
         stand = await standUp(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, "review_update", { app: earlier });
         shop = await shopOf(stand);
-        // On 0.2.38: an order shipped, its line reviewed on the order page and published; another paid, still to ship.
+        // On 0.2.39: an order shipped, its line reviewed on the order page and published; another paid, still to ship.
         const ada = await signedIn("ada");
         shippedBefore = await ship(await paid(ada, "NL-BSH-EMB-M"));
         const [line] = (await stand.rows("order_lines")).filter((l) => String(l["order_id"]) === String(shippedBefore["id"]));
@@ -84,7 +88,8 @@ describe.skipIf(why !== null)(`0.2.38 updated to the review requests${why === nu
         await stand.patch("forms_reviews", review["id"], { state: "published" });
         reviewBefore = (await stand.rows("forms_reviews")).find((r) => r["id"] === review["id"])!;
         totalsBefore = await stand.rows("forms_review_totals");
-        paidBefore = await paid(await signedIn("bo"), "NL-MUG-MOS");
+        bo = await signedIn("bo");
+        paidBefore = await paid(bo, "NL-MUG-MOS");
 
         // THIS build, as an operator updates it: the plan, then the update, allowing what its check asks.
         const app = appBundle({ manifest: NEXT.text });
@@ -108,15 +113,13 @@ describe.skipIf(why !== null)(`0.2.38 updated to the review requests${why === nu
         await stand?.server.stop();
       });
 
-      it("queues nothing for a row from before, and reads the new settings' defaults", async () => {
-        expect(from).toBe("0.2.38");
+      it("queues nothing for a row from before; the new mode is empty, which reads as checking first, the note unanswered", async () => {
+        expect(from).toBe("0.2.39");
         expect(await reviewMails()).toEqual([]);
         const row = await settings();
         expect([row["reviews_on"], row["reviews_public"], row["reviews_public_since"] ?? null]).toEqual([false, true, null]);
-        for (const order of [shippedBefore, paidBefore]) {
-          const now = await stand.row("orders", order["id"]);
-          expect([now["channel"] ?? null, now["review_ask_from"] ?? null, num(now["review_ask"] ?? 0)]).toEqual([null, null, 0]);
-        }
+        // An update adds the columns empty: no row is written for the operator.
+        expect([row["reviews_publish"] ?? null, Boolean(num(row["reviews_publish_noted"] ?? 0))]).toEqual([null, false]);
       });
 
       it("keeps the review taken before as it was, and its product's totals", async () => {
@@ -125,18 +128,33 @@ describe.skipIf(why !== null)(`0.2.38 updated to the review requests${why === nu
         expect(await stand.rows("forms_review_totals")).toEqual(totalsBefore);
       });
 
-      it("never asks an order from before, even shipped after the update with asking on; asks one placed after", async () => {
-        await stand.patch("settings", (await settings())["id"], { reviews_on: true });
-        const shippedAfter = await ship(paidBefore);
-        expect(shippedAfter["status"]).toBe("shipped");
-        const placedAfter = await ship(await paid(await signedIn("cy"), "NL-MUG-MOS"));
-        expect([placedAfter["channel"], Number(placedAfter["review_ask"])]).toEqual(["online", 1]);
-        const queued = await until(async () => {
-          const found = (await reviewMails()).filter((m) => String(m["order_id"]) === String(placedAfter["id"]));
-          return found.length === 2 ? found : undefined;
-        }, "the new order's review request and reminder", 60_000);
-        expect(queued.map((m) => m["kind"]).sort()).toEqual(["review-reminder", "review-request"]);
-        expect((await reviewMails()).filter((m) => String(m["order_id"]) !== String(placedAfter["id"]))).toEqual([]);
+      const staffGet = async (path: string) => {
+        const reply = await stand.staff.get(path);
+        if (reply.status !== 200) throw Object.assign(new Error(`${path}: ${String(reply.status)}`), { status: reply.status, code: reply.code });
+        return reply.body;
+      };
+
+      it("checks a review taken after the update first, and the staff's holds answer for it and the one before", async () => {
+        await ship(paidBefore);
+        const [line] = (await stand.rows("order_lines")).filter((l) => String(l["order_id"]) === String(paidBefore["id"]));
+        const sent = await bo.tab.raw("POST", `/api/v1/public/records/${LINES}/${String(line!["id"])}/review`, { stars: 5, body: "Holds the heat." });
+        expect(sent.status, JSON.stringify(sent.body).slice(0, 400)).toBe(201);
+        expect((sent.body.data as Row)["state"]).toBe("waiting");
+        const after = (await stand.rows("forms_reviews")).find((r) => String(r["subject_key"]) === String(line!["id"]))!;
+        expect(after["state"]).toBe("waiting");
+        const holds = await readHolds(staffGet, stand.connectionId, "forms_reviews", [String(reviewBefore["id"]), String(after["id"])]);
+        expect(holds.get(String(after["id"]))).toMatchObject({ reasons: [], private: null, mode: "check", held: false });
+        expect(holds.get(String(reviewBefore["id"]))).toMatchObject({ private: null, mode: "check" });
+      }, 300_000);
+
+      it("switched to holding, puts plain words on the shop at once", async () => {
+        await stand.patch("settings", (await settings())["id"], { reviews_publish: "hold", reviews_publish_noted: true });
+        const cy = await signedIn("cy");
+        const order = await ship(await paid(cy, "NL-MUG-MOS"));
+        const [line] = (await stand.rows("order_lines")).filter((l) => String(l["order_id"]) === String(order["id"]));
+        const sent = await cy.tab.raw("POST", `/api/v1/public/records/${LINES}/${String(line!["id"])}/review`, { stars: 4, body: "Good mug." });
+        expect(sent.status, JSON.stringify(sent.body).slice(0, 400)).toBe(201);
+        expect((sent.body.data as Row)["state"]).toBe("published");
       }, 300_000);
     });
   });
