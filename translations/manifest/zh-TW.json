@@ -494,5 +494,10 @@
   "Review request possible from": "可傳送評價邀請的起始時間",
   "Reviews shown since": "評價展示起始時間",
   "Show reviews on the shop": "在商店中展示評價",
-  "Told about the review e-mail": "已告知評價郵件"
+  "Told about the review e-mail": "已告知評價郵件",
+  "New reviews": "新評價",
+  "Check each one first": "逐則先審核",
+  "Publish at once, hold flagged ones": "立即發布，標記的先保留",
+  "Publish at once, no filter": "立即發布，不過濾",
+  "Publishing note answered": "發布提示已回應"
 }

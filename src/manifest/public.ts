@@ -157,7 +157,7 @@ export const PICTURE_SELECT = ["id", "product_id", "colour_id", "picture", "alt"
 export const LEGAL_SELECT = ["eu_on", "legal_notice", "withdrawal_info"];
 
 /** The shop's public face: its words and promises, how it takes orders. Never the bank details: those are on the customer's own order. */
-export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "reviews_on", "reviews_public", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "skin", ...THEME_SETTINGS.map((c) => c.ref), "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
+export const SETTINGS_SELECT = ["id", "shop_name", "email", "phone", "address_line1", "address_line2", "city", "state_code", "zip", "taking_orders", "pay_hold_minutes", "transfer_on", "transfer_days", "return_days", "refund_shipping_faulty", "max_pieces", "promise_1", "promise_2", "promise_3", "about", "privacy", "terms", "shipping_text", "returns_text", "review_link", "reviews_on", "reviews_public", "reviews_publish", "logo", "tab_icon", "home_title", "home_sub", "shop_language", "announcement_on", "announcement_text", "announcement_link", "skin", ...THEME_SETTINGS.map((c) => c.ref), "home_country", "tax_mode", "vat_rate", "email_optional", ...LEGAL_SELECT];
 
 /**
  * What a look at one of the shop's products is counted under on the owner's Visitors tab (Adminium 0.3.98: "Products:

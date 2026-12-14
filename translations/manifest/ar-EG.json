@@ -494,5 +494,10 @@
   "Review request possible from": "طلب التقييم ممكن منذ",
   "Reviews shown since": "التقييمات معروضة منذ",
   "Show reviews on the shop": "اعرض التقييمات في المتجر",
-  "Told about the review e-mail": "أُبلغ برسالة التقييم"
+  "Told about the review e-mail": "أُبلغ برسالة التقييم",
+  "New reviews": "التقييمات الجديدة",
+  "Check each one first": "مراجعة كل تقييم أولًا",
+  "Publish at once, hold flagged ones": "النشر فورًا مع حجز المُعلَّم منها",
+  "Publish at once, no filter": "النشر فورًا دون تصفية",
+  "Publishing note answered": "تمت الإجابة على ملاحظة النشر"
 }

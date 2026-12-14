@@ -229,7 +229,7 @@ const SPECS: PageSpec[] = [
       [toggle("announcement_on"), wide("announcement_text"), f("announcement_link")],
       [f("promise_1"), f("promise_2"), f("promise_3"), wide("about"), wide("privacy"), wide("terms"), f("review_link")],
       // Plan 91: asking for reviews, and showing them on the shop.
-      [toggle("reviews_on"), toggle("reviews_public"), when("reviews_public_since")],
+      [toggle("reviews_on"), toggle("reviews_public"), f("reviews_publish", { control: "select" }), when("reviews_public_since")],
       // OS-L: the legal notice and the withdrawal information beside the privacy and terms, and the EU switch.
       [toggle("sells_eu"), wide("legal_notice"), wide("withdrawal_info")],
     ),

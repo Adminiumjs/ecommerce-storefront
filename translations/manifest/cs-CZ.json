@@ -494,5 +494,10 @@
   "Review request possible from": "Žádost o recenzi možná od",
   "Reviews shown since": "Recenze zobrazeny od",
   "Show reviews on the shop": "Zobrazovat recenze v obchodě",
-  "Told about the review e-mail": "Informován o e-mailu s žádostí o recenzi"
+  "Told about the review e-mail": "Informován o e-mailu s žádostí o recenzi",
+  "New reviews": "Nové recenze",
+  "Check each one first": "Každou nejdřív zkontrolovat",
+  "Publish at once, hold flagged ones": "Zveřejnit hned, označené zadržet",
+  "Publish at once, no filter": "Zveřejnit hned, bez filtru",
+  "Publishing note answered": "Upozornění ke zveřejňování zodpovězeno"
 }

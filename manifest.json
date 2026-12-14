@@ -2304,6 +2304,77 @@
             }
           },
           {
+            "ref": "reviews_publish",
+            "type": "enum",
+            "enum": [
+              "check",
+              "hold",
+              "open"
+            ],
+            "label": {
+              "en-US": "New reviews",
+              "de-DE": "Neue Bewertungen",
+              "fr-FR": "Nouveaux avis",
+              "da-DK": "Nye anmeldelser",
+              "cs-CZ": "Nové recenze",
+              "ar-EG": "التقييمات الجديدة",
+              "zh-CN": "新评价",
+              "zh-TW": "新評價"
+            },
+            "default": "check",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "check": {
+                    "en-US": "Check each one first",
+                    "de-DE": "Jede zuerst prüfen",
+                    "fr-FR": "Vérifier chacun d'abord",
+                    "da-DK": "Tjek hver enkelt først",
+                    "cs-CZ": "Každou nejdřív zkontrolovat",
+                    "ar-EG": "مراجعة كل تقييم أولًا",
+                    "zh-CN": "逐条先审核",
+                    "zh-TW": "逐則先審核"
+                  },
+                  "hold": {
+                    "en-US": "Publish at once, hold flagged ones",
+                    "de-DE": "Sofort veröffentlichen, markierte zurückhalten",
+                    "fr-FR": "Publier tout de suite, retenir ceux signalés",
+                    "da-DK": "Udgiv straks, hold markerede tilbage",
+                    "cs-CZ": "Zveřejnit hned, označené zadržet",
+                    "ar-EG": "النشر فورًا مع حجز المُعلَّم منها",
+                    "zh-CN": "立即发布，标记的先保留",
+                    "zh-TW": "立即發布，標記的先保留"
+                  },
+                  "open": {
+                    "en-US": "Publish at once, no filter",
+                    "de-DE": "Sofort veröffentlichen, ohne Filter",
+                    "fr-FR": "Publier tout de suite, sans filtre",
+                    "da-DK": "Udgiv straks, uden filter",
+                    "cs-CZ": "Zveřejnit hned, bez filtru",
+                    "ar-EG": "النشر فورًا دون تصفية",
+                    "zh-CN": "立即发布，不过滤",
+                    "zh-TW": "立即發布，不過濾"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "reviews_publish_noted",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Publishing note answered",
+              "de-DE": "Hinweis zum Veröffentlichen beantwortet",
+              "fr-FR": "Note sur la publication répondue",
+              "da-DK": "Note om udgivelse besvaret",
+              "cs-CZ": "Upozornění ke zveřejňování zodpovězeno",
+              "ar-EG": "تمت الإجابة على ملاحظة النشر",
+              "zh-CN": "发布提示已回应",
+              "zh-TW": "發布提示已回應"
+            }
+          },
+          {
             "ref": "sells_eu",
             "type": "bool",
             "nullable": true,
@@ -8993,7 +9064,17 @@
           "shownName": {
             "full": "name"
           },
-          "stamp": "reviewed_at"
+          "stamp": "reviewed_at",
+          "publish": {
+            "mode": {
+              "table": "settings",
+              "column": "reviews_publish"
+            },
+            "site": {
+              "table": "settings",
+              "column": "reviews_public"
+            }
+          }
         },
         "columns": [
           {
@@ -16439,6 +16520,10 @@
                   "control": "toggle-row"
                 },
                 {
+                  "column": "reviews_publish",
+                  "control": "select"
+                },
+                {
                   "column": "reviews_public_since",
                   "control": "datetime"
                 }
@@ -18911,6 +18996,7 @@
         "review_link",
         "reviews_on",
         "reviews_public",
+        "reviews_publish",
         "logo",
         "tab_icon",
         "home_title",

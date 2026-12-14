@@ -494,5 +494,10 @@
   "Review request possible from": "Demande d'avis possible depuis",
   "Reviews shown since": "Avis affichés depuis",
   "Show reviews on the shop": "Afficher les avis dans la boutique",
-  "Told about the review e-mail": "Informé de l'e-mail de demande d'avis"
+  "Told about the review e-mail": "Informé de l'e-mail de demande d'avis",
+  "New reviews": "Nouveaux avis",
+  "Check each one first": "Vérifier chacun d'abord",
+  "Publish at once, hold flagged ones": "Publier tout de suite, retenir ceux signalés",
+  "Publish at once, no filter": "Publier tout de suite, sans filtre",
+  "Publishing note answered": "Note sur la publication répondue"
 }

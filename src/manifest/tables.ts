@@ -448,6 +448,13 @@ export const TABLES: Table[] = [
       // When the switch was last turned on: a review taken before it was taken while the shop showed none, and is not
       // offered for publishing. Empty: on since the install.
       at("reviews_public_since", "Reviews shown since", { ...opt, rules: { personal: false, ...stamp("now", { column: "reviews_public", values: [true] }) } }),
+      // How a new review goes out (Adminium's `review.publish`): checked first, published at once with flagged ones
+      // held, or published at once. "Checked first" is the column's own: an updated shop goes on as it did (every
+      // review waited), and a new one too, since no seed can write the owner's row. A change applies to reviews sent
+      // after it.
+      choice("reviews_publish", "New reviews", { check: "Check each one first", hold: "Publish at once, hold flagged ones", open: "Publish at once, no filter" }, { default: "check" }),
+      // The Reviews screen's one-time note offering to publish at once: answered (either way), it is not shown again.
+      bool("reviews_publish_noted", "Publishing note answered", false),
       ...LEGAL_SETTINGS,
     ],
   },
@@ -1075,6 +1082,8 @@ export const TABLES: Table[] = [
       proved: ["order_id", "customer_proved"],
       shownName: { full: "name" },
       stamp: "reviewed_at",
+      // How a review goes out, from the shop's settings; off, nothing is read, published or published later.
+      publish: { mode: { table: "settings", column: "reviews_publish" }, site: { table: "settings", column: "reviews_public" } },
     },
     columns: [
       id,

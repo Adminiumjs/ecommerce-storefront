@@ -494,5 +494,10 @@
   "Review request possible from": "Anmodning om anmeldelse mulig fra",
   "Reviews shown since": "Anmeldelser vist siden",
   "Show reviews on the shop": "Vis anmeldelser i butikken",
-  "Told about the review e-mail": "Fortalt om anmeldelses-e-mailen"
+  "Told about the review e-mail": "Fortalt om anmeldelses-e-mailen",
+  "New reviews": "Nye anmeldelser",
+  "Check each one first": "Tjek hver enkelt først",
+  "Publish at once, hold flagged ones": "Udgiv straks, hold markerede tilbage",
+  "Publish at once, no filter": "Udgiv straks, uden filter",
+  "Publishing note answered": "Note om udgivelse besvaret"
 }

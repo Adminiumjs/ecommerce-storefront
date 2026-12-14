@@ -494,5 +494,10 @@
   "Review request possible from": "Bewertungsanfrage möglich ab",
   "Reviews shown since": "Bewertungen angezeigt seit",
   "Show reviews on the shop": "Bewertungen im Shop zeigen",
-  "Told about the review e-mail": "Über die Bewertungs-E-Mail informiert"
+  "Told about the review e-mail": "Über die Bewertungs-E-Mail informiert",
+  "New reviews": "Neue Bewertungen",
+  "Check each one first": "Jede zuerst prüfen",
+  "Publish at once, hold flagged ones": "Sofort veröffentlichen, markierte zurückhalten",
+  "Publish at once, no filter": "Sofort veröffentlichen, ohne Filter",
+  "Publishing note answered": "Hinweis zum Veröffentlichen beantwortet"
 }
