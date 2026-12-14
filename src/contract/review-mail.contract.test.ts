@@ -10,8 +10,10 @@
  *   - asking, a shipped order of two lines queues the request at 10:00 the day after its latest promised arrival,
  *     and the reminder four days after that, both about its dearest line;
  *   - an order whose box said "Don't send me a review request after my order" queues none;
- *   - at the request's hour the e-mail goes out with its review link; the link names the line's product, takes one
- *     review (with a title) into Forms & surveys, waiting, and stamps the line;
+ *   - at the request's hour the e-mail goes out with its review link and Adminium's stop link (made only on a public
+ *     https address, which the shop is given while the requests go out: with none, Adminium sends no review mail at
+ *     all); the link names the line's product, takes one review (with a title) into Forms & surveys, waiting, and
+ *     stamps the line;
  *   - and once the line is reviewed, the reminder is never sent.
  *
  * It runs with `CONTRACT=1` where a built Adminium and a built add-ons checkout are, and says why it skipped
@@ -19,7 +21,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ENGINES, missing, missingAddOn, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
+import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
 import { plain, sinkMail, subjectOf } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 import { ADD_ONS, ADMIN, customer, goodsOrder, num, place, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
@@ -31,6 +33,8 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 /** 10:00 in Portland in August (UTC-7) on a day `days` after a date. */
 const tenAfter = (date: string, days: number) => Date.parse(`${date.slice(0, 10)}T17:00:00Z`) + days * DAY;
+/** A live shop's public https address: the only kind Adminium makes a review mail's stop link on. */
+const PUBLIC_ORIGIN = "https://shop.northline-shoppers.dev";
 
 describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
@@ -120,10 +124,16 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
         await stand.server.setClock(due + 60_000);
         // A day and more on: the staff session has run out, as a person's would; signed in again.
         await stand.staff.signIn(ADMIN.email, ADMIN.password);
+        // Adminium sends a review mail only with a stop link, and makes one only on a public https address, as a live
+        // shop's is; the stand's own address comes back once the reminder has left the queue (the next case).
+        ok(await stand.staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
         const subject = subjectOf(MANIFEST_TEXT, "review-request");
         const sent = await until(async () => (await sinkMail(stand.server.sink)).find((m) => m.to.includes(who.who.email) && subject.test(m.subject)), "the review request in the sink", 180_000);
         const words = plain(sent.html);
         expect(words).toContain("Basalt");
+        // The stop link, and never the line to write instead: a mail that could carry none is not sent at all.
+        expect(words).toContain("Stop review requests");
+        expect(words).not.toContain("Don't want these?");
         const token = /\/review#([A-Za-z0-9_.-]{20,})/.exec(sent.html)?.[1];
         expect(token, sent.html.slice(0, 2000)).toBeDefined();
         const tab = stand.shopper("shop");
@@ -142,10 +152,16 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
       it("never sends the reminder once the line is reviewed", async () => {
         await stand.server.setClock(tenAfter(String(asked["arrives_to"]), 5) + 60_000);
         await stand.staff.signIn(ADMIN.email, ADMIN.password);
-        const reminder = await until(async () => {
-          const found = (await reviewMails(asked)).find((m) => m["kind"] === "review-reminder");
-          return found !== undefined && found["status"] !== "queued" ? found : undefined;
-        }, "the reminder to leave the queue", 180_000);
+        let reminder: Row;
+        try {
+          // Still on the public address, so a reminder that went out would have been sent: it must not be.
+          reminder = await until(async () => {
+            const found = (await reviewMails(asked)).find((m) => m["kind"] === "review-reminder");
+            return found !== undefined && found["status"] !== "queued" ? found : undefined;
+          }, "the reminder to leave the queue", 180_000);
+        } finally {
+          ok(await stand.staff.put("/api/v1/settings/email", { publicOrigin: stand.server.base }));
+        }
         expect(reminder["status"], JSON.stringify(reminder)).not.toBe("sent");
         const subject = subjectOf(MANIFEST_TEXT, "review-reminder");
         expect((await sinkMail(stand.server.sink)).filter((m) => m.to.includes(who.who.email) && subject.test(m.subject))).toEqual([]);

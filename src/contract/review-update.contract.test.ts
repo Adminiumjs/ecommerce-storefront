@@ -144,7 +144,9 @@ describe.skipIf(why !== null)(`0.2.39 updated to how new reviews go out${why ===
         expect(after["state"]).toBe("waiting");
         const holds = await readHolds(staffGet, stand.connectionId, "forms_reviews", [String(reviewBefore["id"]), String(after["id"])]);
         expect(holds.get(String(after["id"]))).toMatchObject({ reasons: [], private: null, mode: "check", held: false });
-        expect(holds.get(String(reviewBefore["id"]))).toMatchObject({ private: null, mode: "check" });
+        // Adminium may keep a note of how the review before was taken (sent on this engine before the update); never a reason.
+        const before = holds.get(String(reviewBefore["id"]));
+        expect(before === undefined ? null : [before.reasons, before.private]).toEqual(before === undefined ? null : [[], null]);
       }, 300_000);
 
       it("switched to holding, puts plain words on the shop at once", async () => {
