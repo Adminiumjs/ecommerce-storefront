@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@adminium/i18n": "npm:@adminiumjs/i18n@^0.3.99",
-    "@adminiumjs/app-kit": "0.4.0-rc.6",
+    "@adminiumjs/app-kit": "0.4.0-rc.7",
     "@adminiumjs/manifest": "0.3.99",
     "@axe-core/playwright": "4.13.0",
     "@playwright/test": "1.62.1",
