@@ -106,11 +106,11 @@ async function closedAnswer(res: Response): Promise<boolean> {
  * the host's surface is gone); null where it is not connected at all.
  */
 export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | "closed" | null> {
-  const env = import.meta.env as Record<string, string | undefined>;
+  // Dot access: `define` folds `import.meta.env.VITE_X` by its text; a bracket read is left a lookup.
   const baked = opts.baked ?? {
-    baseUrl: env["VITE_ADMINIUM_API_BASE_URL"],
-    publishableKey: env["VITE_ADMINIUM_PUBLISHABLE_KEY"],
-    linkKey: env["VITE_ADMINIUM_LINK_KEY"],
+    baseUrl: import.meta.env.VITE_ADMINIUM_API_BASE_URL,
+    publishableKey: import.meta.env.VITE_ADMINIUM_PUBLISHABLE_KEY,
+    linkKey: import.meta.env.VITE_ADMINIUM_LINK_KEY,
   };
   if (baked.baseUrl && baked.publishableKey) {
     const publicKeys: Record<string, string> = {};

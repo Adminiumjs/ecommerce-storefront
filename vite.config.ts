@@ -20,6 +20,7 @@ const FLAGS = [
   "VITE_ADMINIUM_SURFACE_SIDE",
   "VITE_ADMINIUM_API_BASE_URL",
   "VITE_ADMINIUM_PUBLISHABLE_KEY",
+  "VITE_ADMINIUM_LINK_KEY",
   ] as const;
 const define = Object.fromEntries(FLAGS.map((name) => [`import.meta.env.${name}`, JSON.stringify(process.env[name] ?? "")]));
 
