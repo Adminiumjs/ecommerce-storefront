@@ -25,6 +25,10 @@ const figureRow = (first: string): string[] => {
 describe("the demo's Northline", () => {
   const world = new DemoWorld();
 
+  it("starts as an install does: not asking for reviews, showing them", () => {
+    expect([world.settings()["reviews_on"], world.settings()["reviews_public"]]).toEqual([false, true]);
+  });
+
   it("stands on Tuesday 18 August 2026, 11:40 in Portland", () => {
     expect(figureRow("Clock")[1]).toBe("Tue 18 Aug 2026, 11:40 (America/Los_Angeles)");
     expect(world.today()).toBe("2026-08-18");

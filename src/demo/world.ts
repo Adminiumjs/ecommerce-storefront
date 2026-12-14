@@ -101,6 +101,8 @@ export class DemoWorld {
     this.now = start;
     this.tables = sampleTables(start, dayIn(start, DEMO_ZONE));
     for (const table of EMPTY) this.tables[table] ??= [];
+    // The review switches as their columns' defaults fill an install's row: asking off, reviews shown.
+    for (const row of this.all("settings")) Object.assign(row, { reviews_on: row["reviews_on"] ?? false, reviews_public: row["reviews_public"] ?? true });
     this.addOns = new Set(DEMO_ADD_ONS);
     this.offerCodes = Object.fromEntries(Object.entries(WORLD.CODES).map(([code, c]) => [code, { percent: c.percent, on: c.on, label: c.label, until: c.until, guests: c.guests, firstOrder: c.firstOrder }]));
     for (const order of this.all("orders")) order["link_token"] ??= linkCode(order.id);

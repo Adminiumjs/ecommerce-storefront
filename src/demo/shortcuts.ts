@@ -353,8 +353,21 @@ async function announce(): Promise<void> {
   await loadShop();
 }
 
+/**
+ * The owner's "Ask customers for a review" switched on, as Settings does it: the checkout shows its box and the line
+ * on the review e-mail, and the desk's Reviews screen stops pointing at the switch. On the Reviews screen's card.
+ */
+async function askForReviews(): Promise<void> {
+  const w = world();
+  w.update("settings", w.settings().id, { reviews_on: true });
+  w.changed();
+  await loadShop();
+  if (useDemo.getState().persona === "desk") await reload(demo().desk);
+}
+
 const SHORTCUTS: Record<string, () => void | Promise<void>> = {
   announce,
+  "reviews-asking": askForReviews,
   // The owner's theme (plan 84 §1c, A4): made live, or shown unsaved as the Skin pane's Preview does.
   "owner-theme": () => dressInOwnerTheme(),
   "skin-preview": () => previewOwnerTheme(),

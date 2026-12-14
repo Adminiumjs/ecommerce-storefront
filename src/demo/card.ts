@@ -76,6 +76,7 @@ const WORDS: Record<string, Eight<string>> = {
   "screen.help": ["Help", "Hilfe", "Aide", "Hjælp", "Nápověda", "المساعدة", "帮助", "說明"],
   "screen.404": ["404", "404", "404", "404", "404", "404", "404", "404"],
 
+  "do.reviews-asking": ["Ask customers for a review", "Kunden um eine Bewertung bitten", "Demander un avis aux clients", "Bed kunder om en anmeldelse", "Žádat zákazníky o recenzi", "اطلب من العملاء تقييمًا", "邀请顾客评价", "邀請顧客評價"],
   "do.announce": ["Show the owner's announcement", "Ankündigung des Shops zeigen", "Afficher l’annonce de la boutique", "Vis butikkens meddelelse", "Zobrazit oznámení obchodu", "أظهر إعلان المتجر", "显示店铺公告", "顯示商店公告"],
   "do.fill-basket": ["Fill Priya's basket", "Priyas Warenkorb füllen", "Remplir le panier de Priya", "Fyld Priyas kurv", "Naplnit košík pro Priyu", "املأ سلة Priya", "填入 Priya 的购物篮", "填入 Priya 的購物籃"],
   "do.one-fleece": ["One fleece — not free shipping yet", "Ein Fleece — noch kein Gratisversand", "Une polaire — livraison pas encore offerte", "Én fleece — endnu ikke gratis fragt", "Jedna mikina — zatím bez dopravy zdarma", "سترة صوف واحدة — الشحن ليس مجانيًا بعد", "一件抓绒衣 — 还不能免运费", "一件刷毛衣 — 還不能免運費"],
@@ -266,7 +267,7 @@ export const DEMO_CARD: Omit<DemoEmitOptions, "messages"> = {
     desk("packing", "package"),
     desk("returns", "undo-2"),
     desk("products", "boxes", [["count-back", "plus"]]),
-    desk("reviews", "star"),
+    desk("reviews", "star", [["reviews-asking", "mail"]]),
     desk("customers", "users"),
     desk("settings", "settings"),
     desk("skin", "palette", [
