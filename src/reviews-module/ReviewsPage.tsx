@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 
-import { averageOf, fmtNumber, Pager, ReviewCard, StarBars, Stars } from "./parts.tsx";
+import { averageOf, fmtNumber, Pager, ReviewCard, StarBars, Stars, tagOf } from "./parts.tsx";
 import type { RvReview, RvSource, RvThing, RvTotals, RvWords } from "./types.ts";
 
 /** Reviews a page, and the most pages the server's offset reaches. */
@@ -21,6 +21,8 @@ export interface ReviewsPageProps {
   source: RvSource;
   words: RvWords;
   locale: string;
+  /** The app's numbering system where its screens keep one of their own (`latn`: Latin digits in Arabic). */
+  numbering?: string;
   /** The app's things by key (its catalogue's names). A thing no longer there is left out of the filter. */
   things: readonly RvThing[];
   howChecked: string;
@@ -32,7 +34,8 @@ export interface ReviewsPageProps {
   heading?: "h1" | "h2";
 }
 
-export function ReviewsPage({ source, words, locale, things, howChecked, fallbackName, business, about: first = null, heading = "h1" }: ReviewsPageProps) {
+export function ReviewsPage({ source, words, locale: tag, numbering, things, howChecked, fallbackName, business, about: first = null, heading = "h1" }: ReviewsPageProps) {
+  const locale = tagOf(tag, numbering);
   const [app, setApp] = useState<RvTotals | null | undefined>(undefined);
   const [byThing, setByThing] = useState<Map<string, RvTotals>>(new Map());
   const [about, setAbout] = useState<string | null>(first);
@@ -154,8 +157,23 @@ export function ReviewsPage({ source, words, locale, things, howChecked, fallbac
               ) : null}
             </div>
           ) : null}
+          {/* One thing chosen (a product's "See all") with no filter on screen to undo it: the way back to all of them. */}
+          {about !== null && !(filters && offered.length >= 2) ? (
+            <button
+              type="button"
+              className="rv-clear"
+              onClick={() => {
+                setAbout(null);
+                setStars(null);
+                reset();
+              }}
+            >
+              {words("page.allThings")}
+            </button>
+          ) : null}
+          {/* The count under the average says how many there are; this one says only what a filter leaves. */}
           <p className="rv-muted rv-small" role="status">
-            {matching === 0 ? words("page.noMatch") : words("page.shown", { n: fmtNumber(locale, matching) }, matching)}
+            {matching === 0 ? words("page.noMatch") : stars === null && about === null ? "" : words("page.shown", { n: fmtNumber(locale, matching) }, matching)}
           </p>
           {list === null ? <div className="rv-skel" /> : null}
           {(list ?? []).map((review) => (

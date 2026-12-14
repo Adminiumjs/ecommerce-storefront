@@ -6,7 +6,8 @@
  * Each app's tests check its copy against `HASHES`.
  *
  * The module imports nothing of an app. It is given what it reads (`RvSource`), the words in the app's own word
- * files (`RvWords`), the app's links, its language and its two settings, and it draws with the skin kit's tokens.
+ * files (`RvWords`, and for staff `RvStaffWords`), the app's links, its language and its settings, and it draws with
+ * the skin kit's tokens. Its staff parts (`Moderation.tsx`) draw with the app's own classes (`RvParts`).
  */
 
 /** Every word the module shows. Each app keeps them in its own word files (8 languages, plurals with `|`). */
@@ -37,13 +38,22 @@ export const RV_KEYS = [
   "form.titleLabel",
   "form.body",
   "form.errAddress",
-  "form.shownAs",
+  // The name a private review is sent with (only the team sees it); a review that may go up names it in its promise.
+  "form.sentAs",
   "form.promisePrivate",
   "form.promiseChecked",
+  "form.promiseNow",
+  // A patient's own say (a practice): the unticked box, what no tick means, and the name it shows with.
+  "form.mayShow",
+  "form.notTicked",
+  "form.nameLegend",
   "form.send",
   "form.failed",
   "form.takeDown",
   "thanks.title",
+  // What the engine said of it: on the site now, or waiting to be checked (never why).
+  "thanks.published",
+  "thanks.waiting",
   "thanks.elsewhere",
   "thanks.back",
   "already.title",
@@ -54,6 +64,93 @@ export type RvKey = (typeof RV_KEYS)[number];
 
 /** A word, with its `{placeholders}` filled and, given a count, the plural form for it. */
 export type RvWords = (key: RvKey, vars?: Readonly<Record<string, string | number>>, count?: number) => string;
+
+/** Every word the staff parts show: the mode, its one-time note, why a review waits, and Delete. */
+export const RV_STAFF_KEYS = [
+  "mode.label",
+  "mode.check",
+  "mode.checkHint",
+  "mode.hold",
+  "mode.holdHint",
+  "mode.open",
+  "mode.openHint",
+  "mode.applies",
+  "note.title",
+  "note.body",
+  "note.switch",
+  "note.keep",
+  "held.held",
+  "held.advice",
+  "held.siteOff",
+  "held.notAllowed",
+  "held.abuse",
+  "held.webAddress",
+  "held.phone",
+  "held.copied",
+  "held.shouting",
+  "held.nameAbuse",
+  "delete.open",
+  "delete.title",
+  "delete.why",
+  "delete.cantUndo",
+  "delete.err",
+  "delete.confirm",
+  "delete.cancel",
+  "reason.abusive",
+  "reason.namesSomeone",
+  "reason.notAboutUs",
+  "reason.looksFake",
+  "reason.authorAsked",
+] as const;
+export type RvStaffKey = (typeof RV_STAFF_KEYS)[number];
+export type RvStaffWords = (key: RvStaffKey, vars?: Readonly<Record<string, string | number>>, count?: number) => string;
+
+/**
+ * How a new review goes out, as the engine names it: `check` each first (every review waits), `hold` (published at
+ * once, held when the filter finds something), `open` (published at once, no filter). Addresses are refused in all.
+ */
+export const RV_MODES = ["check", "hold", "open"] as const;
+export type RvMode = (typeof RV_MODES)[number];
+
+/** The fixed list a review is hidden or deleted for: never its stars. */
+export const RV_REASONS = ["abusive", "names-someone", "not-about-us", "looks-fake", "author-asked"] as const;
+export type RvReason = (typeof RV_REASONS)[number];
+
+/** What the engine's filter found, as codes, in its order. */
+export const RV_HOLD_CODES = ["abuse", "web-address", "phone", "copied", "shouting", "name-abuse"] as const;
+export type RvHoldCode = (typeof RV_HOLD_CODES)[number];
+
+/** Why one review waits, as the engine keeps it beside the review (codes only). */
+export interface RvHold {
+  id: string;
+  /** The filter's codes; one the module does not know is left out. */
+  reasons: RvHoldCode[];
+  /** Never published: taken while the site showed none, or its person did not say it may be shown. */
+  private: "site-off" | "not-allowed" | null;
+  /** How reviews went out when it was taken. */
+  mode: RvMode;
+  /** Kept waiting for its reasons (only in `hold`). */
+  held: boolean;
+}
+
+/**
+ * The class names of the app's own look, for the staff parts: each is laid beside the module's own `rv-st-` class.
+ * One left out is simply not set.
+ */
+export interface RvParts {
+  button?: string;
+  primary?: string;
+  danger?: string;
+  note?: string;
+  warn?: string;
+  hint?: string;
+  title?: string;
+  strong?: string;
+  fieldset?: string;
+  check?: string;
+  error?: string;
+  buttons?: string;
+}
 
 /** One published review, as Forms & surveys keeps it. */
 export interface RvReview {
@@ -119,6 +216,15 @@ export interface RvSent {
   stars: number;
   title: string | null;
   body: string | null;
+  /** Only with a person's own say (`consent`): whether they ticked "You may show my review", and with which name. */
+  mayShow?: boolean;
+  /** Shown with their name ("Ava R."), or with the app's fallback word ("A patient", the default). */
+  showName?: boolean;
+}
+
+/** What the engine answered a review sent: on the site now, or waiting (an engine before it said neither: null). */
+export interface RvTaken {
+  state: "published" | "waiting" | null;
 }
 
 /** What a review link (or a row a person holds) says before the form shows. */
@@ -132,5 +238,8 @@ export interface RvOpen {
   detail: string | null;
 }
 
-/** The page's promise of what happens to a review, from the app's settings when it is sent */
-export type RvPromise = "private" | "checked";
+/**
+ * The page's promise of what happens to a review, from the app's settings when it is sent: only the team reads it
+ * (the site shows no reviews), every one is read first (`check`), or it goes on the site now (`hold`, `open`).
+ */
+export type RvPromise = "private" | "checked" | "now";

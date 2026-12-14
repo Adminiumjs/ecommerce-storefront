@@ -177,6 +177,10 @@
   font-size: var(--text-base);
   font-weight: var(--weight-bold);
   margin: 0;
+  /* A long word with no break (a pasted code, a German compound) wraps rather than running out at 390. */
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 .rv-card-body {
   margin: 0.5rem 0 0;
@@ -231,7 +235,8 @@
   font: inherit;
   color: var(--fg);
   background: var(--surface);
-  border: 1px solid var(--border-strong);
+  /* A control's edge: 3:1 on every ground where the skin has one. */
+  border: 1px solid var(--border-control, var(--border-strong));
   border-radius: var(--radius-control);
   padding: 0.55rem 0.7rem;
   min-block-size: 44px;
@@ -260,7 +265,7 @@
   min-block-size: 44px;
   min-inline-size: 44px;
   padding: 0 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control, var(--border-strong));
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--fg);
@@ -291,10 +296,14 @@
 }
 
 /* ── "How was it?" ── */
+/* The page's own width and gutters, whatever its parent: never edge to edge on a phone, never as wide as its words. */
 .rv-review {
-  max-inline-size: 35rem;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 37rem;
   margin-inline: auto;
   padding-block: 2rem;
+  padding-inline: 1rem;
 }
 .rv-form,
 .rv-status {
@@ -374,6 +383,40 @@
   opacity: 0.6;
   cursor: default;
 }
+.rv-clear {
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  min-block-size: 24px;
+  text-decoration: underline;
+  cursor: pointer;
+  align-self: start;
+}
+.rv-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.rv-choice input {
+  margin-block-start: 0.2rem;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  accent-color: var(--accent);
+}
+.rv-names {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.rv-clear:focus-visible,
+.rv-choice input:focus-visible,
 .rv-btn:focus-visible,
 .rv-pager-n:focus-visible,
 .rv-pager-step:focus-visible,
@@ -384,4 +427,57 @@
 .rv-all:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* ── staff parts: layout only; the app's own classes give the look ── */
+.rv-st-modes,
+.rv-st-reasons {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+.rv-st-legend {
+  padding: 0;
+  margin-block-end: 0.4rem;
+}
+.rv-st-mode,
+.rv-st-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.rv-st-mode input,
+.rv-st-reason input {
+  margin-block-start: 0.2rem;
+  flex: none;
+}
+.rv-st-mode-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+.rv-st-applies,
+.rv-st-note-title,
+.rv-st-note-body,
+.rv-st-held-line,
+.rv-st-undo,
+.rv-st-error {
+  margin: 0;
+}
+.rv-st-note,
+.rv-st-held,
+.rv-st-delete {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.rv-st-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }

@@ -5,7 +5,23 @@ import type { MouseEvent, ReactNode } from "react";
 
 import type { RvReview, RvTotals, RvWords } from "./types.ts";
 
-/** A number in the page's language (Arabic writes its own digits). */
+/**
+ * The language tag the module formats with: the page's, with the app's numbering system when it keeps one of its own
+ * (`latn`: an app whose screens write Latin digits in Arabic). A tag that names one already keeps it.
+ */
+export const tagOf = (locale: string, numbering?: string | null): string => {
+  if (numbering === undefined || numbering === null || numbering === "" || /-u-(?:.+-)?nu-/.test(locale)) return locale;
+  try {
+    return new Intl.Locale(locale, { numberingSystem: numbering }).toString();
+  } catch {
+    return locale;
+  }
+};
+
+/** A name or an address set apart from the sentence around it (FSI … PDI): in Arabic, "Ava R." keeps its full stop. */
+export const isolated = (value: string): string => `\u2068${value}\u2069`;
+
+/** A number in the page's language (Arabic writes its own digits, unless the tag says otherwise). */
 export const fmtNumber = (locale: string, n: number, digits = 0): string => {
   try {
     return new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
@@ -107,7 +123,7 @@ export function ReviewCard({ review, words, locale, fallbackName, business, abou
       </p>
       {review.reply === null ? null : (
         <div className="rv-reply">
-          <p className="rv-reply-who">{words("card.reply", { business })}</p>
+          <p className="rv-reply-who">{words("card.reply", { business: isolated(business) })}</p>
           <p className="rv-reply-body" dir="auto">
             {review.reply}
           </p>

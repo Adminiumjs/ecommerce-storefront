@@ -44,13 +44,19 @@ export const RV_WORDS: Record<RvKey, MessageKey> = {
   "form.titleLabel": "shop.rv.form.titleLabel",
   "form.body": "shop.rv.form.body",
   "form.errAddress": "shop.rv.form.errAddress",
-  "form.shownAs": "shop.rv.form.shownAs",
+  "form.sentAs": "shop.rv.form.sentAs",
   "form.promisePrivate": "shop.rv.form.promisePrivate",
   "form.promiseChecked": "shop.rv.form.promiseChecked",
+  "form.promiseNow": "shop.rv.form.promiseNow",
+  "form.mayShow": "shop.rv.form.mayShow",
+  "form.notTicked": "shop.rv.form.notTicked",
+  "form.nameLegend": "shop.rv.form.nameLegend",
   "form.send": "shop.rv.form.send",
   "form.failed": "shop.rv.form.failed",
   "form.takeDown": "shop.rv.form.takeDown",
   "thanks.title": "shop.rv.thanks.title",
+  "thanks.published": "shop.rv.thanks.published",
+  "thanks.waiting": "shop.rv.thanks.waiting",
   "thanks.elsewhere": "shop.rv.thanks.elsewhere",
   "thanks.back": "shop.rv.thanks.back",
   "already.title": "shop.rv.already.title",
@@ -58,18 +64,13 @@ export const RV_WORDS: Record<RvKey, MessageKey> = {
   loading: "shop.rv.loading",
 };
 
-/** The words' names and addresses, set apart from the sentence around them (FSI … PDI), as `<bdi>` would. */
-const ISOLATED = new Set(["name", "email", "business"]);
-const isolate = (vars: Record<string, string | number> | undefined): Record<string, string | number> | undefined =>
-  vars === undefined ? undefined : Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, ISOLATED.has(k) && typeof v === "string" ? `\u2068${v}\u2069` : v]));
-
 /**
- * The module's words in the shop's own. A customer's name or the shop's address in a sentence of the other direction
- * is isolated: "Priya R." in an Arabic sentence otherwise loses its full stop to the sentence's end.
+ * The module's words in the shop's own. (The module sets a customer's name and the shop's address apart from the
+ * sentence around them itself: "Priya R." in an Arabic sentence keeps its full stop.)
  */
 export function useRvWords(): RvWords {
   const { t } = useI18n();
-  return useCallback<RvWords>((key, vars, count) => t(RV_WORDS[key], isolate(vars as Record<string, string | number> | undefined), count), [t]);
+  return useCallback<RvWords>((key, vars, count) => t(RV_WORDS[key], vars as Record<string, string | number> | undefined, count), [t]);
 }
 
 /** A link inside the shop: its router takes the click. */
@@ -156,7 +157,7 @@ export function ReviewsScreen() {
 
 /** `/review#<token>&star=4`: the review mail's link. Nothing is saved until the review is sent (mail scanners follow links). */
 export function ReviewLinkScreen() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const words = useRvWords();
   const shown = useReviewsShown();
   const settings = useShop((s) => s.base?.settings ?? null);
@@ -183,6 +184,7 @@ export function ReviewLinkScreen() {
         send={send}
         words={words}
         promise={shown ? "checked" : "private"}
+        locale={locale}
         fallbackName={t("shop.product.aCustomer")}
         contactEmail={settings?.email ?? null}
         elsewhere={settings?.reviewLink ?? null}

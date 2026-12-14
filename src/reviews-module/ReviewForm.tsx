@@ -5,12 +5,18 @@
  * As Bookings' page: the stars are a radio group whose arrow keys follow the page's direction, a star
  * pressed in the mail opens the form with it chosen (nothing is saved until it is sent: mail scanners follow
  * links), and everyone who sends a review, whatever the stars, gets the same "review us elsewhere" button. This
- * page adds an optional title, 2,000 characters of words, and the promise of what happens to it, from the settings.
+ * page adds an optional title, 2,000 characters of words, and the promise of what happens to it, from the settings
+ * at the moment it is shown; the thanks then say what the engine did with it: on the site now, or waiting to be
+ * checked (never why).
+ *
+ * Where a person must say so themselves before their review may be shown (a patient, `consent`), the page adds an
+ * unticked "You may show my review" box and, once it is ticked, the name it shows with: the app's word ("A patient")
+ * unless they pick their own.
  */
-import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 
-import { RvLink } from "./parts.tsx";
-import type { RvOpen, RvPromise, RvSent, RvWords } from "./types.ts";
+import { fmtNumber, isolated, RvLink, tagOf } from "./parts.tsx";
+import type { RvOpen, RvPromise, RvSent, RvTaken, RvWords } from "./types.ts";
 
 /** A review's words and title at most (the engine's `review` word). */
 export const RV_BODY_MOST = 2000;
@@ -18,13 +24,27 @@ export const RV_TITLE_MOST = 80;
 
 type View = "loading" | "form" | "thanks" | "already" | "expired";
 
+/** A person's own say on whether their review may be shown: the business named in the box. */
+export interface RvConsent {
+  business: string;
+}
+
 export interface ReviewFormProps {
   /** What the link (or the row) says: null, or a throw, for one that no longer works. */
   load: () => Promise<RvOpen | null>;
-  /** Sends it. A throw carrying `code: "PUBLIC_WRITE_REJECTED"` is a web or e-mail address in the words. */
-  send: (review: RvSent) => Promise<void>;
+  /**
+   * Sends it, and answers what the engine said of it (`takenOf` reads its reply); nothing, and the thanks say
+   * nothing of where it went. A throw carrying `code: "PUBLIC_WRITE_REJECTED"` is a web or e-mail address in the words.
+   */
+  send: (review: RvSent) => Promise<RvTaken | void>;
   words: RvWords;
+  /** From the settings at the moment the page shows (`promiseOf`). */
   promise: RvPromise;
+  /** The page's language, for the figures; with the app's numbering system where it keeps one (`latn`). */
+  locale?: string;
+  numbering?: string;
+  /** Only where a person must say so themselves before it may be shown: the box and the name choice. */
+  consent?: RvConsent;
   fallbackName: string;
   /** Where to write to have it taken down later; none, no line. */
   contactEmail: string | null;
@@ -43,13 +63,21 @@ export interface ReviewFormProps {
 
 const isAddress = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === "PUBLIC_WRITE_REJECTED";
 
-function Form({ open, words, promise, fallbackName, contactEmail, chosen, onSend }: { open: RvOpen; words: RvWords; promise: RvPromise; fallbackName: string; contactEmail: string | null; chosen: number; onSend: (r: RvSent) => Promise<void> }) {
+function Form({ open, words, promise, fallbackName, contactEmail, chosen, locale, consent, onSend }: { open: RvOpen; words: RvWords; promise: RvPromise; fallbackName: string; contactEmail: string | null; chosen: number; locale: string; consent: RvConsent | undefined; onSend: (r: RvSent) => Promise<void> }) {
   const [stars, setStars] = useState(chosen);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [err, setErr] = useState<"stars" | "address" | "failed" | null>(null);
   const [busy, setBusy] = useState(false);
-  const shownAs = open.shownName.trim() === "" ? fallbackName : open.shownName;
+  const [mayShow, setMayShow] = useState(false);
+  const [ownName, setOwnName] = useState(false);
+  const id = useId();
+  const hasName = open.shownName.trim() !== "";
+  // With a person's own say, the name is theirs to pick, the app's word by default; else the one the engine shows.
+  const shownAs = consent === undefined ? (hasName ? open.shownName : fallbackName) : mayShow && ownName && hasName ? open.shownName : fallbackName;
+  // Not ticked: it stays with the team, whatever the settings say.
+  const kept: RvPromise = consent !== undefined && !mayShow ? "private" : promise;
+  const said = { name: isolated(shownAs) };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -60,7 +88,8 @@ function Form({ open, words, promise, fallbackName, contactEmail, chosen, onSend
     setBusy(true);
     setErr(null);
     try {
-      await onSend({ stars, title: title.trim() === "" ? null : title.trim(), body: body.trim() === "" ? null : body.trim() });
+      const sent: RvSent = { stars, title: title.trim() === "" ? null : title.trim(), body: body.trim() === "" ? null : body.trim() };
+      await onSend(consent === undefined ? sent : { ...sent, mayShow, showName: mayShow && ownName && hasName });
     } catch (error) {
       setErr(isAddress(error) ? "address" : "failed");
     } finally {
@@ -100,7 +129,7 @@ function Form({ open, words, promise, fallbackName, contactEmail, chosen, onSend
               role="radio"
               data-star={v}
               aria-checked={v === stars}
-              aria-label={words("form.star", { n: v }, v)}
+              aria-label={words("form.star", { n: fmtNumber(locale, v) }, v)}
               tabIndex={v === stars || (stars === 0 && v === 1) ? 0 : -1}
               className={v <= stars ? "rv-rate-star rv-rate-star--on" : "rv-rate-star"}
               onClick={() => {
@@ -135,10 +164,37 @@ function Form({ open, words, promise, fallbackName, contactEmail, chosen, onSend
           </p>
         ) : null}
       </div>
-      <p className="rv-muted rv-small">
-        {words("form.shownAs")} <bdi className="rv-strong">{shownAs}</bdi>
-      </p>
-      <p className="rv-muted rv-small">{promise === "private" ? words("form.promisePrivate") : words("form.promiseChecked", { name: shownAs })}</p>
+      {consent === undefined ? null : (
+        <div className="rv-field">
+          <label className="rv-choice">
+            <input type="checkbox" checked={mayShow} aria-describedby={`${id}-not`} onChange={(e) => setMayShow(e.target.checked)} />
+            <span>{words("form.mayShow", { business: isolated(consent.business) })}</span>
+          </label>
+          <p id={`${id}-not`} className="rv-subtle rv-small">
+            {words("form.notTicked")}
+          </p>
+          {mayShow && hasName ? (
+            <fieldset className="rv-names">
+              <legend className="rv-label">{words("form.nameLegend")}</legend>
+              <label className="rv-choice">
+                <input type="radio" name={`${id}-name`} checked={!ownName} onChange={() => setOwnName(false)} />
+                <bdi>{fallbackName}</bdi>
+              </label>
+              <label className="rv-choice">
+                <input type="radio" name={`${id}-name`} checked={ownName} onChange={() => setOwnName(true)} />
+                <bdi>{open.shownName}</bdi>
+              </label>
+            </fieldset>
+          ) : null}
+        </div>
+      )}
+      {/* A private review names who it is from once; one that may go up names it in its promise, never twice. */}
+      {kept === "private" ? (
+        <p className="rv-muted rv-small">
+          {words("form.sentAs")} <bdi className="rv-strong">{shownAs}</bdi>
+        </p>
+      ) : null}
+      <p className="rv-muted rv-small">{kept === "private" ? words("form.promisePrivate") : kept === "checked" ? words("form.promiseChecked", said) : words("form.promiseNow", said)}</p>
       {err === "failed" ? (
         <p role="alert" className="rv-err rv-err--box">
           {words("form.failed")}
@@ -147,7 +203,7 @@ function Form({ open, words, promise, fallbackName, contactEmail, chosen, onSend
       <button type="submit" className="rv-btn rv-btn--primary" disabled={busy}>
         {words("form.send")}
       </button>
-      {contactEmail === null || contactEmail === "" ? null : <p className="rv-subtle rv-small">{words("form.takeDown", { email: contactEmail })}</p>}
+      {contactEmail === null || contactEmail === "" ? null : <p className="rv-subtle rv-small">{words("form.takeDown", { email: isolated(contactEmail) })}</p>}
     </form>
   );
 }
@@ -164,9 +220,11 @@ function Status({ title, homeHref, go, words, children }: { title: string; homeH
   );
 }
 
-export function ReviewForm({ load, send, words, promise, fallbackName, contactEmail, elsewhere, homeHref, go, chosen = 0, onElsewhere, mainId = "main" }: ReviewFormProps) {
+export function ReviewForm({ load, send, words, promise, locale = "en-US", numbering, consent, fallbackName, contactEmail, elsewhere, homeHref, go, chosen = 0, onElsewhere, mainId = "main" }: ReviewFormProps) {
   const [view, setView] = useState<View>("loading");
   const [open, setOpen] = useState<RvOpen | null>(null);
+  const [went, setWent] = useState<RvTaken["state"]>(null);
+  const [stays, setStays] = useState(false);
   useEffect(() => {
     let on = true;
     load()
@@ -197,14 +255,21 @@ export function ReviewForm({ load, send, words, promise, fallbackName, contactEm
           fallbackName={fallbackName}
           contactEmail={contactEmail}
           chosen={Math.min(5, Math.max(0, Math.round(chosen)))}
+          locale={tagOf(locale, numbering)}
+          consent={consent}
           onSend={async (review) => {
-            await send(review);
+            const taken = await send(review);
+            setWent(taken === undefined ? null : taken.state);
+            // Kept with the team (the site shows none, or no tick): it waits, but is never going up.
+            setStays(promise === "private" || (consent !== undefined && review.mayShow !== true));
             setView("thanks");
           }}
         />
       ) : null}
       {view === "thanks" ? (
         <Status title={words("thanks.title")} homeHref={homeHref} go={go} words={words}>
+          {went === "published" ? <p className="rv-muted">{words("thanks.published")}</p> : null}
+          {went === "waiting" && !stays ? <p className="rv-muted">{words("thanks.waiting")}</p> : null}
           {elsewhere === null || elsewhere === "" ? null : (
             <a className="rv-btn rv-btn--primary" href={elsewhere} target="_blank" rel="noopener noreferrer" onClick={onElsewhere}>
               {words("thanks.elsewhere")}

@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 
-import { averageOf, fmtNumber, ReviewCard, RvLink, StarBars, Stars } from "./parts.tsx";
+import { averageOf, fmtNumber, ReviewCard, RvLink, StarBars, Stars, tagOf } from "./parts.tsx";
 import type { RvReview, RvSource, RvTotals, RvWords } from "./types.ts";
 
 export interface ReviewsBlockProps {
@@ -14,6 +14,8 @@ export interface ReviewsBlockProps {
   about: string | null;
   words: RvWords;
   locale: string;
+  /** The app's numbering system where its screens keep one of their own (`latn`: Latin digits in Arabic). */
+  numbering?: string;
   /** The one true line on how reviews are checked here (German unfair-competition law, UWG 5b(3)), in the app's words. */
   howChecked: string;
   /** What a review with no name to show says ("A customer"). */
@@ -29,7 +31,8 @@ export interface ReviewsBlockProps {
   newest?: number;
 }
 
-export function ReviewsBlock({ source, about, words, locale, howChecked, fallbackName, business, allHref, go, id = "reviews", newest = 3 }: ReviewsBlockProps) {
+export function ReviewsBlock({ source, about, words, locale: page, numbering, howChecked, fallbackName, business, allHref, go, id = "reviews", newest = 3 }: ReviewsBlockProps) {
+  const locale = tagOf(page, numbering);
   const [state, setState] = useState<{ totals: RvTotals; list: RvReview[] } | null>(null);
   useEffect(() => {
     let on = true;
