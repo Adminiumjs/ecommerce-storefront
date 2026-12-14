@@ -21,6 +21,9 @@ export const tagOf = (locale: string, numbering?: string | null): string => {
 /** A name or an address set apart from the sentence around it (FSI … PDI): in Arabic, "Ava R." keeps its full stop. */
 export const isolated = (value: string): string => `\u2068${value}\u2069`;
 
+/** A name kept whole on one line (its spaces made no-break), set apart as {@link isolated}: "Agnes P." never breaks. */
+export const wholeName = (value: string): string => isolated(value.replace(/ /g, "\u00A0"));
+
 /** A number in the page's language (Arabic writes its own digits, unless the tag says otherwise). */
 export const fmtNumber = (locale: string, n: number, digits = 0): string => {
   try {

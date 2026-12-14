@@ -15,7 +15,7 @@
  */
 import { useEffect, useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 
-import { fmtNumber, isolated, RvLink, tagOf } from "./parts.tsx";
+import { fmtNumber, isolated, RvLink, tagOf, wholeName } from "./parts.tsx";
 import type { RvOpen, RvPromise, RvSent, RvTaken, RvWords } from "./types.ts";
 
 /** A review's words and title at most (the engine's `review` word). */
@@ -77,7 +77,8 @@ function Form({ open, words, promise, fallbackName, contactEmail, chosen, locale
   const shownAs = consent === undefined ? (hasName ? open.shownName : fallbackName) : mayShow && ownName && hasName ? open.shownName : fallbackName;
   // Not ticked: it stays with the team, whatever the settings say.
   const kept: RvPromise = consent !== undefined && !mayShow ? "private" : promise;
-  const said = { name: isolated(shownAs) };
+  // The name a promise names stays on one line: wrapped in its middle ("Agnes / P."), it reads as two.
+  const said = { name: wholeName(shownAs) };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

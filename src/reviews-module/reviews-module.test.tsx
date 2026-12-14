@@ -48,6 +48,8 @@ const words: RvWords = (key: RvKey, vars = {}, count) => `${key}${Object.entries
 const say: RvStaffWords = (key: RvStaffKey, vars = {}, count) => `${key}${Object.entries(vars).map(([k, v]) => ` ${k}=${String(v)}`).join("")}${count === undefined ? "" : ` #${String(count)}`}`;
 /** A name or an address as the module sets it apart in a sentence. */
 const iso = (value: string) => `\u2068${value}\u2069`;
+/** A name a promise names: isolated, its spaces no-break. */
+const whole = (value: string) => iso(value.replace(/ /g, "\u00A0"));
 
 const totals = (bars: [number, number, number, number, number]): RvTotals => ({ count: bars.reduce((a, b) => a + b, 0), sum: bars.reduce((a, n, i) => a + n * (5 - i), 0), bars });
 
@@ -181,7 +183,7 @@ describe("how was it", () => {
       />,
     );
     expect(el.querySelector('[aria-checked="true"]')?.getAttribute("data-star")).toBe("4");
-    expect(el.textContent).toContain(`form.promiseChecked name=${iso("Ava R.")}`);
+    expect(el.textContent).toContain(`form.promiseChecked name=${whole("Ava R.")}`);
     // The name is said once: in the promise, never again on a line of its own.
     expect(el.textContent).not.toContain("form.sentAs");
     expect(el.textContent).toContain(`form.takeDown email=${iso("hello@example.com")}`);
@@ -320,7 +322,7 @@ describe("step 2: what the customer is told", () => {
 
   it("promises it goes up now, and thanks with what the engine did: on the site, or waiting", async () => {
     const el = await draw(<ReviewForm load={link} send={async () => ({ state: "published" })} words={words} promise="now" fallbackName="A customer" contactEmail={null} elsewhere={null} homeHref="/" chosen={5} />);
-    expect(el.textContent).toContain(`form.promiseNow name=${iso("Ava R.")}`);
+    expect(el.textContent).toContain(`form.promiseNow name=${whole("Ava R.")}`);
     await submit(el);
     expect(el.textContent).toContain("thanks.published");
     expect(el.textContent).not.toContain("thanks.waiting");
@@ -368,11 +370,11 @@ describe("step 2: what the customer is told", () => {
     expect(el.textContent).toContain("form.promisePrivate");
     expect(el.querySelector(".rv-names")).toBeNull();
     await act(async () => box.click());
-    expect(el.textContent).toContain(`form.promiseChecked name=${iso("A patient")}`);
+    expect(el.textContent).toContain(`form.promiseChecked name=${whole("A patient")}`);
     const names = el.querySelectorAll<HTMLInputElement>('.rv-names input[type="radio"]');
     expect([...names].map((n) => n.checked)).toEqual([true, false]);
     await act(async () => names[1]!.click());
-    expect(el.textContent).toContain(`form.promiseChecked name=${iso("Ava R.")}`);
+    expect(el.textContent).toContain(`form.promiseChecked name=${whole("Ava R.")}`);
     await submit(el);
     expect(sent).toEqual([{ stars: 4, title: null, body: null, mayShow: true, showName: true }]);
     expect(el.textContent).toContain("thanks.waiting");
