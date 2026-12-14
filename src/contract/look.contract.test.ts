@@ -31,8 +31,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumDesk } from "../desk/adminiumDesk.ts";
 import { draftOf, PANE_COLUMNS, saveOf, takes, withSkin } from "../desk/skinDraft.ts";
-import { createSessionTransport } from "../desk/transport/sessionSource.ts";
-import { loadStaffConfig } from "../desk/transport/staffConnection.ts";
+import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+
+import { onStaffDocument } from "../desk/transport/staffConnection.ts";
 import type { Row } from "../desk/wire.ts";
 import { brandCss } from "../shop/brand.ts";
 import { settingsOf } from "../shop/door.ts";
@@ -88,7 +89,7 @@ describe.skipIf(why !== null)(`the owner's theme over the shop, as the shop's ro
 
       /** The desk's own door, as the staff build boots it for this person. */
       async function doorOf(caller: Caller): Promise<AdminiumDesk> {
-        const cfg = (await loadStaffConfig({ hostedStaff: true, base: "/apps/ecommerce-shop/staff/", fetchImpl: caller.fetchAs() }))!;
+        const cfg = (await loadStaffConfig({ hosted: true, base: "/apps/ecommerce-shop/staff/", pathname: null, fetch: caller.fetchAs(), onDocument: onStaffDocument }))!;
         const transport = createSessionTransport({
           tableOfRef: cfg.tables,
           connectionId: cfg.connectionId ?? undefined,

@@ -7,7 +7,7 @@
  * module is read by the Vite config.
  */
 import type { MessageKey } from "./i18n/messages/index.ts";
-import type { SurfaceParamEntry } from "./surface-types.ts";
+import type { SurfaceParamEntry } from "@adminiumjs/app-kit/url";
 import { DESK_NAV } from "./desk/nav.ts";
 import { PAGE_ADDRESS, PAGES_PREFIX, SHOP_NAV } from "./shop/nav.ts";
 

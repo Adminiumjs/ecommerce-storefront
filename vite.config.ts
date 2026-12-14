@@ -1,66 +1,42 @@
+import { adminiumApp } from "@adminiumjs/app-kit/vite";
 import { defineConfig, type UserConfig } from "vite";
+import type { InlineConfig } from "vitest/node";
 import react from "@vitejs/plugin-react";
 
-import { surfaceJsonPlugin } from "./surface-emit.ts";
-import { demoJsonPlugin } from "./demo-emit.ts";
 import { demoAssetsPlugin } from "./demo-assets.ts";
-import { demoNotePlugin } from "./demo-note.ts";
 import { CARD_MESSAGES, DEMO_CARD } from "./src/demo/card.ts";
 import { MESSAGES } from "./src/i18n/messages/index.ts";
 import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "./src/surface-nav.ts";
 
 /*
- * Every build-time flag is defined, always, even when unset: Vite replaces
- * `import.meta.env` with an object of the variables it loaded, so an unset
- * one compiles to a lookup no minifier folds, and code meant for one build
- * ships in another. `define` always writes a literal, so `SURFACE_SIDE` and
- * the rest in `src/surface.ts` fold in every build.
+ * The suite's settings sit beside the build's. Vitest carries its own Vite, so its `test` key is typed here rather
+ * than through its augmentation of that copy (a `PluginOption` from one Vite is not assignable to the other's, and
+ * `tsc -b`, the build's first half, would refuse the React plugin).
  */
-const FLAGS = [
-  "VITE_ADMINIUM_SURFACE_SIDE",
-  "VITE_ADMINIUM_API_BASE_URL",
-  "VITE_ADMINIUM_PUBLISHABLE_KEY",
-  "VITE_ADMINIUM_LINK_KEY",
-  ] as const;
-const define = Object.fromEntries(FLAGS.map((name) => [`import.meta.env.${name}`, JSON.stringify(process.env[name] ?? "")]));
-
-/**
- * Vite's config type plus the block vitest reads out of the same file.
- *
- * NOT `import { defineConfig } from "vitest/config"`, and not
- * `/// <reference types="vitest/config" />` either. The import drags in the copy
- * of Vite nested under `vitest/`, and `tsc -b` then refuses the React plugin —
- * a `PluginOption` from one Vite is not assignable to `PluginOption` from the
- * other — which fails a build whose first half IS `tsc -b`. The triple-slash
- * reference does not augment under this tsconfig's resolution at all. One local
- * interface types the two settings that are actually used, keeps the plugin
- * types on Vite's own copy, and is checked like everything else.
- */
-interface ViteWithVitest extends UserConfig {
-  test: { testTimeout: number; hookTimeout: number; server: { deps: { inline: (string | RegExp)[] } } };
-}
+/** The shop's own flag: the order link's key, which a hosted build reads from Adminium instead (`src/shop/served.ts`). */
+const SHOP_FLAGS = ["VITE_ADMINIUM_LINK_KEY"] as const;
 
 // https://vite.dev/config/
 // `base` defaults to "/" (root deploy). The `build:demo` script overrides it
 // with --base=/demo/ecommerce-storefront/app/, where the website frames the demo.
-const config: ViteWithVitest = {
-  define,
+const config: UserConfig & { test: InlineConfig } = {
   plugins: [
     react(),
     /*
-     * `surface.json` beside `index.html`, on surface builds only: Adminium
-     * reads it to list the app's sections. A build with no side writes
-     * nothing, so the demo and standalone builds stay as they were.
+     * The kit's plugin: every build flag defined, the shop's order-link key among them (so `SURFACE_SIDE` and the rest
+     * in `src/surface.ts` fold in every build, and a hosted build bakes no address and no key: Adminium names them at
+     * run time); no dev proxy (the shop's own dev loop needs none); `surface.json` beside a surface build's index from
+     * the same nav the app routes with; and `demo.json` beside the demo build only, for the website's demo card, with
+     * its one line that no money moves.
      */
-    surfaceJsonPlugin({ appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES }),
-    /*
-     * `demo.json` beside the demo build's `index.html`, for the website's demo
-     * card: the shopper's screens and the shop desk's, the shortcuts, the two
-     * people and the clock, in the card's eight languages. Only a `/demo/`
-     * build writes it.
-     */
-    demoJsonPlugin({ ...DEMO_CARD, messages: CARD_MESSAGES }),
-    demoNotePlugin({ labelKey: "note.demo", messages: CARD_MESSAGES }),
+    adminiumApp({
+      flags: SHOP_FLAGS,
+      proxy: false,
+      emit: {
+        surface: { appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES },
+        demo: { ...DEMO_CARD, note: { labelKey: "note.demo" }, messages: CARD_MESSAGES },
+      },
+    }),
     // The demo's made-up photos ship in the demo build only (`demo-assets.ts`).
     demoAssetsPlugin(),
   ],

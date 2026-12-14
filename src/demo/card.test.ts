@@ -10,8 +10,7 @@ import { readFileSync } from "node:fs";
 import { icons } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
-import { buildDemoJson } from "../../demo-emit.ts";
-import { demoNote } from "../../demo-note.ts";
+import { buildDemoJson } from "@adminiumjs/app-kit/vite";
 import WORLD from "../sample/northline-data.json";
 import { DEMO_LOCALES, demoJsonIssues } from "../demo-types.ts";
 import { SCREEN_IDS, SHORTCUT_IDS } from "./shortcuts.ts";
@@ -39,11 +38,13 @@ describe("demo.json", () => {
   });
 
   it("says no money moves, in all eight languages (R6)", () => {
-    const note = demoNote({ labelKey: "note.demo", messages: CARD_MESSAGES });
+    // As the build writes it (`vite.config.ts`): the card's note through the kit's emitter.
+    const noted = buildDemoJson({ ...DEMO_CARD, note: { labelKey: "note.demo" }, messages: CARD_MESSAGES });
+    const note = noted.note!;
     expect(Object.keys(note.labels).sort()).toEqual([...DEMO_LOCALES].sort());
     expect(note.labels["en-US"]).toBe("Demo: no money moves");
-    expect(demoJsonIssues({ ...doc, note }, { appKey: "ecommerce-shop", dir: "ecommerce-storefront", icons: ICONS })).toEqual([]);
-    expect(() => demoNote({ labelKey: "note.missing", messages: CARD_MESSAGES })).toThrow(/no en-US string/);
+    expect(demoJsonIssues(noted, { appKey: "ecommerce-shop", dir: "ecommerce-storefront", icons: ICONS })).toEqual([]);
+    expect(() => buildDemoJson({ ...DEMO_CARD, note: { labelKey: "note.missing" }, messages: CARD_MESSAGES })).toThrow();
   });
 
   it("offers the shopper's fourteen screens and the shop desk's nine, with no Overview (R7)", () => {

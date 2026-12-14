@@ -23,7 +23,7 @@ import { createEngineCarrier, type EngineCarrier } from "../add-ons/vendor/host/
 import { engineSend } from "../add-ons/connected.ts";
 import type { ShipFromValues, ShippingStatus, LegalNeed } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
-import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
+import { SessionPortError, type SessionTransport } from "@adminiumjs/app-kit/staff";
 import { momentOf } from "./time.ts";
 import { deleteReview, readHolds, type RvHold, type RvReason } from "../reviews-module/index.ts";
 import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, SkinPackage, StaffLandingPages, StaffPayments, StockRows, Table } from "./door.ts";
@@ -221,7 +221,7 @@ export class AdminiumDesk implements DeskDoor {
   }
   private async change(table: Table, id: Id, values: Record<string, unknown>, from?: string, keep: readonly string[] = []): Promise<Row> {
     const body = from === undefined ? { values } : { values, from };
-    return this.row(table, (await this.t.mutate<{ data: Row }>(await this.path(this.real(table), `/${encodeURIComponent(String(id))}`), "PATCH", body, paidLabelHeaders(keep))).data);
+    return this.row(table, (await this.t.mutate<{ data: Row }>(await this.path(this.real(table), `/${encodeURIComponent(String(id))}`), "PATCH", body, { headers: paidLabelHeaders(keep) })).data);
   }
 
   // ── who, and the desk ─────────────────────────────────────────────────────

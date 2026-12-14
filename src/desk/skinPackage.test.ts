@@ -11,7 +11,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { AdminiumDesk } from "./adminiumDesk.ts";
-import type { SessionTransport } from "./transport/sessionSource.ts";
+import type { SessionTransport } from "@adminiumjs/app-kit/staff";
 import type { StaffConfig } from "./transport/staffConnection.ts";
 
 const CONFIG = { installId: null, addOns: {}, csrfToken: null } as unknown as StaffConfig;

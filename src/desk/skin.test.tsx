@@ -15,7 +15,7 @@ import axe from "axe-core";
 import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { buildSurfaceJson } from "../../surface-emit.ts";
+import { buildSurfaceJson } from "@adminiumjs/app-kit/vite";
 import { MESSAGES } from "../i18n/messages/index.ts";
 import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "../surface-nav.ts";
 import { LOOK_COLUMNS } from "../shop/theme.ts";

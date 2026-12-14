@@ -1,6 +1,6 @@
 /** The shop's sections, as Adminium lists them. */
 import type { MessageKey } from "../i18n/messages/index.ts";
-import type { SurfaceNavEntry } from "../surface-types.ts";
+import type { SurfaceNavEntry } from "@adminiumjs/app-kit/url";
 
 export type ShopNavEntry = SurfaceNavEntry<string> & { labelKey: MessageKey };
 

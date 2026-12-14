@@ -27,8 +27,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumDesk } from "../desk/adminiumDesk.ts";
 import type { CounterSale, DeskData } from "../desk/door.ts";
-import { createSessionTransport } from "../desk/transport/sessionSource.ts";
-import { loadStaffConfig } from "../desk/transport/staffConnection.ts";
+import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+
+import { onStaffDocument } from "../desk/transport/staffConnection.ts";
 import type { Row } from "../desk/wire.ts";
 import { addOnBundle, addSample, ADD_ONS_REPO, ADMINIUM_REPO, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
@@ -83,7 +84,7 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
 
       /** The desk's door, booted as the staff build boots it, on a person's own session. */
       const doorFor = async (caller: Caller): Promise<AdminiumDesk> => {
-        const cfg = await loadStaffConfig({ hostedStaff: true, base: "/apps/ecommerce-shop/staff/", fetchImpl: caller.fetchAs() });
+        const cfg = await loadStaffConfig({ hosted: true, base: "/apps/ecommerce-shop/staff/", pathname: null, fetch: caller.fetchAs(), onDocument: onStaffDocument });
         if (cfg === null) throw new Error("no staff config");
         const transport = createSessionTransport({
           tableOfRef: cfg.tables,
@@ -168,7 +169,7 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
         expect(data.customers.length).toBeGreaterThan(0);
         // Their own language and look, kept in their account.
         await doors.manager.savePrefs({ locale: "de-DE", theme: "dark" });
-        const cfg = await loadStaffConfig({ hostedStaff: true, base: "/apps/ecommerce-shop/staff/", fetchImpl: callers.manager.fetchAs() });
+        const cfg = await loadStaffConfig({ hosted: true, base: "/apps/ecommerce-shop/staff/", pathname: null, fetch: callers.manager.fetchAs(), onDocument: onStaffDocument });
         expect(cfg?.locale).toBe("de-DE");
       });
 

@@ -10,7 +10,7 @@
  * screenshotted against a Linux baseline, and swept by axe with both rules ON.
  *
  * What it drives. The demo build (`npm run build:demo`), served as the website
- * frames it (`serve.mjs`), with no Adminium anywhere: the demo's `ShopPort`
+ * frames it (`adminium-app serve-demo`), with no Adminium anywhere: the demo's `ShopPort`
  * holds Northline in the page and mounts the same `ShopApp` a real shop does.
  * A state is reached by its address, by clicking what a shopper clicks, or by
  * the demo card's own messages (`adminium:demo:go` / `do` / `set`, the

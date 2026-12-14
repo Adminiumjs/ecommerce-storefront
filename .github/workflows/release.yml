@@ -96,7 +96,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      # The manifest on disk is what ships: publish-app.mjs reads its own
+      # The manifest on disk is what ships: `adminium-app publish` reads its own
       # version and never looks at this input. Assert they agree BEFORE anything
       # is uploaded — the bucket has no undo.
       - name: Assert the manifest is at the requested version
@@ -164,7 +164,7 @@ jobs:
       # Pack + X-ray before uploading anything. A released version is
       # immutable, so a defect found after the upload is in the bucket forever.
       - name: Pack and X-ray the tarball
-        run: node scripts/publish-app.mjs --dry-run
+        run: npm exec --no -- adminium-app publish --dry-run
 
       # The only step that sees the bucket credentials. It uploads, then reads
       # the file back from downloads.adminium.dev, and writes the ledger row
@@ -177,7 +177,7 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: node scripts/publish-app.mjs
+        run: npm exec --no -- adminium-app publish
 
       # The ledger is what the marketplace catalog carries to every server, so
       # it has to be readable at a pinned SHA rather than left as a build artifact.

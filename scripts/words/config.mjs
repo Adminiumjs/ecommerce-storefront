@@ -1,23 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * THIS APP'S WORDS: WHERE THEY WERE, AND WHICH FILES ARE WHICH SIDE'S.
+ * THIS APP'S WORDS.
  *
- * `convert.mjs` reads this. The other scripts here are the same in every app;
- * an app that copies them writes its own of this file.
+ * `adminium-app words` (the kit's) reads this. The old modules are gone: the screens' words and the manifest's labels
+ * are the folder's own (`translations/`), so no layout is read.
  */
 import { KIT_LINES } from '../../src/i18n/kit-lines.ts';
-
-/** The desk's modules, one per language, and the language each is in (the English one is `en.ts`). */
-const DESK_FILES = {
-  'en.ts': 'en-US',
-  'de-DE.ts': 'de-DE',
-  'fr-FR.ts': 'fr-FR',
-  'da-DK.ts': 'da-DK',
-  'cs-CZ.ts': 'cs-CZ',
-  'ar-EG.ts': 'ar-EG',
-  'zh-CN.ts': 'zh-CN',
-  'zh-TW.ts': 'zh-TW',
-};
 
 export default {
   /** `|` plural forms, one per plural category of the language. */
@@ -25,7 +13,7 @@ export default {
 
   /**
    * The plural categories the app's own runtime wrote each language's `|` forms in before the folder (its
-   * `PLURAL_ORDER`): a word moves with every category given the form that runtime showed (`pipe.mjs`).
+   * `PLURAL_ORDER`): a word moves with every category given the form that runtime showed.
    */
   pluralOrder: {
     'en-US': ['one', 'other'],
@@ -39,30 +27,10 @@ export default {
   },
 
   /**
-   * The screens' words before the folder, in the registry's order: area modules, every language in one (layout
-   * `areas`), with the desk's area between them kept as one module per language (layout `per-language`).
-   */
-  screens: [
-    { layout: 'areas', dir: 'src/i18n/strings', areas: ['chrome', 'shop', 'pay', 'after', 'pages'] },
-    { layout: 'per-language', dir: 'src/i18n/strings/desk', area: 'desk', files: DESK_FILES },
-    { layout: 'areas', dir: 'src/i18n/strings', areas: ['eu', 'legal', 'lettering', 'gate', 'counter', 'skins', 'pages-own', 'theme', 'pictures'] },
-  ],
-
-  /**
    * The keys the old modules took from the legal kit: the screens read them through the kit (`src/i18n/kit-lines.ts`),
    * so they are not written into the folder.
    */
   kitLines: KIT_LINES,
-
-  /** The manifest's labels before the folder: modules keyed by the English label (layout `english-keyed`). */
-  manifest: {
-    layout: 'english-keyed',
-    modules: [
-      { file: 'src/manifest/words.ts', name: 'WORDS' },
-      { file: 'src/manifest/words-legal.ts', name: 'LEGAL_WORDS' },
-      { file: 'src/manifest/words-theme.ts', name: 'THEME_WORDS' },
-    ],
-  },
 
   /**
    * The source files a key is looked for in, and those that name nothing: tests, the words' own modules, the

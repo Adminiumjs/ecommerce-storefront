@@ -32,8 +32,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AdminiumDesk } from "../desk/adminiumDesk.ts";
 import type { DeskData } from "../desk/door.ts";
 import { keptPayments, linesOf, splitRefund, toPack } from "../desk/facts.ts";
-import { createSessionTransport } from "../desk/transport/sessionSource.ts";
-import { loadStaffConfig } from "../desk/transport/staffConnection.ts";
+import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+
+import { onStaffDocument } from "../desk/transport/staffConnection.ts";
 import type { Row } from "../desk/wire.ts";
 import { addOnBundle, addSample, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
@@ -76,7 +77,7 @@ describe.skipIf(why !== null)(`the desk on a built Adminium${why === null ? "" :
 
       /** The desk's door, booted as the staff build boots it, on a person's own session. */
       const doorFor = async (caller: Caller): Promise<AdminiumDesk> => {
-        const cfg = await loadStaffConfig({ hostedStaff: true, base: "/apps/ecommerce-shop/staff/", fetchImpl: caller.fetchAs() });
+        const cfg = await loadStaffConfig({ hosted: true, base: "/apps/ecommerce-shop/staff/", pathname: null, fetch: caller.fetchAs(), onDocument: onStaffDocument });
         if (cfg === null) throw new Error("no staff config");
         const transport = createSessionTransport({
           tableOfRef: cfg.tables,

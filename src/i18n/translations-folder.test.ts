@@ -15,7 +15,7 @@
  * last block holds the copy to the server's file when an engine checkout sits
  * beside this repo (`ADMINIUM_ENGINE`, or `../adminium`), and skips otherwise.
  *
- * The folder is also what `scripts/words/convert.mjs` writes: each key in the
+ * The folder is also what `npm run words` (the kit's `adminium-app words`) writes: each key in the
  * part of the side that shows it (the shop's `customer`, the desk's `staff`,
  * both `shared`), none of the legal kit's lines (the screens read those
  * through the kit), and a second run changes nothing.
@@ -26,9 +26,9 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-// @ts-expect-error — a build script, plain JavaScript with no types of its own.
-import { drift, plan } from "../../scripts/words/convert.mjs";
-// @ts-expect-error — as above.
+import { drift, plan, type WordsConfig } from "@adminiumjs/app-kit/words";
+
+// @ts-expect-error — the words config, plain JavaScript with no types of its own.
 import config from "../../scripts/words/config.mjs";
 import { KIT_LINES } from "./kit-lines.ts";
 import { readTranslationsFolder, TRANSLATIONS_DIR, type FolderProblem, type ReadFolderResult } from "../testing/translations-folder.ts";
@@ -107,9 +107,9 @@ describe("translations/", () => {
     expect(held).toEqual([]);
   });
 
-  it("is what `node scripts/words/convert.mjs` writes: each key in its part, and a second run changes nothing", async () => {
-    const { files } = (await plan(ROOT, config)) as { files: Record<string, string> };
-    expect(drift(ROOT, files), "run `node scripts/words/convert.mjs`").toEqual([]);
+  it("is what `npm run words` (the kit's) writes: each key in its part, and a second run changes nothing", async () => {
+    const { files } = await plan(ROOT, config as WordsConfig);
+    expect(drift(ROOT, files), "run `npm run words`").toEqual([]);
   });
 });
 

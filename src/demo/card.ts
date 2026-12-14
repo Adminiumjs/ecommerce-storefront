@@ -21,7 +21,7 @@
  */
 import WORLD from "../sample/northline-data.json";
 
-import type { DemoEmitOptions } from "../../demo-emit.ts";
+import type { DemoEmitOptions } from "@adminiumjs/app-kit/vite";
 import { MESSAGES } from "../i18n/messages/index.ts";
 
 type Locale = "en-US" | "de-DE" | "fr-FR" | "da-DK" | "cs-CZ" | "ar-EG" | "zh-CN" | "zh-TW";

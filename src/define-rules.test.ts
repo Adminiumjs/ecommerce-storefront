@@ -1,37 +1,17 @@
 /**
- * Every build flag is read with dot access, declared, and defined: `define` matches `import.meta.env.VITE_X` by its
- * text, so a bracket or cast read, or a flag `define` does not list, ships as a lookup in every build.
+ * Every build-time flag folds: each flag a shipped source reads is defined (by the kit's plugin, whose list is read
+ * from its own build, and the shop's order-link key it names), read with dot access, and wrapped in no call that keeps
+ * a branch alive. The suite is the kit's.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { defineRulesTests } from "@adminiumjs/app-kit/testing";
 import { describe, expect, it } from "vitest";
 
-const root = join(__dirname, "..");
-const sources = (dir: string): string[] =>
-  readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) return sources(path);
-    return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) && !name.endsWith(".d.ts") ? [path] : [];
-  });
+const root = fileURLToPath(new URL("..", import.meta.url));
 
-describe("the build flags", () => {
-  // The code, without its comments (which name `import.meta.env.VITE_X` to explain the rule).
-  const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  const files = sources(join(root, "src")).map((path) => ({ path, text: code(readFileSync(path, "utf8")) }));
-  const config = readFileSync(join(root, "vite.config.ts"), "utf8");
-  const declared = readFileSync(join(root, "src/vite-env.d.ts"), "utf8");
-
-  it("are never read through a bracket or a cast of import.meta.env", () => {
-    const bad = files.filter((f) => /import\.meta\.env\s*(\[|as\b)/.test(f.text)).map((f) => f.path.slice(root.length + 1));
-    expect(bad).toEqual([]);
-  });
-
-  it("each one read is declared and in define's list", () => {
-    const read = [...new Set(files.flatMap((f) => [...f.text.matchAll(/import\.meta\.env\.(VITE_[A-Z0-9_]+)/g)].map((m) => m[1]!)))].sort();
-    expect(read).toContain("VITE_ADMINIUM_LINK_KEY");
-    for (const name of read) {
-      expect(config, name).toContain(`"${name}"`);
-      expect(declared, name).toContain(`readonly ${name}?: string;`);
-    }
-  });
-});
+/*
+ * The kit's plugin defines the flags, so its build is named beside the config: read alone, `vite.config.ts` lists
+ * only the shop's own flag, since it calls `adminiumApp()`.
+ */
+defineRulesTests({ vitest: { describe, expect, it }, root, config: ["vite.config.ts", "node_modules/@adminiumjs/app-kit/dist/vite/index.js"] });

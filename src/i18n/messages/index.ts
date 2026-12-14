@@ -10,7 +10,7 @@
  *
  * A word is changed in the folder, never here (see "This app's words" in the
  * README); a new key goes into every language's file of its part, and
- * `node scripts/words/convert.mjs` files it where its screen is.
+ * `npm run words` files it where its screen is.
  */
 import customerAr from "../../../translations/customer/ar-EG.json" with { type: "json" };
 import customerCs from "../../../translations/customer/cs-CZ.json" with { type: "json" };

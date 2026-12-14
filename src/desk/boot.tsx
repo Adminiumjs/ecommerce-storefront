@@ -26,7 +26,7 @@ import { DeskApp } from "./DeskApp.tsx";
 import { DeskProvider, reload, type DeskEnv } from "./env.tsx";
 import { DESK_NAV } from "./nav.ts";
 import { currentView, go, useDesk, type View } from "./store.ts";
-import { createSessionTransport } from "./transport/sessionSource.ts";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import { loadStaffConfig } from "./transport/staffConnection.ts";
 import { savedTheme } from "./Prefs.tsx";
 
@@ -91,15 +91,15 @@ export async function bootDesk(mount: HTMLElement): Promise<void> {
   // A move can be refused over a paid label from any screen, and the question comes from the add-on.
   void door.addOnRegistry().catch(() => undefined);
 
-  const { attachUrlSync, surfaceBase } = await import("../urlSync.ts");
+  const { attachUrlSync, surfaceBase } = await import("@adminiumjs/app-kit/url");
   const env: DeskEnv = {
     door,
     // Signed out, the next person signs in to the desk's own address, never to the screen this person was on.
     leave: () => window.location.assign(`/login?next=${encodeURIComponent(surfaceBase(window.location.pathname, import.meta.env.BASE_URL))}`),
   };
   let bridge: { navigated: (path: string) => void } | null = null;
-  const sync = attachUrlSync({ nav: DESK_NAV, side: "staff", go: (view) => go(view as View), current: currentView, onPath: (path) => bridge?.navigated(path) });
-  const { connectToHost } = await import("../embed.ts");
+  const sync = attachUrlSync({ nav: DESK_NAV, side: "staff", bakedBase: import.meta.env.BASE_URL, go: (view) => go(view as View), current: currentView, onPath: (path) => bridge?.navigated(path) });
+  const { connectToHost } = await import("@adminiumjs/app-kit/embed");
   bridge = await connectToHost(APP_KEY, "staff", sync.path(), {
     onTheme: (theme) => useDesk.setState({ theme }),
     onLocale: (locale) => {
