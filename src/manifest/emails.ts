@@ -126,8 +126,8 @@ export type EmailWords = Record<Exclude<Kind, "withdrawal-receipt" | LetteringKi
   /** Where no stop link could be made: a way to say no all the same (LEG-4). */
   reviewNoStop: string;
   whyReview: string;
-  /** A star link's word: "1 star" … "5 star" beside its figure. */
-  star: string;
+  /** The word after each star link's figure, one to five: "star", "stars" … (each language's own plural; no figure). */
+  stars: readonly [string, string, string, string, string];
 };
 
 export const EMAIL_EN: EmailWords = {
@@ -194,7 +194,7 @@ export const EMAIL_EN: EmailWords = {
   reviewStopNote: "One click. You don't need to sign in.",
   reviewNoStop: "Don't want these? Write to {{practice.email}} and we won't ask again.",
   whyReview: "You're getting this because you ordered from {{appName}}. We ask once, with one reminder.",
-  star: "star",
+  stars: ["star", "stars", "stars", "stars", "stars"],
   "order-paid": {
     name: "Order paid",
     subject: "Your order {{order.number}} is paid",
@@ -579,7 +579,7 @@ function layout(kind: Exclude<Kind, "withdrawal-receipt">, all: AllWords, eu: Eu
     case "review-reminder":
       blocks.push(...body);
       // A star opens the page with it chosen, and saves nothing until the customer sends it: mail scanners follow links.
-      blocks.push({ block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${String(n)} ${all.star}`, url: `{{reviewLink}}&star=${String(n)}` })) } });
+      blocks.push({ block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${String(n)} ${all.stars[n - 1]!}`, url: `{{reviewLink}}&star=${String(n)}` })) } });
       blocks.push(text("hint", all.starsHint), button("write", all.reviewButton, "{{reviewLink}}"));
       // The way to say no: Adminium's stop link where it could make one, else the shop's address (LEG-4).
       blocks.push(only({ block: "email.social", id: "stop", data: { links: [{ label: all.reviewStop, url: "{{stopLink}}" }] } }, "stopLink"));

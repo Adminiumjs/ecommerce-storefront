@@ -58,9 +58,18 @@ export const RV_WORDS: Record<RvKey, MessageKey> = {
   loading: "shop.rv.loading",
 };
 
-function useRvWords(): RvWords {
+/** The words' names and addresses, set apart from the sentence around them (FSI … PDI), as `<bdi>` would. */
+const ISOLATED = new Set(["name", "email", "business"]);
+const isolate = (vars: Record<string, string | number> | undefined): Record<string, string | number> | undefined =>
+  vars === undefined ? undefined : Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, ISOLATED.has(k) && typeof v === "string" ? `\u2068${v}\u2069` : v]));
+
+/**
+ * The module's words in the shop's own. A customer's name or the shop's address in a sentence of the other direction
+ * is isolated: "Priya R." in an Arabic sentence otherwise loses its full stop to the sentence's end.
+ */
+export function useRvWords(): RvWords {
   const { t } = useI18n();
-  return useCallback<RvWords>((key, vars, count) => t(RV_WORDS[key], vars as Record<string, string | number> | undefined, count), [t]);
+  return useCallback<RvWords>((key, vars, count) => t(RV_WORDS[key], isolate(vars as Record<string, string | number> | undefined), count), [t]);
 }
 
 /** A link inside the shop: its router takes the click. */
@@ -166,18 +175,21 @@ export function ReviewLinkScreen() {
     },
     [port, token],
   );
+  // The page's own width and gutters: the form alone would take the width its words need, edge to edge on a phone.
   return (
-    <ReviewForm
-      load={load}
-      send={send}
-      words={words}
-      promise={shown ? "checked" : "private"}
-      fallbackName={t("shop.product.aCustomer")}
-      contactEmail={settings?.email ?? null}
-      elsewhere={settings?.reviewLink ?? null}
-      homeHref={hrefOf({ view: "home" })}
-      go={() => go({ view: "home" })}
-      chosen={star}
-    />
+    <div className="nl-page nl-rv-link">
+      <ReviewForm
+        load={load}
+        send={send}
+        words={words}
+        promise={shown ? "checked" : "private"}
+        fallbackName={t("shop.product.aCustomer")}
+        contactEmail={settings?.email ?? null}
+        elsewhere={settings?.reviewLink ?? null}
+        homeHref={hrefOf({ view: "home" })}
+        go={() => go({ view: "home" })}
+        chosen={star}
+      />
+    </div>
   );
 }

@@ -7,6 +7,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 
+import { MOMENTS, YES_NO } from "./adminiumDesk.ts";
 import type { CounterSale } from "./door.ts";
 import { mayPublish } from "./screens/Reviews.tsx";
 import { FakeDoor } from "./testing/fakeDoor.ts";
@@ -20,6 +21,15 @@ const withSettings = (more: Record<string, unknown>) => {
   data.settings = { ...data.settings!, ...more };
   return new FakeDoor("owner", { data });
 };
+
+describe("the review switches as SQLite and MySQL hand them back", () => {
+  it("reads the switches and the order's two review marks as yes or no, and the site switch's moment as an instant", () => {
+    // The screens compare with `true` and `false`: a 0 or 1 left as it came would offer Publish with reviews hidden.
+    expect(YES_NO["settings"]).toEqual(expect.arrayContaining(["reviews_on", "reviews_public"]));
+    expect(YES_NO["orders"]).toEqual(expect.arrayContaining(["told_reviews", "no_review_request"]));
+    expect(MOMENTS["settings"]).toContain("reviews_public_since");
+  });
+});
 
 describe("the review e-mail, off until the owner turns it on", () => {
   it("says so on the Reviews screen and leads to the switch", async () => {

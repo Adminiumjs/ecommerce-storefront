@@ -42,6 +42,7 @@ const PAGE = 200;
 
 /** The moments each table holds: SQLite hands them back without a zone. */
 export const MOMENTS: Readonly<Partial<Record<Table | string, readonly string[]>>> = {
+  settings: ["reviews_public_since"],
   products: ["created_at"],
   customers: ["news_since", "forgotten_at", "created_at"],
   orders: ["placed_at", "pay_by", "stock_until", "paid_at", "packed_at", "shipped_at", "cancelled_at", "link_expires"],
@@ -57,7 +58,7 @@ export const MOMENTS: Readonly<Partial<Record<Table | string, readonly string[]>
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table | string, readonly string[]>>> = {
-  settings: ["taking_orders", "transfer_on", "refund_shipping_faulty", "sells_eu", "announcement_on"],
+  settings: ["taking_orders", "transfer_on", "refund_shipping_faulty", "sells_eu", "announcement_on", "reviews_on", "reviews_public"],
   withdrawals: ["checked"],
   products: ["featured"],
   variants: ["active", "sold_out"],
@@ -66,7 +67,7 @@ export const YES_NO: Readonly<Partial<Record<Table | string, readonly string[]>>
   shipping_offers: ["active"],
   closures: ["active"],
   customers: ["news"],
-  orders: ["customer_proved", "link_stopped", "news", "pickup", "counter"],
+  orders: ["customer_proved", "link_stopped", "news", "pickup", "counter", "told_reviews", "no_review_request"],
   payment_refunds: ["automatic"],
   return_lines: ["restock", "received"],
   items: ["active"],

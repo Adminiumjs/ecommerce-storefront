@@ -176,6 +176,10 @@
   padding: var(--nl-page-top) clamp(16px, 4vw, 32px) 20px;
   flex: 1;
 }
+/* The review mail's page: the shared form inside the page's gutters, with its own space above and below. */
+.nl-page.nl-rv-link { padding-block: 0; }
+/* The shared reviews module draws its stars in the shop's star colour, as the rating beside a product's price does. */
+.nl-app .rv { --rv-star: var(--nl-star); }
 /*
  * Wide home sections (skin contract 1.1): a skin written for 1.1 or later
  * draws `home.hero` and `home.story` across the page's whole width (the

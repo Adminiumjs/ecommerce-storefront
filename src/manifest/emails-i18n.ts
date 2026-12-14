@@ -78,7 +78,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "Ein Klick. Du musst dich nicht anmelden.",
     reviewNoStop: "Du möchtest diese E-Mails nicht? Schreib an {{practice.email}}, dann fragen wir nicht mehr.",
     whyReview: "Du bekommst diese E-Mail, weil du bei {{appName}} bestellt hast. Wir fragen einmal und erinnern einmal.",
-    star: "Stern",
+    stars: ["Stern", "Sterne", "Sterne", "Sterne", "Sterne"],
     "order-paid": {
       name: "Bestellung bezahlt",
       subject: "Deine Bestellung {{order.number}} ist bezahlt",
@@ -305,7 +305,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "Un clic. Inutile de vous connecter.",
     reviewNoStop: "Vous n'en voulez pas ? Écrivez à {{practice.email}} et nous ne vous demanderons plus rien.",
     whyReview: "Vous recevez cet e-mail car vous avez commandé chez {{appName}}. Nous demandons une fois, avec un seul rappel.",
-    star: "étoile",
+    stars: ["étoile", "étoiles", "étoiles", "étoiles", "étoiles"],
     "order-paid": {
       name: "Commande payée",
       subject: "Votre commande {{order.number}} est payée",
@@ -532,7 +532,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "Ét klik. Du behøver ikke logge ind.",
     reviewNoStop: "Vil du ikke have dem? Skriv til {{practice.email}}, så spørger vi ikke igen.",
     whyReview: "Du får denne e-mail, fordi du har bestilt hos {{appName}}. Vi spørger én gang og minder dig om det én gang.",
-    star: "stjerne",
+    stars: ["stjerne", "stjerner", "stjerner", "stjerner", "stjerner"],
     "order-paid": {
       name: "Ordre betalt",
       subject: "Din ordre {{order.number}} er betalt",
@@ -759,7 +759,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "Jedno kliknutí. Nemusíte se přihlašovat.",
     reviewNoStop: "Nechcete je dostávat? Napište na {{practice.email}} a už se ptát nebudeme.",
     whyReview: "Tento e-mail dostáváte, protože jste objednali u {{appName}}. Ptáme se jednou a jednou připomeneme.",
-    star: "hvězdička",
+    stars: ["hvězdička", "hvězdičky", "hvězdičky", "hvězdičky", "hvězdiček"],
     "order-paid": {
       name: "Objednávka zaplacena",
       subject: "Vaše objednávka {{order.number}} je zaplacena",
@@ -986,7 +986,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "نقرة واحدة. لا حاجة لتسجيل الدخول.",
     reviewNoStop: "لا تريد هذه الرسائل؟ اكتب إلى {{practice.email}} ولن نسألك مرة أخرى.",
     whyReview: "تصلك هذه الرسالة لأنك طلبت من {{appName}}. نسأل مرة واحدة مع تذكير واحد.",
-    star: "نجمة",
+    stars: ["نجمة", "نجمتان", "نجوم", "نجوم", "نجوم"],
     "order-paid": {
       name: "تم دفع الطلب",
       subject: "تم دفع طلبك {{order.number}}",
@@ -1213,7 +1213,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "点一下即可，无需登录。",
     reviewNoStop: "不想收到这类邮件？写信至 {{practice.email}}，我们就不会再问。",
     whyReview: "您收到这封邮件，是因为您在{{appName}}下过订单。我们只问一次，并提醒一次。",
-    star: "星",
+    stars: ["星", "星", "星", "星", "星"],
     "order-paid": {
       name: "订单已付款",
       subject: "你的订单 {{order.number}} 已付款",
@@ -1440,7 +1440,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "點一下即可，無需登入。",
     reviewNoStop: "不想收到這類郵件？寫信至 {{practice.email}}，我們就不會再問。",
     whyReview: "您收到這封郵件，是因為您在{{appName}}下過訂單。我們只問一次，並提醒一次。",
-    star: "星",
+    stars: ["星", "星", "星", "星", "星"],
     "order-paid": {
       name: "訂單已付款",
       subject: "你的訂單 {{order.number}} 已付款",

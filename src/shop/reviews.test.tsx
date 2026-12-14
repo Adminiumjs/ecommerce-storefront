@@ -163,8 +163,9 @@ describe("the review mail's page", () => {
     expect(main()).toContain("Basalt shell · Ember · M");
     expect($('[role="radio"][aria-checked="true"]')?.getAttribute("data-star")).toBe("2");
     // Step 1: every review is read first; the shop's own address takes it down.
-    expect(main()).toContain("We read every review first. If it goes on our site, it shows as “Priya R.”.");
-    expect(main()).toContain(`Want it taken down later? Write to ${port.world.base.settings.email ?? ""}.`);
+    // The name and the address are set apart from the sentence (FSI … PDI): in Arabic, "Priya R." keeps its full stop.
+    expect(main()).toContain("We read every review first. If it goes on our site, it shows as “\u2068Priya R.\u2069”.");
+    expect(main()).toContain(`Want it taken down later? Write to \u2068${port.world.base.settings.email ?? ""}\u2069.`);
     await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
     await settle();
     expect(port.reviewsSent).toEqual([{ token: TOKEN, review: { stars: 2, title: null, body: null } }]);

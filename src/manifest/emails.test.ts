@@ -208,6 +208,14 @@ describe("the review request and its reminder (plan 91)", () => {
     }
   });
 
+  it("names each star link in its language's own plural", () => {
+    const labels = (tag: (typeof LOCALES)[number]) => ((templateOf("review-request", tag).blocks.find((b) => b.id === "stars")!.data["links"] as { label: string }[]).map((l) => l.label));
+    expect(labels("en-US")).toEqual(["★ 1 star", "★★ 2 stars", "★★★ 3 stars", "★★★★ 4 stars", "★★★★★ 5 stars"]);
+    expect(labels("de-DE")[1]).toBe("★★ 2 Sterne");
+    expect(labels("cs-CZ")[4]).toBe("★★★★★ 5 hvězdiček");
+    expect(labels("ar-EG").slice(0, 3)).toEqual(["★ 1 نجمة", "★★ 2 نجمتان", "★★★ 3 نجوم"]);
+  });
+
   it("never asks the stars of the shipped mail any more (LEG-7)", () => {
     for (const tag of LOCALES) expect(json(templateOf("order-shipped", tag))).not.toMatch(/review|Bewertung|avis|anmeld|recenz|تقييم|评价|評價/i);
   });
