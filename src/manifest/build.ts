@@ -63,7 +63,7 @@ export const VERSION = "0.2.39";
  * the legal kit's words written there in a language the kit does not ship
  * (`_words/legal`, read through the kit's `kitSetIn`).
  */
-export const MIN_ADMINIUM = "0.3.99";
+export const MIN_ADMINIUM = "0.4.0-rc.7";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as

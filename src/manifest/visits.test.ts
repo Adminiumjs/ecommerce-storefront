@@ -21,12 +21,15 @@ describe("counted entries", () => {
     for (const word of ["claim", "claimedBy", "visibleWith", "level"]) expect(counted[0]![word], word).toBeUndefined();
   });
 
-  it("ask for a floor that reads the word (0.3.98 or later) and pass its validator; an older floor refuses it", () => {
-    expect(MIN_ADMINIUM).toBe("0.3.99");
+  it("ask for a floor that reads the words (0.3.98 counts, 0.4.0-rc.5 publishes reviews) and pass its validator; an older floor refuses them", () => {
+    expect(MIN_ADMINIUM).toBe("0.4.0-rc.7");
     expect(shipped.compatibility["minAdminiumVersion"]).toBe(MIN_ADMINIUM);
     const now = validateManifest(shipped);
     expect(now.ok ? [] : now.issues).toEqual([]);
     const older = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.3.96" } });
-    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("counted")]);
+    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("review.publish"), expect.stringContaining("counted")]);
+    // An rc before the review word's `publish` reads it not.
+    const rc4 = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.4.0-rc.4" } });
+    expect(rc4.ok ? [] : rc4.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("review.publish")]);
   });
 });
