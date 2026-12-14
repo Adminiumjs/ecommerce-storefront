@@ -373,6 +373,8 @@
   "after.review.cancel": "Zrušit",
   "after.review.send": "Odeslat",
   "after.review.thanks": "Děkujeme — zveřejníme ho, jakmile si ho přečteme.",
+  "after.review.thanksPublished": "Děkujeme – už je v obchodě.",
+  "after.review.thanksPrivate": "Děkujeme – přečte si ji jen náš tým.",
   "after.review.address": "Vynechte webové a e-mailové adresy a pošlete ho znovu.",
   "after.account.title": "Váš účet",
   "after.account.hello": "Dobrý den, {name}",

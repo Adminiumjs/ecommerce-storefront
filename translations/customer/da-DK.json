@@ -373,6 +373,8 @@
   "after.review.cancel": "Annuller",
   "after.review.send": "Send",
   "after.review.thanks": "Tak — vi offentliggør den, når vi har læst den.",
+  "after.review.thanksPublished": "Tak – den er i butikken nu.",
+  "after.review.thanksPrivate": "Tak – kun vores team læser den.",
   "after.review.address": "Udelad web- og e-mailadresser, og send den så igen.",
   "after.account.title": "Din konto",
   "after.account.hello": "Hej, {name}",

@@ -373,6 +373,8 @@
   "after.review.cancel": "إلغاء",
   "after.review.send": "إرسال",
   "after.review.thanks": "شكرًا — سننشره بعد أن نقرأه.",
+  "after.review.thanksPublished": "شكرًا — إنه في المتجر الآن.",
+  "after.review.thanksPrivate": "شكرًا — لن يقرأه إلا فريقنا.",
   "after.review.address": "احذف عناوين المواقع والبريد، ثم أرسله مجددًا.",
   "after.account.title": "حسابك",
   "after.account.hello": "مرحبًا، {name}",

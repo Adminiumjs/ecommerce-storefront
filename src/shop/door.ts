@@ -27,7 +27,7 @@ import { LOOK_COLUMNS, PICTURE_COLUMNS, PICTURES } from "./theme.ts";
 import { countryCode } from "../address.ts";
 import { isShippedTag, type ShippedTag } from "../i18n/locales.ts";
 import { taxModeOf } from "../vat.ts";
-import { reviewsSource, type RvOpen, type RvSource, type RvSent } from "../reviews-module/index.ts";
+import { modeOf, reviewsSource, takenOf, type RvOpen, type RvSource, type RvSent, type RvTaken } from "../reviews-module/index.ts";
 import {
   ShopError,
   type Applied,
@@ -262,6 +262,7 @@ export function settingsOf(row: Row): ShopSettings {
     // A row a release behind has no switch: its reviews show, as they did.
     reviewsOn: yes(row["reviews_on"]),
     reviewsPublic: row["reviews_public"] === undefined || row["reviews_public"] === null ? true : yes(row["reviews_public"]),
+    reviewsPublish: modeOf(row["reviews_publish"]),
     logoUrl: null,
     tabIconUrl: null,
     homeTitle: text(row["home_title"]),
@@ -807,10 +808,9 @@ export class AdminiumShop implements ShopPort {
     return answer(async () => (await this.raw<{ data: RvOpen }>(this.client, this.served.publishableKey, "/api/v1/public/review-link", { method: "POST", body: JSON.stringify({ token }) })).data);
   }
 
-  sendReviewLink(token: string, review: RvSent): Promise<void> {
-    return answer(async () => {
-      await this.raw(this.client, this.served.publishableKey, "/api/v1/public/review-link/take", { method: "POST", body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }) });
-    });
+  /** A review sent through the mail's link: what Adminium did with it (on the site now, or waiting; never why). */
+  sendReviewLink(token: string, review: RvSent): Promise<RvTaken> {
+    return answer(async () => takenOf(await this.raw(this.client, this.served.publishableKey, "/api/v1/public/review-link/take", { method: "POST", body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }) })));
   }
 
   quote(kind: OrderKind, pay: PayMethod, body: OrderBody): Promise<Quote> {

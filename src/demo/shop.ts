@@ -50,7 +50,7 @@ import { byId, cents, closuresIn, codeRefusal, deriveLine, deriveOrderMoney, fre
 import type { PageEntry, ServedPage } from "../shop/pages-read.ts";
 import { demoPage, demoPageList } from "./pages.ts";
 import { STOCK, type Row } from "./sample.ts";
-import type { RvOpen, RvReview, RvSent, RvSource, RvTotals } from "../reviews-module/index.ts";
+import { modeOf, type RvOpen, type RvReview, type RvSent, type RvSource, type RvTaken, type RvTotals } from "../reviews-module/index.ts";
 import { categoryPhoto, DEMO_HERO, DEMO_STORY, photosOn, productPhoto } from "./photos.ts";
 import { CUSTOMER, DemoRefusal, type DemoWorld } from "./world.ts";
 
@@ -339,11 +339,15 @@ export class DemoShop implements ShopPort {
     });
   }
 
-  sendReviewLink(token: string, review: RvSent): Promise<void> {
+  sendReviewLink(token: string, review: RvSent): Promise<RvTaken> {
     return answer(() => {
       const w = this.world;
       const line = this.reviewLinkLine(token);
       if (set(line["reviewed_at"])) throw refused("PUBLIC_UNIQUE", 409);
+      // As Adminium decides it from the settings at the moment: waiting while the shop shows none or checks each
+      // first; else on the site now (the demo has no filter to hold one).
+      const s = w.settings();
+      const state = s["reviews_public"] !== false && modeOf(s["reviews_publish"]) !== "check" ? "published" : "waiting";
       w.insert("forms.reviews", {
         app: "ecommerce-shop",
         subject_table: "order_lines",
@@ -356,13 +360,14 @@ export class DemoShop implements ShopPort {
         title: review.title ?? null,
         body: review.body,
         shown_name: shownNameOf(w.get("orders", line["order_id"])?.["name"]) || null,
-        state: "waiting",
+        state,
         hide_reason: null,
         reply: null,
         submitted_at: w.nowIso(),
       });
       line["reviewed_at"] = w.nowIso();
       w.changed();
+      return { state };
     });
   }
 
@@ -873,12 +878,14 @@ export class DemoAfter implements AfterPort {
     });
   }
 
-  sendReview(via: Via, lineId: Id, values: ReviewValues): Promise<{ reviewedAt: string | null }> {
+  sendReview(via: Via, lineId: Id, values: ReviewValues): Promise<{ reviewedAt: string | null; state: "published" | "waiting" }> {
     return answer(() => {
       const w = this.world;
       const line = this.lineOf(via, lineId);
       if (set(line["reviewed_at"])) throw refused("PUBLIC_UNIQUE", 409);
       const order = w.get("orders", line["order_id"]);
+      const s = w.settings();
+      const state = s["reviews_public"] !== false && modeOf(s["reviews_publish"]) !== "check" ? "published" : "waiting";
       w.insert("forms.reviews", {
         app: "ecommerce-shop",
         subject_table: "order_lines",
@@ -891,14 +898,14 @@ export class DemoAfter implements AfterPort {
         title: values.title ?? null,
         body: values.body,
         shown_name: shownNameOf(order?.["name"]) || null,
-        state: "waiting",
+        state,
         hide_reason: null,
         reply: null,
         submitted_at: w.nowIso(),
       });
       line["reviewed_at"] = w.nowIso();
       w.changed();
-      return { reviewedAt: line["reviewed_at"] as string };
+      return { reviewedAt: line["reviewed_at"] as string, state };
     });
   }
 

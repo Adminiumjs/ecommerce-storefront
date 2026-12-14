@@ -373,6 +373,8 @@
   "after.review.cancel": "Annuler",
   "after.review.send": "Envoyer",
   "after.review.thanks": "Merci — nous le publierons dès que nous l’aurons lu.",
+  "after.review.thanksPublished": "Merci — il est maintenant sur la boutique.",
+  "after.review.thanksPrivate": "Merci — seule notre équipe le lira.",
   "after.review.address": "Retirez les adresses web et e-mail, puis renvoyez-le.",
   "after.account.title": "Votre compte",
   "after.account.hello": "Bonjour, {name}",

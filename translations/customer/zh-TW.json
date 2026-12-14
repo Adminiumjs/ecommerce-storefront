@@ -373,6 +373,8 @@
   "after.review.cancel": "取消",
   "after.review.send": "送出",
   "after.review.thanks": "謝謝——我們閱讀後就會發布。",
+  "after.review.thanksPublished": "謝謝——它已發布在商店上。",
+  "after.review.thanksPrivate": "謝謝——只有我們的團隊會閱讀。",
   "after.review.address": "請刪去網址和電子郵件地址後再送出。",
   "after.account.title": "我的帳戶",
   "after.account.hello": "您好，{name}",

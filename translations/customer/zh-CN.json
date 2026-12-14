@@ -373,6 +373,8 @@
   "after.review.cancel": "取消",
   "after.review.send": "发送",
   "after.review.thanks": "谢谢——我们阅读后就会发布。",
+  "after.review.thanksPublished": "谢谢——它已发布在店铺上。",
+  "after.review.thanksPrivate": "谢谢——只有我们的团队会阅读。",
   "after.review.address": "请删去网址和邮箱地址后再发送。",
   "after.account.title": "我的账户",
   "after.account.hello": "您好，{name}",

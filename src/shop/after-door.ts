@@ -12,6 +12,7 @@
 import { PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 
 import { answer, productOf, type AdminiumShop } from "./door.ts";
+import { takenOf } from "../reviews-module/index.ts";
 import type { AfterPort, CodeAnswer, Me, OrderRead, Receipt, ReturnAsk, ReviewState, ReviewValues, Via } from "./after-port.ts";
 import type { Id, Product, Row } from "./port.ts";
 
@@ -244,11 +245,11 @@ export class AdminiumAfter implements AfterPort {
     });
   }
 
-  sendReview(via: Via, lineId: Id, values: ReviewValues): Promise<{ reviewedAt: string | null }> {
+  sendReview(via: Via, lineId: Id, values: ReviewValues): Promise<{ reviewedAt: string | null; state: "published" | "waiting" | null }> {
     return answer(async () => {
       const body: Row = { stars: values.stars, body: values.body.trim(), ...(values.title === undefined || values.title.trim() === "" ? {} : { title: values.title.trim() }) };
       const out = await this.shop.raw<{ data: { reviewedAt?: string | null } }>(this.on(via), this.keyOf(via), this.reviewPath(via, lineId), { method: "POST", body: JSON.stringify(body) });
-      return { reviewedAt: out.data?.reviewedAt ?? null };
+      return { reviewedAt: out.data?.reviewedAt ?? null, state: takenOf(out).state };
     });
   }
 

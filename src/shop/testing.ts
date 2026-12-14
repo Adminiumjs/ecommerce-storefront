@@ -160,6 +160,7 @@ export function sampleWorld() {
       reviewLink: null,
       reviewsPublic: true,
       reviewsOn: false,
+      reviewsPublish: "check",
       logoUrl: null,
       tabIconUrl: null,
       homeTitle: "Gear for wet trails and long days",
@@ -459,6 +460,9 @@ export function fakePort(): FakePort {
         if (/https?:|www\.|@/.test(review.body ?? "")) throw refuse({ code: "PUBLIC_WRITE_REJECTED", status: 400 });
         port.reviewsSent.push({ token, review });
         port.reviewLinks[token] = { ...open, open: false, reviewedAt: "2026-08-19T10:00:00Z" };
+        // As Adminium decides: the shop's settings at the moment it is taken.
+        const s = world.base.settings;
+        return { state: s.reviewsPublic && s.reviewsPublish !== "check" ? "published" : "waiting" } as const;
       }),
     featureSet: { forms: true, offers: true, inventory: true },
     afterFake,

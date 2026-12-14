@@ -44,6 +44,8 @@ export interface FakeAfter extends AfterPort {
   shared: Id | null;
   /** Whether Forms' reviews are on (the review route answers 404 when not). */
   reviewsOn: boolean;
+  /** What Adminium answers a review sent: on the site now, or waiting (null: an engine that says neither). */
+  reviewTaken?: "published" | "waiting" | null;
   /** Whether the key offers the order's receipt. */
   receipts: boolean;
   /** "Delete my details" asks for a fresh code first. */
@@ -363,7 +365,7 @@ export function fakeAfter(): FakeAfter {
       refuse();
       const line = lineOf(via, lineId);
       line["reviewed_at"] = now;
-      return { reviewedAt: now };
+      return { reviewedAt: now, state: fake.reviewTaken ?? null };
     },
     async receipt(via, orderId): Promise<Receipt | null> {
       record("receipt", via, orderId);

@@ -920,8 +920,10 @@ export async function sendReview(): Promise<"sent" | "fix" | "failed"> {
   }
   set({ review: { ...review, tried: true, busy: true, failed: null } });
   const lineId = review.lineId!;
+  let went: "published" | "waiting" | null = null;
   try {
     const out = await d.sendReview(read.via, lineId, { stars: review.stars, title: review.title, body: review.body });
+    went = out.state;
     markReviewed(lineId, out.reviewedAt ?? new Date(0).toISOString());
   } catch (error) {
     if (isShopError(error) && error.refused.code === "PUBLIC_REVIEW_DONE") {
@@ -933,7 +935,9 @@ export async function sendReview(): Promise<"sent" | "fix" | "failed"> {
     }
   }
   set({ review: NO_REVIEW });
-  toast("after.review.thanks");
+  // What Adminium did with it: on the shop now, kept with the shop (it shows none), or read first.
+  const shown = useShop.getState().base?.settings.reviewsPublic ?? true;
+  toast(went === "published" ? "after.review.thanksPublished" : went === "waiting" && !shown ? "after.review.thanksPrivate" : "after.review.thanks");
   return "sent";
 }
 

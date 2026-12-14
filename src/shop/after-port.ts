@@ -115,7 +115,8 @@ export interface AfterPort {
   askReturn(via: Via, ask: ReturnAsk): Promise<Row>;
   /** A line's review state; null while reviews are off (the route answers 404). */
   reviewState(via: Via, lineId: Id): Promise<ReviewState | null>;
-  sendReview(via: Via, lineId: Id, values: ReviewValues): Promise<{ reviewedAt: string | null }>;
+  /** Sent: when, and what Adminium did with it (on the site now, or waiting; null from an engine that says neither). */
+  sendReview(via: Via, lineId: Id, values: ReviewValues): Promise<{ reviewedAt: string | null; state: "published" | "waiting" | null }>;
   /** The order's receipt as Invoices draws it, when the key offers one; null otherwise. */
   receipt(via: Via, orderId: Id): Promise<Receipt | null>;
   /** Products by id, for Order again's basket lines. */

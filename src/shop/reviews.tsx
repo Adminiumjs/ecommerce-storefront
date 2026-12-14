@@ -5,13 +5,14 @@
  * The module is the same in every app (`../reviews-module/`); what is the shop's is here: the words (written out key
  * by key, so the word files know where each is shown), which products the page's filter offers, and the shop's
  * switch: `reviews_public` off, no review shows anywhere on the shop, and the review page promises the review stays
- * with the shop.
+ * with the shop. On, the page promises what `reviews_publish` says (read first, or on the site now), and the thanks
+ * say what Adminium did with it.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
 import type { MessageKey } from "../i18n/messages/index.ts";
-import { ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, type RvKey, type RvSent, type RvThing, type RvWords } from "../reviews-module/index.ts";
+import { promiseOf, ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, type RvKey, type RvSent, type RvThing, type RvWords } from "../reviews-module/index.ts";
 import "../reviews-module/reviews.css";
 import { hrefOf, type Place } from "./route.ts";
 import { go, useShop } from "./store.ts";
@@ -168,7 +169,8 @@ export function ReviewLinkScreen() {
     async (review: RvSent) => {
       if (token === null) throw new Error("no link");
       try {
-        await port.sendReviewLink(token, review);
+        // What Adminium did with it: the thanks say on the site now, or waiting.
+        return await port.sendReviewLink(token, review);
       } catch (error) {
         // The module reads a refusal by its code (an address in the words: `PUBLIC_WRITE_REJECTED`).
         throw isShopError(error) ? Object.assign(new Error(error.message), { code: error.refused.code }) : error;
@@ -183,7 +185,7 @@ export function ReviewLinkScreen() {
         load={load}
         send={send}
         words={words}
-        promise={shown ? "checked" : "private"}
+        promise={promiseOf(shown, settings?.reviewsPublish)}
         locale={locale}
         fallbackName={t("shop.product.aCustomer")}
         contactEmail={settings?.email ?? null}

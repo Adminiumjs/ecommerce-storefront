@@ -373,6 +373,8 @@
   "after.review.cancel": "Cancel",
   "after.review.send": "Send",
   "after.review.thanks": "Thanks — we’ll publish it once we’ve read it.",
+  "after.review.thanksPublished": "Thanks — it's on the shop now.",
+  "after.review.thanksPrivate": "Thanks — only our team will read it.",
   "after.review.address": "Leave out web and e-mail addresses, then send it again.",
   "after.account.title": "Your account",
   "after.account.hello": "Hello, {name}",
