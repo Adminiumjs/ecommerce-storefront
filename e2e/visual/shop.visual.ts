@@ -138,6 +138,32 @@ const STATES: State[] = [
   // NL-1053 (`src/demo/shop.ts`, `DEMO_REVIEW_LINK`), four stars chosen in the e-mail.
   { id: "reviews", path: "reviews", proof: ".rv-page .rv-card", looks: FULL },
   { id: "review-link", path: "review#northline-demo-review-link-for-order-NL-1053&star=4", proof: ".rv-form [aria-checked='true']", looks: [...REDUCED, { theme: "dark", width: 390, lang: "ar-EG" }] },
+  // The review e-mail seen from both sides: the checkout's box and its line once the shop asks (the card's shortcut,
+  // as Settings switches it on), the desk's Reviews screen as an install starts (asking off: it points at the switch),
+  // and Settings' Reviews card with its two switches.
+  {
+    id: "checkout-reviews",
+    path: "./",
+    drive: async (p) => {
+      await go(p, "checkout");
+      await expect(p.locator("#co-email")).toBeVisible();
+      await shortcut(p, "reviews-asking");
+    },
+    proof: "#co-reviews-line",
+    looks: REDUCED,
+  },
+  { id: "desk-reviews", path: "./", drive: (p) => go(p, "reviews"), proof: ".dk-review", looks: REDUCED },
+  {
+    id: "desk-settings-reviews",
+    path: "./",
+    drive: async (p) => {
+      await go(p, "settings");
+      await p.locator("#set-reviews").evaluate((card) => card.scrollIntoView({ block: "center" }));
+    },
+    proof: "#set-reviews",
+    looks: REDUCED,
+    overlay: true,
+  },
   // OS-L: the legal notice and the withdrawal information (the shop's own text pages), and "Cancel a contract" at step 1.
   // Northline is a US shop: its EU parts are off, so the band shows no "Cancel a contract"; the pages open by address.
   { id: "legal-notice", path: "legal-notice", proof: ".nl-legal-print", looks: REDUCED },
@@ -239,6 +265,14 @@ const ALLOWED: Allowed[] = [
     target: /^\.nl-table-wrap$/,
     states: ["help-shipping"],
     why: "the shipping table's sideways scroll on a phone is not keyboard-reachable",
+  },
+  {
+    // The desk's Settings at 390: the shipping services table scrolls sideways
+    // in its wrapper, which has no tabindex. The same fix as the shop's table.
+    rule: "scrollable-region-focusable",
+    target: /^\.dk-scroll$/,
+    states: ["desk-settings-reviews"],
+    why: "the desk's shipping table's sideways scroll on a phone is not keyboard-reachable",
   },
 ];
 
