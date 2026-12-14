@@ -429,14 +429,16 @@
   outline-offset: 2px;
 }
 
-/* ── staff parts: layout only; the app's own classes give the look ── */
-.rv-st-modes,
-.rv-st-reasons {
+/* ── staff parts: layout only; the app's own classes give the look. Doubled, so the layout holds whichever
+   stylesheet loads last (an app's note or check may lay its children in a row). ── */
+.rv-st-modes.rv-st-modes,
+.rv-st-reasons.rv-st-reasons {
   border: 0;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 0.6rem;
   min-inline-size: 0;
 }
@@ -444,8 +446,8 @@
   padding: 0;
   margin-block-end: 0.4rem;
 }
-.rv-st-mode,
-.rv-st-reason {
+.rv-st-mode.rv-st-mode,
+.rv-st-reason.rv-st-reason {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
@@ -461,6 +463,9 @@
   gap: 0.15rem;
   min-inline-size: 0;
 }
+.rv-st-mode-hint {
+  font-weight: normal;
+}
 .rv-st-applies,
 .rv-st-note-title,
 .rv-st-note-body,
@@ -469,11 +474,12 @@
 .rv-st-error {
   margin: 0;
 }
-.rv-st-note,
-.rv-st-held,
-.rv-st-delete {
+.rv-st-note.rv-st-note,
+.rv-st-held.rv-st-held,
+.rv-st-delete.rv-st-delete {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 0.5rem;
 }
 .rv-st-buttons {

@@ -213,7 +213,10 @@ export function RvDeleteForm({ say, parts = {}, busy = false, onDelete, onCancel
           </p>
         ) : null}
       </fieldset>
-      <p className={cx("rv-st-undo", parts.warn)}>{say("delete.cantUndo")}</p>
+      {/* `<heading id>-undo`: what the app's dialog is described by. */}
+      <p id={`${id}-undo`} className={cx("rv-st-undo", parts.warn)}>
+        {say("delete.cantUndo")}
+      </p>
       <div className={cx("rv-st-buttons", parts.buttons)}>
         <button type="button" className={cx(parts.button)} onClick={onCancel}>
           {say("delete.cancel")}
