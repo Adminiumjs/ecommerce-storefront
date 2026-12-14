@@ -153,6 +153,20 @@ const STATES: State[] = [
     looks: REDUCED,
   },
   { id: "desk-reviews", path: "./", drive: (p) => go(p, "reviews"), proof: ".dk-review", looks: REDUCED },
+  // How new reviews go out: the Reviews screen's one-time note (the demo checks each first, unanswered), and Delete's
+  // sheet with its fixed reasons and "This can't be undone".
+  {
+    id: "desk-review-delete",
+    path: "./",
+    drive: async (p) => {
+      await go(p, "reviews");
+      await expect(p.locator(".dk-review").first()).toBeVisible();
+      await p.locator(".dk-review button.dk-btn--danger").first().click();
+    },
+    proof: "[role='alertdialog'] .rv-st-reasons",
+    looks: REDUCED,
+    overlay: true,
+  },
   {
     id: "desk-settings-reviews",
     path: "./",

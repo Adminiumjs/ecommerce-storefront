@@ -714,10 +714,12 @@
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 40%, transparent);
 }
+/* The page's own ground for the words: white-ish on the light theme's deep red, dark on the dark theme's light red
+   (white there read 2:1). */
 .dk-btn--danger-solid {
   background: var(--danger);
   border-color: var(--danger);
-  color: #fff;
+  color: var(--bg);
 }
 .dk-iconbtn {
   inline-size: 38px;
