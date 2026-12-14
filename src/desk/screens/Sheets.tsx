@@ -19,6 +19,8 @@ import { Chip, Fig, FieldError, Sheet } from "../ui.tsx";
 import { returnReasonWord, wayWord } from "../words.ts";
 import { DispatchFill } from "../dispatch.tsx";
 import { HIDE_REASONS } from "./Reviews.tsx";
+import { RvDeleteForm } from "../../reviews-module/index.ts";
+import { SHEET_PARTS, useRvSay } from "../reviewParts.ts";
 import { num, same, text, type Id } from "../wire.ts";
 import { cleanWords, countWords, wordsTrouble } from "../../shop/lettering.ts";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
@@ -61,6 +63,8 @@ export function Sheets() {
       return <ReceiveSheet returnId={overlay.returnId} />;
     case "hide":
       return <HideSheet reviewId={overlay.reviewId} />;
+    case "deleteReview":
+      return <DeleteReviewSheet reviewId={overlay.reviewId} />;
     case "dispatch":
       return <DispatchSheet overlay={overlay} />;
   }
@@ -610,6 +614,35 @@ function HideSheet({ reviewId }: { reviewId: Id }) {
           {t("desk.hide.confirm")}
         </button>
       </Buttons>
+    </Sheet>
+  );
+}
+
+/** Delete a review for good (the reviews module's form, in the desk's sheet): a reason, and no undo. */
+function DeleteReviewSheet({ reviewId }: { reviewId: Id }) {
+  const t = useT();
+  const say = useRvSay();
+  const data = useData();
+  const { busy, run } = useRun();
+  const review = data.reviews?.reviews.find((r) => same(r.id, reviewId));
+  if (review === undefined) return null;
+  return (
+    <Sheet labelledBy="del-h" describedBy="del-h-undo" alert>
+      <RvDeleteForm
+        say={say}
+        parts={SHEET_PARTS}
+        busy={busy}
+        headingId="del-h"
+        onCancel={closeSheet}
+        onDelete={(reason) =>
+          void run(async (d) => {
+            if (d.deleteReview === undefined) return;
+            await d.deleteReview(review, reason);
+            closeSheet();
+            return t("desk.toast.deleted");
+          })
+        }
+      />
     </Sheet>
   );
 }

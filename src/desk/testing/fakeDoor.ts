@@ -6,6 +6,7 @@
  */
 import { createRegistry, type AddOnRegistry } from "../../add-ons/host.ts";
 import type { Action, BatchAsked, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, StaffPayments, Table } from "../door.ts";
+import type { RvReason } from "../../reviews-module/index.ts";
 import { ApiError, type Id, type Row } from "../wire.ts";
 import { ownerData, packerData } from "./fixture.ts";
 
@@ -159,6 +160,15 @@ export class FakeDoor implements DeskDoor {
     if (this.role !== "owner") throw new ApiError(403, "TABLE_FORBIDDEN", "Not yours to do.");
     this.calls.push({ op: "saveReview", args: [review.id, values] });
     return { ...review, ...values };
+  }
+  async deleteReview(review: Row, reason: RvReason): Promise<void> {
+    if (this.role !== "owner") throw new ApiError(403, "FORBIDDEN", "Not yours to do.");
+    this.calls.push({ op: "deleteReview", args: [review.id, reason] });
+    if (this.data.reviews !== null) this.data.reviews.reviews = this.data.reviews.reviews.filter((r) => String(r.id) !== String(review.id));
+  }
+  /** Only the owner (the install's Admin, here) may delete a review. */
+  async mayDeleteReviews(): Promise<boolean> {
+    return this.role === "owner";
   }
   async saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     this.write("saveSettings", "settings", "update", values);

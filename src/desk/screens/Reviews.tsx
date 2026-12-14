@@ -15,18 +15,25 @@
  * offered Publish. While the shop asks nobody (`reviews_on` off, as every
  * install starts: the settings row is the owner's own), a card says where to
  * turn it on.
+ *
+ * Step 2 (Adminium 0.4.0-rc.5): how new reviews go out (`reviews_publish`, Settings), and a one-time note while the
+ * shop still checks each first, as an updated shop does; why each review waits, as Adminium's filter found it (the
+ * hold itself, or advice); a review Adminium keeps private (taken while the shop showed none) is never offered
+ * Publish; and Delete, for good and with a reason, offered only to who may (the Super Admin and the Admin).
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Info, Mail, MessageSquare, Star } from "lucide-react";
 
-import { useData, useRun } from "../env.tsx";
+import { keptPrivate, modeOf, RvDeleteButton, RvHeldNote, RvModeNote } from "../../reviews-module/index.ts";
+import { useData, useEnv, useRun } from "../env.tsx";
+import { DESK_PARTS, useRvSay } from "../reviewParts.ts";
 import { orderOfReview, reviewsIn, reviewState, totalsOf } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { go, openSheet, useDesk, type ReviewTab } from "../store.ts";
 import { Fig, FieldError } from "../ui.tsx";
 import { num, text, type Row } from "../wire.ts";
 import type { DeskData } from "../door.ts";
-import { useT, type MessageKey } from "../../i18n/index.tsx";
+import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 
 export const HIDE_REASONS: Record<string, MessageKey> = {
   abusive: "desk.rv.reason.abusive",
@@ -47,6 +54,40 @@ export function mayPublish(settings: Row | null, review: Row): boolean {
   if (since === null) return true;
   const at = text(review["submitted_at"]);
   return at !== null && Date.parse(at) >= Date.parse(since);
+}
+
+/** Whether this person may delete a review (the Super Admin and the Admin), as Adminium says; no until it has. */
+function useMayDelete(): boolean {
+  const { door } = useEnv();
+  const [may, setMay] = useState(false);
+  useEffect(() => {
+    let on = true;
+    void door.mayDeleteReviews?.().then((yes) => on && setMay(yes));
+    return () => {
+      on = false;
+    };
+  }, [door]);
+  return may;
+}
+
+/**
+ * The one-time note while the shop checks each review first (an updated shop's, or a new one's, as the column holds):
+ * it may publish at once instead. Answered either way, it is gone.
+ */
+function ModeNote({ data }: { data: DeskData }) {
+  const say = useRvSay();
+  const t = useT();
+  const { busy, run } = useRun();
+  const settings = data.settings;
+  if (settings === null || data.reviews === null || settings["reviews_publish_noted"] === true || modeOf(settings["reviews_publish"]) !== "check") return null;
+  return (
+    <RvModeNote
+      say={say}
+      parts={DESK_PARTS}
+      busy={busy}
+      onChoose={(mode) => void run(async (d) => (await d.saveSettings(settings, { reviews_publish: mode, reviews_publish_noted: true }), t("desk.toast.modeSaved")))}
+    />
+  );
 }
 
 function AskCard({ data }: { data: DeskData }) {
@@ -83,12 +124,14 @@ export function ReviewsScreen() {
     { key: "hidden", label: t("desk.rv.hidden") },
   ];
   const list = reviewsIn(data, tab);
+  const mayDelete = useMayDelete();
   return (
     <div className="dk-screen">
       <div className="dk-head">
         <h1 className="dk-h1">{t("desk.rv.title")}</h1>
       </div>
       <AskCard data={data} />
+      <ModeNote data={data} />
       {data.settings !== null && data.settings["reviews_public"] === false && (
         <div className="dk-note">
           <Info size={15} aria-hidden="true" />
@@ -106,15 +149,17 @@ export function ReviewsScreen() {
       <div role="tabpanel" className="dk-col">
         {list.length === 0 && <div className="dk-empty">{t("desk.nothingHere")}</div>}
         {list.map((r) => (
-          <ReviewCard key={String(r.id)} review={r} />
+          <ReviewCard key={String(r.id)} review={r} mayDelete={mayDelete} />
         ))}
       </div>
     </div>
   );
 }
 
-function ReviewCard({ review }: { review: Row }) {
+function ReviewCard({ review, mayDelete }: { review: Row; mayDelete: boolean }) {
   const t = useT();
+  const say = useRvSay();
+  const { locale } = useI18n();
   const fmt = useFmt();
   const data = useData();
   const { busy, run } = useRun();
@@ -133,9 +178,11 @@ function ReviewCard({ review }: { review: Row }) {
     replyButton.current?.focus();
   };
   const reason = text(review["hide_reason"]);
-  const publishable = mayPublish(data.settings, review);
-  // Sent while the shop showed no reviews: promised to stay with the shop (LEG-3).
-  const keptPrivate = data.settings !== null && data.settings["reviews_public"] !== false && !publishable;
+  // Why it waits, as Adminium's filter found it; and whether Adminium keeps it private for good.
+  const hold = data.reviews?.holds?.[String(review.id)];
+  const publishable = mayPublish(data.settings, review) && !keptPrivate(hold);
+  // Sent while the shop showed no reviews, before Adminium kept a note of it: promised to stay with the shop (LEG-3).
+  const sentPrivate = data.settings !== null && data.settings["reviews_public"] !== false && !mayPublish(data.settings, review) && !keptPrivate(hold);
   return (
     <article className="dk-card dk-review">
       <div className="dk-title-row">
@@ -180,12 +227,13 @@ function ReviewCard({ review }: { review: Row }) {
           {t("desk.rv.hiddenWhy", { reason: t(HIDE_REASONS[reason] ?? "desk.rv.reason.abusive") })}
         </div>
       )}
-      {keptPrivate && state !== "published" && (
+      {sentPrivate && state !== "published" && (
         <div className="dk-note">
           <Info size={15} aria-hidden="true" />
           {t("desk.rv.takenPrivate")}
         </div>
       )}
+      {state === "waiting" && <RvHeldNote hold={hold} say={say} locale={locale} parts={DESK_PARTS} />}
       {text(review["reply"]) !== null && !replying && (
         <div className="dk-reply">
           <div className="dk-label">{t("desk.rv.replyFrom", { shop: text(data.settings?.["shop_name"]) ?? t("app.name") })}</div>
@@ -239,6 +287,7 @@ function ReviewCard({ review }: { review: Row }) {
           <MessageSquare size={15} aria-hidden="true" />
           {t("desk.rv.reply")}
         </button>
+        {mayDelete && <RvDeleteButton say={say} parts={{ ...DESK_PARTS, button: "dk-btn dk-btn--sm dk-btn--danger" }} busy={busy} onClick={() => openSheet({ kind: "deleteReview", reviewId: review.id })} />}
       </div>
     </article>
   );

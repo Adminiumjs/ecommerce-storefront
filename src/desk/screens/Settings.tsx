@@ -13,6 +13,8 @@
  * left" is Inventory's own setting, linked. A "Review us on Google" link,
  * https only.
  */
+import { modeOf, RvModeChoice } from "../../reviews-module/index.ts";
+import { DESK_PARTS, useRvSay } from "../reviewParts.ts";
 import { useState } from "react";
 import { Check, ExternalLink, FileText, Hash, Info, Landmark, Percent, Star, Store, Truck, Undo2, CalendarDays, Boxes } from "lucide-react";
 
@@ -70,6 +72,7 @@ export const CONSOLE = {
 
 export function SettingsScreen() {
   const t = useT();
+  const say = useRvSay();
   const fmt = useFmt();
   const data = useData();
   const { door } = useEnv();
@@ -80,6 +83,7 @@ export function SettingsScreen() {
   if (settings === null) return <div className="dk-empty">{t("desk.set.none")}</div>;
   const value = (key: string): unknown => (key in draft ? draft[key] : settings[key]);
   const set = (key: string, v: unknown) => setDraft({ ...draft, [key]: v });
+  const setMany = (values: Record<string, unknown>) => setDraft({ ...draft, ...values });
   const facts = door.facts();
   const payments = door.payments();
   const online = payments?.online === true;
@@ -348,6 +352,8 @@ export function SettingsScreen() {
             {t("desk.set.reviewsPublicOff")}
           </div>
         )}
+        {/* How a new review goes out: choosing here answers the Reviews screen's one-time note too. */}
+        <RvModeChoice value={modeOf(value("reviews_publish"))} onChange={(mode) => setMany({ reviews_publish: mode, reviews_publish_noted: true })} say={say} parts={DESK_PARTS} name="set-reviews-publish" />
       </Card>
 
       <Card id="set-words" title={t("desk.set.words")} icon={<FileText size={18} />}>

@@ -9,6 +9,7 @@
  * door hands rows back as the API answers them and never adds a figure of
  * its own.
  */
+import type { RvHold, RvReason } from "../reviews-module/index.ts";
 import type { EngineCarrier } from "../add-ons/vendor/host/engine-carrier.ts";
 import type { Id, Row } from "./wire.ts";
 import type { AddOnRegistry } from "../add-ons/host.ts";
@@ -71,6 +72,11 @@ export interface StockRows {
 export interface ReviewRows {
   reviews: Row[];
   totals: Row[];
+  /**
+   * Why each review waits, as Adminium's filter found it (codes only), by the review's id: only for a review it keeps a
+   * note of (one taken before Adminium 0.4.0-rc.5 has none). Absent where nothing says.
+   */
+  holds?: Record<string, RvHold>;
 }
 
 /** Everything the desk's screens read, at one moment. */
@@ -348,6 +354,10 @@ export interface DeskDoor {
 
   /** A review of Forms & surveys, moderated: published, hidden with a reason, or replied to. */
   saveReview(review: Row, values: Record<string, unknown>): Promise<Row>;
+  /** A review deleted for good, with a reason from the fixed list (Adminium 0.4.0-rc.5): only the Super Admin and the Admin may. */
+  deleteReview?(review: Row, reason: RvReason): Promise<void>;
+  /** May this person delete a review: the bootstrap's `systemActions` holds `reviews.delete`. Discovery only. */
+  mayDeleteReviews?(): Promise<boolean>;
 
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
 

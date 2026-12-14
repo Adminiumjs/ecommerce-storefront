@@ -22,6 +22,7 @@ export type Overlay =
   | { kind: "decline"; returnId: Id }
   | { kind: "receive"; returnId: Id }
   | { kind: "hide"; reviewId: Id }
+  | { kind: "deleteReview"; reviewId: Id }
   /** DHL's dispatch flow, each ticked order's in turn. */
   | { kind: "dispatch"; orderIds: Id[]; at: number }
   | null;

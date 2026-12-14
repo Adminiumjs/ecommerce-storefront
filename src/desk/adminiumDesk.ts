@@ -25,6 +25,7 @@ import type { ShipFromValues, ShippingStatus, LegalNeed } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
+import { deleteReview, readHolds, type RvHold, type RvReason } from "../reviews-module/index.ts";
 import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, SkinPackage, StaffLandingPages, StaffPayments, StockRows, Table } from "./door.ts";
 import { ApiError, type Id, type Row } from "./wire.ts";
 import { loadConnectedAddOns, type ConnectedProblem } from "../add-ons/connected.ts";
@@ -58,7 +59,7 @@ export const MOMENTS: Readonly<Partial<Record<Table | string, readonly string[]>
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table | string, readonly string[]>>> = {
-  settings: ["taking_orders", "transfer_on", "refund_shipping_faulty", "sells_eu", "announcement_on", "reviews_on", "reviews_public"],
+  settings: ["taking_orders", "transfer_on", "refund_shipping_faulty", "sells_eu", "announcement_on", "reviews_on", "reviews_public", "reviews_publish_noted"],
   withdrawals: ["checked"],
   products: ["featured"],
   variants: ["active", "sold_out"],
@@ -390,7 +391,9 @@ export class AdminiumDesk implements DeskDoor {
     const where = { column: "app", op: "eq", value: APP_KEY };
     const [reviews, totals] = await Promise.all([this.listAddOn("forms", "reviews", { where, order: "submitted_at.desc" }), this.listAddOn("forms", "review_totals", { where })]);
     if (reviews === null) return null;
-    return { reviews, totals: totals ?? [] };
+    // Why each waits, as Adminium's filter found it: nothing from an engine before it, or on a refusal.
+    const holds = reviews.length === 0 ? new Map<string, RvHold>() : await readHolds((path) => this.t.get(path), await this.conn(), this.realAddOn("forms", "reviews"), reviews.map((r) => String(r.id))).catch(() => new Map<string, RvHold>());
+    return { reviews, totals: totals ?? [], holds: Object.fromEntries(holds) };
   }
 
   // ── the writes ────────────────────────────────────────────────────────────
@@ -621,6 +624,24 @@ export class AdminiumDesk implements DeskDoor {
       const real = this.realAddOn("forms", "reviews");
       return this.row("reviews", (await this.t.mutate<{ data: Row }>(await this.path(real, `/${encodeURIComponent(String(review.id))}`), "PATCH", { values })).data);
     });
+  }
+
+  deleteReview(review: Row, reason: RvReason): Promise<void> {
+    return this.run(async () => {
+      await this.t.port.config();
+      await deleteReview((path, body) => this.t.mutate(path, "POST", body), await this.conn(), this.realAddOn("forms", "reviews"), String(review.id), reason);
+    });
+  }
+
+  /** May this person delete a review: the bootstrap's `systemActions` holds `reviews.delete` (the Super Admin and the Admin). Discovery only; no on a refusal. */
+  async mayDeleteReviews(): Promise<boolean> {
+    try {
+      const boot = await this.t.get<{ data?: { systemActions?: unknown } }>("/api/v1/bootstrap");
+      const actions = boot.data?.systemActions;
+      return Array.isArray(actions) && actions.includes("reviews.delete");
+    } catch {
+      return false;
+    }
   }
 
   saveSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {

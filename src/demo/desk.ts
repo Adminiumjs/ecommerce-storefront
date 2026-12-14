@@ -12,6 +12,7 @@
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
 import type { AddOnRegistry } from "../add-ons/host.ts";
+import type { RvHold, RvReason } from "../reviews-module/index.ts";
 import type { DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, SkinPackage, StaffLandingPages, StaffPayments, Table } from "../desk/door.ts";
 import { ApiError, type Id, type Row } from "../desk/wire.ts";
 import { LOOK_COLUMNS } from "../shop/theme.ts";
@@ -42,6 +43,23 @@ async function run<T>(work: () => T): Promise<T> {
 }
 
 const strip = ({ _label, ...row }: Row): Row => copy(row) as Row;
+
+/**
+ * Why the demo's reviews wait, as Adminium's filter would note it: its copy check alone (the same words as another
+ * person's review, five words or more). The demo shop checks each review first, as an updated shop does, so a note
+ * is advice and holds nothing.
+ */
+export function demoHolds(reviews: readonly Row[]): Record<string, RvHold> {
+  const words = (row: Row): string => String(row["body"] ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const out: Record<string, RvHold> = {};
+  for (const review of reviews) {
+    const body = words(review);
+    if (body.split(" ").length < 5) continue;
+    const copied = reviews.some((other) => other.id !== review.id && String(other["shown_name"] ?? "") !== String(review["shown_name"] ?? "") && words(other) === body);
+    if (copied) out[String(review.id)] = { id: String(review.id), reasons: ["copied"], private: null, mode: "check", held: false };
+  }
+  return out;
+}
 
 export class DemoDesk implements DeskDoor {
   private readonly world: DemoWorld;
@@ -114,7 +132,7 @@ export class DemoDesk implements DeskDoor {
         stock: w.addOns.has("inventory")
           ? { items: all(`${STOCK}items`), links: all(`${STOCK}links`).filter((l) => l["source_table"] === variants), places: all(`${STOCK}places`), points: all(`${STOCK}stock_points`) }
           : null,
-        reviews: w.addOns.has("forms") ? { reviews: all("forms.reviews").sort((a, b) => String(b["submitted_at"]).localeCompare(String(a["submitted_at"]))), totals: all("forms.review_totals") } : null,
+        reviews: w.addOns.has("forms") ? { reviews: all("forms.reviews").sort((a, b) => String(b["submitted_at"]).localeCompare(String(a["submitted_at"]))), totals: all("forms.review_totals"), holds: demoHolds(all("forms.reviews")) } : null,
       };
     });
   }
@@ -327,6 +345,19 @@ export class DemoDesk implements DeskDoor {
       w.changed();
       return strip(row);
     });
+  }
+
+  /** A review deleted for good: it leaves the totals (worked out again from what is published), as in Adminium. */
+  deleteReview(review: Row, _reason: RvReason): Promise<void> {
+    return run(() => {
+      this.world.remove("forms.reviews", review.id);
+      this.world.changed();
+    });
+  }
+
+  /** The demo's owner runs the install: they may delete. */
+  async mayDeleteReviews(): Promise<boolean> {
+    return true;
   }
 
   /** OS-L: a cancellation linked, checked or noted; its check stamped by the world's clock, as Adminium stamps it. */

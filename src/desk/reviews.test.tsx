@@ -52,9 +52,9 @@ describe("the review e-mail, off until the owner turns it on", () => {
     expect(card.textContent).toContain("one reminder 4 days later if no review came");
     const [ask, show] = [...card.querySelectorAll<HTMLElement>("[role=switch]")];
     await clickEl(ask!);
-    expect(main()).not.toContain("can still be read through the shop's public key");
+    expect(main()).not.toContain("the shop shows no review and no stars");
     await clickEl(show!);
-    expect(main()).toContain("Until the next Adminium release, reviews already published can still be read through the shop's public key.");
+    expect(main()).toContain("While this is off, the shop shows no review and no stars, and nothing can be published.");
     await press("Save");
     expect(door.ops("saveSettings").at(-1)?.[0]).toEqual({ reviews_on: true, reviews_public: false });
   });
@@ -126,5 +126,97 @@ describe("the counter's tick", () => {
     await mount(withSettings({ reviews_on: false }), { view: "sell" });
     await type($("#sell-email")!, "ana@example.com");
     expect(main()).not.toContain("Told about the review e-mail");
+  });
+});
+
+describe("step 2: how new reviews go out", () => {
+  it("offers, once, to publish at once while the shop checks each first, and keeps the answer", async () => {
+    const door = withSettings({ reviews_publish: "check", reviews_publish_noted: false });
+    await mount(door, { view: "reviews" });
+    expect(main()).toContain("Reviews can now go on the shop at once");
+    await press("Publish at once, hold flagged ones");
+    expect(door.ops("saveSettings").at(-1)?.[0]).toEqual({ reviews_publish: "hold", reviews_publish_noted: true });
+    await unmount();
+    const keep = withSettings({ reviews_publish: "check", reviews_publish_noted: false });
+    await mount(keep, { view: "reviews" });
+    await press("Keep checking each one");
+    expect(keep.ops("saveSettings").at(-1)?.[0]).toEqual({ reviews_publish: "check", reviews_publish_noted: true });
+  });
+
+  it("says nothing once answered, or while the shop already publishes at once (an empty column reads as checking)", async () => {
+    await mount(withSettings({ reviews_publish: "check", reviews_publish_noted: true }), { view: "reviews" });
+    expect(main()).not.toContain("Reviews can now go on the shop at once");
+    await unmount();
+    await mount(withSettings({ reviews_publish: "hold", reviews_publish_noted: false }), { view: "reviews" });
+    expect(main()).not.toContain("Reviews can now go on the shop at once");
+    await unmount();
+    await mount(withSettings({ reviews_publish: null, reviews_publish_noted: null }), { view: "reviews" });
+    expect(main()).toContain("Reviews can now go on the shop at once");
+  });
+
+  it("is chosen in Settings, with what each mode does, and answers the note", async () => {
+    const door = withSettings({ reviews_publish: "check", reviews_publish_noted: false });
+    await mount(door, { view: "settings" });
+    const card = $("#set-reviews")!.closest("section")!;
+    expect(card.textContent).toContain("A change applies to reviews sent after it.");
+    const radios = [...card.querySelectorAll<HTMLInputElement>('input[name="set-reviews-publish"]')];
+    expect(radios.map((r) => [r.value, r.checked])).toEqual([["check", true], ["hold", false], ["open", false]]);
+    await clickEl(radios[2]!);
+    await press("Save");
+    expect(door.ops("saveSettings").at(-1)?.[0]).toEqual({ reviews_publish: "open", reviews_publish_noted: true });
+  });
+
+  it("reads the note's answer as yes or no on every engine", () => {
+    expect(YES_NO["settings"]).toContain("reviews_publish_noted");
+  });
+});
+
+describe("step 2: why a review waits", () => {
+  const withHolds = (holds: Record<string, unknown>, more: Record<string, unknown> = {}) => {
+    const data = ownerData();
+    data.settings = { ...data.settings!, reviews_publish: "hold", reviews_publish_noted: true, ...more };
+    data.reviews = { ...data.reviews!, holds: holds as never };
+    return new FakeDoor("owner", { data });
+  };
+
+  it("names what the filter found: the hold itself, or advice in another mode", async () => {
+    await mount(withHolds({ "1": { id: "1", reasons: ["phone", "shouting"], private: null, mode: "hold", held: true } }), { view: "reviews" });
+    expect(main()).toContain("Held for you to check: the filter found a phone number and shouting.");
+    expect(button("Publish")).toBeDefined();
+    await unmount();
+    await mount(withHolds({ "1": { id: "1", reasons: ["copied"], private: null, mode: "check", held: false } }), { view: "reviews" });
+    expect(main()).toContain("The filter found the same words as another customer's review. Read it before you publish.");
+  });
+
+  it("never offers Publish for a review Adminium keeps private, and says why once", async () => {
+    await mount(withHolds({ "1": { id: "1", reasons: [], private: "site-off", mode: "hold", held: false } }), { view: "reviews" });
+    expect(button("Publish")).toBeUndefined();
+    expect(main().split("Sent while the shop showed no reviews").length).toBe(2);
+  });
+});
+
+describe("step 2: Delete", () => {
+  it("is offered to who may delete, asks a reason, says it can't be undone, and deletes", async () => {
+    const door = new FakeDoor("owner");
+    await mount(door, { view: "reviews" });
+    await press("Delete");
+    expect(main()).not.toContain("Delete this review for good?");
+    const sheet = $("[role=alertdialog]")!;
+    expect(sheet.textContent).toContain("Delete this review for good?");
+    expect(sheet.textContent).toContain("This can't be undone.");
+    expect(sheet.getAttribute("aria-describedby")).toBe("del-h-undo");
+    await clickEl([...sheet.querySelectorAll("button")].find((b) => b.textContent === "Delete the review")!);
+    expect(sheet.textContent).toContain("Choose a reason.");
+    expect(door.ops("deleteReview")).toEqual([]);
+    await clickEl(sheet.querySelector<HTMLInputElement>('input[value="looks-fake"]')!);
+    await clickEl([...sheet.querySelectorAll("button")].find((b) => b.textContent === "Delete the review")!);
+    expect(door.ops("deleteReview")).toEqual([[1, "looks-fake"]]);
+  });
+
+  it("is not offered to anyone else", async () => {
+    const data = ownerData();
+    const door = new FakeDoor("manager", { data });
+    await mount(door, { view: "reviews" });
+    expect(button("Delete")).toBeUndefined();
   });
 });
