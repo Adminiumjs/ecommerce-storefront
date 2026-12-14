@@ -174,3 +174,20 @@ it: Preview and "Make it live" are bold, and "Make it live" has white words.
 
 Remade in `mcr.microsoft.com/playwright:v1.62.1-noble` with `--update-snapshots=all` for those seven states only
 (the star colour stays under the 0.2 % tolerance, so `changed` keeps the old ones), then the whole run again.
+
+## 0.2.40: how new reviews go out, why one waits, and Delete
+
+One state is new and four moved; nothing else moved (the full run matched every other baseline).
+
+- **New: `desk-review-delete`** (5 looks): Delete's sheet over the Reviews screen, its five fixed reasons, "This
+  can't be undone" and its two buttons. Its first run found the danger button's white words on the dark theme's light
+  red (axe `color-contrast`): the button's words now take the page's own ground (`src/desk/desk.css`).
+- **Moved: `desk-reviews`** (5 looks): the one-time note that reviews can go on the shop at once, with its two
+  answers, and Delete beside each review (the demo's person is the owner).
+- **Moved: `desk-settings-reviews`** (5 looks): the Reviews card's "New reviews" choice, its three ways with what
+  each does, and "A change applies to reviews sent after it."
+- **Moved: `review-link`** (6 looks): the shared module's step 2. The "Sent as" line shows only where a review stays
+  private, the fields' borders take the control border, and the form keeps its own gutters.
+- **Moved: `reviews`** (8 looks): the count shows once (in the summary), not again above the list.
+
+Remade in the PC's Playwright image (`@playwright/test` 1.62.1) with `--update-snapshots=changed`: 380 passed.
