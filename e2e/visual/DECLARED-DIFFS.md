@@ -157,7 +157,7 @@ the whole run again against them.
 
 ## Plan 91 review: the checkout box, the desk's Reviews and its Settings card
 
-Three states are new and three moved.
+Three states are new and four moved.
 
 - **New: `checkout-reviews`** (5 looks): the checkout with review asking on (the demo card's "Ask customers for
   a review"), so the "Don't send me a review request after my order" box shows.
@@ -169,7 +169,8 @@ Three states are new and three moved.
 
 The desk's buttons now take their own class's colour, weight and size (its field reset used to outweigh them, so
 a primary button had dark words on indigo), and a customer's own text on the Reviews screen keeps its own
-direction on an Arabic desk. No desk screen had a baseline before these.
+direction on an Arabic desk. Of the earlier states only `skin-pane` (3 looks, the desk's Skin screen) moved with
+it: Preview and "Make it live" are bold, and "Make it live" has white words.
 
-Remade in `mcr.microsoft.com/playwright:v1.62.1-noble` with `--update-snapshots=all` for those six states only
+Remade in `mcr.microsoft.com/playwright:v1.62.1-noble` with `--update-snapshots=all` for those seven states only
 (the star colour stays under the 0.2 % tolerance, so `changed` keeps the old ones), then the whole run again.
