@@ -20,15 +20,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appBundle, earlierBundle, earlierMissing, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
-/**
- * THIS build as the next release: the version it is released under is set at the release (T10), so until then the
- * checkout still says the last one's. Staged one patch on, as the release will be.
- */
+/** THIS build, under the version it is released as (0.2.39, the release that brings the review requests). */
 const NEXT = (() => {
   const manifest = JSON.parse(MANIFEST_TEXT) as { version: string };
-  const [major, minor, patch] = manifest.version.split(".").map(Number) as [number, number, number];
-  const version = `${String(major)}.${String(minor)}.${String(patch + 1)}`;
-  return { version, text: JSON.stringify({ ...manifest, version }) };
+  return { version: manifest.version, text: MANIFEST_TEXT };
 })();
 import { ADD_ONS, customer, goodsOrder, num, place, PREFIX, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 

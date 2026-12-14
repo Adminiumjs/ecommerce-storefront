@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.2.39 (December 2026)
+
+Needs Adminium **0.3.99 or later**, as 0.2.38 did. It updates an install on
+0.2.38 in place and keeps every row: the shop, the desk and every order read
+as they did.
+
+The update asks you to allow two things in the dashboard. Allow both, or keep
+0.2.38:
+
+- **the Owner and Manager roles' rules** on orders and order lines: staff may
+  tick "Told about the review e-mail" on a counter sale, and never type the
+  review columns;
+- **what the shop's public endpoints show and take**: the settings read shows
+  the two review switches (`reviews_on`, `reviews_public`), and the order doors
+  take the "Don't send me a review request" box (`no_review_request`).
+
+What is new:
+
+- **The shop can ask a customer for a review after their order**, by e-mail:
+  at 10:00 the day after the latest promised arrival (or the day after a pickup
+  is handed over), about the dearest thing in the order, with one reminder four
+  days later if no review came. Each e-mail carries a link to stop them; where
+  your server cannot make one, it gives the shop's address to write to instead.
+- **Asking starts off**, after this update and on a new install alike. A
+  manager turns it on in the desk's Settings › Reviews ("Ask customers for a
+  review"); until then the Reviews screen says where. Orders placed before the
+  update are never asked, and a counter sale only when staff ticked "Told about
+  the review e-mail".
+- **A customer can say no** at the checkout ("Don't send me a review request
+  after my order"), with a line saying what will happen, or later from the
+  e-mail.
+- **Forms & surveys keeps the reviews** (suggested add-on, 1.0.34 or later).
+  Without it the shop asks nobody.
+- **Nothing is published unless you publish it.** Every review waits on the
+  desk's Reviews screen, where you publish it, hide it with a reason (now also
+  "The author asked") or reply. "Show reviews on the shop" (on unless you turn
+  it off) decides whether the shop shows any: off, the shop shows no reviews and
+  no stars, and a review sent while it is off is never published.
+- **New pages**: every published review (`/reviews`), and the page the e-mail's
+  link opens. A product's reviews block is new too.
+- **The "shipped" e-mail no longer asks for a review**: the request comes on
+  its own, once the order has arrived.
+- **The example privacy text** says the shop may e-mail a customer to ask for a
+  review, and how a published review shows their name.
+- **The desk's buttons** show their words in white and bold on the accent
+  colour, as they were drawn: a primary button had dark words on indigo.
+
 ## 0.2.38 (December 2026)
 
 Needs Adminium **0.3.99 or later** (the previous release needed 0.3.98). Update
