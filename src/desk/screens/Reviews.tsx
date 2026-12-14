@@ -141,8 +141,8 @@ function ReviewCard({ review }: { review: Row }) {
       <div className="dk-title-row">
         <div>
           <div className="dk-strong">
-            {text(review["about_name"])}
-            {text(review["about_detail"]) !== null && <span className="dk-muted"> · {text(review["about_detail"])}</span>}
+            <bdi>{text(review["about_name"])}</bdi>
+            {text(review["about_detail"]) !== null && <span className="dk-muted"> · <bdi>{text(review["about_detail"])}</bdi></span>}
           </div>
           <div className="dk-muted">{totals === null || totals.count === 0 ? t("desk.rv.noAverage") : t("desk.rv.average", { avg: fmt.number(Math.round((totals.sum / totals.count) * 10) / 10) }, totals.count)}</div>
         </div>
@@ -152,10 +152,11 @@ function ReviewCard({ review }: { review: Row }) {
           ))}
         </span>
       </div>
-      {text(review["title"]) !== null && <div className="dk-strong">{text(review["title"])}</div>}
-      {text(review["body"]) !== null && <p className="dk-review-body">{text(review["body"])}</p>}
+      {/* A customer writes in their own language: each text keeps its own direction (a full stop stays at its end). */}
+      {text(review["title"]) !== null && <div className="dk-strong" dir="auto">{text(review["title"])}</div>}
+      {text(review["body"]) !== null && <p className="dk-review-body" dir="auto">{text(review["body"])}</p>}
       <div className="dk-muted">
-        {text(review["shown_name"])} · <Fig>{fmt.day(review["submitted_at"])}</Fig>
+        <bdi>{text(review["shown_name"])}</bdi> · <Fig>{fmt.day(review["submitted_at"])}</Fig>
         {order !== undefined && (
           <>
             {" · "}
@@ -188,7 +189,7 @@ function ReviewCard({ review }: { review: Row }) {
       {text(review["reply"]) !== null && !replying && (
         <div className="dk-reply">
           <div className="dk-label">{t("desk.rv.replyFrom", { shop: text(data.settings?.["shop_name"]) ?? t("app.name") })}</div>
-          {text(review["reply"])}
+          <div dir="auto">{text(review["reply"])}</div>
         </div>
       )}
       {replying && (

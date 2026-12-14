@@ -22,10 +22,9 @@
   color: inherit;
   text-decoration: none;
 }
-.dk-app button,
-.dk-app input,
-.dk-app select,
-.dk-app textarea {
+/* `:where` keeps this reset at one class's weight, so a button's or field's own
+   class (`.dk-btn--primary`'s colour, `.dk-btn`'s weight and size) wins. */
+.dk-app :where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
 }
