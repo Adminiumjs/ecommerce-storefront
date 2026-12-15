@@ -218,7 +218,8 @@ describe.skipIf(why !== null)(`reviews of what Northline sold${why === null ? ""
         const id = String(published["id"]);
         const before = await totals(published["about_key"]);
         const bare = await stand.staff.post(`/api/v1/reviews/${encodeURIComponent(stand.connectionId)}/forms_reviews/${id}/delete`, {});
-        expect(bare.status).toBe(400);
+        // No reason, no delete: the body is refused as it stands (the engine's word for a malformed body).
+        expect(bare.status).toBe(422);
         await deleteReview(staffPost, stand.connectionId, "forms_reviews", id, "looks-fake");
         expect((await stand.rows("forms_reviews")).find((r) => String(r["id"]) === id)).toBeUndefined();
         expect(await totals(published["about_key"])).toEqual([before[0] - 1, before[1] - 4]);
