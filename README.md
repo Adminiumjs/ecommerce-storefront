@@ -13,7 +13,7 @@ cut-off — and the shop ships Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.3.99** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.0-rc.8** or later, on SQLite, Postgres or MySQL.
 - Nothing else is required: browsing, ordering, paying, packing and shipping work on
   Adminium alone. Eight add-ons are offered at install, four of them ticked:
   - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it
@@ -31,6 +31,26 @@ cut-off — and the shop ships Monday to Friday.
   - **Barcode labels** — SKU labels for the stockroom.
   - **Live chat** and **Landing pages** — a chat window on the shop; landing pages for a
     season or a sale.
+
+## Updating to 0.2.40
+
+Update Adminium first (0.4.0-rc.8 or later), then the shop. The update keeps every row, and
+it asks you to allow one thing in the dashboard: the shop's settings read shows how new
+reviews go out (`reviews_publish`), so the review page can say what happens to a review.
+What it changes:
+
+- **New reviews are still checked first.** The update adds the setting at "Check each
+  one first", as before. The desk's Reviews screen says once that reviews can now go on
+  the shop at once, and offers it ("Publish at once, hold flagged ones"); Settings ›
+  Reviews has all three ways. A change applies to reviews sent after it.
+- **A new install checks each review first too.** The shop's settings row is the
+  owner's own (its name, address and e-mail), so the app writes none for you, and the
+  setting starts at its default.
+- **Every review you already have** stays as it was, published or waiting, with its
+  product's stars.
+
+If Forms & surveys was already on this server for another app, press Connect on this
+app's page (Studio › Apps › Online Shop).
 
 ## What it does
 

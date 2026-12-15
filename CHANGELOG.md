@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.2.40 (December 2026)
+
+Needs Adminium **0.4.0-rc.8 or later** (the previous release needed 0.3.99).
+Update Adminium first, then the shop. It updates an install on 0.2.39 in place
+and keeps every row. The update asks you to allow one thing in the dashboard:
+the shop's settings read shows how new reviews go out (`reviews_publish`).
+Allow it, or keep 0.2.39.
+
+What is new:
+
+- **How new reviews go out** is the owner's choice, in the desk's Settings ›
+  Reviews: check each one first, publish at once and hold the ones Adminium's
+  filter flags, or publish at once with no filter. A change applies to reviews
+  sent after it. A new install and an updated one both start on checking each
+  first; the Reviews screen says once that reviews can go on the shop at once.
+- **Why a review waits**: the Reviews screen names what the filter found (an
+  address, a phone number, shouting, the same words as another review, abuse),
+  as the reason it was held or as advice while you check each one.
+- **A review sent while the shop showed no reviews stays private** for good:
+  Adminium keeps it so, and the desk never offers Publish for it.
+- **Delete a review for good**, with a reason from a fixed list ("This can't be
+  undone"). Only the Super Admin and the Admin see Delete. Hide stays for
+  everyone else.
+- **The customer is told what happened**: the review page promises what the
+  shop's setting says (read first, or on the site now), and the thanks say
+  whether the review is on the shop now or waits to be read. The order page's
+  review says so too.
+- **The review page's small fixes** (from the shared reviews module): the "Sent
+  as" name line shows only where the review stays private, an Arabic full stop
+  after a name, gutters on a phone, a long card title wraps, and the count shows
+  once.
+- **The shop's order link key is read the way the build fills it in**, so a
+  hosted build always carries it.
+
+If Forms & surveys was already on this server for another app, press Connect on
+this app's page (Studio › Apps › Online Shop).
+
 ## 0.2.39 (December 2026)
 
 Needs Adminium **0.3.99 or later**, as 0.2.38 did. It updates an install on
