@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 //
 // demo-photos.mjs — draw the demo's made-up product photos.
 //
@@ -7,7 +7,7 @@
 // shadow, the product's silhouette lit by SVG lighting filters, a little
 // grain), rendered in Playwright's Chromium and saved as a JPEG. Nothing is
 // downloaded and no image service is asked: the pictures are the project's
-// own, under the repo's licence (AGPL-3.0-only, see LICENSE).
+// own, under the repo's licence (MIT, see LICENSE).
 //
 // They are fiction for the demo only (`src/demo/photos.ts` reads them behind
 // the demo's `photos` flag); a real build never carries them.

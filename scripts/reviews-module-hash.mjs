@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * WRITES THE REVIEWS MODULE'S `HASHES`: one line per file, its SHA-256 and its name, sorted.
  *

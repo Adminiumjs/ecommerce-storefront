@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 #
 # Northline's own checks, beside `ci.yml` (the fleet's synced workflow: the
 # build, the unit suite, the manifest; never hand-edited).

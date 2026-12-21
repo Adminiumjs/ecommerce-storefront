@@ -4,7 +4,7 @@
   "version": "0.2.40",
   "type": "module",
   "description": "Northline, an online shop for outdoor gear, front and back: an open-source example app for Adminium.",
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "npm run manifest && tsc -b && vite build",

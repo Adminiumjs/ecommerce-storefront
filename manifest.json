@@ -9,7 +9,7 @@
     "name": "Adminium",
     "url": "https://adminium.dev"
   },
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "description": {
     "key": "mft.ecommerce.desc",
     "fallback": "An online shop, front and back. Shoppers browse by size and colour, see what is in stock, pay on a secure page and follow their order; the desk packs, ships and takes returns — every price, tax, number and stock figure decided by your own database."
