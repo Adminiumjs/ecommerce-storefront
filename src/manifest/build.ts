@@ -23,7 +23,7 @@ import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.40";
+export const VERSION = "0.2.41";
 
 /**
  * The Adminium release that first reads everything below: shoppers' filters,

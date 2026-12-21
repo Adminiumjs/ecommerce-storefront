@@ -32,6 +32,12 @@ cut-off — and the shop ships Monday to Friday.
   - **Live chat** and **Landing pages** — a chat window on the shop; landing pages for a
     season or a sale.
 
+## Updating to 0.2.41
+
+Update Adminium first (0.4.0-rc.8 or later, as for 0.2.40), then the shop. The update
+changes no table and keeps every row. 0.2.41 is the first version licensed under MIT
+(earlier versions stay AGPL-3.0).
+
 ## Updating to 0.2.40
 
 Update Adminium first (0.4.0-rc.8 or later), then the shop. The update keeps every row, and
