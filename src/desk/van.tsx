@@ -69,7 +69,7 @@ export function VanChipOf({ chip }: { chip: VanChip }) {
 function whenOf(fmt: Fmt, order: Row): string {
   const from = fmt.time(order["window_from"]);
   const to = fmt.time(order["window_to"]);
-  return [fmt.day(order["delivery_day"]), from === "" || to === "" ? "" : `${from}–${to}`].filter(Boolean).join(", ");
+  return [fmt.day(order["delivery_day"]), from === "" || to === "" ? "" : `${from}–${to}`].filter(Boolean).join(fmt.comma);
 }
 
 const REASON: Record<string, MessageKey> = {
@@ -96,7 +96,8 @@ function Ended({ order }: { order: Row }) {
       {key !== undefined ? t(key) : note === null ? t(plain) : <bdi>“{note}”</bdi>}
       {time !== "" && (
         <>
-          , <Fig>{time}</Fig>
+          {fmt.comma}
+          <Fig>{time}</Fig>
         </>
       )}
     </p>

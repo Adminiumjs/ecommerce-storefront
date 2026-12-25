@@ -11,6 +11,8 @@ import { useEnv } from "./env.tsx";
 import { num, text } from "./wire.ts";
 
 export interface Fmt {
+  /** What stands between two parts of one line, as the language writes it: ", ". */
+  comma: string;
   /** Money to the cent; "" for no value. */
   money(value: unknown): string;
   /** A day (`YYYY-MM-DD`, or a moment's day on the shop's clock) with its weekday: "Tue 18 Aug". */
@@ -49,6 +51,7 @@ export function makeFmt(locale: string, zone: string, currency: string): Fmt {
     return Number.isNaN(at) ? null : new Date(at);
   };
   return {
+    comma: locale.startsWith("ar") ? "، " : locale.startsWith("zh") ? "，" : ", ",
     money: (value) => {
       const n = num(value);
       return n === null ? "" : moneyF.format(n);
