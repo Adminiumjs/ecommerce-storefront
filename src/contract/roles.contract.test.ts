@@ -19,10 +19,13 @@
  * checkout are, and says why it skipped otherwise.
  */
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
+import { ROLES } from "../manifest/roles.ts";
+import { ADD_ONS_REPO, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { ADD_ONS, num, PREFIX, retryKey, standUp, type Row, type Stand } from "./stand.ts";
 
 const why = missing() ?? ADD_ONS.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
@@ -30,6 +33,36 @@ if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new 
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 4960);
 /** Money and the customer's address: never in a packer's read of an order. */
 const NOT_THE_PACKERS = ["email", "goods", "discount", "net", "shipping", "tax", "gifts", "total", "paid", "due", "refunded", "ship_price", "free_from", "due_goods", "transfer_note"];
+
+/** An add-on's tables and their columns, as its own manifest names them. */
+const columnsOf = (addOn: string): Map<string, Set<string>> => {
+  const manifest = JSON.parse(readFileSync(join(ADD_ONS_REPO, "packages", addOn, "manifest.json"), "utf8")) as { requiredSchema: { tables: { ref: string; columns: { ref: string }[] }[] } };
+  return new Map(manifest.requiredSchema.tables.map((t) => [t.ref, new Set(t.columns.map((c) => c.ref))]));
+};
+
+describe.skipIf(why !== null)("what the roles are given of an add-on's tables", () => {
+  // Adminium refuses the whole read of a role that names a column the table has not: the desk would then say the add-on
+  // does not answer. So each name is held against the add-on's own.
+  it("names only tables and columns the add-on has", () => {
+    const unknown: string[] = [];
+    let checked = 0;
+    for (const role of ROLES) {
+      for (const entry of role.tables as { addOn?: string; table: string; limit?: Record<string, unknown> }[]) {
+        if (entry.addOn === undefined || missingAddOn(entry.addOn) !== null) continue;
+        const columns = columnsOf(entry.addOn).get(entry.table);
+        if (columns === undefined) unknown.push(`${role.key}: ${entry.addOn}.${entry.table}`);
+        for (const list of ["readable", "writable", "creatable"]) {
+          for (const column of (entry.limit?.[list] as string[] | undefined) ?? []) {
+            checked += 1;
+            if (columns?.has(column) !== true) unknown.push(`${role.key}: ${entry.addOn}.${entry.table}.${column} (${list})`);
+          }
+        }
+      }
+    }
+    expect(unknown).toEqual([]);
+    expect(checked).toBeGreaterThan(20);
+  });
+});
 
 describe.skipIf(why !== null)(`who may do what at Northline's desk${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
@@ -69,6 +102,11 @@ describe.skipIf(why !== null)(`who may do what at Northline's desk${why === null
 
       afterAll(async () => {
         await stand?.server.stop();
+      });
+
+      it("gives each role the stock Inventory counts, so the desk shows it", async () => {
+        expect((await stand.rows("inventory_stock_points")).length).toBeGreaterThan(0);
+        for (const who of [packer, owner]) for (const ref of ["items", "links", "stock_points"]) expect((await read(who, `inventory_${ref}`)).length, ref).toBeGreaterThan(0);
       });
 
       describe("the packer", () => {

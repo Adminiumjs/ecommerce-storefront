@@ -17320,7 +17320,7 @@
               "place_id",
               "on_hand",
               "available",
-              "held",
+              "reserved",
               "low",
               "state"
             ]
@@ -17782,7 +17782,7 @@
               "place_id",
               "on_hand",
               "available",
-              "held",
+              "reserved",
               "low",
               "state"
             ]
@@ -18182,7 +18182,7 @@
               "place_id",
               "on_hand",
               "available",
-              "held",
+              "reserved",
               "low",
               "state"
             ]

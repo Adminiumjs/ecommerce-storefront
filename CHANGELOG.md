@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+Needs Adminium **0.4.0-rc.8 or later**, as 0.2.41 did.
+
+- **The desk's stock figures** read the pieces Inventory keeps for orders under
+  Inventory's own name for them.
+
 ## 0.2.41 (December 2026)
 
 Needs Adminium **0.4.0-rc.8 or later**, as 0.2.40 did. It updates an install on

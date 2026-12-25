@@ -112,7 +112,7 @@ const INVENTORY_READS = [
   { addOn: "inventory", table: "items", actions: ["read"], limit: { readable: ["id", "name", "sku", "unit_id", "active"] } },
   { addOn: "inventory", table: "links", actions: ["read"], limit: { readable: ["id", "source_table", "source_row", "kind", "item_id", "qty", "per", "action"] } },
   { addOn: "inventory", table: "places", actions: ["read"], limit: { readable: ["id", "name"] } },
-  { addOn: "inventory", table: "stock_points", actions: ["read"], limit: { readable: ["id", "item_id", "place_id", "on_hand", "available", "held", "low", "state"] } },
+  { addOn: "inventory", table: "stock_points", actions: ["read"], limit: { readable: ["id", "item_id", "place_id", "on_hand", "available", "reserved", "low", "state"] } },
 ];
 /** The shop's reviews, kept by Forms & surveys: read and moderated, the shop's own only. */
 const REVIEWS = [
@@ -234,6 +234,6 @@ export const ROLES = [
       returns: { readable: PACKER_RETURN_READS, writable: ["status", "staff_note"], writableValues: { status: ["received"] }, writableFrom: { status: ["approved"] } },
       return_lines: { readable: PACKER_RETURN_LINE_READS, writable: ["restock", "received"] },
     },
-    tables: INVENTORY_READS.map((entry) => (entry.table === "stock_points" ? { ...entry, limit: { readable: ["id", "item_id", "place_id", "on_hand", "available", "held", "low", "state"] } } : entry)),
+    tables: INVENTORY_READS.map((entry) => (entry.table === "stock_points" ? { ...entry, limit: { readable: ["id", "item_id", "place_id", "on_hand", "available", "reserved", "low", "state"] } } : entry)),
   },
 ];

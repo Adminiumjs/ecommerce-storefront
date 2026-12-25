@@ -318,7 +318,7 @@ export function deriveStock(tables: Tables, now: number): void {
     const onHand = opening.filter((r) => same(r["item_id"], item.id)).reduce((sum, r) => sum + n(r["qty_typed"]), 0) + moves.filter((m) => same(m["item_id"], item.id)).reduce((sum, m) => sum + n(m["qty"]), 0);
     const h = held.get(String(item.id)) ?? 0;
     const available = onHand - h;
-    return { id: item.id, item_id: item.id, place_id: place, on_hand: onHand, held: h, available, state: available <= 0 ? "out" : available < LOW_BELOW ? "low" : "in" };
+    return { id: item.id, item_id: item.id, place_id: place, on_hand: onHand, reserved: h, available, state: available <= 0 ? "out" : available < LOW_BELOW ? "low" : "in" };
   });
 }
 
