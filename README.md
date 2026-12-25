@@ -114,7 +114,7 @@ size guides and gift card amounts.
 
 With **Deliveries** installed and connected, a shipping service marked **Our own van** (in the
 console, Shipping services) is offered at the checkout with its price per zone. The days the
-van drives are the app's setting "Days our own van drives", Monday to Friday unless you say
+van drives are the app's setting "Our own van's days", Monday to Friday unless you say
 otherwise.
 
 - **Packed, the order goes to the office of Deliveries**, with its address and what to hand
