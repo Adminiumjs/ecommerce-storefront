@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+Needs Adminium **0.4.15 or later** (0.2.42 needed 0.4.0-rc.8). Update Adminium first,
+then the shop. It updates an install on 0.2.42 in place and keeps every row; orders on
+their way go on as they were. The update asks you to allow what the shop's public page
+newly shows: whether an order goes with the shop's own van, its day, and how far it is.
+
+What is new:
+
+- **The shop's own van**, with the add-on Deliveries: a shipping service marked "Our own
+  van" is offered at the checkout with its price per zone. A packed order goes to the
+  office of Deliveries, comes back when it is unpacked or cancelled, and follows a
+  corrected address. The order learns by itself that the driver set off, that it was
+  handed over (at the door, to a neighbour, left at the address) or that it was not
+  delivered; the desk shows it on the order, in Packing and on Today, and the customer on
+  the order's own page. Only one "on its way" e-mail is sent. Not offered at install yet;
+  a shop without Deliveries works as before.
+- **The address of a van order can be corrected on the desk** until the driver has set off.
+
 ## 0.2.42 (December 2026)
 
 Needs Adminium **0.4.0-rc.8 or later**, as 0.2.41 did. It updates an install on

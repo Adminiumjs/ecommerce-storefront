@@ -36,7 +36,7 @@ const iso = (at: number) => new Date(at).toISOString();
 const day = (value: unknown) => (value === null || value === undefined ? null : String(value).slice(0, 10));
 
 /** The manifest with the van: as it ships once it names Deliveries, else with Deliveries in the place of one the van has nothing to do with. */
-export const VAN_MANIFEST = JSON.stringify(buildManifest(DELIVERIES_NAMED ? {} : { van: true, insteadOf: "live-chat" }));
+const VAN_MANIFEST = JSON.stringify(buildManifest(DELIVERIES_NAMED ? {} : { van: true, insteadOf: "live-chat" }));
 
 describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {

@@ -13,7 +13,7 @@
 #                  rework installed into a database still holding the old
 #                  example's tables, and the last release (0.2.39, its
 #                  package) updated in place to this build, and 0.2.41 with
-#                  orders waiting for their money. It skips
+#                  orders waiting for their money, or on the way. It skips
 #                  without the checkouts; here `ADMINIUM_REQUIRE_CONTRACT=1`
 #                  makes a skip a failure, so it cannot go quietly green.
 #   the builds     both hosted sides and the website's demo (`demo.json`).
@@ -33,7 +33,7 @@ on:
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
   ADMINIUM_REF: v0.4.15
-  ADD_ONS_REF: v1.0.45
+  ADD_ONS_REF: v1.0.57
 
 jobs:
   contract:
@@ -102,12 +102,15 @@ jobs:
 
       # The add-ons the contract installs: the four the shop ticks at install,
       # DHL and Barcode labels, which the desk mounts, and Landing pages, whose
-      # live pages the shop shows inside itself (`pages.contract.test.ts`).
+      # live pages the shop shows inside itself (`pages.contract.test.ts`); and
+      # Deliveries, once the release named above has it (`van.contract.test.ts`).
       - name: Build the add-ons the shop names
         run: |
           cd .add-ons
           npm ci
-          for key in inventory offers invoices forms shipping-dhl barcode-labels pages; do npm run build -w "packages/$key"; done
+          for key in inventory offers invoices forms shipping-dhl barcode-labels pages deliveries; do
+            if [ -d "packages/$key" ]; then npm run build -w "packages/$key"; elif [ "$key" != deliveries ]; then exit 1; fi
+          done
 
       # Two earlier releases, as an operator has them installed: the update contracts install these bytes, checked
       # against RELEASES.json, and update them in place to this build.

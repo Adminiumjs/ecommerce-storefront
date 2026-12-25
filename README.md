@@ -13,7 +13,7 @@ cut-off — and the shop ships Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.4.0-rc.8** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.15** or later, on SQLite, Postgres or MySQL.
 - Nothing else is required: browsing, ordering, paying, packing and shipping work on
   Adminium alone. Eight add-ons are offered at install, four of them ticked:
   - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it
@@ -31,6 +31,19 @@ cut-off — and the shop ships Monday to Friday.
   - **Barcode labels** — SKU labels for the stockroom.
   - **Live chat** and **Landing pages** — a chat window on the shop; landing pages for a
     season or a sale.
+
+**Deliveries** (the shop's own vans: rounds for the office, a phone for the driver, a page
+for the customer) is prepared but not offered at install yet: the shop suggests eight
+add-ons already, and the Adminium it asks for takes no ninth. One line in
+`src/manifest/van.ts` names it (`DELIVERIES_NAMED`), and `van.test.ts` fails on the day it
+can be switched on. See "The shop's own van" below.
+
+## Updating to the next version
+
+Update Adminium first (**0.4.15** or later), then the shop. The update keeps every row, and
+orders that wait, are packed or are shipped go on as they were. It asks you to allow what
+the new version shows on the shop's public page: whether an order goes with the shop's own
+van, its day, and how far it is. Allow it, or keep 0.2.42.
 
 ## Updating to 0.2.42
 
@@ -96,6 +109,33 @@ skin, with a preview before it goes live. Live landing pages open inside the sho
 **In Adminium's console** (the Online shop section): the Overview, every record, and the
 shop's price lists: shipping services and prices, states with their sales tax, closures,
 size guides and gift card amounts.
+
+## The shop's own van
+
+With **Deliveries** installed and connected, a shipping service marked **Our own van** (in the
+console, Shipping services) is offered at the checkout with its price per zone. The days the
+van drives are the app's setting "Days our own van drives", Monday to Friday unless you say
+otherwise.
+
+- **Packed, the order goes to the office of Deliveries**, with its address and what to hand
+  over. The buyer's own words on a piece are left out: they may be a child's name. No label
+  is printed and no number typed.
+- **Moved back to Paid, or cancelled, it comes back.** Until the driver has heard of it, it
+  may still be handed over; the desk says so, and shows it if it happened.
+- **A corrected address reaches the driver**, by the owner or the manager, until the driver
+  has set off for the door; and again after a failed try.
+- **The order turns to Shipped by itself** when the driver sets off for the door, or when it
+  was handed over or could not be. The shop's own "shipped" e-mail stays unsent for these
+  orders, because Deliveries writes to the customer.
+- **A delivery that failed decides nothing.** The desk says what happened and whether the van
+  comes again; the shop sends it again or gives the money back.
+- **Deliveries switched off or removed**, the service is not offered, and an order that is
+  under way can be shipped by hand like any other.
+- **Someone who has their details removed in the shop** is still named in Deliveries for now:
+  the desk says so on the order and on Today, and staff remove them there too ("Remove this
+  person's details" on the stop).
+
+A shop without Deliveries sees none of this.
 
 ## The rules Adminium keeps
 
