@@ -198,7 +198,7 @@ export const EMAIL_EN: EmailWords = {
   "order-paid": {
     name: "Order paid",
     subject: "Your order {{order.number}} is paid",
-    preheader: "Ships by {{order.ships_by}}. Arrives {{order.arrives_from}} – {{order.arrives_to}}.",
+    preheader: "Ships by {{order.ships_by}}.",
     heading: "Thank you, {{recipient.first_name}}. Your order is paid.",
     paras: [],
   },

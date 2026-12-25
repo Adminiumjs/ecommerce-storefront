@@ -82,7 +82,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-paid": {
       name: "Bestellung bezahlt",
       subject: "Deine Bestellung {{order.number}} ist bezahlt",
-      preheader: "Versand bis {{order.ships_by}}. Zustellung {{order.arrives_from}} – {{order.arrives_to}}.",
+      preheader: "Versand bis {{order.ships_by}}.",
       heading: "Danke, {{recipient.first_name}}. Deine Bestellung ist bezahlt.",
       paras: [],
     },
@@ -309,7 +309,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-paid": {
       name: "Commande payée",
       subject: "Votre commande {{order.number}} est payée",
-      preheader: "Expédition au plus tard le {{order.ships_by}}. Livraison {{order.arrives_from}} – {{order.arrives_to}}.",
+      preheader: "Expédition au plus tard le {{order.ships_by}}.",
       heading: "Merci, {{recipient.first_name}}. Votre commande est payée.",
       paras: [],
     },
@@ -536,7 +536,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-paid": {
       name: "Ordre betalt",
       subject: "Din ordre {{order.number}} er betalt",
-      preheader: "Afsendes senest {{order.ships_by}}. Leveres {{order.arrives_from}} – {{order.arrives_to}}.",
+      preheader: "Afsendes senest {{order.ships_by}}.",
       heading: "Tak, {{recipient.first_name}}. Din ordre er betalt.",
       paras: [],
     },
@@ -763,7 +763,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-paid": {
       name: "Objednávka zaplacena",
       subject: "Vaše objednávka {{order.number}} je zaplacena",
-      preheader: "Odeslání nejpozději {{order.ships_by}}. Doručení {{order.arrives_from}} – {{order.arrives_to}}.",
+      preheader: "Odeslání nejpozději {{order.ships_by}}.",
       heading: "Děkujeme, {{recipient.first_name}}. Vaše objednávka je zaplacena.",
       paras: [],
     },
@@ -990,7 +990,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-paid": {
       name: "تم دفع الطلب",
       subject: "تم دفع طلبك {{order.number}}",
-      preheader: "يُشحن قبل {{order.ships_by}}. يصل {{order.arrives_from}} – {{order.arrives_to}}.",
+      preheader: "يُشحن قبل {{order.ships_by}}.",
       heading: "شكرًا لك يا {{recipient.first_name}}. تم دفع طلبك.",
       paras: [],
     },
@@ -1217,7 +1217,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-paid": {
       name: "订单已付款",
       subject: "你的订单 {{order.number}} 已付款",
-      preheader: "最迟 {{order.ships_by}} 发货，预计 {{order.arrives_from}} – {{order.arrives_to}} 送达。",
+      preheader: "最迟 {{order.ships_by}} 发货。",
       heading: "谢谢你，{{recipient.first_name}}。你的订单已付款。",
       paras: [],
     },
@@ -1444,7 +1444,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-paid": {
       name: "訂單已付款",
       subject: "你的訂單 {{order.number}} 已付款",
-      preheader: "最晚 {{order.ships_by}} 出貨，預計 {{order.arrives_from}} – {{order.arrives_to}} 送達。",
+      preheader: "最晚 {{order.ships_by}} 出貨。",
       heading: "謝謝你，{{recipient.first_name}}。你的訂單已付款。",
       paras: [],
     },

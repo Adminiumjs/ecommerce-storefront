@@ -24615,7 +24615,7 @@
       "locales": {
         "en-US": {
           "subject": "Your order {{order.number}} is paid",
-          "preheader": "Ships by {{order.ships_by}}. Arrives {{order.arrives_from}} – {{order.arrives_to}}.",
+          "preheader": "Ships by {{order.ships_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -24929,7 +24929,7 @@
         },
         "de-DE": {
           "subject": "Deine Bestellung {{order.number}} ist bezahlt",
-          "preheader": "Versand bis {{order.ships_by}}. Zustellung {{order.arrives_from}} – {{order.arrives_to}}.",
+          "preheader": "Versand bis {{order.ships_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -25243,7 +25243,7 @@
         },
         "fr-FR": {
           "subject": "Votre commande {{order.number}} est payée",
-          "preheader": "Expédition au plus tard le {{order.ships_by}}. Livraison {{order.arrives_from}} – {{order.arrives_to}}.",
+          "preheader": "Expédition au plus tard le {{order.ships_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -25557,7 +25557,7 @@
         },
         "da-DK": {
           "subject": "Din ordre {{order.number}} er betalt",
-          "preheader": "Afsendes senest {{order.ships_by}}. Leveres {{order.arrives_from}} – {{order.arrives_to}}.",
+          "preheader": "Afsendes senest {{order.ships_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -25871,7 +25871,7 @@
         },
         "cs-CZ": {
           "subject": "Vaše objednávka {{order.number}} je zaplacena",
-          "preheader": "Odeslání nejpozději {{order.ships_by}}. Doručení {{order.arrives_from}} – {{order.arrives_to}}.",
+          "preheader": "Odeslání nejpozději {{order.ships_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -26185,7 +26185,7 @@
         },
         "ar-EG": {
           "subject": "تم دفع طلبك {{order.number}}",
-          "preheader": "يُشحن قبل {{order.ships_by}}. يصل {{order.arrives_from}} – {{order.arrives_to}}.",
+          "preheader": "يُشحن قبل {{order.ships_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -26499,7 +26499,7 @@
         },
         "zh-CN": {
           "subject": "你的订单 {{order.number}} 已付款",
-          "preheader": "最迟 {{order.ships_by}} 发货，预计 {{order.arrives_from}} – {{order.arrives_to}} 送达。",
+          "preheader": "最迟 {{order.ships_by}} 发货。",
           "blocks": [
             {
               "block": "email.heading",
@@ -26813,7 +26813,7 @@
         },
         "zh-TW": {
           "subject": "你的訂單 {{order.number}} 已付款",
-          "preheader": "最晚 {{order.ships_by}} 出貨，預計 {{order.arrives_from}} – {{order.arrives_to}} 送達。",
+          "preheader": "最晚 {{order.ships_by}} 出貨。",
           "blocks": [
             {
               "block": "email.heading",

@@ -18,6 +18,8 @@ What is new:
   the order's own page. Only one "on its way" e-mail is sent. Not offered at install yet;
   a shop without Deliveries works as before.
 - **The address of a van order can be corrected on the desk** until the driver has set off.
+- **The paid e-mail's preview line** says the day the order ships, and no longer the days it
+  arrives: they are in the e-mail, by parcel or with the van.
 
 ## 0.2.42 (December 2026)
 
