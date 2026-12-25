@@ -110,7 +110,7 @@ describe.skipIf(why !== null)(`0.2.41 updated to the shop's own van${why === nul
         const staged = await stand.staff.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(addOn.integrity)}`, addOn.buffer);
         expect([200, 201], JSON.stringify(staged.body).slice(0, 600)).toContain(staged.status);
         const asked = { key: addOn.key, attachTo: ["ecommerce-shop"], connectionId: stand.connectionId };
-        const installed = await stand.staff.post("/api/v1/add-ons/install", { ...asked, version: addOn.version });
+        const installed = await stand.staff.post("/api/v1/add-ons", { ...asked, version: addOn.version });
         expect([200, 201], JSON.stringify(installed.body).slice(0, 1500)).toContain(installed.status);
         expect(await stops()).toEqual([]);
 
