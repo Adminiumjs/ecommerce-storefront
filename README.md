@@ -32,6 +32,15 @@ cut-off — and the shop ships Monday to Friday.
   - **Live chat** and **Landing pages** — a chat window on the shop; landing pages for a
     season or a sale.
 
+## Updating to 0.2.42
+
+Update Adminium first (0.4.0-rc.8 or later, as for 0.2.41), then the shop. The update
+keeps every row and asks for one permission: the shop's own roles may read Inventory's
+stock, so that the desk can show them the stock figures. Orders that wait with nothing
+left to pay are moved to Paid within minutes. Afterwards, open Orders and pick "Back on
+the gift card" under "Paid": orders cancelled earlier although a gift card had paid them
+are listed there, and their customers deserve a word.
+
 ## Updating to 0.2.41
 
 Update Adminium first (0.4.0-rc.8 or later, as for 0.2.40), then the shop. The update

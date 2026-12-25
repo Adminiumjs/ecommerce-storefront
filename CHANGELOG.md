@@ -1,22 +1,38 @@
 # Changelog
 
-## Unreleased
+## 0.2.42 (December 2026)
 
-Needs Adminium **0.4.0-rc.8 or later**, as 0.2.41 did.
+Needs Adminium **0.4.0-rc.8 or later**, as 0.2.41 did. It updates an install on
+0.2.41 in place and keeps every row.
 
-- **The desk's stock figures** read the pieces Inventory keeps for orders under
-  Inventory's own name for them.
-- **An order with nothing left to pay is paid at once.** Where a gift card,
-  points, a voucher or a code takes care of all of it, the order is paid the
-  moment it is placed, whatever way to pay it was placed with: its customer has
-  the receipt, and nothing asks for money or sets a day to pay by. Orders that
-  wait when you update are moved to Paid within minutes.
-- **An order paid in part asks for the rest.** The bank-transfer e-mail and its
-  reminder name what is left, and what is paid already. When such an order is
-  cancelled, its e-mail names the sum that goes back.
-- **Back on the gift card**, a new choice in Orders' "Paid" filter, lists the
-  cancelled orders a gift card had paid: the money is on the card again, so
-  they are no longer under "Refunds to send".
+**The update asks for one permission:** the shop's own roles (Owner, Manager,
+Packer) may read Inventory's stock. Without it the desk cannot show them the
+stock figures. Allow it, or keep 0.2.41.
+
+What was wrong, and is mended:
+
+- **Stock figures for staff.** Since 0.2.0, staff who sign in with the shop's
+  own roles saw "Inventory isn't answering" where the stock figures belong; an
+  administrator of the whole Adminium saw them. Once the permission is allowed,
+  the figures are there.
+- **An order with nothing left to pay is paid at once.** Since 0.2.0, in shops
+  with Offers & gift cards, an order that a gift card, points, a voucher or a
+  code paid in full was not marked as paid: by bank transfer its customer was
+  mailed to send the whole sum and the order was cancelled on the last day, and
+  online the shop said "We can't take the payment right now." and cancelled it
+  after half an hour. Such an order is now paid the moment it is placed, with
+  the right e-mail. Orders that wait when you update are moved to Paid within
+  minutes.
+- **An order paid in part asks for the rest.** The bank-transfer e-mail, its
+  reminder and the last day to pay are about what is left. When such an order
+  is cancelled, its page and its e-mail say what goes back.
+- **A gift card's code can be pasted as its e-mail prints it**, with the `GC-`
+  in front. The shop took only the 12 characters after it.
+
+**Look once for orders cancelled earlier:** Orders' "Paid" filter has a new
+choice, **Back on the gift card**. It lists the cancelled orders a gift card
+had paid. The money is on the card again, so there is nothing to refund, but
+the customer may not know why the order was cancelled: write them a word.
 
 ## 0.2.41 (December 2026)
 
