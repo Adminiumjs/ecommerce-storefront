@@ -23,7 +23,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildManifest } from "../manifest/build.ts";
 import { DELIVERIES, DELIVERIES_NAMED, HEARD } from "../manifest/van.ts";
 import { appBundle, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
-import { ADD_ONS, CLOCK, customer, goodsOrder, num, place, shopOf, standUp, yes, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
+import { ADD_ONS, ADMIN, CLOCK, customer, goodsOrder, num, place, shopOf, standUp, yes, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 
 const why = missing() ?? [...ADD_ONS, DELIVERIES].map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 // Asked of a checkout that has no Deliveries yet, this one skips until the manifest names it.
@@ -343,6 +343,50 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         await heard(van, "the stop that was missed", staged(1));
         expect((await stopsOf(van)).map((s) => s["line1"])).toEqual(["500 Pine St"]);
       });
+
+      it("is paid, packed, unpacked and cancelled while Deliveries is switched off, two days after it was placed", async () => {
+        const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));
+        const buy = async (name: string, service: "van" | "standard"): Promise<Row> => {
+          const who = { name: `${name} Brandt`, email: `${name.toLowerCase()}.off.${engine}@northline-shoppers.dev` };
+          await customer(stand, who.name, who.email);
+          const tab = stand.shopper();
+          await tab.signIn(stand.server, who.email);
+          const made = await place(tab, stand.placeRef("goods", "transfer"), goodsOrder(shop, who, "OR", service, [["NL-MUG-MOS", 1]]));
+          expect(made.status, JSON.stringify(made.body).slice(0, 600)).toBe(201);
+          return made.body.data;
+        };
+        const stands = await paidOrder("van");
+        await pack(stands);
+        const orders = [await buy("Una", "van"), await buy("Ugo", "van"), await buy("Uli", "standard")];
+        expect(day((await get(orders[0]!))["van_day"])).toBe("2026-08-19");
+        const thursday = Date.parse("2026-08-20T19:00:00Z");
+        await stand.server.setClock(thursday);
+        started = Date.now() - (thursday - CLOCK);
+        await stand.staff.signIn(ADMIN.email, ADMIN.password);
+        await toggle(false);
+        try {
+          for (const order of orders) {
+            await stand.create("payments", { order_id: order["id"], method: "transfer", amount: order["due"], paid_at: iso(now()) });
+            expect((await set(stand.staff, "orders", order["id"], { status: "paid" }))["status"]).toBe("paid");
+          }
+          // The van's day moves with the payment: what Deliveries is told changes, and the save is not held up by it.
+          expect(day((await get(orders[0]!))["van_day"])).toBe("2026-08-21");
+          for (const order of orders) expect((await set(stand.staff, "orders", order["id"], { status: "packed" }, { from: "paid" }))["status"]).toBe("packed");
+          expect((await set(stand.staff, "orders", orders[0]!["id"], { status: "paid" }, { from: "packed" }))["status"]).toBe("paid");
+          expect((await set(stand.staff, "orders", orders[0]!["id"], { status: "cancelled", cancel_reason: "stock" }))["status"]).toBe("cancelled");
+          expect((await set(stand.staff, "orders", stands["id"], { status: "cancelled", cancel_reason: "stock" }))["status"]).toBe("cancelled");
+          // Nor is the removal of a customer (their orders are kept, as ever).
+          const address = `ugo.off.${engine}@northline-shoppers.dev`;
+          const gone = await stand.staff.post<{ data: unknown }>("/api/v1/privacy/erase", { address, confirm: address });
+          expect(gone.status, JSON.stringify(gone.body).slice(0, 600)).toBe(200);
+        } finally {
+          await toggle(true);
+        }
+        ok(await stand.staff.post("/api/v1/ledgers/deliveries/stops/catch-up", { connectionId: stand.connectionId }));
+        // The one packed before is taken back, the one cancelled in between never gets a stop.
+        expect((await stopsOf(stands)).map((s) => s["state"])).toEqual(["withdrawn"]);
+        expect(await stopsOf(orders[0]!)).toEqual([]);
+      }, 240_000);
     });
   });
 });
