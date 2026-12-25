@@ -9,12 +9,14 @@
  * same function: a tile and its list cannot disagree.
  */
 import type { DeskData, Person } from "./door.ts";
+import { isVan, stageOf, STAGES } from "../van.ts";
 import { num, same, text, type Id, type Row } from "./wire.ts";
 
 export const DHL = "shipping-dhl";
 export const INVENTORY = "inventory";
 export const FORMS = "forms";
 export const INVOICES = "invoices";
+export const DELIVERIES = "deliveries";
 
 /** The person is the shop's owner (a server that names no roles shows every button, and refuses what it refuses). */
 /** The owner's desk: the owner, or the manager, who holds the owner's whole desk without the console. */
@@ -30,12 +32,30 @@ export const isGift = (order: Row): boolean => text(order["kind"]) === "gift";
 
 /** Paid and not yet packed: the orders to pack, oldest payment first. */
 export function toPack(data: DeskData): Row[] {
-  return data.orders.filter((o) => status(o) === "paid" && !isGift(o)).sort((a, b) => String(a["paid_at"] ?? "").localeCompare(String(b["paid_at"] ?? "")) || Number(a.id) - Number(b.id));
+  return data.orders.filter((o) => status(o) === "paid" && !isGift(o) && !goneWithVan(o)).sort((a, b) => String(a["paid_at"] ?? "").localeCompare(String(b["paid_at"] ?? "")) || Number(a.id) - Number(b.id));
 }
 
-/** Packed, waiting to go. */
-export function packed(data: DeskData): Row[] {
-  return data.orders.filter((o) => status(o) === "packed").sort((a, b) => String(a["packed_at"] ?? "").localeCompare(String(b["packed_at"] ?? "")));
+/** An order the shop's own van takes: Deliveries has to be there, or the order goes the way every other does. */
+export const goesWithVan = (order: Row, addOns: readonly string[]): boolean => isVan(order) && addOns.includes(DELIVERIES);
+
+/** Packed for the van and not on it yet, and how many are on it already. */
+export function packedForVan(data: DeskData, addOns: readonly string[]): { rows: Row[]; onBoard: number } {
+  const all = packed(data).filter((o) => goesWithVan(o, addOns));
+  const rows = all.filter((o) => (stageOf(o) ?? STAGES.waiting) <= STAGES.waiting);
+  return { rows, onBoard: all.length - rows.length };
+}
+
+/** Unpacked, but the van had handed it over already: it is not in the shop any more, and only its buyer has it. */
+export const goneWithVan = (order: Row): boolean => isVan(order) && status(order) === "paid" && stageOf(order) === STAGES.delivered;
+
+/** What the van leaves to the shop: a delivery that failed with no new day set (send it again, or the money back), and an order handed over after it was called back. */
+export function vanToDecide(data: DeskData): Row[] {
+  return data.orders.filter((o) => goneWithVan(o) || (isVan(o) && ["packed", "shipped"].includes(status(o)) && stageOf(o) === STAGES.failed && text(o["again_on"]) === null));
+}
+
+/** Packed, waiting to go: every one, or with `addOns` only the parcels (what the van takes is `packedForVan`'s). */
+export function packed(data: DeskData, addOns?: readonly string[]): Row[] {
+  return data.orders.filter((o) => status(o) === "packed" && !(addOns !== undefined && goesWithVan(o, addOns))).sort((a, b) => String(a["packed_at"] ?? "").localeCompare(String(b["packed_at"] ?? "")));
 }
 
 const waits = (order: Row): boolean => status(order) === "paying" || status(order) === "awaiting_transfer";
@@ -169,16 +189,18 @@ export function shipsByOf(order: Row): string | null {
 }
 
 /** The order's moves the screen offers this person (K3), as Adminium's states and the role allow. */
-export function orderMoves(order: Row, who: Person): { packed: boolean; shipped: boolean; handed: boolean; cancel: boolean; markPaid: boolean; settle: boolean; unpack: boolean } {
+export function orderMoves(order: Row, who: Person, addOns: readonly string[] = []): { packed: boolean; shipped: boolean; handed: boolean; cancel: boolean; markPaid: boolean; settle: boolean; unpack: boolean } {
   const s = status(order);
   const owner = isOwner(who);
   const updates = who.can("orders", "update");
   return {
-    packed: updates && s === "paid" && !isGift(order),
-    shipped: updates && s === "packed",
+    packed: updates && s === "paid" && !isGift(order) && !goneWithVan(order),
+    // What the van takes turns to shipped by itself; its driver says when.
+    shipped: updates && s === "packed" && !goesWithVan(order, addOns),
     unpack: updates && s === "packed",
     // Goods that go by no parcel (a pickup, a sale at the counter) are handed to the buyer in person.
-    handed: updates && (s === "paid" || s === "packed") && !isGift(order) && (order["pickup"] === true || order["pickup"] === 1),
+    // So is one the van had handed over before it could be called back.
+    handed: updates && !isGift(order) && (((s === "paid" || s === "packed") && (order["pickup"] === true || order["pickup"] === 1)) || (s === "paid" && num(order["in_person"]) === 1)),
     // No cancel while the customer is paying (R3): the clock cancels it. Never once shipped. A sent gift card: its recall.
     cancel: owner && updates && ["awaiting_transfer", "paid", "sent"].includes(s),
     // A bank transfer the owner records: on an order waiting for one, or a late one on a cancelled order.

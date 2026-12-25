@@ -53,6 +53,8 @@ export function Sheets() {
       return <CancelSheet orderId={overlay.orderId} />;
     case "words":
       return <WordsSheet orderId={overlay.orderId} lineId={overlay.lineId} />;
+    case "address":
+      return <AddressSheet orderId={overlay.orderId} />;
     case "refund":
       return <RefundSheet orderId={overlay.orderId} returnId={overlay.returnId} />;
     case "markPaid":
@@ -482,6 +484,80 @@ function WordsSheet({ orderId, lineId }: { orderId: Id; lineId: Id }) {
         </button>
         <button type="button" className="dk-btn dk-btn--primary" disabled={busy} onClick={submit}>
           {t("desk.words.save")}
+        </button>
+      </Buttons>
+    </Sheet>
+  );
+}
+
+/** The parts of an address that may be put right while an order is with the van; the zone and the price stay as bought. */
+const ADDRESS_PARTS = [
+  { column: "ship_name", label: "desk.address.name", needed: true },
+  { column: "address_line1", label: "desk.address.line1", needed: true },
+  { column: "address_line2", label: "desk.address.line2", needed: false },
+  { column: "zip", label: "desk.address.zip", needed: true },
+  { column: "city", label: "desk.address.city", needed: true },
+  { column: "phone", label: "desk.address.phone", needed: false },
+] as const satisfies readonly { column: string; label: MessageKey; needed: boolean }[];
+
+function AddressSheet({ orderId }: { orderId: Id }) {
+  const t = useT();
+  const data = useData();
+  const { busy, run } = useRun();
+  const order = orderIn(data, orderId);
+  const [typed, setTyped] = useState<Record<string, string>>(() => Object.fromEntries(ADDRESS_PARTS.map((p) => [p.column, text(order?.[p.column]) ?? ""])));
+  const [tried, setTried] = useState(false);
+  if (order === undefined) return null;
+  const missing = (p: (typeof ADDRESS_PARTS)[number]) => p.needed && (typed[p.column] ?? "").trim() === "";
+  const submit = () => {
+    setTried(true);
+    if (ADDRESS_PARTS.some(missing)) return;
+    const values: Record<string, string | null> = {};
+    for (const { column } of ADDRESS_PARTS) {
+      const next = (typed[column] ?? "").trim();
+      if (next !== (text(order[column]) ?? "")) values[column] = next === "" ? null : next;
+    }
+    if (Object.keys(values).length === 0) return closeSheet();
+    void run(async (d) => {
+      await d.saveOrder(order, values);
+      closeSheet();
+      return t("desk.address.saved");
+    });
+  };
+  return (
+    <Sheet labelledBy="address-h" describedBy="address-note">
+      <h2 id="address-h" className="dk-sheet-title">
+        {t("desk.address.title", { number: text(order["number"]) ?? "" })}
+      </h2>
+      <p id="address-note" className="dk-hint">
+        {t("desk.address.note")}
+      </p>
+      {ADDRESS_PARTS.map((p) => {
+        const bad = tried && missing(p);
+        return (
+          <div key={p.column} className="dk-field">
+            <label htmlFor={`address-${p.column}`}>{t(p.label)}</label>
+            <input
+              id={`address-${p.column}`}
+              className="dk-input"
+              dir="auto"
+              autoComplete="off"
+              maxLength={120}
+              value={typed[p.column] ?? ""}
+              aria-invalid={bad}
+              aria-describedby={bad ? `address-${p.column}-err` : undefined}
+              onChange={(e) => setTyped({ ...typed, [p.column]: e.target.value })}
+            />
+            {bad && <FieldError id={`address-${p.column}-err`}>{t("desk.address.missing")}</FieldError>}
+          </div>
+        );
+      })}
+      <Buttons>
+        <button type="button" className="dk-btn" onClick={closeSheet}>
+          {t("desk.cancel")}
+        </button>
+        <button type="button" className="dk-btn dk-btn--primary" disabled={busy} onClick={submit}>
+          {t("desk.address.save")}
         </button>
       </Buttons>
     </Sheet>

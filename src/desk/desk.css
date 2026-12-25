@@ -645,6 +645,76 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+.dk-van-chip {
+  gap: 5px;
+}
+.dk-van,
+.dk-van-row-words {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-inline-size: 0;
+}
+.dk-van-row-words {
+  flex: 1;
+  gap: 2px;
+}
+.dk-van-big {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.dk-van-next {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.dk-van-say {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dk-van-mark {
+  display: flex;
+  gap: 9px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  background: var(--info-soft);
+}
+.dk-van-mark p {
+  margin: 0;
+}
+.dk-van-mark > span {
+  flex: none;
+  padding-block-start: 1px;
+  color: var(--info);
+}
+.dk-van-mark--warn {
+  background: var(--warn-soft);
+}
+.dk-van-mark--warn > span {
+  color: var(--warn);
+}
+.dk-van-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-block-size: 40px;
+}
+.dk-van-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 14px;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--border);
+}
 .dk-chips {
   display: inline-flex;
   flex-wrap: wrap;

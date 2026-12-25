@@ -23,6 +23,7 @@ import type { PaymentPanel } from "../door.ts";
 import { backOnCard, codesOf, coveredAndCancelled, customerOf, filterOrders, giftLinesOf, isGift, isOwner, keptPayments, linesOf, messagesOf, nothingLeft, orderMoves, owedOf, paymentsOf, payState, providerName, refundsOf, shipsByOf, showsMoney, status } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { hasCarrier, ShipmentCard, ShipmentsCard } from "../shipping.tsx";
+import { VanCard } from "../van.tsx";
 import { go, NO_FILTER, openSheet, useDesk } from "../store.ts";
 import { Card, Chip, Fig, Latin } from "../ui.tsx";
 import { orderStatusWord, payWord, serviceWord, wayWord } from "../words.ts";
@@ -31,6 +32,7 @@ import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 import { countryCode, countryName, townLine } from "../../address.ts";
 import { taxModeOf } from "../../vat.ts";
 import { homeCountry } from "../dispatch.tsx";
+import { isVan, stageOf, STAGES } from "../../van.ts";
 
 const STATUSES = ["paying", "awaiting_transfer", "paid", "packed", "shipped", "sent", "handed", "cancelled"] as const;
 const STATUS_KEY: Record<(typeof STATUSES)[number], MessageKey> = {
@@ -219,7 +221,7 @@ export function OrderScreen() {
   const number = text(order["number"]) ?? "";
   const word = orderStatusWord(t, order);
   const pay = payWord(t, fmt, data, order);
-  const moves = orderMoves(order, who);
+  const moves = orderMoves(order, who, door.facts().addOns);
   const lines = linesOf(data, order);
   const gifts = giftLinesOf(data, order);
   const s = status(order);
@@ -276,8 +278,10 @@ export function OrderScreen() {
   add("paid", way === null ? t("desk.tl.paid") : t("desk.tl.paidVia", { way }), order["paid_at"]);
   if (s !== "cancelled" && !isGift(order) && shipsByOf(order) !== null && s !== "shipped") add("shipsBy", t("desk.tl.shipsBy", { service: serviceWord(data, order) }), order["ships_by"], true);
   add("packed", text(order["packed_by"]) === null ? t("desk.tl.packed") : t("desk.tl.packedBy", { by: text(order["packed_by"])! }), order["packed_at"]);
-  add("shipped", t("desk.tl.shipped", { carrier: text(order["carrier"]) ?? "", tracking: text(order["tracking"]) ?? "" }), order["shipped_at"]);
-  if (s === "shipped" && text(order["arrives_to"]) !== null) timeline.push({ key: "arrives", label: t("desk.tl.arrives"), when: `${fmt.day(order["arrives_from"])} – ${fmt.day(order["arrives_to"])}` });
+  if (isVan(order) && text(order["carrier"]) === null) add("shipped", t("desk.van.tl"), order["shipped_at"]);
+  else add("shipped", t("desk.tl.shipped", { carrier: text(order["carrier"]) ?? "", tracking: text(order["tracking"]) ?? "" }), order["shipped_at"]);
+  if (s === "shipped" && !isVan(order) && text(order["arrives_to"]) !== null) timeline.push({ key: "arrives", label: t("desk.tl.arrives"), when: `${fmt.day(order["arrives_from"])} – ${fmt.day(order["arrives_to"])}` });
+  if (stageOf(order) === STAGES.delivered) add("delivered", t("desk.van.chip.delivered"), order["delivered_at"]);
   add("cancelled", t("desk.tl.cancelled"), order["cancelled_at"]);
   for (const refund of owner ? refundsOf(data, order) : []) {
     add(`refund-${String(refund.id)}`, t("desk.tl.refund", { amount: fmt.money(refund["amount"]), state: refundStateWord(t, refund) }), refund["made_at"]);
@@ -464,6 +468,7 @@ export function OrderScreen() {
               )}
             </Card>
           )}
+          <VanCard order={order} />
           <ShipmentCard order={order} />
           <Card id="od-cust" title={t("desk.order.customer")}>
             <div className="dk-stack">

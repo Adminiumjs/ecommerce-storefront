@@ -19,7 +19,7 @@ import { useState } from "react";
 import { Check, ExternalLink, FileText, Hash, Info, Landmark, Percent, Star, Store, Truck, Undo2, CalendarDays, Boxes } from "lucide-react";
 
 import { useData, useEnv, useRun } from "../env.tsx";
-import { INVENTORY, isManager } from "../facts.ts";
+import { DELIVERIES, INVENTORY, isManager } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { ShipFromCard } from "../shipping.tsx";
 import { Card, Fig, FieldError, Switch } from "../ui.tsx";
@@ -85,6 +85,7 @@ export function SettingsScreen() {
   const set = (key: string, v: unknown) => setDraft({ ...draft, [key]: v });
   const setMany = (values: Record<string, unknown>) => setDraft({ ...draft, ...values });
   const facts = door.facts();
+  const vanOn = facts.addOns.includes(DELIVERIES);
   const payments = door.payments();
   const online = payments?.online === true;
   const hasOrders = data.orders.length > 0;
@@ -222,7 +223,10 @@ export function SettingsScreen() {
             <tbody>
               {data.services.map((s) => (
                 <tr key={String(s.id)}>
-                  <td className="dk-strong">{text(s["label"])}</td>
+                  <td className="dk-strong">
+                    {text(s["label"])}
+                    {s["own_van"] === true && <div className="dk-muted">{t(vanOn ? "desk.van.ours" : "desk.van.oursOff")}</div>}
+                  </td>
                   {zones.map((z) => {
                     const offer = offerFor(s, z);
                     return (

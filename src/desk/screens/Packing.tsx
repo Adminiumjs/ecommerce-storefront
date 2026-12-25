@@ -15,7 +15,7 @@ import { useState } from "react";
 import { AlertTriangle, ClipboardList, MapPin, Package, PackageCheck, Printer, Truck } from "lucide-react";
 
 import { useData, useEnv, useRun } from "../env.tsx";
-import { DHL, INVOICES, linesOf, packed, pickList, printList, toPack } from "../facts.ts";
+import { DHL, goesWithVan, INVOICES, linesOf, packed, packedForVan, pickList, printList, toPack } from "../facts.ts";
 import { go, openSheet } from "../store.ts";
 import { Chip, Fig, FieldError } from "../ui.tsx";
 import { serviceWord } from "../words.ts";
@@ -23,6 +23,7 @@ import { num, text, type Row } from "../wire.ts";
 import { useT } from "../../i18n/index.tsx";
 import { dhlCutoff } from "./Today.tsx";
 import { hasCarrier } from "../shipping.tsx";
+import { VanPacked } from "../van.tsx";
 
 /** At most this many slips in one print job. */
 export const SLIPS_A_RUN = 50;
@@ -35,7 +36,8 @@ export function PackingScreen() {
   const who = door.who();
   const { busy, run } = useRun();
   const pack = toPack(data);
-  const done = packed(data);
+  const done = packed(data, facts.addOns);
+  const van = packedForVan(data, facts.addOns);
   const picks = pickList(data);
   const toPrint = printList(data);
   const pieces = picks.reduce((n, p) => n + p.qty, 0);
@@ -193,7 +195,14 @@ export function PackingScreen() {
                         <Fig strong>{number}</Fig>
                       </a>
                       <span className="dk-strong">{text(o["ship_name"]) ?? text(o["name"])}</span>
-                      <Chip tone="info">{serviceWord(data, o)}</Chip>
+                      {goesWithVan(o, facts.addOns) ? (
+                        <span className="dk-chip dk-chip--accent dk-van-chip">
+                          <Truck size={13} aria-hidden="true" className="dk-flip" />
+                          {t("desk.van.title")}
+                        </span>
+                      ) : (
+                        <Chip tone="info">{serviceWord(data, o)}</Chip>
+                      )}
                       {slips && (
                         <button type="button" className="dk-btn dk-btn--sm dk-push" disabled={busy} onClick={() => print([o])} aria-label={t("desk.packing.printOne", { number })}>
                           <Printer size={14} aria-hidden="true" />
@@ -217,6 +226,7 @@ export function PackingScreen() {
               );
             })}
           </section>
+          <VanPacked rows={van.rows} onBoard={van.onBoard} />
           <section className="dk-card" aria-labelledby="pk-packed-h">
             <div className="dk-card-head">
               <span className="dk-card-ico" aria-hidden="true">

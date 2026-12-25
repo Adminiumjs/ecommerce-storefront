@@ -14,13 +14,14 @@ import type { ReactNode } from "react";
 import { AlertTriangle, ArrowRight, ChevronRight, Clock, PackageCheck, Package, Star, Truck, Undo2, Wallet, Banknote, Boxes } from "lucide-react";
 
 import { useData, useEnv } from "../env.tsx";
-import { DHL, holdEndingSoon, INVENTORY, isOwner, owed, packed, returnsIn, reviewsIn, shipsByOf, status, stockLists, toPack, waitingForPayment } from "../facts.ts";
+import { DHL, holdEndingSoon, INVENTORY, isOwner, owed, packed, returnsIn, reviewsIn, shipsByOf, status, stockLists, toPack, vanToDecide, waitingForPayment } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { go, NO_FILTER } from "../store.ts";
 import { Chip, Fig } from "../ui.tsx";
 import { orderStatusWord, serviceWord } from "../words.ts";
 import { text, num, type Row } from "../wire.ts";
 import { useT } from "../../i18n/index.tsx";
+import { removedLately } from "../van.tsx";
 import { CancellationsCard, LegalWarnings } from "./Legal.tsx";
 
 interface Tile {
@@ -51,7 +52,9 @@ export function TodayScreen() {
   const cutoff = dhlOn ? dhlCutoff(facts.addOnSettings[DHL]) : null;
 
   const pack = toPack(data);
-  const done = packed(data);
+  const done = packed(data, facts.addOns);
+  const undelivered = vanToDecide(data);
+  const removed = owner ? removedLately(data, door.now()) : [];
   const waiting = waitingForPayment(data);
   const asked = returnsIn(data, "asked");
   const back = returnsIn(data, "approved");
@@ -105,6 +108,10 @@ export function TodayScreen() {
     tiles.push({ key: "reviews", icon: <Star size={18} />, tone: "pos", label: t("desk.tile.reviews"), num: w, sub: t("desk.tile.reviewsSub", undefined, w), open: () => go("reviews") });
   }
   if (soon.length > 0) tiles.push({ key: "hold", icon: <AlertTriangle size={18} />, tone: "danger", label: t("desk.tile.holdSoon"), num: soon.length, sub: numbers(soon), open: () => go("packing") });
+  if (undelivered.length > 0) {
+    const first = undelivered[0]!;
+    tiles.push({ key: "undelivered", icon: <Truck size={18} />, tone: "danger", label: t("desk.van.tile"), num: undelivered.length, sub: numbers(undelivered), open: () => go("order", { orderId: first.id }) });
+  }
   if (owing.length > 0) {
     const byBank = owing.filter((o) => text(o["pay_method"]) === "transfer").length;
     tiles.push({
@@ -144,6 +151,14 @@ export function TodayScreen() {
           <button type="button" className="dk-link" onClick={() => go("settings")}>
             {t("desk.banner.openSettings")}
           </button>
+        </div>
+      )}
+      {removed.length > 0 && (
+        <div className="dk-banner dk-banner--warn" role="note">
+          <AlertTriangle size={16} aria-hidden="true" />
+          <span>
+            {t("desk.van.removed")} <Fig>{removed.map((o) => text(o["number"]) ?? "").join(" · ")}</Fig>
+          </span>
         </div>
       )}
       {/* OS-L: a warning for each empty page the shop needs, for whoever may write the settings. Orders are never paused. */}
