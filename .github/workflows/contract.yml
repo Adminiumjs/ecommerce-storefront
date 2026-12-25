@@ -37,9 +37,14 @@ env:
 
 jobs:
   contract:
-    name: three-engine contract & the builds
+    name: three-engine contract & the builds (${{ matrix.part }} of 3)
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    # The files in three parts, side by side: one after another they take more than two hours.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
 
     services:
       postgres:
@@ -138,9 +143,10 @@ jobs:
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
         # One file at a time: each boots a server on every engine.
-        run: npx vitest run src/contract --no-file-parallelism
+        run: npx vitest run src/contract --no-file-parallelism --shard=${{ matrix.part }}/3
 
       - name: The website's demo
+        if: matrix.part == 1
         run: |
           npm run build:demo
           test -f dist/demo.json
