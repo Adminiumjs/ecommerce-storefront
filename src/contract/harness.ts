@@ -19,6 +19,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { bundle, engineReleasePreload, fetchablePorts, filesUnder, until, type Bundle } from "@adminiumjs/app-kit/testing";
 
+import { DELIVERIES, DELIVERIES_RANGE } from "../manifest/van.ts";
+
 export type Engine = "sqlite" | "postgres" | "mysql";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
@@ -77,7 +79,7 @@ export type { Bundle } from "@adminiumjs/app-kit/testing";
  */
 export function addOnVersions(key: string): { floor: string | null; checkout: string } {
   const app = JSON.parse(read(join(REPO, "manifest.json"))) as { addOns?: { requires?: { key: string; range: string }[]; suggests?: { key: string; range: string }[] } };
-  const range = [...(app.addOns?.requires ?? []), ...(app.addOns?.suggests ?? [])].find((r) => r.key === key)?.range ?? "";
+  const range = [...(app.addOns?.requires ?? []), ...(app.addOns?.suggests ?? [])].find((r) => r.key === key)?.range ?? (key === DELIVERIES ? DELIVERIES_RANGE : "");
   // `>=1.0.19` or `^1.0.19`: either way the release named is the floor.
   const floor = /^(?:>=|\^)\s*(\d+\.\d+\.\d+)$/.exec(range.trim())?.[1] ?? null;
   const checkout = (JSON.parse(read(join(addOnDir(key), "manifest.json"))) as { version: string }).version;
@@ -261,7 +263,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     ...(options.keep === undefined ? {} : { STUDIO_ADMINIUM: checkout, STUDIO_DIR: options.keep }),
     // An add-on packed from a checkout has no catalogue to vouch for its bytes:
     // a developer's server runs it by name. Ignored in production.
-    ADMINIUM_ADD_ON_DEV_TRUST: "inventory,offers,invoices,forms,shipping-dhl,barcode-labels,pages",
+    ADMINIUM_ADD_ON_DEV_TRUST: "inventory,offers,invoices,forms,shipping-dhl,barcode-labels,pages,deliveries",
     E2E_ENGINE: engine,
     E2E_PORT: String(port),
     E2E_SMTP_PORT: String(port + 1),
