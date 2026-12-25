@@ -114,6 +114,7 @@ function OrderView({ read }: { read: OrderRead }) {
   const status = String(o["status"] ?? "");
   const goods = o["kind"] !== "gift";
   const cancelled = status === "cancelled";
+  const byCard = read.payments.reduce((sum, p) => sum + (p["method"] === "gift_card" ? Number(p["amount"] ?? 0) : 0), 0);
   // Waiting for money, with some left to pay. One with nothing left (a gift card, points or a voucher took care of it) is
   // asked for nothing: Adminium makes it paid within minutes.
   const waits = status === "paying" || status === "awaiting_transfer";
@@ -249,9 +250,14 @@ function OrderView({ read }: { read: OrderRead }) {
         <div role="status" className="nl-after-cancelled">
           <Ban size={18} aria-hidden="true" />
           <span>
-            {cancelText(o, t, day, base?.settings.payHoldMinutes ?? null, locale)}
-            {/* What a gift card had paid of it went back onto the card with the cancel. */}
-            {o["cancel_reason"] === "unpaid" && read.payments.some((p) => p["method"] === "gift_card" && !isZero(p["amount"])) && <> {t("after.cancelled.cardBack")}</>}
+            {o["cancel_reason"] === "unpaid" && byCard > 0 ? (
+              // What a gift card had paid of it went back onto the card with the cancel: something was taken, and is back.
+              <>
+                {t(byCard >= Number(o["total"] ?? 0) ? "after.cancelled.plain" : "after.cancelled.rest")} {t("after.cancelled.cardBack")}
+              </>
+            ) : (
+              cancelText(o, t, day, base?.settings.payHoldMinutes ?? null, locale)
+            )}
           </span>
         </div>
       )}

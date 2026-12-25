@@ -232,6 +232,19 @@ describe("your order", () => {
     expect(main()).toContain("Cancelled. Nothing was taken.");
   });
 
+  it.each([
+    ["40.00", "This order was cancelled because the rest wasn’t paid in time. What your gift card had paid is back on the card."],
+    ["217.00", "This order was cancelled. What your gift card had paid is back on the card."],
+  ])("says a gift card's $%s is back on it, once the order was cancelled unpaid", async (amount, said) => {
+    signedInAsPriya();
+    port.afterFake.asTransfer("NL-1066");
+    Object.assign(port.afterFake.order("NL-1066"), { status: "cancelled", cancel_reason: "unpaid" });
+    port.afterFake.rows.payments.push({ id: 90661, order_id: 1066, method: "gift_card", provider: null, amount, returned: "0.00", kept: amount, card_last4: "7Q2K", paid_at: null });
+    await mount();
+    await open("NL-1066");
+    expect(document.querySelector(".nl-after-cancelled")?.textContent).toBe(said);
+  });
+
   it("puts NL-1053 back in the basket, leaving out a line that sold out since", async () => {
     signedInAsPriya();
     port.setLeft("NL-RMB-9", 0);

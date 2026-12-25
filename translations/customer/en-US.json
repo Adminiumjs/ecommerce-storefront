@@ -663,5 +663,7 @@
   "pay.reviews.line": "After your order we'll e-mail you to ask for a review, with one reminder. You can say no at any time, free: use the link in that e-mail or write to {email}.",
   "shop.rv.page.takenDown": "We take a review down only if it is abusive, names someone who isn't on our team, isn't about us, looks fake, or its author asks. Never for its stars.",
   "pay.nothingToPay": "There’s nothing left to pay.",
-  "after.cancelled.cardBack": "What your gift card had paid is back on the card."
+  "after.cancelled.cardBack": "What your gift card had paid is back on the card.",
+  "after.cancelled.rest": "This order was cancelled because the rest wasn’t paid in time.",
+  "after.cancelled.plain": "This order was cancelled."
 }

@@ -663,5 +663,7 @@
   "pay.reviews.line": "Nach Ihrer Bestellung bitten wir Sie per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit kostenlos widersprechen: über den Link in dieser E-Mail oder mit einer Nachricht an {email}.",
   "shop.rv.page.takenDown": "Wir nehmen eine Bewertung nur heraus, wenn sie beleidigend ist, jemanden nennt, der nicht zu unserem Team gehört, uns nicht betrifft, gefälscht wirkt oder wenn die Person, die sie geschrieben hat, darum bittet. Nie wegen der Sterne.",
   "pay.nothingToPay": "Es ist nichts mehr zu zahlen.",
-  "after.cancelled.cardBack": "Was Ihre Geschenkkarte bezahlt hatte, ist wieder auf der Karte."
+  "after.cancelled.cardBack": "Was Ihre Geschenkkarte bezahlt hatte, ist wieder auf der Karte.",
+  "after.cancelled.rest": "Diese Bestellung wurde storniert, weil der Rest nicht rechtzeitig bezahlt wurde.",
+  "after.cancelled.plain": "Diese Bestellung wurde storniert."
 }

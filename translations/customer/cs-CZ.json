@@ -663,5 +663,7 @@
   "pay.reviews.line": "Po objednávce vás e-mailem požádáme o recenzi a jednou to připomeneme. Kdykoli to můžete zdarma odmítnout: odkazem v tom e-mailu nebo napsáním na {email}.",
   "shop.rv.page.takenDown": "Recenzi odstraníme, jen pokud je urážlivá, jmenuje někoho, kdo není z našeho týmu, netýká se nás, vypadá falešně nebo o to požádá autor či autorka. Nikdy kvůli počtu hvězdiček.",
   "pay.nothingToPay": "Už nezbývá nic zaplatit.",
-  "after.cancelled.cardBack": "To, co zaplatila vaše dárková karta, je zpět na kartě."
+  "after.cancelled.cardBack": "To, co zaplatila vaše dárková karta, je zpět na kartě.",
+  "after.cancelled.rest": "Objednávka byla zrušena, protože zbytek nebyl zaplacen včas.",
+  "after.cancelled.plain": "Objednávka byla zrušena."
 }
