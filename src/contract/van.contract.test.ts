@@ -100,7 +100,7 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         const order = await stand.create("orders", { name: "Ada Hale", email: `ada.${engine}@northline-shoppers.dev`, language: "en-US", kind: "goods", pay_method: "transfer", status: "awaiting_transfer", ship_name: "Ada Hale", address_line1: "500 Pine St", city: "Springfield", zip: "97477", region_id: shop.region("OR")["id"], offer_id: shop.offer(service, "OR")["id"], ...more });
         await stand.create("order_lines", { order_id: order["id"], variant_id: shop.variant(sku)["id"], qty: 1 });
         const { due } = await get(order);
-        if (num(due) > 0) await stand.create("payments", { order_id: order["id"], kind: "transfer", amount: due });
+        if (num(due) > 0) await stand.create("payments", { order_id: order["id"], method: "transfer", amount: due, paid_at: iso(now()) });
         const row = await get(order);
         return row["status"] === "paid" ? row : set(stand.staff, "orders", order["id"], { status: "paid" });
       };
@@ -161,7 +161,7 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         const made = await place(paying, stand.placeRef("goods", "online"), goodsOrder(shop, who, "OR", "van", [["NL-MUG-MOS", 1]]));
         expect(made.status, JSON.stringify(made.body).slice(0, 800)).toBe(201);
         const placed = made.body.data;
-        expect([yes(placed["by_van"]), num(placed["shipping"]), placed["service_label"]]).toEqual([true, 4.5, "Our own van"]);
+        expect([yes(placed["by_van"]), num(placed["shipping"]), (await get(placed))["service_label"]]).toEqual([true, 4.5, "Our own van"]);
         // Ready today (before two), and the van drives the next of its days: Wednesday.
         expect(day(placed["est_van_day"])).toBe("2026-08-19");
         await stand.payDemo(made.body.payUrl!);

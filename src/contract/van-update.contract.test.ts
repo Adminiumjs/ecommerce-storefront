@@ -19,7 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildManifest } from "../manifest/build.ts";
 import { DELIVERIES, DELIVERIES_NAMED } from "../manifest/van.ts";
 import { addOnBundle, appBundle, earlierBundle, earlierMissing, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
-import { ADD_ONS, num, shopOf, standUp, yes, type Row, type Shop, type Stand } from "./stand.ts";
+import { ADD_ONS, CLOCK, num, shopOf, standUp, yes, type Row, type Shop, type Stand } from "./stand.ts";
 
 const base = missing() ?? [...ADD_ONS, ...(DELIVERIES_NAMED ? [DELIVERIES] : [])].map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 if (base !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the van's update contract must run here, and cannot: ${base}`);
@@ -46,7 +46,7 @@ describe.skipIf(why !== null)(`0.2.41 updated to the shop's own van${why === nul
         return get(order["id"]);
       };
       const pay = async (order: Row): Promise<Row> => {
-        await stand.create("payments", { order_id: order["id"], kind: "transfer", amount: order["due"] });
+        await stand.create("payments", { order_id: order["id"], method: "transfer", amount: order["due"], paid_at: new Date(CLOCK + 60_000).toISOString() });
         const row = await get(order["id"]);
         return row["status"] === "paid" ? row : stand.patch("orders", order["id"], { status: "paid" });
       };
