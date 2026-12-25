@@ -8,6 +8,10 @@
  *     it was to be paid. Every five minutes Adminium looks again, so one that
  *     still waits — written before this rule, or its page closed on the way —
  *     is paid then.
+ *   - An order that goes with the shop's own van is shipped by itself: when
+ *     Deliveries says the driver has set off for its door, or, where nobody
+ *     pressed that, when it was handed over or could not be. The move wants a
+ *     carrier, so the service's own name is written as one.
  *   - "Tell me when it's back": every 15 minutes Adminium visits the waiting
  *     requests, asks Inventory whether the variant is in (at least one whole
  *     unit), and stamps the request: the stamp is what sends its e-mail (the
@@ -17,6 +21,7 @@
  *     nobody is mailed.
  */
 import { l } from "./labels.ts";
+import { STAGE } from "./van.ts";
 
 const node = (id: string, kind: string, title: string, more: Record<string, unknown> = {}) => ({ id, kind, title: l(title), ...more });
 
@@ -98,6 +103,29 @@ export const AUTOMATIONS = [
       nodes: [
         node("t", "trigger", "A gift-cards-only order is paid"),
         node("sent", "action", "Mark it sent", { action: { kind: "record.update", values: { status: "sent" } } }),
+      ],
+    },
+  },
+  {
+    key: "van-order-shipped",
+    name: l("Our own van set off with an order: it is shipped"),
+    description: l("Moves a packed order to Shipped when Deliveries says the driver has set off for it, handed it over or could not. A failed delivery changes nothing else: staff decide."),
+    enabled: true,
+    trigger: {
+      kind: "record",
+      event: "updated",
+      table: "orders",
+      changedColumn: "delivery_stage",
+      when: [
+        { left: { field: "delivery_stage" }, op: "gt", right: STAGE.onVan },
+        { left: { field: "status" }, op: "is", right: "packed" },
+      ],
+    },
+    graph: {
+      version: 1,
+      nodes: [
+        node("t", "trigger", "The van set off with a packed order"),
+        node("shipped", "action", "Mark it shipped", { action: { kind: "record.update", values: { carrier: "{{record.service_label}}", status: "shipped" } } }),
       ],
     },
   },

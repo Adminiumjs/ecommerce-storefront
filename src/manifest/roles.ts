@@ -21,6 +21,7 @@
  */
 import { PAGE_REFS } from "./pages.ts";
 import { SHOP_CANCEL_REASONS, TABLE_REFS, TABLES } from "./tables.ts";
+import { HEARD } from "./van.ts";
 
 const grant = (table: string, ...actions: string[]) => actions.map((action) => `table:@${table}:${action}`);
 const view = (page: string) => `page:@${page}:view`;
@@ -54,6 +55,8 @@ export const REVIEW_DECIDED_ON_LINES = ["reviewed_at"];
 export const REVIEW_SAID_AT_SALE = ["told_reviews"];
 /** Adminium's to write: the country of the region an order ships to, and what a bought label says. */
 export const SHIPPING_DECIDED = ["ship_country", "label_carrier", "label_tracking"];
+/** What Deliveries says of an order's stop, and the receipt it answers by: Adminium's to write, nobody's to type. */
+export const DELIVERIES_DECIDED = HEARD;
 /** How an order's tax worked when it was placed: the shop's settings then, never typed on the order. */
 export const TAX_DECIDED = ["tax_mode", "vat_rate"];
 
@@ -100,6 +103,12 @@ export const PACKER_ORDER_READS = [
   "new_number_at",
   "cancelled_at",
   "staff_note",
+  // Our own van: who takes it, when, and how it ended.
+  "by_van",
+  "van_day",
+  ...HEARD,
+  "address_open",
+  "in_person",
 ];
 export const PACKER_LINE_READS = ["id", "order_id", "variant_id", "qty", "sku", "product_id", "category_id", "product_name", "colour", "size", "variant_label", "weight_g", "line_weight_g", "returned_qty", "lettering", "line_label", "kept_back"];
 const PACKER_VARIANT_READS = ["id", "product_id", "colour_id", "size_id", "colour_code", "size_code", "colour_label", "size_label", "combo", "sku", "weight_g", "active", "sold_out", "category_id", "product_name", "product_status", "stock_label", "stock_head", "stock_name"];
@@ -169,9 +178,9 @@ const OWNER = {
     limits: {
       orders: {
         // The review tick is said when the sale is made (the counter's "told them"), never changed after (MOD-6).
-        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...REVIEW_SAID_AT_SALE).concat(["status"]),
+        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...REVIEW_SAID_AT_SALE).concat(["status"]),
         // An order taken at the counter says it was, and that it is paid in cash: the shop's own way to pay, not a door's.
-        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED).concat(["pay_method"]),
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED).concat(["pay_method"]),
         creatableValues: { pay_method: ["cash"] },
         writableValues: { cancel_reason: SHOP_CANCEL_REASONS },
       },

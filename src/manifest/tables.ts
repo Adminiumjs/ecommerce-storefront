@@ -31,7 +31,8 @@ import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
 
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
-import { CUTOFF, SHIP_DAYS } from "./settings.ts";
+import { CUTOFF, SHIP_DAYS, VAN_DAYS } from "./settings.ts";
+import { DELIVERY_STATES, HEARD, STAGE, VAN_ADDRESS, VAN_RECEIPT } from "./van.ts";
 import { SKIN_IDS, SKIN_NAMES } from "../shop/looks/ids.ts";
 import { FACE_IDS, FACES } from "../shop/looks/data.ts";
 
@@ -183,11 +184,34 @@ const onState = (column: string, ...values: string[]) => ({ column, values });
 export const setting = (column: string) => ({ table: "settings", column });
 const CLOSURES = { table: "closures", from: "from_date", to: "to_date", active: "active" };
 const shipDays = (from: string, days: string | number) => ({ addWorkingDays: { from, days, weekdays: SHIP_DAYS, cutoff: CUTOFF, closures: CLOSURES } });
+/** The same on the van's own days. */
+const vanDays = (from: string, days: string | number) => ({ addWorkingDays: { from, days, weekdays: VAN_DAYS, closures: CLOSURES } });
 const c0 = (column: string) => ({ coalesce: [column, 0] });
 /** The order's total less what its payments hold: what `due` keeps, worked out from the row itself. */
 const LEFT_TO_PAY = { sub: [c0("total"), c0("paid")] };
 /** 1 once an order holds pieces and nothing of it is left to pay. */
 const NOTHING_LEFT = { if: [{ gt: [LEFT_TO_PAY, 0] }, 0, { if: [{ gt: [c0("pieces"), 0] }, 1, 0] }] };
+/** Nothing, in a formula: a division by zero is empty. */
+const NOTHING = { div: [0, 0] };
+const BY_VAN = { eq: ["by_van", true] };
+const stageIs = (...stages: number[]) => (stages.length === 1 ? { eq: ["delivery_stage", stages[0]!] } : { or: stages.map((stage) => ({ eq: ["delivery_stage", stage] })) });
+
+/** The ends a customer's page tells apart: 1 for the first. */
+export const DELIVERY_HOWS = ["door", "neighbour", "left", "counter", "nobody_there"] as const;
+const DELIVERY_HOW = DELIVERY_HOWS.reduceRight<unknown>((rest, how, i) => ({ if: [{ eq: ["delivery_note", how] }, i + 1, rest] }), NOTHING);
+/** Its stop was made and stands (one the office took out says 0): Deliveries writes to the customer. */
+const VAN_TELLS = { if: [BY_VAN, { if: [{ isNull: VAN_RECEIPT }, NOTHING, { if: [stageIs(STAGE.stopped), NOTHING, 1] }] }, NOTHING] };
+/** Until it has left; and one with the van, while the driver is not at its door: before, and after a failed try. */
+const ADDRESS_OPEN = {
+  if: [
+    { or: ["shipped", "sent", "handed", "cancelled"].map((state) => ({ eq: ["status", state] })) },
+    { if: [{ and: [{ eq: ["status", "shipped"] }, BY_VAN, stageIs(STAGE.waiting, STAGE.onVan, STAGE.failed)] }, 1, 0] },
+    { if: [{ and: [{ eq: ["status", "packed"] }, BY_VAN, stageIs(STAGE.onWay, STAGE.delivered)] }, 0, 1] },
+  ],
+};
+const IN_PERSON = { if: [{ or: [{ eq: ["pickup", true] }, { and: [BY_VAN, stageIs(STAGE.delivered)] }] }, 1, 0] };
+/** A part of an order's address: changed only while `address_open` says so, by any writer. */
+const whileOpen = { changes: [{ while: { column: "address_open", in: [1] } }] };
 
 // ── the words the tables share ──────────────────────────────────────────────
 
@@ -670,8 +694,11 @@ export const TABLES: Table[] = [
       text("dhl_product", 16, "DHL product", opt),
       // Collected at the shop rather than sent: the checkout asks for no address and a phone number instead, and the
       // note says where and when (owner, 2026-12-01).
-      bool("pickup", "Pickup, not sent", false),
+      { ...bool("pickup", "Pickup, not sent", false), rules: { changes: [{ to: [true], while: { column: "own_van", in: [false] } }] } },
       text("pickup_note", 280, "Pickup note", opt),
+      // Brought by the shop itself: offered while Deliveries is there, and an order packed with it is a stop there.
+      // Never both: a pickup has no address to drive to.
+      { ...bool("own_van", "Our own van", false), rules: { changes: [{ to: [true], while: { column: "pickup", in: [false] } }] } },
       // A guest may order with this service and no e-mail address (a pickup the shop rings about, say).
       bool("email_optional", "E-mail optional with this service", false),
       bool("active", "Offered", true),
@@ -700,6 +727,7 @@ export const TABLES: Table[] = [
       { ref: "pickup", type: "bool", nullable: true, label: l("Pickup, not sent"), rules: follow("service_id", "pickup") },
       copied("pickup_note", 280, "Pickup note", follow("service_id", "pickup_note")),
       { ref: "email_optional", type: "bool", nullable: true, label: l("E-mail optional with this service"), rules: follow("service_id", "email_optional") },
+      { ref: "own_van", type: "bool", nullable: true, label: l("Our own van"), rules: follow("service_id", "own_van") },
     ],
   },
   {
@@ -815,8 +843,9 @@ export const TABLES: Table[] = [
         // A gift card sold: cancelled only by the owner, and only while it is unspent (Offers' recall refuses otherwise).
         sent: [{ to: "cancelled", roles: ["owner", "manager"], requires: { where: [{ column: "cancel_reason", isNull: false }] } }],
       },
-      // The owner's cancel of a sent gift order names its reason in the same save as the move.
-      lock: { when: ["shipped", "sent", "handed", "cancelled"], except: ["link_stopped", "staff_note", "tracking", "carrier", "label_tracking", "label_carrier", "new_number_at", "cancel_reason"] },
+      // The owner's cancel of a sent gift order names its reason in the same save as the move. The address is held by a
+      // guard of its own (`address_open`): one that left with the shop's van may still be put right.
+      lock: { when: ["shipped", "sent", "handed", "cancelled"], except: ["link_stopped", "staff_note", "tracking", "carrier", "label_tracking", "label_carrier", "new_number_at", "cancel_reason", ...HEARD, ...VAN_ADDRESS] },
       children: {
         order_lines: { via: "order_id", lock: true },
         gift_lines: { via: "order_id", lock: true },
@@ -852,13 +881,13 @@ export const TABLES: Table[] = [
       // with no e-mail finds and makes no customer.
       text("email", 254, "E-mail", { ...opt, semantic: "email", rules: { normalize: "email", validation: { format: "email" }, requiredWhen: { column: "email_needed", in: [1] } } }),
       // So the shop can call about the order: asked at the checkout, needed for a pickup (owner, 2026-12-01).
-      text("phone", 32, "Phone", { ...opt, rules: { validation: { format: "phone" } } }),
+      text("phone", 32, "Phone", { ...opt, rules: { validation: { format: "phone" }, ...whileOpen } }),
       // Where it ships: the address, its region (a state, or a whole country) and its country. A gift-cards-only order has none.
-      text("ship_name", 80, "Ship to", { ...opt, semantic: "name" }),
-      text("address_line1", 120, "Address", opt),
-      text("address_line2", 120, "Address, second line", opt),
-      text("city", 80, "City", opt),
-      text("zip", 10, "ZIP code", opt),
+      text("ship_name", 80, "Ship to", { ...opt, semantic: "name", rules: whileOpen }),
+      text("address_line1", 120, "Address", { ...opt, rules: whileOpen }),
+      text("address_line2", 120, "Address, second line", { ...opt, rules: whileOpen }),
+      text("city", 80, "City", { ...opt, rules: whileOpen }),
+      text("zip", 10, "ZIP code", { ...opt, rules: whileOpen }),
       // The country of the region it ships to, kept as it was; the shop's own country for an order that ships nothing.
       // A carrier needs the code stored, and Adminium never guesses one. (OS-EU: until 0.2.8 always "US", never set.)
       text("ship_country", 2, "Ship to country", { ...opt, default: "US", rules: { personal: false, ...frozen("region_id", "country"), default: { from: setting("home_country") } } }),
@@ -915,6 +944,28 @@ export const TABLES: Table[] = [
       money("free_from", "Free shipping from", frozen("offer_id", "free_from")),
       figure("transit_min", "Days on the way, at least", frozen("offer_id", "transit_min")),
       figure("transit_max", "Days on the way, at most", frozen("offer_id", "transit_max")),
+      // ── our own van ──
+      // Brought by the shop itself, as the service said when the order was placed.
+      { ref: "by_van", type: "bool", nullable: true, label: l("Our own van"), rules: { personal: false, ...frozen("offer_id", "own_van") } },
+      // What Deliveries says of its stop, and the receipt of the posting that made it: Adminium's to write.
+      { ref: VAN_RECEIPT, type: "int", nullable: true, label: l("Handed to Deliveries"), rules: { personal: false } },
+      choice("delivery_state", "Delivery", DELIVERY_STATES, { ...opt, rules: { personal: false }, tones: { waiting: "neutral", planned: "info", on_way: "accent", in_doubt: "warn", delivered: "pos", failed: "danger", withdrawn: "neutral", cancelled: "neutral" } }),
+      int("delivery_stage", "How far the delivery is", { ...opt, rules: { personal: false } }),
+      at("delivered_at", "Delivery ended", { ...opt, rules: { personal: false } }),
+      // `door`, `neighbour`, `left`, `counter`, a reason's code, or the shop's own words for a reason of its own.
+      text("delivery_note", 120, "How the delivery ended", { ...opt, rules: { personal: false } }),
+      at("window_from", "Delivery from", { ...opt, rules: { personal: false } }),
+      at("window_to", "Delivery until", { ...opt, rules: { personal: false } }),
+      date("delivery_day", "Day of the round", { ...opt, rules: { personal: false } }),
+      date("again_on", "Comes again on", { ...opt, rules: { personal: false } }),
+      // The same end as a figure, for the customer's page: a reason the shop wrote for itself stays with the shop.
+      figure("delivery_how", "How the delivery ended (figure)", { personal: false, formula: DELIVERY_HOW }),
+      // 1 while Deliveries has the order and tells the customer: the shop's own "shipped" e-mail then stays unsent.
+      figure("van_tells", "Deliveries tells the customer", { personal: false, formula: VAN_TELLS }),
+      // 1 while the address may be corrected, and while it goes to the buyer in person (a pickup, or the van's
+      // hand-over of an order taken back too late): what the guard and the move below read.
+      figure("address_open", "Address may be corrected", { personal: false, formula: ADDRESS_OPEN }),
+      figure("in_person", "Handed over in person", { personal: false, formula: IN_PERSON }),
       // ── money ──
       money("goods", "Goods", { rollup: { from: "order_lines", via: "order_id", sum: "line" } }),
       // What codes and offers took off, decided by Offers & gift cards; empty when it is not in use.
@@ -1019,6 +1070,9 @@ export const TABLES: Table[] = [
       date("est_ships_by", "Ships by, if paid now", { ...opt, rules: stamp(shipDays("placed_at", 0), { columns: ["placed_at"] }) }),
       date("est_from", "Arrives from, if paid now", { ...opt, rules: stamp(shipDays("est_ships_by", "transit_min"), { columns: ["est_ships_by", "transit_min"] }) }),
       date("est_to", "Arrives by, if paid now", { ...opt, rules: stamp(shipDays("est_ships_by", "transit_max"), { columns: ["est_ships_by", "transit_max"] }) }),
+      // The van's day: so many of its days after the order is ready, the shop's closures left out.
+      date("van_day", "Van's day", { ...opt, rules: stamp(vanDays("ships_by", "transit_min"), [{ columns: ["paid_at", "ships_by", "transit_min"] }, onState("status", "paid")]) }),
+      date("est_van_day", "Van's day, if paid now", { ...opt, rules: stamp(vanDays("est_ships_by", "transit_min"), { columns: ["est_ships_by", "transit_min"] }) }),
       at("packed_at", "Packed", { ...opt, rules: { stamp: { set: "now", on: onState("status", "packed"), clearOnBack: true } } }),
       text("packed_by", 80, "Packed by", { ...opt, rules: { stamp: { set: "user-name", on: onState("status", "packed"), clearOnBack: true } } }),
       at("shipped_at", "Shipped", { ...opt, rules: stamp("now", onState("status", "shipped", "sent")) }),
@@ -1521,7 +1575,10 @@ export const TABLES: Table[] = [
   },
 ];
 
-/** Goods given to the buyer in person: a pickup, or a sale at the counter. Never a parcel, never gift cards alone. */
+/**
+ * Goods given to the buyer in person: a pickup, a sale at the counter, or an order unpacked while the van was out with
+ * it that the driver handed over all the same. Never a parcel, never gift cards alone.
+ */
 function handOver() {
   return {
     to: "handed",
@@ -1529,7 +1586,7 @@ function handOver() {
     requires: {
       where: [
         { column: "kind", eq: "goods" },
-        { column: "pickup", eq: true },
+        { column: "in_person", eq: 1 },
       ],
     },
   };

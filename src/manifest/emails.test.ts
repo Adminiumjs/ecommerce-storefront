@@ -175,15 +175,15 @@ describe("the review request and its reminder (plan 91)", () => {
   const mails = ["review-request", "review-reminder"] as const;
   const review = producers.filter((p) => (mails as readonly string[]).includes(p.kind)) as (Producer & { due?: { date: string; days: number; at: string }; gate?: unknown; supersede?: string })[];
 
-  it("asks once a day after the order arrives (or is handed over), and once more four days later, while the shop asks", () => {
-    expect(review).toHaveLength(4);
+  it("asks once a day after the order arrives (or is handed over, or the shop's van delivered it), and once more four days later, while the shop asks", () => {
+    expect(review).toHaveLength(6);
     for (const p of review) {
       expect(p.gate).toEqual({ feature: "reviews", setting: { table: "settings", column: "reviews_on" } });
       expect(p.supersede).toBe("review");
       expect(p.dropWhen).toEqual([{ column: "review_ask", eq: 0, reason: "no-longer-needed" }]);
       expect(p.due?.at).toBe("10:00");
       expect(p.due?.days).toBe(p.kind === "review-request" ? 1 : 5);
-      expect(["arrives_to", "handed_at"]).toContain(p.due?.date);
+      expect(["arrives_to", "handed_at", "delivered_at"]).toContain(p.due?.date);
     }
     expect(OUTBOX.purposes).toEqual({ "review-request": "surveys", "review-reminder": "surveys" });
     expect(OUTBOX.reviewLinks).toEqual({ kinds: [...mails], link: "line", page: "/review" });

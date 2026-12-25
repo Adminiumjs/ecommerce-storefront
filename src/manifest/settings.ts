@@ -11,6 +11,8 @@
  */
 export const SHIP_DAYS = "ship_days";
 export const CUTOFF = "cutoff";
+/** The days the shop's own van drives, the same list: what an order's van day is worked out from. */
+export const VAN_DAYS = "van_days";
 
 export const SETTINGS = [
   {
@@ -26,5 +28,12 @@ export const SETTINGS = [
     default: "14:00",
     label: { key: "mft.ecommerce.setting.cutoff", fallback: "Orders ship the same day if paid before" },
     help: { key: "mft.ecommerce.setting.cutoff.help", fallback: "A time on a 24-hour clock. An order paid after it ships on the next shipping day." },
+  },
+  {
+    key: VAN_DAYS,
+    type: "string",
+    default: "mon,tue,wed,thu,fri",
+    label: { key: "mft.ecommerce.setting.vanDays", fallback: "Our own van's days" },
+    help: { key: "mft.ecommerce.setting.vanDays.help", fallback: "The days your own van drives, as a comma list: tue,thu. The checkout names the next one. Used only by a shipping service marked as your own van." },
   },
 ];

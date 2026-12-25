@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.0-rc.8",
+    "minAdminiumVersion": "0.4.15",
     "engines": [
       "sqlite",
       "postgres",
@@ -127,6 +127,19 @@
       "help": {
         "key": "mft.ecommerce.setting.cutoff.help",
         "fallback": "A time on a 24-hour clock. An order paid after it ships on the next shipping day."
+      }
+    },
+    {
+      "key": "van_days",
+      "type": "string",
+      "default": "mon,tue,wed,thu,fri",
+      "label": {
+        "key": "mft.ecommerce.setting.vanDays",
+        "fallback": "Our own van's days"
+      },
+      "help": {
+        "key": "mft.ecommerce.setting.vanDays.help",
+        "fallback": "The days your own van drives, as a comma list: tue,thu. The checkout names the next one. Used only by a shipping service marked as your own van."
       }
     }
   ],
@@ -4762,6 +4775,21 @@
               "ar-EG": "استلام من المتجر، بلا شحن",
               "zh-CN": "到店自取，不发货",
               "zh-TW": "到店自取，不寄送"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "to": [
+                    true
+                  ],
+                  "while": {
+                    "column": "own_van",
+                    "in": [
+                      false
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -4779,6 +4807,36 @@
               "zh-TW": "自取說明"
             },
             "nullable": true
+          },
+          {
+            "ref": "own_van",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Our own van",
+              "de-DE": "Unser eigener Wagen",
+              "fr-FR": "Notre propre camionnette",
+              "da-DK": "Vores egen varevogn",
+              "cs-CZ": "Naše vlastní dodávka",
+              "ar-EG": "سيارتنا الخاصة",
+              "zh-CN": "本店货车",
+              "zh-TW": "本店貨車"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "to": [
+                    true
+                  ],
+                  "while": {
+                    "column": "pickup",
+                    "in": [
+                      false
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "email_optional",
@@ -5132,6 +5190,29 @@
               "copy": {
                 "via": "service_id",
                 "from": "email_optional",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "own_van",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Our own van",
+              "de-DE": "Unser eigener Wagen",
+              "fr-FR": "Notre propre camionnette",
+              "da-DK": "Vores egen varevogn",
+              "cs-CZ": "Naše vlastní dodávka",
+              "ar-EG": "سيارتنا الخاصة",
+              "zh-CN": "本店货车",
+              "zh-TW": "本店貨車"
+            },
+            "rules": {
+              "copy": {
+                "via": "service_id",
+                "from": "own_van",
                 "mode": "always",
                 "follow": true
               }
@@ -5739,8 +5820,8 @@
                       "eq": "goods"
                     },
                     {
-                      "column": "pickup",
-                      "eq": true
+                      "column": "in_person",
+                      "eq": 1
                     }
                   ]
                 }
@@ -5794,8 +5875,8 @@
                       "eq": "goods"
                     },
                     {
-                      "column": "pickup",
-                      "eq": true
+                      "column": "in_person",
+                      "eq": 1
                     }
                   ]
                 }
@@ -5858,7 +5939,22 @@
               "label_tracking",
               "label_carrier",
               "new_number_at",
-              "cancel_reason"
+              "cancel_reason",
+              "delivery_state",
+              "delivery_stage",
+              "delivered_at",
+              "delivery_note",
+              "window_from",
+              "window_to",
+              "delivery_day",
+              "again_on",
+              "van_receipt",
+              "ship_name",
+              "address_line1",
+              "address_line2",
+              "zip",
+              "city",
+              "phone"
             ]
           },
           "children": {
@@ -6296,7 +6392,17 @@
             "rules": {
               "validation": {
                 "format": "phone"
-              }
+              },
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -6314,7 +6420,19 @@
               "zh-TW": "收貨地址"
             },
             "nullable": true,
-            "semantic": "name"
+            "semantic": "name",
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "address_line1",
@@ -6330,7 +6448,19 @@
               "zh-CN": "地址",
               "zh-TW": "地址"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "address_line2",
@@ -6346,7 +6476,19 @@
               "zh-CN": "地址第二行",
               "zh-TW": "地址第二行"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "city",
@@ -6362,7 +6504,19 @@
               "zh-CN": "城市",
               "zh-TW": "城市"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "zip",
@@ -6378,7 +6532,19 @@
               "zh-CN": "邮政编码",
               "zh-TW": "郵遞區號"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "address_open",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "ship_country",
@@ -7006,6 +7172,621 @@
                 "via": "offer_id",
                 "from": "transit_max",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "by_van",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Our own van",
+              "de-DE": "Unser eigener Wagen",
+              "fr-FR": "Notre propre camionnette",
+              "da-DK": "Vores egen varevogn",
+              "cs-CZ": "Naše vlastní dodávka",
+              "ar-EG": "سيارتنا الخاصة",
+              "zh-CN": "本店货车",
+              "zh-TW": "本店貨車"
+            },
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "offer_id",
+                "from": "own_van",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "van_receipt",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Handed to Deliveries",
+              "de-DE": "An Deliveries übergeben",
+              "fr-FR": "Transmise à Deliveries",
+              "da-DK": "Overdraget til Deliveries",
+              "cs-CZ": "Předáno do Deliveries",
+              "ar-EG": "أُحيل إلى Deliveries",
+              "zh-CN": "已转交 Deliveries",
+              "zh-TW": "已轉交 Deliveries"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivery_state",
+            "type": "enum",
+            "enum": [
+              "waiting",
+              "planned",
+              "on_way",
+              "in_doubt",
+              "delivered",
+              "failed",
+              "withdrawn",
+              "cancelled"
+            ],
+            "label": {
+              "en-US": "Delivery",
+              "de-DE": "Lieferung",
+              "fr-FR": "Livraison",
+              "da-DK": "Levering",
+              "cs-CZ": "Doručení",
+              "ar-EG": "التوصيل",
+              "zh-CN": "配送",
+              "zh-TW": "配送"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "enumLabels": {
+                "labels": {
+                  "waiting": {
+                    "en-US": "Not on a round yet",
+                    "de-DE": "Noch auf keiner Tour",
+                    "fr-FR": "Pas encore en tournée",
+                    "da-DK": "Ikke på en rute endnu",
+                    "cs-CZ": "Zatím na žádné trase",
+                    "ar-EG": "غير مدرج في جولة",
+                    "zh-CN": "尚未排入车次",
+                    "zh-TW": "尚未排入車次"
+                  },
+                  "planned": {
+                    "en-US": "On a round",
+                    "de-DE": "Auf einer Tour",
+                    "fr-FR": "Dans une tournée",
+                    "da-DK": "På en rute",
+                    "cs-CZ": "Na trase",
+                    "ar-EG": "مدرج في جولة",
+                    "zh-CN": "已排入车次",
+                    "zh-TW": "已排入車次"
+                  },
+                  "on_way": {
+                    "en-US": "On its way",
+                    "de-DE": "Unterwegs",
+                    "fr-FR": "En route",
+                    "da-DK": "På vej",
+                    "cs-CZ": "Na cestě",
+                    "ar-EG": "في الطريق",
+                    "zh-CN": "退款中",
+                    "zh-TW": "退款中"
+                  },
+                  "in_doubt": {
+                    "en-US": "Being checked",
+                    "de-DE": "Wird geklärt",
+                    "fr-FR": "En vérification",
+                    "da-DK": "Undersøges",
+                    "cs-CZ": "Ověřuje se",
+                    "ar-EG": "قيد التحقق",
+                    "zh-CN": "核实中",
+                    "zh-TW": "確認中"
+                  },
+                  "delivered": {
+                    "en-US": "Delivered",
+                    "de-DE": "Geliefert",
+                    "fr-FR": "Livré",
+                    "da-DK": "Leveret",
+                    "cs-CZ": "Doručeno",
+                    "ar-EG": "تم التسليم",
+                    "zh-CN": "已送达",
+                    "zh-TW": "已送達"
+                  },
+                  "failed": {
+                    "en-US": "Not delivered",
+                    "de-DE": "Nicht geliefert",
+                    "fr-FR": "Non livré",
+                    "da-DK": "Ikke leveret",
+                    "cs-CZ": "Nedoručeno",
+                    "ar-EG": "لم يتم التسليم",
+                    "zh-CN": "未送达",
+                    "zh-TW": "未送達"
+                  },
+                  "withdrawn": {
+                    "en-US": "Taken back",
+                    "de-DE": "Zurückgeholt",
+                    "fr-FR": "Repris",
+                    "da-DK": "Taget tilbage",
+                    "cs-CZ": "Vzato zpět",
+                    "ar-EG": "مُسترَد",
+                    "zh-CN": "已收回",
+                    "zh-TW": "已收回"
+                  },
+                  "cancelled": {
+                    "en-US": "Cancelled",
+                    "de-DE": "Storniert",
+                    "fr-FR": "Annulée",
+                    "da-DK": "Annulleret",
+                    "cs-CZ": "Zrušeno",
+                    "ar-EG": "ملغى",
+                    "zh-CN": "已取消",
+                    "zh-TW": "已取消"
+                  }
+                },
+                "tones": {
+                  "waiting": "neutral",
+                  "planned": "info",
+                  "on_way": "accent",
+                  "in_doubt": "warn",
+                  "delivered": "pos",
+                  "failed": "danger",
+                  "withdrawn": "neutral",
+                  "cancelled": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "delivery_stage",
+            "type": "int",
+            "label": {
+              "en-US": "How far the delivery is",
+              "de-DE": "Wie weit die Lieferung ist",
+              "fr-FR": "Où en est la livraison",
+              "da-DK": "Hvor langt leveringen er",
+              "cs-CZ": "V jaké fázi je doručení",
+              "ar-EG": "مرحلة التوصيل",
+              "zh-CN": "配送进度",
+              "zh-TW": "配送進度"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivered_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Delivery ended",
+              "de-DE": "Lieferung beendet",
+              "fr-FR": "Livraison terminée",
+              "da-DK": "Levering afsluttet",
+              "cs-CZ": "Doručení ukončeno",
+              "ar-EG": "انتهى التوصيل",
+              "zh-CN": "配送结束",
+              "zh-TW": "配送結束"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivery_note",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "How the delivery ended",
+              "de-DE": "Wie die Lieferung ausging",
+              "fr-FR": "Issue de la livraison",
+              "da-DK": "Hvordan leveringen endte",
+              "cs-CZ": "Jak doručení dopadlo",
+              "ar-EG": "كيف انتهى التوصيل",
+              "zh-CN": "配送结果",
+              "zh-TW": "配送結果"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "window_from",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Delivery from",
+              "de-DE": "Lieferung ab",
+              "fr-FR": "Livraison à partir de",
+              "da-DK": "Levering fra",
+              "cs-CZ": "Doručení od",
+              "ar-EG": "التوصيل من",
+              "zh-CN": "配送开始时间",
+              "zh-TW": "配送開始時間"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "window_to",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Delivery until",
+              "de-DE": "Lieferung bis",
+              "fr-FR": "Livraison jusqu’à",
+              "da-DK": "Levering til",
+              "cs-CZ": "Doručení do",
+              "ar-EG": "التوصيل حتى",
+              "zh-CN": "配送截止时间",
+              "zh-TW": "配送截止時間"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivery_day",
+            "type": "date",
+            "label": {
+              "en-US": "Day of the round",
+              "de-DE": "Tag der Tour",
+              "fr-FR": "Jour de la tournée",
+              "da-DK": "Rutens dag",
+              "cs-CZ": "Den trasy",
+              "ar-EG": "يوم الجولة",
+              "zh-CN": "车次日期",
+              "zh-TW": "車次日期"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "again_on",
+            "type": "date",
+            "label": {
+              "en-US": "Comes again on",
+              "de-DE": "Kommt noch einmal am",
+              "fr-FR": "Nouveau passage le",
+              "da-DK": "Kommer igen den",
+              "cs-CZ": "Přijede znovu",
+              "ar-EG": "يُعاد التوصيل في",
+              "zh-CN": "再次配送日期",
+              "zh-TW": "再次配送日期"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "delivery_how",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "How the delivery ended (figure)",
+              "de-DE": "Wie die Lieferung ausging (Zahl)",
+              "fr-FR": "Issue de la livraison (chiffre)",
+              "da-DK": "Hvordan leveringen endte (tal)",
+              "cs-CZ": "Jak doručení dopadlo (číslo)",
+              "ar-EG": "كيف انتهى التوصيل (رقم)",
+              "zh-CN": "配送结果（数字）",
+              "zh-TW": "配送結果（數字）"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "delivery_note",
+                      "door"
+                    ]
+                  },
+                  1,
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "delivery_note",
+                          "neighbour"
+                        ]
+                      },
+                      2,
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "delivery_note",
+                              "left"
+                            ]
+                          },
+                          3,
+                          {
+                            "if": [
+                              {
+                                "eq": [
+                                  "delivery_note",
+                                  "counter"
+                                ]
+                              },
+                              4,
+                              {
+                                "if": [
+                                  {
+                                    "eq": [
+                                      "delivery_note",
+                                      "nobody_there"
+                                    ]
+                                  },
+                                  5,
+                                  {
+                                    "div": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "van_tells",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Deliveries tells the customer",
+              "de-DE": "Deliveries benachrichtigt den Kunden",
+              "fr-FR": "Deliveries informe le client",
+              "da-DK": "Deliveries giver kunden besked",
+              "cs-CZ": "Zákazníka informuje Deliveries",
+              "ar-EG": "Deliveries يُبلغ العميل",
+              "zh-CN": "由 Deliveries 通知顾客",
+              "zh-TW": "由 Deliveries 通知顧客"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "by_van",
+                      true
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "van_receipt"
+                      },
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "delivery_stage",
+                              0
+                            ]
+                          },
+                          {
+                            "div": [
+                              0,
+                              0
+                            ]
+                          },
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "address_open",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Address may be corrected",
+              "de-DE": "Adresse darf korrigiert werden",
+              "fr-FR": "L’adresse peut être corrigée",
+              "da-DK": "Adressen må rettes",
+              "cs-CZ": "Adresu lze opravit",
+              "ar-EG": "يمكن تصحيح العنوان",
+              "zh-CN": "地址可更正",
+              "zh-TW": "地址可更正"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "status",
+                          "shipped"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "status",
+                          "sent"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "status",
+                          "handed"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "status",
+                          "cancelled"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "status",
+                              "shipped"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "by_van",
+                              true
+                            ]
+                          },
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "delivery_stage",
+                                  1
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "delivery_stage",
+                                  2
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "delivery_stage",
+                                  5
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "status",
+                              "packed"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "by_van",
+                              true
+                            ]
+                          },
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "delivery_stage",
+                                  3
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "delivery_stage",
+                                  4
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "in_person",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Handed over in person",
+              "de-DE": "Persönlich übergeben",
+              "fr-FR": "Remise en main propre",
+              "da-DK": "Udleveres personligt",
+              "cs-CZ": "Předává se osobně",
+              "ar-EG": "يُسلَّم باليد",
+              "zh-CN": "当面交付",
+              "zh-TW": "當面交付"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "pickup",
+                          true
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "by_van",
+                              true
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "delivery_stage",
+                              4
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -8666,6 +9447,91 @@
                   "columns": [
                     "est_ships_by",
                     "transit_max"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "van_day",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day",
+              "de-DE": "Tag des Wagens",
+              "fr-FR": "Jour de la camionnette",
+              "da-DK": "Varevognens dag",
+              "cs-CZ": "Den dodávky",
+              "ar-EG": "يوم السيارة",
+              "zh-CN": "货车配送日",
+              "zh-TW": "貨車配送日"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addWorkingDays": {
+                    "from": "ships_by",
+                    "days": "transit_min",
+                    "weekdays": "van_days",
+                    "closures": {
+                      "table": "closures",
+                      "from": "from_date",
+                      "to": "to_date",
+                      "active": "active"
+                    }
+                  }
+                },
+                "on": [
+                  {
+                    "columns": [
+                      "paid_at",
+                      "ships_by",
+                      "transit_min"
+                    ]
+                  },
+                  {
+                    "column": "status",
+                    "values": [
+                      "paid"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "est_van_day",
+            "type": "date",
+            "label": {
+              "en-US": "Van's day, if paid now",
+              "de-DE": "Tag des Wagens, wenn jetzt bezahlt wird",
+              "fr-FR": "Jour de la camionnette, si payé maintenant",
+              "da-DK": "Varevognens dag, hvis der betales nu",
+              "cs-CZ": "Den dodávky, při zaplacení teď",
+              "ar-EG": "يوم السيارة، عند الدفع الآن",
+              "zh-CN": "货车配送日（若现在付款）",
+              "zh-TW": "貨車配送日（若現在付款）"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addWorkingDays": {
+                    "from": "est_ships_by",
+                    "days": "transit_min",
+                    "weekdays": "van_days",
+                    "closures": {
+                      "table": "closures",
+                      "from": "from_date",
+                      "to": "to_date",
+                      "active": "active"
+                    }
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "est_ships_by",
+                    "transit_min"
                   ]
                 }
               }
@@ -18398,7 +19264,20 @@
             "label_tracking",
             "new_number_at",
             "cancelled_at",
-            "staff_note"
+            "staff_note",
+            "by_van",
+            "van_day",
+            "delivery_state",
+            "delivery_stage",
+            "delivered_at",
+            "delivery_note",
+            "window_from",
+            "window_to",
+            "delivery_day",
+            "again_on",
+            "van_receipt",
+            "address_open",
+            "in_person"
           ],
           "writable": [
             "status",
@@ -18740,7 +19619,17 @@
         "cancelled_at",
         "cancel_reason",
         "link_expires",
-        "customer_proved"
+        "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day",
+        "delivery_stage",
+        "delivery_how",
+        "delivered_at",
+        "window_from",
+        "window_to",
+        "delivery_day",
+        "again_on"
       ],
       "documents": [
         "receipt"
@@ -19275,7 +20164,8 @@
         "label",
         "transit_min",
         "transit_max",
-        "position"
+        "position",
+        "own_van"
       ],
       "filters": [
         {
@@ -19301,7 +20191,8 @@
         "transit_max",
         "pickup",
         "pickup_note",
-        "email_optional"
+        "email_optional",
+        "own_van"
       ],
       "filters": [
         {
@@ -19524,7 +20415,10 @@
         "cancelled_at",
         "cancel_reason",
         "link_expires",
-        "customer_proved"
+        "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day"
       ],
       "writable": [
         "name",
@@ -19786,7 +20680,10 @@
         "cancelled_at",
         "cancel_reason",
         "link_expires",
-        "customer_proved"
+        "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day"
       ],
       "writable": [
         "name",
@@ -19979,6 +20876,9 @@
         "cancel_reason",
         "link_expires",
         "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day",
         "transfer_note"
       ],
       "writable": [
@@ -20236,6 +21136,9 @@
         "cancel_reason",
         "link_expires",
         "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day",
         "transfer_note"
       ],
       "writable": [
@@ -20422,7 +21325,10 @@
         "cancelled_at",
         "cancel_reason",
         "link_expires",
-        "customer_proved"
+        "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day"
       ],
       "writable": [
         "name",
@@ -20677,6 +21583,9 @@
         "cancel_reason",
         "link_expires",
         "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day",
         "transfer_note"
       ],
       "writable": [
@@ -20925,7 +21834,10 @@
         "cancelled_at",
         "cancel_reason",
         "link_expires",
-        "customer_proved"
+        "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day"
       ],
       "writable": [
         "name",
@@ -21151,7 +22063,10 @@
         "cancelled_at",
         "cancel_reason",
         "link_expires",
-        "customer_proved"
+        "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day"
       ],
       "writable": [
         "name",
@@ -21524,7 +22439,17 @@
         "cancelled_at",
         "cancel_reason",
         "link_expires",
-        "customer_proved"
+        "customer_proved",
+        "by_van",
+        "van_day",
+        "est_van_day",
+        "delivery_stage",
+        "delivery_how",
+        "delivered_at",
+        "window_from",
+        "window_to",
+        "delivery_day",
+        "again_on"
       ],
       "claim": {
         "by": "token",
@@ -22528,6 +23453,92 @@
       }
     },
     {
+      "key": "van-order-shipped",
+      "name": {
+        "en-US": "Our own van set off with an order: it is shipped",
+        "de-DE": "Unser eigener Wagen ist mit einer Bestellung losgefahren: Sie ist versandt",
+        "fr-FR": "Notre camionnette est partie avec une commande : elle est expédiée",
+        "da-DK": "Vores egen varevogn er kørt med en ordre: den er afsendt",
+        "cs-CZ": "Naše dodávka vyjela s objednávkou: je odeslaná",
+        "ar-EG": "انطلقت سيارتنا بطلب: تم شحنه",
+        "zh-CN": "本店货车已载订单出发：订单已发货",
+        "zh-TW": "本店貨車已載訂單出發：訂單已出貨"
+      },
+      "description": {
+        "en-US": "Moves a packed order to Shipped when Deliveries says the driver has set off for it, handed it over or could not. A failed delivery changes nothing else: staff decide.",
+        "de-DE": "Setzt eine verpackte Bestellung auf Versandt, wenn Deliveries meldet, dass der Fahrer zu ihr losgefahren ist, sie übergeben hat oder nicht übergeben konnte. Eine gescheiterte Lieferung ändert sonst nichts: Das Team entscheidet.",
+        "fr-FR": "Passe une commande emballée à Expédiée quand Deliveries indique que le chauffeur est parti la livrer, l’a remise ou n’a pas pu la remettre. Une livraison manquée ne change rien d’autre : l’équipe décide.",
+        "da-DK": "Flytter en pakket ordre til Afsendt, når Deliveries melder, at chaufføren er kørt af sted med den, har udleveret den eller ikke kunne. En mislykket levering ændrer intet andet: personalet bestemmer.",
+        "cs-CZ": "Přesune zabalenou objednávku na Odesláno, když Deliveries oznámí, že k ní řidič vyjel, předal ji, nebo ji předat nemohl. Neúspěšné doručení nic dalšího nemění: rozhodne personál.",
+        "ar-EG": "ينقل الطلب المُعبَّأ إلى «تم الشحن» عندما يفيد Deliveries بأن السائق انطلق إليه أو سلّمه أو تعذّر عليه تسليمه. لا يغيّر التوصيل المتعذّر شيئًا آخر: القرار للموظفين.",
+        "zh-CN": "当 Deliveries 告知司机已出发、已交货或无法交货时，将已打包的订单改为“已发货”。配送失败不会更改其他内容：由员工决定。",
+        "zh-TW": "當 Deliveries 告知司機已出發、已交貨或無法交貨時，將已打包的訂單改為「已出貨」。配送失敗不會更改其他內容：由員工決定。"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "orders",
+        "changedColumn": "delivery_stage",
+        "when": [
+          {
+            "left": {
+              "field": "delivery_stage"
+            },
+            "op": "gt",
+            "right": 2
+          },
+          {
+            "left": {
+              "field": "status"
+            },
+            "op": "is",
+            "right": "packed"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "The van set off with a packed order",
+              "de-DE": "Der Wagen ist mit einer verpackten Bestellung losgefahren",
+              "fr-FR": "La camionnette est partie avec une commande emballée",
+              "da-DK": "Varevognen er kørt med en pakket ordre",
+              "cs-CZ": "Dodávka vyjela se zabalenou objednávkou",
+              "ar-EG": "انطلقت السيارة بطلب مُعبَّأ",
+              "zh-CN": "货车已载已打包的订单出发",
+              "zh-TW": "貨車已載已打包的訂單出發"
+            }
+          },
+          {
+            "id": "shipped",
+            "kind": "action",
+            "title": {
+              "en-US": "Mark it shipped",
+              "de-DE": "Als versandt markieren",
+              "fr-FR": "La marquer comme expédiée",
+              "da-DK": "Markér den som afsendt",
+              "cs-CZ": "Označit jako odeslanou",
+              "ar-EG": "تحديده كمشحون",
+              "zh-CN": "标记为已发货",
+              "zh-TW": "標示為已出貨"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "carrier": "{{record.service_label}}",
+                "status": "shipped"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "key": "back-in-stock",
       "name": {
         "en-US": "A variant is back in stock: the customers who asked are told",
@@ -23023,7 +24034,11 @@
         "onChange": {
           "table": "orders",
           "column": "status",
-          "to": "shipped"
+          "to": "shipped",
+          "where": {
+            "column": "van_tells",
+            "isNull": true
+          }
         }
       },
       {
@@ -23141,10 +24156,16 @@
           "table": "orders",
           "column": "status",
           "to": "shipped",
-          "where": {
-            "column": "review_ask",
-            "eq": 1
-          }
+          "where": [
+            {
+              "column": "review_ask",
+              "eq": 1
+            },
+            {
+              "column": "van_tells",
+              "isNull": true
+            }
+          ]
         },
         "due": {
           "date": "arrives_to",
@@ -23174,10 +24195,16 @@
           "table": "orders",
           "column": "status",
           "to": "shipped",
-          "where": {
-            "column": "review_ask",
-            "eq": 1
-          }
+          "where": [
+            {
+              "column": "review_ask",
+              "eq": 1
+            },
+            {
+              "column": "van_tells",
+              "isNull": true
+            }
+          ]
         },
         "due": {
           "date": "arrives_to",
@@ -23247,6 +24274,72 @@
         },
         "due": {
           "date": "handed_at",
+          "days": 5,
+          "at": "10:00"
+        },
+        "supersede": "review",
+        "dropWhen": [
+          {
+            "column": "review_ask",
+            "eq": 0,
+            "reason": "no-longer-needed"
+          }
+        ]
+      },
+      {
+        "kind": "review-request",
+        "link": "order_id",
+        "gate": {
+          "feature": "reviews",
+          "setting": {
+            "table": "settings",
+            "column": "reviews_on"
+          }
+        },
+        "onChange": {
+          "table": "orders",
+          "column": "delivery_state",
+          "to": "delivered",
+          "where": {
+            "column": "review_ask",
+            "eq": 1
+          }
+        },
+        "due": {
+          "date": "delivered_at",
+          "days": 1,
+          "at": "10:00"
+        },
+        "supersede": "review",
+        "dropWhen": [
+          {
+            "column": "review_ask",
+            "eq": 0,
+            "reason": "no-longer-needed"
+          }
+        ]
+      },
+      {
+        "kind": "review-reminder",
+        "link": "order_id",
+        "gate": {
+          "feature": "reviews",
+          "setting": {
+            "table": "settings",
+            "column": "reviews_on"
+          }
+        },
+        "onChange": {
+          "table": "orders",
+          "column": "delivery_state",
+          "to": "delivered",
+          "where": {
+            "column": "review_ask",
+            "eq": 1
+          }
+        },
+        "due": {
+          "date": "delivered_at",
           "days": 5,
           "at": "10:00"
         },

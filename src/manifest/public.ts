@@ -33,6 +33,9 @@ import { LETTERING_MOST, setting, THEME_SETTINGS } from "./tables.ts";
 export const LINK_KEY = "link";
 export const PUBLIC_KEYS = { [LINK_KEY]: {} };
 
+/** Where the shop's own van is with an order, as its customer sees it. */
+export const DELIVERY_SELECT = ["delivery_stage", "delivery_how", "delivered_at", "window_from", "window_to", "delivery_day", "again_on"];
+
 /** What a customer sees of an order: its progress, their details, what it costs. Never the desk's note or who packed it. */
 export const ORDER_SELECT = [
   "id",
@@ -92,13 +95,18 @@ export const ORDER_SELECT = [
   "cancel_reason",
   "link_expires",
   "customer_proved",
+  // Our own van: its day, and how far the delivery is. How it ended is told as a figure: a reason the shop wrote for itself stays with the shop.
+  "by_van",
+  "van_day",
+  "est_van_day",
+  ...DELIVERY_SELECT,
 ];
 
 /** A line's words, as the buyer's own order shows them (never in the answer to placing it, which goes to whoever placed it). */
 export const LINE_WORDS = ["lettering", "line_label", "kept_back"];
 
 /** What placing an order answers: its figures and progress, never the shopper's own details back. */
-export const PLACED_SELECT = ORDER_SELECT.filter((c) => !["name", "email", "ship_name", "address_line1", "address_line2", "city", "zip", "transfer_note"].includes(c));
+export const PLACED_SELECT = ORDER_SELECT.filter((c) => !["name", "email", "ship_name", "address_line1", "address_line2", "city", "zip", "transfer_note", ...DELIVERY_SELECT].includes(c));
 /** A bank-transfer order's answer adds the bank details to pay into: the customer's own, for their own order. */
 export const PLACED_TRANSFER_SELECT = [...PLACED_SELECT, "transfer_note"];
 
@@ -195,8 +203,8 @@ const CATALOGUE = [
   { table: "size_guides", methods: ["GET"], select: ["id", "name", "columns_json", "rows_json", "note"] },
   // Whether a variant is in: Inventory's own words, and how many are left only as its owner set it.
   { table: "variants", kind: "availability", methods: ["GET"], words: "inventory:stock" },
-  { table: "shipping_services", methods: ["GET"], select: ["id", "code", "label", "transit_min", "transit_max", "position"], filters: [{ column: "active", op: "eq", value: true }] },
-  { table: "shipping_offers", methods: ["GET"], select: ["id", "service_id", "zone_id", "price", "free_from", "service_label", "transit_min", "transit_max", "pickup", "pickup_note", "email_optional"], filters: [{ column: "active", op: "eq", value: true }] },
+  { table: "shipping_services", methods: ["GET"], select: ["id", "code", "label", "transit_min", "transit_max", "position", "own_van"], filters: [{ column: "active", op: "eq", value: true }] },
+  { table: "shipping_offers", methods: ["GET"], select: ["id", "service_id", "zone_id", "price", "free_from", "service_label", "transit_min", "transit_max", "pickup", "pickup_note", "email_optional", "own_van"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "regions", methods: ["GET"], select: ["id", "code", "name", "zone_id", "tax_rate", "country"], filters: [{ column: "active", op: "eq", value: true }], pagination: { defaultLimit: 60, maxLimit: 60, order: "name.asc" } },
   { table: "zones", methods: ["GET"], select: ["id", "code", "label"] },
   {

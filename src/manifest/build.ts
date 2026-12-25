@@ -22,6 +22,7 @@ import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
 import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
+import { DELIVERIES_NAMED, withDeliveries, withVanPostings } from "./van.ts";
 
 export const VERSION = "0.2.42";
 
@@ -61,9 +62,11 @@ export const VERSION = "0.2.42";
  * `translations: { v, base }` and `_words/<part>/<tag>.json`), offers the
  * server's own languages on both sides (the config's `languages`), and serves
  * the legal kit's words written there in a language the kit does not ship
- * (`_words/legal`, read through the kit's `kitSetIn`).
+ * (`_words/legal`, read through the kit's `kitSetIn`). 0.4.15 lets an add-on
+ * answer the row that asked it (`hears` on a posting): how an order learns
+ * from Deliveries that the shop's own van brought it.
  */
-export const MIN_ADMINIUM = "0.4.0-rc.8";
+export const MIN_ADMINIUM = "0.4.15";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as
@@ -128,7 +131,13 @@ export const CUSTOMER_ROUTES = {
   review: "/review",
 };
 
-export function buildManifest(): Record<string, unknown> {
+/** How a manifest is built: as it ships, or with Deliveries named (`van`), in the place of another suggestion on an Adminium that takes eight. */
+export interface BuildOptions {
+  van?: boolean;
+  insteadOf?: string;
+}
+
+export function buildManifest({ van = DELIVERIES_NAMED, insteadOf }: BuildOptions = {}): Record<string, unknown> {
   return {
     kind: "app",
     manifestVersion: 1,
@@ -154,7 +163,7 @@ export function buildManifest(): Record<string, unknown> {
       { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true, skin: { contract: SKIN_CONTRACT } },
     ],
     settings: SETTINGS,
-    addOns: ADD_ONS,
+    addOns: van ? withDeliveries(ADD_ONS, insteadOf) : ADD_ONS,
     // Where an order keeps what a carrier needs. No phone or e-mail: a domestic label does not need them.
     shipping: {
       orders: [
@@ -169,7 +178,7 @@ export function buildManifest(): Record<string, unknown> {
       ],
     },
     navGroups: NAV_GROUPS,
-    requiredSchema: { prefixed: true, tables: TABLES },
+    requiredSchema: { prefixed: true, tables: van ? withVanPostings(TABLES) : TABLES },
     pages: pages(),
     roles: ROLES,
     publicKeys: PUBLIC_KEYS,
