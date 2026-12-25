@@ -35,7 +35,7 @@ cut-off — and the shop ships Monday to Friday.
 **Deliveries** (the shop's own vans: rounds for the office, a phone for the driver, a page
 for the customer) is prepared but not offered at install yet: the shop suggests eight
 add-ons already, and the Adminium it asks for takes no ninth. One line in
-`src/manifest/van.ts` names it (`DELIVERIES_NAMED`), and `van.test.ts` fails on the day it
+`src/van.ts` names it (`DELIVERIES_NAMED`), and `van.test.ts` fails on the day it
 can be switched on. See "The shop's own van" below.
 
 ## Updating to the next version

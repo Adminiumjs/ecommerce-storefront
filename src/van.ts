@@ -5,6 +5,13 @@
  */
 export type VanRow = Record<string, unknown>;
 
+/**
+ * Whether the manifest names Deliveries: THE ONE LINE THAT SWITCHES THE VAN ON (`manifest/van.ts` says what for, and
+ * when). While it says no, an order hands Deliveries nothing, so the checkout does not offer the van and the desk does
+ * not count on it, even where somebody installed Deliveries for itself.
+ */
+export const DELIVERIES_NAMED: boolean = false;
+
 /** Whether a customer's removal in the shop reaches the stop by itself. No Adminium in reach carries it yet, so the desk says what to do by hand. */
 export const REMOVAL_REACHES_DELIVERIES: boolean = false;
 

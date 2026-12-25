@@ -26,6 +26,7 @@ import { checkTarget } from "./skin/routes.ts";
 import { LOOK_COLUMNS, PICTURE_COLUMNS, PICTURES } from "./theme.ts";
 import { countryCode } from "../address.ts";
 import { isShippedTag, type ShippedTag } from "../i18n/locales.ts";
+import { DELIVERIES_NAMED } from "../van.ts";
 import { taxModeOf } from "../vat.ts";
 import { modeOf, reviewsSource, takenOf, type RvOpen, type RvSource, type RvSent, type RvTaken } from "../reviews-module/index.ts";
 import {
@@ -896,7 +897,7 @@ export class AdminiumShop implements ShopPort {
 
   features(): ShopFeatures {
     const on = (key: string) => this.served.addOns?.[key]?.present === true;
-    return { forms: on("forms"), offers: on("offers"), inventory: on("inventory"), deliveries: on("deliveries") };
+    return { forms: on("forms"), offers: on("offers"), inventory: on("inventory"), deliveries: DELIVERIES_NAMED && on("deliveries") };
   }
 
   after(): AfterPort {

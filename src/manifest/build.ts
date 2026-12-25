@@ -22,7 +22,8 @@ import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
 import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
-import { DELIVERIES_NAMED, withDeliveries, withVanPostings } from "./van.ts";
+import { DELIVERIES_NAMED } from "../van.ts";
+import { withDeliveries, withVanPostings } from "./van.ts";
 
 export const VERSION = "0.2.42";
 

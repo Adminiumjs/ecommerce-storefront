@@ -30,7 +30,7 @@ const issues = (doc: unknown) => {
 describe("Deliveries in the manifest", () => {
   it("is named as soon as the Adminium this app asks for takes a ninth suggestion, and not before", () => {
     const taken = issues(buildManifest({ van: true })).length === 0;
-    // Red with `taken` true: this app's floor now takes more than eight. Set DELIVERIES_NAMED in van.ts to true, run
+    // Red with `taken` true: this app's floor now takes more than eight. Set DELIVERIES_NAMED in src/van.ts to true, run
     // `npm run manifest`, add `deliveries` to the contract workflow's add-ons, and say it in the README.
     // Red with `taken` false: the line was switched on before MIN_ADMINIUM reached an Adminium that takes nine.
     expect(DELIVERIES_NAMED).toBe(taken);

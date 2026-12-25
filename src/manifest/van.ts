@@ -3,14 +3,14 @@
  * orders on a round, gives the driver a phone and the customer a page) and
  * what it hears back.
  *
- * ONE LINE SWITCHES IT ON: `DELIVERIES_NAMED`. An app may suggest eight
+ * ONE LINE SWITCHES IT ON: `DELIVERIES_NAMED` in `src/van.ts`. An app may suggest eight
  * add-ons on the Adminium this one asks for, and the shop suggests eight, so
  * Deliveries cannot be named yet; and neither a feature nor a posting may ask
  * for an add-on the manifest does not name. Until then the columns, the moves
  * and the screens are here and nothing fills them: no service is marked as the
  * van's, and an order goes as it always did. `van.test.ts` asks the validator
  * of the app's floor whether it takes a ninth, and fails on the day it does
- * and the line below still says no.
+ * and that line still says no.
  *
  * Three postings, and two on the order itself: an answer goes only to the
  * posting that made the stop, so `van` is posted once and hears, and
@@ -20,8 +20,8 @@
  */
 import { l } from "./labels.ts";
 
-/** Whether the manifest names Deliveries. Switch it on with a floor (`MIN_ADMINIUM`) that takes more than eight suggested add-ons. */
-export const DELIVERIES_NAMED = false;
+/** Whether the manifest names Deliveries. Switch it on (`src/van.ts`) with a floor (`MIN_ADMINIUM`) that takes more than eight suggested add-ons. */
+export { DELIVERIES_NAMED } from "../van.ts";
 
 export const DELIVERIES = "deliveries";
 export const DELIVERIES_RANGE = "^1.0.58";
