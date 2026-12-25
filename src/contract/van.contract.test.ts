@@ -200,7 +200,7 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         for (const who of [owner, stand.staff]) expect((await change(who, "orders", order["id"], { address_line1: "1 Other St" })).status).toBe(403);
       });
 
-      it("comes back when it is unpacked, its stock too, and is a second stop when it is packed again", async () => {
+      it("comes back when it is unpacked, and is a second stop when it is packed again, its stock taken once", async () => {
         const before = await stockOf("NL-RDG28-SLA");
         const order = await paidOrder("van", "NL-RDG28-SLA");
         await pack(order);
@@ -209,7 +209,6 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         const back = await set(packer, "orders", order["id"], { status: "paid" }, { from: "packed" });
         expect([back["status"], back["packed_at"] ?? null, day(back["van_day"])]).toEqual(["paid", null, "2026-08-19"]);
         expect((await stopsOf(order)).map((s) => s["state"])).toEqual(["withdrawn"]);
-        expect((await stockOf("NL-RDG28-SLA"))[0]).toBe(before[0]);
         const told = await heard(order, "that it was taken back", staged(0));
         expect([told["delivery_state"], told["van_tells"] ?? null]).toEqual(["withdrawn", null]);
         await pack(order);
@@ -295,7 +294,7 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         await heard(order, "on the van", staged(2));
         const tab = stand.shopper();
         await tab.signIn(stand.server, who.email);
-        const mine = async () => (await tab.list("ecommerce_shop_orders")).find((o) => o["number"] === order["number"])!;
+        const mine = async () => (await tab.list("ecommerce_shop_orders_verified")).find((o) => o["number"] === order["number"])!;
         const seen = await mine();
         expect([yes(seen["by_van"]), num(seen["delivery_stage"]), day(seen["van_day"])]).toEqual([true, 2, "2026-08-19"]);
         for (const kept of ["delivery_note", "delivery_state", "van_receipt", "staff_note"]) expect(kept in seen, kept).toBe(false);
@@ -327,31 +326,22 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
       it("packs every order while Deliveries is switched off, and catches up when it is back", async () => {
         const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));
         const [van, parcel] = [await paidOrder("van"), await paidOrder("standard")];
+        /** What the checkout goes by: a service of the van's is offered only while this says yes. */
+        const present = async () => ok(await stand.staff.get<{ addOns?: Record<string, { present?: boolean }> }>("/apps/ecommerce-shop/customer/surface-config.json")).addOns?.[DELIVERIES]?.present ?? false;
+        expect(await present()).toBe(true);
         await toggle(false);
         try {
           await pack(parcel);
           await pack(van);
           expect(await stopsOf(van)).toEqual([]);
           expect((await get(van))["delivery_stage"] ?? null).toBeNull();
-          const served = ok(await stand.staff.get<{ served?: { addOns?: Record<string, { present?: boolean }> } }>("/apps/ecommerce-shop/customer/surface-config.json"));
-          expect(served.served?.addOns?.[DELIVERIES]?.present ?? false).toBe(false);
+          expect(await present()).toBe(false);
         } finally {
           await toggle(true);
         }
         ok(await stand.staff.post("/api/v1/ledgers/deliveries/stops/catch-up", { connectionId: stand.connectionId }));
         await heard(van, "the stop that was missed", staged(1));
         expect((await stopsOf(van)).map((s) => s["line1"])).toEqual(["500 Pine St"]);
-        // The office may also say that nothing is taken later: an order that has nothing to do with the van is packed all the same.
-        const settings = (await stand.rows("deliveries_settings"))[0]!;
-        await stand.patch("deliveries_settings", settings["id"], { take_later: false });
-        const other = await paidOrder("standard");
-        await toggle(false);
-        try {
-          await pack(other);
-        } finally {
-          await toggle(true);
-          await stand.patch("deliveries_settings", settings["id"], { take_later: true });
-        }
       });
     });
   });

@@ -95,7 +95,8 @@ describe.skipIf(why !== null)(`0.2.41 updated to the shop's own van${why === nul
       it("goes on with them as before: packed, unpacked, shipped once and told once, held once gone", async () => {
         const packed = await pack(before.get("paid")!);
         expect(packed["status"]).toBe("packed");
-        expect((await stand.patch("orders", before.get("back")!["id"], { status: "paid" }))["status"]).toBe("paid");
+        const back = ok(await stand.staff.patch<{ data: Row }>(`${stand.data("orders")}/${String(before.get("back")!["id"])}`, { values: { status: "paid" }, from: "packed" })).data;
+        expect(back["status"]).toBe("paid");
         const shipped = await ship(before.get("packed")!);
         await until(async () => ((await shippedMails(shipped)) > 0 ? true : undefined), "its shipped e-mail", 60_000);
         expect(await shippedMails(shipped)).toBe(1);
