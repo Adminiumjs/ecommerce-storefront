@@ -963,7 +963,9 @@ export const TABLES: Table[] = [
       figure("delivery_how", "How the delivery ended (figure)", { personal: false, formula: DELIVERY_HOW }),
       // 1 while Deliveries has the order and tells the customer: the shop's own "shipped" e-mail then stays unsent.
       // 1 on an order the shop brings itself, for its e-mails: they name the van's day, not a carrier's.
+      // (Two figures, for a block of an e-mail asks one thing: there, or not there.)
       figure("van_order", "Goes with our own van", { personal: false, formula: { if: [BY_VAN, 1, NOTHING] } }),
+      figure("parcel_order", "Goes with a carrier", { personal: false, formula: { if: [BY_VAN, NOTHING, { if: [{ isNull: "offer_id" }, NOTHING, 1] }] } }),
       figure("van_tells", "Deliveries tells the customer", { personal: false, formula: VAN_TELLS }),
       // 1 while the address may be corrected, and while it goes to the buyer in person (a pickup, or the van's
       // hand-over of an order taken back too late): what the guard and the move below read.

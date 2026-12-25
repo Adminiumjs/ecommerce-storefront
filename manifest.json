@@ -7619,6 +7619,54 @@
             }
           },
           {
+            "ref": "parcel_order",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Goes with a carrier",
+              "de-DE": "Geht mit einem Paketdienst",
+              "fr-FR": "Part avec un transporteur",
+              "da-DK": "Sendes med fragtfirma",
+              "cs-CZ": "Jede s dopravcem",
+              "ar-EG": "يُرسل مع شركة شحن",
+              "zh-CN": "由快递公司寄送",
+              "zh-TW": "由貨運公司寄送"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "by_van",
+                      true
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "offer_id"
+                      },
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      },
+                      1
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "van_tells",
             "type": "int",
             "nullable": true,
@@ -24620,8 +24668,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -24935,8 +24982,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -25250,8 +25296,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -25565,8 +25610,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -25880,8 +25924,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -26195,8 +26238,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -26510,8 +26552,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -26825,8 +26866,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -35903,8 +35943,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -36018,8 +36057,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -36133,8 +36171,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -36248,8 +36285,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -36363,8 +36399,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -36478,8 +36513,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -36593,8 +36627,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {
@@ -36708,8 +36741,7 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from",
-                "onlyWithout": "order.van_order"
+                "onlyWith": "order.parcel_order"
               }
             },
             {

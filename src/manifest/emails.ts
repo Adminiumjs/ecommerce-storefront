@@ -474,9 +474,9 @@ const bankDetails = (all: EmailWords, eu: EuEmailWords): Block[] => [
 const partPaid = (all: EmailWords): Block => only(facts("part-paid", [row(all.total, "{{order.total}}"), row(all.paid, "{{order.paid}}")]), "order.part_paid");
 /** What a cancelled order's money does: what was paid of it goes back (`goes_back`, empty where nothing was), or nothing was taken. */
 const moneyBack = (all: EmailWords): Block[] => [only(text("refund", all.refunding), "order.goes_back"), unless(text("nothing", all.nothingTaken), "order.goes_back")];
-/** When it arrives, as Adminium dated it from the payment: left out while it has no date. */
+/** When it arrives, as Adminium dated it from the payment: left out on an order nothing is sent of. */
 const arrival = (all: EmailWords): Block[] => [
-  unless(only(facts("arrives", [row(all.arrives, "{{order.arrives_from}} – {{order.arrives_to}}")]), "order.arrives_from"), "order.van_order"),
+  only(facts("arrives", [row(all.arrives, "{{order.arrives_from}} – {{order.arrives_to}}")]), "order.parcel_order"),
   // Brought by the shop itself: the van's likely day. The mail that fixes it comes from Deliveries.
   only(facts("van-day", [row(all.arrives, "{{order.van_day}}")]), "order.van_order"),
 ];
