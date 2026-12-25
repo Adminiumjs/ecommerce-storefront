@@ -108,7 +108,7 @@ export function packedAddOnVersion(key: string): { version: string; rehearsed: b
 /** An add-on, packed as its release packs it: `files[]`, the name rewritten, no dev-only fields. */
 export function addOnBundle(key: string): Bundle & { key: string; version: string } {
   const dir = addOnDir(key);
-  const pkg = JSON.parse(read(join(dir, "package.json"))) as Record<string, unknown> & { name: string; version: string; files: string[] };
+  const pkg = JSON.parse(read(join(dir, "package.json"))) as Record<string, unknown> & { name: string; version: string; files?: string[] };
   const files: Record<string, Buffer> = {};
   const add = (path: string) => {
     const absolute = join(dir, path);
@@ -119,7 +119,8 @@ export function addOnBundle(key: string): Bundle & { key: string; version: strin
     }
     files[relative(dir, absolute).split("\\").join("/")] = readFileSync(absolute);
   };
-  for (const entry of pkg.files) add(entry);
+  // One not released yet names no files: what every add-on ships.
+  for (const entry of pkg.files ?? ["dist", "translations", "LICENSE", "README.md", "TRADEMARKS.md"]) add(entry);
   const { version } = packedAddOnVersion(key);
   const { devDependencies: _dev, scripts: _scripts, ...shipped } = pkg;
   files["package.json"] = Buffer.from(JSON.stringify({ ...shipped, name: pkg.name.replace(/^@adminium\//, "@adminiumjs/"), version }));
