@@ -19398,6 +19398,7 @@
             "delivery_day",
             "again_on",
             "van_receipt",
+            "delivery_how",
             "address_open",
             "in_person"
           ],

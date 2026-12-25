@@ -15,7 +15,7 @@ type Shipped = Json & {
   addOns: { suggests: { key: string }[]; features: { id: string; requires: string[] }[] };
   requiredSchema: { tables: Table[] };
   publicAccess: (Json & { table: string; select?: string[]; writable?: string[] })[];
-  roles: { key: string; limits?: Record<string, { writable?: string[]; creatable?: string[] }> }[];
+  roles: { key: string; limits?: Record<string, { readable?: string[]; writable?: string[]; creatable?: string[] }> }[];
   outbox: { producers: (Json & { kind: string; onChange?: Json })[] };
 };
 const without = buildManifest({ van: false }) as unknown as Shipped;
@@ -72,6 +72,14 @@ describe("what Deliveries answers", () => {
     const typed = without.roles.flatMap((r) => [...(r.limits?.["orders"]?.writable ?? []), ...(r.limits?.["orders"]?.creatable ?? [])]);
     expect(typed).toContain("staff_note");
     for (const ref of HEARD) expect(typed, ref).not.toContain(ref);
+  });
+
+  it("is read whole by everybody who reads it: how it ended too", () => {
+    for (const role of without.roles) {
+      const reads = role.limits?.["orders"]?.readable;
+      if (reads === undefined) continue;
+      for (const ref of [...HEARD, "delivery_how"]) expect(reads, `${role.key} ${ref}`).toContain(ref);
+    }
   });
 
   it("reaches the customer as days, times and a figure: never a reason in the shop's own words, nor the stop's state", () => {

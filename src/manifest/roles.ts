@@ -107,6 +107,7 @@ export const PACKER_ORDER_READS = [
   "by_van",
   "van_day",
   ...HEARD,
+  "delivery_how",
   "address_open",
   "in_person",
 ];
