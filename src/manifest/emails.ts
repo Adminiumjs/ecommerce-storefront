@@ -475,7 +475,11 @@ const partPaid = (all: EmailWords): Block => only(facts("part-paid", [row(all.to
 /** What a cancelled order's money does: what was paid of it goes back (`goes_back`, empty where nothing was), or nothing was taken. */
 const moneyBack = (all: EmailWords): Block[] => [only(text("refund", all.refunding), "order.goes_back"), unless(text("nothing", all.nothingTaken), "order.goes_back")];
 /** When it arrives, as Adminium dated it from the payment: left out while it has no date. */
-const arrival = (all: EmailWords): Block => only(facts("arrives", [row(all.arrives, "{{order.arrives_from}} – {{order.arrives_to}}")]), "order.arrives_from");
+const arrival = (all: EmailWords): Block[] => [
+  unless(only(facts("arrives", [row(all.arrives, "{{order.arrives_from}} – {{order.arrives_to}}")]), "order.arrives_from"), "order.van_order"),
+  // Brought by the shop itself: the van's likely day. The mail that fixes it comes from Deliveries.
+  only(facts("van-day", [row(all.arrives, "{{order.van_day}}")]), "order.van_order"),
+];
 const yourOrder = (all: EmailWords): Block => button("order", all.yourOrder, ORDER_LINK);
 const yourReturn = (all: EmailWords): Block => button("return", all.yourReturn, ORDER_LINK);
 
@@ -493,7 +497,7 @@ function layout(kind: Exclude<Kind, "withdrawal-receipt">, all: AllWords, eu: Eu
   switch (kind) {
     case "order-paid":
       blocks.push(text("meta", all.orderMeta), legalIntro(tag));
-      blocks.push(facts("when", [row(all.paid, "{{order.paid}}"), row(all.shipsBy, "{{order.ships_by}}")]), arrival(all));
+      blocks.push(facts("when", [row(all.paid, "{{order.paid}}"), row(all.shipsBy, "{{order.ships_by}}")]), ...arrival(all));
       blocks.push(...orderLines(all), ...totals(all, all.total, eu));
       blocks.push(yourOrder(all));
       blocks.push(text("return-days", all.returnDays), ...wordsLines(all));
@@ -522,7 +526,7 @@ function layout(kind: Exclude<Kind, "withdrawal-receipt">, all: AllWords, eu: Eu
       break;
     case "order-shipped":
       blocks.push(text("meta", all.shippedMeta));
-      blocks.push(arrival(all));
+      blocks.push(...arrival(all));
       blocks.push(facts("carrier", [row(all.service, "{{order.service.label}}"), row(all.carrier, "{{order.carrier}}")]));
       // One parcel and one number an order; a carrier with no number (the DHL demo fills none) shows the carrier alone.
       blocks.push(only(facts("tracking", [row(all.tracking, "{{order.tracking}}")]), "order.tracking"));

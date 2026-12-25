@@ -4783,9 +4783,9 @@
                     true
                   ],
                   "while": {
-                    "column": "own_van",
+                    "column": "both_ways",
                     "in": [
-                      false
+                      0
                     ]
                   }
                 }
@@ -4829,13 +4829,52 @@
                     true
                   ],
                   "while": {
-                    "column": "pickup",
+                    "column": "both_ways",
                     "in": [
-                      false
+                      0
                     ]
                   }
                 }
               ]
+            }
+          },
+          {
+            "ref": "both_ways",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Pickup and van at once",
+              "de-DE": "Abholung und Wagen zugleich",
+              "fr-FR": "Retrait et camionnette à la fois",
+              "da-DK": "Afhentning og varevogn på én gang",
+              "cs-CZ": "Vyzvednutí i dodávka zároveň",
+              "ar-EG": "استلام وسيارة معًا",
+              "zh-CN": "同时为自取和货车配送",
+              "zh-TW": "同時為自取和貨車配送"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "pickup",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "own_van",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
             }
           },
           {
@@ -7538,6 +7577,41 @@
                           }
                         ]
                       }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "van_order",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Goes with our own van",
+              "de-DE": "Fährt mit unserem eigenen Wagen",
+              "fr-FR": "Part avec notre propre camionnette",
+              "da-DK": "Kører med vores egen varevogn",
+              "cs-CZ": "Jede naší vlastní dodávkou",
+              "ar-EG": "تخرج مع سيارتنا الخاصة",
+              "zh-CN": "由本店货车送出",
+              "zh-TW": "由本店貨車送出"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "by_van",
+                      true
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
                     ]
                   }
                 ]
@@ -24469,6 +24543,7 @@
         "order.state_code",
         "order.tax",
         "order.total",
+        "order.van_day",
         "order.vat",
         "order.vat_rate.percent",
         "practice.city",
@@ -24545,7 +24620,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Arrives",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -24846,7 +24935,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Zustellung",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -25147,7 +25250,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Livraison",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -25448,7 +25565,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Leveres",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -25749,7 +25880,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Doručení",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -26050,7 +26195,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "يصل",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -26351,7 +26510,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "预计送达",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -26652,7 +26825,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "預計送達",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -35678,6 +35865,7 @@
         "order.service.label",
         "order.shipped_at.date",
         "order.tracking",
+        "order.van_day",
         "practice.city",
         "practice.email",
         "practice.state_code",
@@ -35715,7 +35903,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Arrives",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -35816,7 +36018,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Zustellung",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -35917,7 +36133,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Livraison",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -36018,7 +36248,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Leveres",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -36119,7 +36363,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Doručení",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -36220,7 +36478,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "يصل",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -36321,7 +36593,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "预计送达",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {
@@ -36422,7 +36708,21 @@
                     "amount": "{{order.arrives_from}} – {{order.arrives_to}}"
                   }
                 ],
-                "onlyWith": "order.arrives_from"
+                "onlyWith": "order.arrives_from",
+                "onlyWithout": "order.van_order"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "van-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "預計送達",
+                    "amount": "{{order.van_day}}"
+                  }
+                ],
+                "onlyWith": "order.van_order"
               }
             },
             {

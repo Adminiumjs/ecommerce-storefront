@@ -694,11 +694,12 @@ export const TABLES: Table[] = [
       text("dhl_product", 16, "DHL product", opt),
       // Collected at the shop rather than sent: the checkout asks for no address and a phone number instead, and the
       // note says where and when (owner, 2026-12-01).
-      { ...bool("pickup", "Pickup, not sent", false), rules: { changes: [{ to: [true], while: { column: "own_van", in: [false] } }] } },
+      { ...bool("pickup", "Pickup, not sent", false), rules: { changes: [{ to: [true], while: { column: "both_ways", in: [0] } }] } },
       text("pickup_note", 280, "Pickup note", opt),
       // Brought by the shop itself: offered while Deliveries is there, and an order packed with it is a stop there.
-      // Never both: a pickup has no address to drive to.
-      { ...bool("own_van", "Our own van", false), rules: { changes: [{ to: [true], while: { column: "pickup", in: [false] } }] } },
+      // Never a pickup too, which has no address to drive to: `both_ways` is worked out before either is judged.
+      { ...bool("own_van", "Our own van", false), rules: { changes: [{ to: [true], while: { column: "both_ways", in: [0] } }] } },
+      figure("both_ways", "Pickup and van at once", { formula: { if: [{ and: [{ eq: ["pickup", true] }, { eq: ["own_van", true] }] }, 1, 0] } }),
       // A guest may order with this service and no e-mail address (a pickup the shop rings about, say).
       bool("email_optional", "E-mail optional with this service", false),
       bool("active", "Offered", true),
@@ -961,6 +962,8 @@ export const TABLES: Table[] = [
       // The same end as a figure, for the customer's page: a reason the shop wrote for itself stays with the shop.
       figure("delivery_how", "How the delivery ended (figure)", { personal: false, formula: DELIVERY_HOW }),
       // 1 while Deliveries has the order and tells the customer: the shop's own "shipped" e-mail then stays unsent.
+      // 1 on an order the shop brings itself, for its e-mails: they name the van's day, not a carrier's.
+      figure("van_order", "Goes with our own van", { personal: false, formula: { if: [BY_VAN, 1, NOTHING] } }),
       figure("van_tells", "Deliveries tells the customer", { personal: false, formula: VAN_TELLS }),
       // 1 while the address may be corrected, and while it goes to the buyer in person (a pickup, or the van's
       // hand-over of an order taken back too late): what the guard and the move below read.

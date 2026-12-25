@@ -96,7 +96,6 @@ describe("an order that goes with the van", () => {
   it("is never a pickup too: neither can be switched on while the other is", () => {
     const service = table(without, "shipping_services").columns;
     const guard = (ref: string) => (service.find((c) => c.ref === ref)!.rules!["changes"] as Json[])[0];
-    expect(guard("own_van")).toEqual({ to: [true], while: { column: "pickup", in: [false] } });
-    expect(guard("pickup")).toEqual({ to: [true], while: { column: "own_van", in: [false] } });
+    for (const ref of ["own_van", "pickup"]) expect(guard(ref), ref).toEqual({ to: [true], while: { column: "both_ways", in: [0] } });
   });
 });
