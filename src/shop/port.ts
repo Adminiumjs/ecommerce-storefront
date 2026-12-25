@@ -144,6 +144,8 @@ export interface ShippingOffer {
   pickupNote: string | null;
   /** A guest may order with this service and no e-mail address. */
   emailOptional: boolean;
+  /** Brought by the shop's own van: the checkout says the van's next day, not a parcel's window. */
+  ownVan: boolean;
 }
 
 export interface Closure {
@@ -572,4 +574,6 @@ export interface ShopFeatures {
   forms: boolean;
   offers: boolean;
   inventory: boolean;
+  /** The shop's own van can take an order: Deliveries is installed and switched on. */
+  deliveries: boolean;
 }

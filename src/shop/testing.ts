@@ -125,7 +125,7 @@ export function sampleWorld() {
       const z = zones.find((x) => x.code === zone)!;
       const paid = (bands as { min: string; price: string }[]).find((b) => b.price !== "0.00") ?? bands[0]!;
       const free = (bands as { min: string; price: string }[]).find((b) => b.price === "0.00" && b.min !== "0.00");
-      return { id: 0, serviceId: i + 1, zoneId: z.id, price: paid.price, freeFrom: free?.min ?? null, serviceLabel: `${s.label} · ${z.label}`, transitMin: s.days[0]!, transitMax: s.days[1]!, pickup: false as boolean, pickupNote: null as string | null, emailOptional: false as boolean };
+      return { id: 0, serviceId: i + 1, zoneId: z.id, price: paid.price, freeFrom: free?.min ?? null, serviceLabel: `${s.label} · ${z.label}`, transitMin: s.days[0]!, transitMax: s.days[1]!, pickup: false as boolean, ownVan: false as boolean, pickupNote: null as string | null, emailOptional: false as boolean };
     }),
   ).map((o, i) => ({ ...o, id: i + 1 }));
   const shop = data.SHOP;
@@ -466,7 +466,7 @@ export function fakePort(): FakePort {
         const s = world.base.settings;
         return { state: s.reviewsPublic && s.reviewsPublish !== "check" ? "published" : "waiting" } as const;
       }),
-    featureSet: { forms: true, offers: true, inventory: true },
+    featureSet: { forms: true, offers: true, inventory: true, deliveries: false },
     afterFake,
     features: () => ({ ...port.featureSet }),
     after: () => afterFake,

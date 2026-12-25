@@ -638,7 +638,7 @@ export class DemoShop implements ShopPort {
 
   features(): ShopFeatures {
     const on = (key: string) => this.world.addOns.has(key);
-    return { forms: on("forms"), offers: on("offers"), inventory: on("inventory") };
+    return { forms: on("forms"), offers: on("offers"), inventory: on("inventory"), deliveries: on("deliveries") };
   }
 
   after(): AfterPort {

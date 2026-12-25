@@ -48,7 +48,7 @@ import {
   type FieldId,
   type StepId,
 } from "../checkout.ts";
-import { count, dayRange, isZero, money } from "../format.ts";
+import { count, dayRange, dayShort, isZero, money } from "../format.ts";
 import { Field, FieldError, LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import type { Quote } from "../port.ts";
 import { announce, giftNotSold, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
@@ -266,7 +266,7 @@ function Speeds() {
           const said = quotes[String(offer.id)];
           const order = said?.quote?.order ?? null;
           const on = String(offer.id) === String(chosen);
-          const days = order === null ? "" : dayRange(order["est_from"], order["est_to"], locale);
+          const days = order === null ? "" : offer.ownVan ? dayShort(order["est_van_day"], locale) : dayRange(order["est_from"], order["est_to"], locale);
           return (
             <label key={String(offer.id)} className={`nl-co-speed ${on ? "nl-co-speed--on" : ""}`}>
               <input type="radio" name="co-speed" checked={on} onChange={() => pickOffer(offer.id)} />
@@ -275,7 +275,7 @@ function Speeds() {
                 {offer.pickup ? (
                   offer.pickupNote !== null && <span className="nl-co-speed-when">{offer.pickupNote}</span>
                 ) : (
-                  days !== "" && <span className="nl-co-speed-when">{t("pay.speed.arrives", { days })}</span>
+                  days !== "" && <span className="nl-co-speed-when">{t(offer.ownVan ? "pay.speed.van" : "pay.speed.arrives", { days })}</span>
                 )}
               </span>
               <span className="nl-co-speed-price">
@@ -443,8 +443,9 @@ function PayStep() {
       rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), offer.pickupNote ?? ""].filter(Boolean).join(" · "), to: "delivery" });
     } else {
       rows.push({ key: "delivery", label: "pay.review.deliverTo", value: [a.shipName, a.line1, a.line2, town, where, phone].map((x) => x.trim()).filter(Boolean).join(", "), to: "delivery" });
-      const days = quote === null ? "" : dayRange(quote.order["est_from"], quote.order["est_to"], locale);
-      rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), days === "" ? "" : t("pay.speed.arrives", { days })].filter(Boolean).join(" · "), to: "delivery" });
+      const van = offer?.ownVan === true;
+      const days = quote === null ? "" : van ? dayShort(quote.order["est_van_day"], locale) : dayRange(quote.order["est_from"], quote.order["est_to"], locale);
+      rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), days === "" ? "" : t(van ? "pay.speed.van" : "pay.speed.arrives", { days })].filter(Boolean).join(" · "), to: "delivery" });
     }
   }
   // Nothing left to pay is said first, however the rest would have been paid: by the gift card, or by a code or a voucher.

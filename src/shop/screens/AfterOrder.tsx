@@ -24,6 +24,8 @@ import { PayReturn } from "./Checkout.tsx";
 import { includesVat, vatLabel } from "./Basket.tsx";
 import { nothingLeft } from "../pay.ts";
 import { countryCode, countryName, townLine } from "../../address.ts";
+import { isVan, stageOf, STAGES } from "../../van.ts";
+import { VanLine } from "./VanLine.tsx";
 import { ConfirmSheet, StatusPill, Steps, useDay, type Step } from "./AfterParts.tsx";
 
 export function OrderScreen() {
@@ -151,14 +153,16 @@ function OrderView({ read }: { read: OrderRead }) {
   const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
   const actions: ReactNode[] = [];
-  if (status === "shipped" && canReturn(read))
+  // With the shop's own van, nothing is sent back or reviewed before it was handed over.
+  const arrived = !isVan(o) || stageOf(o) === null || stageOf(o) === STAGES.delivered;
+  if (status === "shipped" && arrived && canReturn(read))
     actions.push(
       <button key="ret" type="button" className="nl-btn nl-btn--quiet" onClick={startReturn}>
         <Undo2 size={16} aria-hidden="true" className="nl-flip" />
         {t("after.act.sendBack")}
       </button>,
     );
-  if (reviewLines.length > 0)
+  if (arrived && reviewLines.length > 0)
     actions.push(
       <button key="rev" type="button" className="nl-btn nl-btn--quiet" aria-haspopup="dialog" onClick={() => openReview(reviewLines.length === 1 ? String(reviewLines[0]!["id"]) : null)}>
         <Star size={16} aria-hidden="true" />
@@ -210,7 +214,8 @@ function OrderView({ read }: { read: OrderRead }) {
       </div>
 
       {!cancelled && !unpaid && <Steps steps={steps} label={t("after.order.timeline")} />}
-      {!cancelled && !unpaid && goods && o["arrives_from"] != null && <p className="nl-after-arrives">{rich(t, "after.order.arrives", { dates: <Mono>{dayRange(o["arrives_from"], o["arrives_to"], locale)}</Mono> })}</p>}
+      <VanLine order={o} />
+      {!cancelled && !unpaid && goods && !isVan(o) && o["arrives_from"] != null && <p className="nl-after-arrives">{rich(t, "after.order.arrives", { dates: <Mono>{dayRange(o["arrives_from"], o["arrives_to"], locale)}</Mono> })}</p>}
 
       {unpaid && (
         <section className="nl-panel nl-after-pay" aria-labelledby="nl-after-pay">
@@ -307,7 +312,7 @@ function OrderView({ read }: { read: OrderRead }) {
       )}
 
       {actions.length > 0 && <div className="nl-after-actions">{actions}</div>}
-      {status === "shipped" && until !== null && <p className="nl-after-until">{rich(t, "after.returnUntil", { date: <Mono>{dayShort(until, locale)}</Mono> })}</p>}
+      {status === "shipped" && arrived && until !== null && <p className="nl-after-until">{rich(t, "after.returnUntil", { date: <Mono>{dayShort(until, locale)}</Mono> })}</p>}
 
       {read.returns.length > 0 && (
         <section className="nl-after-returns" aria-labelledby="nl-after-returns">

@@ -19,6 +19,7 @@ import { dueOf, firstName, nothingLeft, type Held } from "../pay.ts";
 import { LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
 import { go, today, useShop } from "../store.ts";
+import { isVan } from "../../van.ts";
 import { Mono, rich } from "../words.tsx";
 import { includesVat, vatLabel } from "./Basket.tsx";
 
@@ -237,8 +238,10 @@ export function Confirmation({ held }: { held: Held }) {
   const goods = held.lines.length > 0;
   const m = (v: unknown) => <Mono>{money(v, currency, locale)}</Mono>;
   const shipsDay = shopDay(o["ships_by"] ?? o["est_ships_by"], tz);
-  const from = o["arrives_from"] ?? o["est_from"];
-  const to = o["arrives_to"] ?? o["est_to"];
+  // With the shop's own van: its day, not a parcel's window.
+  const van = isVan(o) ? (o["van_day"] ?? o["est_van_day"] ?? null) : null;
+  const from = van ?? o["arrives_from"] ?? o["est_from"];
+  const to = van ?? o["arrives_to"] ?? o["est_to"];
   // (A gift card that paid all of it: what it paid, where the order's own figure is not here yet.)
   const paidAmount = isZero(o["paid"]) ? o["total"] : o["paid"];
   const transferBy = shopDay(o["transfer_by"], tz);

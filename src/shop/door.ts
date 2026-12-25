@@ -294,7 +294,11 @@ export interface BaseRows {
   options: Row[];
 }
 
-export function baseFrom(rows: BaseRows): ShopBase {
+
+/** `van`: whether the shop's own van can take an order now (Deliveries is there); its services are not offered otherwise. */
+export function baseFrom(all: BaseRows, van = false): ShopBase {
+  const offered = (row: Row) => van || !yes(row["own_van"]);
+  const rows: BaseRows = { ...all, services: all.services.filter(offered), offers: all.offers.filter(offered) };
   const strings = (value: unknown): string[] => (Array.isArray(json(value)) ? (json(value) as unknown[]).map(String) : []);
   const settings = settingsOf(rows.settings[0] ?? {});
   return {
@@ -305,7 +309,7 @@ export function baseFrom(rows: BaseRows): ShopBase {
       .sort((a, b) => a.name.localeCompare(b.name)),
     zones: rows.zones.map((z) => ({ id: z["id"] as Id, code: String(z["code"] ?? ""), label: String(z["label"] ?? "") })),
     services: rows.services.map((s) => ({ id: s["id"] as Id, code: String(s["code"] ?? ""), label: String(s["label"] ?? ""), transitMin: num(s["transit_min"]), transitMax: num(s["transit_max"]), position: num(s["position"]) ?? 0 })).sort(byPosition),
-    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]), pickup: o["pickup"] === true || o["pickup"] === 1, pickupNote: text(o["pickup_note"]), emailOptional: o["email_optional"] === true || o["email_optional"] === 1 })),
+    offers: rows.offers.map((o) => ({ id: o["id"] as Id, serviceId: o["service_id"] as Id, zoneId: o["zone_id"] as Id, price: amount(o["price"]), freeFrom: text(o["free_from"]), serviceLabel: String(o["service_label"] ?? ""), transitMin: num(o["transit_min"]), transitMax: num(o["transit_max"]), pickup: o["pickup"] === true || o["pickup"] === 1, pickupNote: text(o["pickup_note"]), emailOptional: o["email_optional"] === true || o["email_optional"] === 1, ownVan: yes(o["own_van"]) })),
     closures: rows.closures.map((c) => ({ id: c["id"] as Id, from: String(c["from_date"] ?? "").slice(0, 10), to: String(c["to_date"] ?? "").slice(0, 10), reason: text(c["reason"]) })),
     giftAmounts: rows.giftAmounts.map((g) => ({ id: g["id"] as Id, amount: amount(g["amount"]), position: num(g["position"]) ?? 0 })).sort(byPosition),
     sizeGuides: rows.sizeGuides.map((g) => ({
@@ -576,7 +580,7 @@ export class AdminiumShop implements ShopPort {
       const [settings, categories, regions, zones, services, offers, closures, giftAmounts, sizeGuides, options] = await Promise.all(
         [r.settings, r.categories, r.regions, r.zones, r.services, r.offers, r.closures, r.giftAmounts, r.sizeGuides, r.options].map((ref) => this.all(ref)),
       );
-      const base = baseFrom({ settings: settings!, categories: categories!, regions: regions!, zones: zones!, services: services!, offers: offers!, closures: closures!, giftAmounts: giftAmounts!, sizeGuides: sizeGuides!, options: options! });
+      const base = baseFrom({ settings: settings!, categories: categories!, regions: regions!, zones: zones!, services: services!, offers: offers!, closures: closures!, giftAmounts: giftAmounts!, sizeGuides: sizeGuides!, options: options! }, this.features().deliveries);
       // The logo is served like a product's picture: its address needs the shop's config, so it is set here, not in settingsOf.
       const row = settings![0];
       if (row !== undefined && text(row["logo"]) !== null) {
@@ -892,7 +896,7 @@ export class AdminiumShop implements ShopPort {
 
   features(): ShopFeatures {
     const on = (key: string) => this.served.addOns?.[key]?.present === true;
-    return { forms: on("forms"), offers: on("offers"), inventory: on("inventory") };
+    return { forms: on("forms"), offers: on("offers"), inventory: on("inventory"), deliveries: on("deliveries") };
   }
 
   after(): AfterPort {

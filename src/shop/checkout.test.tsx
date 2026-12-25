@@ -283,7 +283,7 @@ describe("the checkout's steps", () => {
 function addPickup(): void {
   const id = port.world.base.services.length + 1;
   port.world.base.services.push({ id, code: "pickup", label: "Pickup in Portland", transitMin: 0, transitMax: 0, position: id });
-  port.world.offers.push({ id: 100, serviceId: id, zoneId: 1, price: "0.00", freeFrom: null, serviceLabel: "Pickup in Portland · Contiguous", transitMin: 0, transitMax: 0, pickup: true, pickupNote: "We'll call you to arrange a time.", emailOptional: false });
+  port.world.offers.push({ id: 100, serviceId: id, zoneId: 1, price: "0.00", freeFrom: null, serviceLabel: "Pickup in Portland · Contiguous", transitMin: 0, transitMax: 0, pickup: true, ownVan: false, pickupNote: "We'll call you to arrange a time.", emailOptional: false });
 }
 
 describe("pickup, and the phone number", () => {

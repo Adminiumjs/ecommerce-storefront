@@ -169,7 +169,7 @@ describe("pricing and placing an order", () => {
 describe("the shop's add-ons", () => {
   it("says which are there from what Adminium serves, and reads a gift card by its code in a header", async () => {
     const { shop, sent } = door(() => ({ body: { data: [{ status: "active", balance: "50.00", expires_on: null }] } }));
-    expect(shop.features()).toEqual({ forms: true, offers: true, inventory: false });
+    expect(shop.features()).toEqual({ forms: true, offers: true, inventory: false, deliveries: false });
     expect(await shop.giftCard("h8wd3rtm7q2k")).toEqual({ balance: "50.00", status: "active", expiresOn: null });
     const read = sent.find((s) => s.path.endsWith("/offers_gift_cards_unlocked"))!;
     expect(read.headers["x-adminium-code"]).toBe("H8WD3RTM7Q2K");
