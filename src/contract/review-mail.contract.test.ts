@@ -24,7 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
 import { plain, sinkMail, subjectOf } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
-import { ADD_ONS, ADMIN, customer, goodsOrder, num, place, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
+import { ADD_ONS, ADMIN, CLOCK, customer, goodsOrder, num, place, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 
 const why = missing() ?? ADD_ONS.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the review mail contract must run here, and cannot: ${why}`);
@@ -46,18 +46,21 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
       const signedIn = async (who: string): Promise<{ tab: Shopper; who: { name: string; email: string } }> => {
         const p = { name: `${who.replace(/^./, (c) => c.toUpperCase())} Okafor`, email: mail(who) };
         await customer(stand, p.name, p.email);
-        const tab = await stand.rehearsing();
+        const tab = stand.shopper();
         await tab.signIn(stand.server, p.email);
         return { tab, who: p };
       };
-      /** Placed and paid online, packed and shipped by the desk: the order as it is after. */
+      /**
+       * Placed at the shop's transfer door, its payment recorded by the desk, packed and shipped: the order as it is
+       * after. A real order, not a rehearsed one: Adminium writes about a rehearsal to the person rehearsing alone.
+       */
       const shipped = async (who: { tab: Shopper; who: { name: string; email: string } }, lines: [string, number][], more: Row = {}): Promise<Row> => {
         const write = goodsOrder(shop, who.who, "OR", "standard", lines);
-        const made = await place(who.tab, stand.placeRef("goods", "online"), { ...write, values: { ...write.values, ...more } });
+        const made = await place(who.tab, stand.placeRef("goods", "transfer"), { ...write, values: { ...write.values, ...more } });
         expect(made.status, JSON.stringify(made.body).slice(0, 600)).toBe(201);
-        await stand.payDemo(made.body.payUrl!);
         const id = made.body.data["id"];
-        await until(async () => ((await stand.row("orders", id))["status"] === "paid" ? true : undefined), "the order paid", 60_000);
+        await stand.create("payments", { order_id: id, method: "transfer", amount: made.body.data["total"], paid_at: new Date(CLOCK + 60_000).toISOString() });
+        await stand.patch("orders", id, { status: "paid" });
         await stand.patch("orders", id, { status: "packed" });
         await stand.patch("orders", id, { status: "shipped", carrier: "UPS", tracking: "1Z999AA10123456784" });
         return stand.row("orders", id);
