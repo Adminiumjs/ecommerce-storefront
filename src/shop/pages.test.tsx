@@ -196,6 +196,11 @@ describe("checking a gift card balance", () => {
     expect($$(".nl-done .nl-mono").map(words)).toEqual(["7Q2K", "$50.00"]);
     expect(useShop.getState().announce).toBe("Gift card ending 7Q2K · $50.00 left");
     expect($("#gc-code")?.getAttribute("aria-invalid")).toBeNull();
+
+    // As the e-mail prints it, pasted whole.
+    await type("#gc-code", "GC-H8WD-3RTM-7Q2K");
+    await click(byText("button", "Check"));
+    expect(words($(".nl-done"))).toBe("Gift card ending 7Q2K · $50.00 left");
   });
 
   it("says when a card has expired", async () => {

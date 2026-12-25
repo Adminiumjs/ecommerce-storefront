@@ -108,3 +108,12 @@ export function shopMoment(value: unknown, timezone: string, locale: string): st
 
 /** A gift card's or an order's code shown by its last four characters. */
 export const last4 = (code: string): string => code.trim().slice(-4).toUpperCase();
+
+/**
+ * A gift card's code as it is typed or pasted: its 12 characters, without spaces or dashes, and without the `GC-` its
+ * e-mail prints before them (Adminium finds the card by the 12).
+ */
+export function cardCode(typed: string): string {
+  const code = typed.replace(/[\s-]/g, "").toUpperCase();
+  return code.length === 14 && code.startsWith("GC") ? code.slice(2) : code;
+}

@@ -16,7 +16,7 @@ import { ArrowRight, Gift, Mail } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
-import { dayShort, last4, money } from "../format.ts";
+import { cardCode, dayShort, last4, money } from "../format.ts";
 import { Field, FieldError, looksLikeEmail, ShopLink, Spinner } from "../parts.tsx";
 import { addGift, announce, NONE, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
@@ -215,7 +215,7 @@ export function GiftBalanceScreen() {
   const input = useRef<HTMLInputElement>(null);
 
   const submit = async () => {
-    const raw = code.replace(/[\s-]/g, "").toUpperCase();
+    const raw = cardCode(code);
     if (raw.length !== CODE_LENGTH) {
       setError(t("pages.balance.short"));
       setState({ step: "idle" });

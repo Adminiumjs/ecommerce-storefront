@@ -18,6 +18,7 @@ import { browserKey, KEYS } from "../browser-keys.ts";
 
 import type { MessageKey } from "../i18n/index.tsx";
 import { documentLanguage } from "./door.ts";
+import { cardCode } from "./format.ts";
 import { lineKeyOf, wordsToSend } from "./lettering.ts";
 import { isShopError, type Id, type LineValues, type OrderBody, type OrderKind, type PayMethod, type PayOffer, type Product, type ProductDetail, type Quote, type Reviews, type Row, type ShippingOffer, type ShopBase, type ShopConfig, type ShopPort, type ShopSurface, type SortKey, type StockWord, type SurfaceGate, type Variant } from "./port.ts";
 import type { Place, ShopView } from "./route.ts";
@@ -784,7 +785,7 @@ export function dropCode(code: string): void {
 
 /** A gift card's code typed to pay with it: 12 characters, as the e-mail gives it. */
 export function useCard(typed: string): boolean {
-  const code = typed.replace(/[\s-]/g, "").toUpperCase();
+  const code = cardCode(typed);
   if (!/^[A-Z0-9]{12}$/.test(code)) {
     set({ cardNote: "short" });
     return false;

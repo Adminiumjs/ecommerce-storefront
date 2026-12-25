@@ -206,7 +206,7 @@ describe("the shop's first screens", () => {
     await visit({ view: "basket" });
     expect(text()).toContain("Add $11.00 more for free Standard shipping");
     expect(text()).toContain("$96.00");
-    await act(async () => void useCard("H8WD3RTM7Q2K"));
+    await act(async () => void useCard("GC-H8WD-3RTM-7Q2K"));
     await settle();
     expect(text()).toContain("Gift card ending 7Q2K: $50.00 will be used");
     expect(text()).toContain("To pay");
