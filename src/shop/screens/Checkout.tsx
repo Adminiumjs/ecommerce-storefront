@@ -447,7 +447,9 @@ function PayStep() {
       rows.push({ key: "pay", label: "pay.review.speed", value: [serviceName(offer), days === "" ? "" : t("pay.speed.arrives", { days })].filter(Boolean).join(" · "), to: "delivery" });
     }
   }
-  const note = payMethod() === "transfer" ? t("pay.transferWhere") : quote !== null && isZero(quote.payment?.due ?? quote.order["total"]) ? t("pay.coveredWhere") : t("pay.payWhere");
+  // Nothing left to pay is said first, however the rest would have been paid: by the gift card, or by a code or a voucher.
+  const covered = quote !== null && isZero(quote.payment?.due ?? quote.order["total"]);
+  const note = covered ? t(quote.payment === null ? "pay.nothingToPay" : "pay.coveredWhere") : payMethod() === "transfer" ? t("pay.transferWhere") : t("pay.payWhere");
   return (
     <StepCard id="pay">
       <dl className="nl-co-review">

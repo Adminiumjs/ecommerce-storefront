@@ -499,5 +499,20 @@
   "Check each one first": "逐条先审核",
   "Publish at once, hold flagged ones": "立即发布，标记的先保留",
   "Publish at once, no filter": "立即发布，不过滤",
-  "Publishing note answered": "发布提示已回应"
+  "Publishing note answered": "发布提示已回应",
+  "A new order with nothing left to pay": "已无需付款的新订单",
+  "An order to pay by bank transfer waits with nothing left to pay: it is paid": "银行转账订单已无需付款却仍在等待：标为已付款",
+  "An order to pay online waits with nothing left to pay: it is paid": "在线支付订单已无需付款却仍在等待：标为已付款",
+  "Each waiting order with nothing left to pay": "每个已无需付款的等待中订单",
+  "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.": "每 5 分钟，将已无需付款却仍在等待付款的订单移至“已付款”。",
+  "It still waits": "仍在等待",
+  "Mark it paid": "标为已付款",
+  "May be cancelled": "可以取消",
+  "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.": "当礼品卡、积分、代金券或优惠码付清全部金额时，立即将新订单移至“已付款”。",
+  "Nothing is left to pay on a new order: it is paid": "新订单已无需付款：标为已付款",
+  "Nothing left to pay": "已无需付款",
+  "Partly paid": "已付部分",
+  "Waits for a transfer": "等待转账",
+  "Goes back": "应退还",
+  "Shipping days count from": "发货天数起算时间"
 }

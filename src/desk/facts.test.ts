@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { filterOrders, grid, holdEndingSoon, orderMoves, packed, payState, pickList, search, shipsByOf, skuFor, splitRefund, stockLists, stockOf, toPack, waitingForPayment } from "./facts.ts";
+import { coveredAndCancelled, filterOrders, grid, holdEndingSoon, keptPayments, nothingLeft, orderMoves, owed, packed, payState, pickList, search, shipsByOf, skuFor, splitRefund, stockLists, stockOf, toPack, waitingForPayment } from "./facts.ts";
 import { makeFmt } from "./format.ts";
 import { DESK_NAV } from "./nav.ts";
 import { FakeDoor, NOW } from "./testing/fakeDoor.ts";
@@ -81,12 +81,24 @@ describe("refunds", () => {
   });
 
   it("says how an order's money stands", () => {
-    expect(payState(byNumber("NL-1065"))).toBe("paid");
-    expect(payState(byNumber("NL-1066"))).toBe("unpaid");
-    expect(payState(byNumber("NL-1058"))).toBe("unpaid");
-    expect(payState({ ...byNumber("NL-1065"), refunded: "62.21", paid: "154.04" })).toBe("part-refunded");
-    expect(payState({ ...byNumber("NL-1065"), refunded: "216.25", paid: "0.00" })).toBe("refunded");
-    expect(payState({ ...byNumber("NL-1058"), paid: "149.00" })).toBe("owed");
+    expect(payState(data, byNumber("NL-1065"))).toBe("paid");
+    expect(payState(data, byNumber("NL-1066"))).toBe("unpaid");
+    expect(payState(data, byNumber("NL-1058"))).toBe("unpaid");
+    expect(payState(data, { ...byNumber("NL-1065"), refunded: "62.21", paid: "154.04" })).toBe("part-refunded");
+    expect(payState(data, { ...byNumber("NL-1065"), refunded: "216.25", paid: "0.00" })).toBe("refunded");
+    // A transfer that came after the cancel is the shop's to send back; a gift card has its money already.
+    const late = byNumber("NL-1058");
+    const with1 = (method: string) => ({ ...data, payments: [...data.payments, { id: 900, order_id: late.id, method, amount: late["total"], kept: late["total"] }] });
+    expect(payState(with1("transfer"), late)).toBe("owed");
+    expect(owed(with1("transfer")).map((o) => o["number"])).toContain("NL-1058");
+    expect(payState(with1("gift_card"), late)).toBe("card-back");
+    expect(owed(with1("gift_card")).map((o) => o["number"])).not.toContain("NL-1058");
+    expect(keptPayments(with1("gift_card"), late)).toEqual([]);
+    expect(coveredAndCancelled(with1("gift_card"), late)).toBe(true);
+    expect(numbers(filterOrders(with1("gift_card"), { status: "all", service: "all", paid: "card-back" }))).toEqual(["NL-1058"]);
+    // A gift card took care of all of it, or a voucher took everything off: nobody is waited for.
+    expect(payState(data, { ...byNumber("NL-1070"), paid: "75.00", due: "0.00", pieces: 1 })).toBe("paid");
+    expect(payState(data, { ...byNumber("NL-1065"), total: "0.00", paid: "0.00", due: "0.00" })).toBe("paid");
   });
 });
 
@@ -114,6 +126,22 @@ describe("orders", () => {
     expect(orderMoves(byNumber("NL-1070"), packer)).toMatchObject({ cancel: false, markPaid: false });
     expect(orderMoves(byNumber("NL-1005"), owner).cancel).toBe(false);
     expect(orderMoves(byNumber("NL-1059"), packer).shipped).toBe(true);
+  });
+
+  it("knows an order that waits with nothing left to pay: not waiting for money, and the owner may mark it paid", () => {
+    const owner = new FakeDoor("owner").who();
+    const packer = new FakeDoor("packer").who();
+    for (const [number, waits] of [["NL-1070", "awaiting_transfer"], ["NL-1066", "paying"]] as const) {
+      const order = { ...byNumber(number), status: waits, due: "0.00", pieces: 1 };
+      const with0 = { ...data, orders: data.orders.map((o) => (o["number"] === number ? order : o)) };
+      expect(nothingLeft(order)).toBe(true);
+      expect(waitingForPayment(with0).map((o) => o["number"])).not.toContain(number);
+      expect(orderMoves(order, owner)).toMatchObject({ settle: true, markPaid: false });
+      expect(orderMoves(order, packer)).toMatchObject({ settle: false, markPaid: false });
+      // Something left, or an order staff only began to write: as ever.
+      expect(nothingLeft({ ...order, due: "0.01" })).toBe(false);
+      expect(nothingLeft({ ...order, pieces: 0 })).toBe(false);
+    }
   });
 
   it("finds orders, customers and SKUs from two characters", () => {

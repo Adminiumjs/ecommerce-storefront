@@ -499,5 +499,20 @@
   "Check each one first": "逐則先審核",
   "Publish at once, hold flagged ones": "立即發布，標記的先保留",
   "Publish at once, no filter": "立即發布，不過濾",
-  "Publishing note answered": "發布提示已回應"
+  "Publishing note answered": "發布提示已回應",
+  "A new order with nothing left to pay": "已無需付款的新訂單",
+  "An order to pay by bank transfer waits with nothing left to pay: it is paid": "銀行轉帳訂單已無需付款卻仍在等待：標為已付款",
+  "An order to pay online waits with nothing left to pay: it is paid": "線上付款訂單已無需付款卻仍在等待：標為已付款",
+  "Each waiting order with nothing left to pay": "每筆已無需付款的等待中訂單",
+  "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.": "每 5 分鐘，將已無需付款卻仍在等待付款的訂單移至「已付款」。",
+  "It still waits": "仍在等待",
+  "Mark it paid": "標為已付款",
+  "May be cancelled": "可以取消",
+  "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.": "當禮品卡、點數、兌換券或優惠碼付清全部金額時，立即將新訂單移至「已付款」。",
+  "Nothing is left to pay on a new order: it is paid": "新訂單已無需付款：標為已付款",
+  "Nothing left to pay": "已無需付款",
+  "Partly paid": "已付部分",
+  "Waits for a transfer": "等待轉帳",
+  "Goes back": "應退還",
+  "Shipping days count from": "出貨天數起算時間"
 }

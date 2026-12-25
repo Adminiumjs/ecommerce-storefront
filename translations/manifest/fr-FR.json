@@ -499,5 +499,20 @@
   "Check each one first": "Vérifier chacun d'abord",
   "Publish at once, hold flagged ones": "Publier tout de suite, retenir ceux signalés",
   "Publish at once, no filter": "Publier tout de suite, sans filtre",
-  "Publishing note answered": "Note sur la publication répondue"
+  "Publishing note answered": "Note sur la publication répondue",
+  "A new order with nothing left to pay": "Une nouvelle commande où il ne reste rien à payer",
+  "An order to pay by bank transfer waits with nothing left to pay: it is paid": "Une commande à payer par virement attend alors qu'il ne reste rien à payer : elle est payée",
+  "An order to pay online waits with nothing left to pay: it is paid": "Une commande à payer en ligne attend alors qu'il ne reste rien à payer : elle est payée",
+  "Each waiting order with nothing left to pay": "Chaque commande en attente où il ne reste rien à payer",
+  "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.": "Toutes les 5 minutes, une commande en attente d'argent alors qu'il ne reste rien à payer passe à Payée.",
+  "It still waits": "Elle attend encore",
+  "Mark it paid": "La marquer comme payée",
+  "May be cancelled": "Peut être annulée",
+  "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.": "Passe aussitôt une nouvelle commande à Payée quand une carte cadeau, des points, un bon ou un code en couvre la totalité.",
+  "Nothing is left to pay on a new order: it is paid": "Il ne reste rien à payer sur une nouvelle commande : elle est payée",
+  "Nothing left to pay": "Rien à payer",
+  "Partly paid": "Payée en partie",
+  "Waits for a transfer": "Attend un virement",
+  "Goes back": "À rendre",
+  "Shipping days count from": "Jours d’expédition comptés à partir du"
 }

@@ -499,5 +499,20 @@
   "Check each one first": "مراجعة كل تقييم أولًا",
   "Publish at once, hold flagged ones": "النشر فورًا مع حجز المُعلَّم منها",
   "Publish at once, no filter": "النشر فورًا دون تصفية",
-  "Publishing note answered": "تمت الإجابة على ملاحظة النشر"
+  "Publishing note answered": "تمت الإجابة على ملاحظة النشر",
+  "A new order with nothing left to pay": "طلب جديد لم يتبقَّ منه شيء للدفع",
+  "An order to pay by bank transfer waits with nothing left to pay: it is paid": "طلب بتحويل بنكي ينتظر ولم يتبقَّ منه شيء للدفع: يصبح مدفوعًا",
+  "An order to pay online waits with nothing left to pay: it is paid": "طلب بدفع عبر الإنترنت ينتظر ولم يتبقَّ منه شيء للدفع: يصبح مدفوعًا",
+  "Each waiting order with nothing left to pay": "كل طلب منتظر لم يتبقَّ منه شيء للدفع",
+  "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.": "كل 5 دقائق يُنقل الطلب الذي ينتظر المال ولم يتبقَّ منه شيء للدفع إلى «مدفوع».",
+  "It still waits": "ما زال ينتظر",
+  "Mark it paid": "وضع علامة «مدفوع»",
+  "May be cancelled": "يمكن إلغاؤه",
+  "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.": "ينقل الطلب الجديد فورًا إلى «مدفوع» عندما تغطي بطاقة هدية أو نقاط أو قسيمة أو رمز كامل قيمته.",
+  "Nothing is left to pay on a new order: it is paid": "لم يتبقَّ شيء للدفع في طلب جديد: يصبح مدفوعًا",
+  "Nothing left to pay": "لم يتبقَّ شيء للدفع",
+  "Partly paid": "مدفوع جزئيًا",
+  "Waits for a transfer": "ينتظر تحويلًا",
+  "Goes back": "يُعاد إلى العميل",
+  "Shipping days count from": "تُحتسب أيام الشحن من"
 }

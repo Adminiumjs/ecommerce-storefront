@@ -503,7 +503,14 @@ export class AdminiumDesk implements DeskDoor {
         ).data,
       );
       let order = made;
-      if (String(order["status"]) === "paying") order = await this.change("orders", order.id, { status: "paid" }, "paying");
+      if (String(order["status"]) === "paying") {
+        order = await this.change("orders", order.id, { status: "paid" }, "paying").catch(async (error: unknown) => {
+          // Adminium looks for orders with nothing left to pay by itself: one it made paid a moment before is as wanted.
+          const now = this.row("orders", (await this.t.get<{ data: Row }>(await this.path(this.real("orders"), `/${encodeURIComponent(String(made.id))}`))).data);
+          if (String(now["status"]) !== "paid") throw error;
+          return now;
+        });
+      }
       if (sale.delivery === "now" && String(order["status"]) === "paid") order = await this.change("orders", order.id, { status: "handed" }, "paid");
       return order;
     });

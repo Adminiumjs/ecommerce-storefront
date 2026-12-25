@@ -19,7 +19,7 @@ import { create } from "zustand";
 import { hasStates, postcodeOk, tidyPostcode } from "../address.ts";
 import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
-import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
+import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, nothingLeft, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
 import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type ShopPort, type StockWord } from "./port.ts";
 import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
@@ -737,6 +737,18 @@ async function afterPlaced(placed: Placed, values: Row, pay: PayMethod, newsWait
     ...(values["no_email"] === true ? { noEmail: true } : {}),
   };
   emptyBasket();
+  if (nothingLeft(held)) {
+    // A gift card, points, a voucher or a code took care of all of it: nothing to send the shopper off to pay. The
+    // page says so to Adminium at once (its own rule does the same, so a move it has made already is no trouble).
+    const id = held.order["id"] as Id | undefined;
+    if (port !== null && id !== undefined) {
+      const moved = PAID_STATUSES.has(String(held.order["status"] ?? "")) ? null : await port.payments().covered("link", id).catch(() => null);
+      const row = (await readOrder(port, id)) ?? moved;
+      if (row !== null) held = { ...held, order: { ...held.order, ...row } };
+    }
+    set({ held, stage: "done", back: "paid" });
+    return;
+  }
   const status = String(placed.order["status"] ?? "");
   if (pay === "transfer" || PAID_STATUSES.has(status)) {
     // The bank details ride on the order's own row, which placing does not answer back.

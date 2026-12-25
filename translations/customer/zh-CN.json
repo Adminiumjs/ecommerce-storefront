@@ -661,5 +661,7 @@
   "shop.rv.loading": "加载中",
   "pay.reviews.no": "下单后请勿向我发送评价请求",
   "pay.reviews.line": "下单后，我们会发邮件请您评价，并提醒一次。您可随时免费拒绝：使用该邮件中的链接，或写信至 {email}。",
-  "shop.rv.page.takenDown": "只有在评价含辱骂内容、提及非本团队人员、与我们无关、疑似虚假，或作者要求时，我们才会撤下。绝不因星级撤下。"
+  "shop.rv.page.takenDown": "只有在评价含辱骂内容、提及非本团队人员、与我们无关、疑似虚假，或作者要求时，我们才会撤下。绝不因星级撤下。",
+  "pay.nothingToPay": "无需再付款。",
+  "after.cancelled.cardBack": "礼品卡已支付的金额已退回卡中。"
 }

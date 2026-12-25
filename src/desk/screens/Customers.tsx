@@ -136,7 +136,7 @@ export function CustomerScreen() {
             {orders.length === 0 && <div className="dk-empty dk-empty--small">{t("desk.nothingHere")}</div>}
             {orders.map((o) => {
               const word = orderStatusWord(t, o);
-              const pay = payWord(t, fmt, o);
+              const pay = payWord(t, fmt, data, o);
               return (
                 <div key={String(o.id)} className="dk-list-row">
                   <a

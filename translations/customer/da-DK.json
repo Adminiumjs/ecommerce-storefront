@@ -661,5 +661,7 @@
   "shop.rv.loading": "Indlæser",
   "pay.reviews.no": "Send mig ikke en anmodning om anmeldelse efter min ordre",
   "pay.reviews.line": "Efter din ordre skriver vi og beder om en anmeldelse, med én påmindelse. Du kan til enhver tid sige nej, gratis: brug linket i den e-mail, eller skriv til {email}.",
-  "shop.rv.page.takenDown": "Vi fjerner kun en anmeldelse, hvis den er krænkende, nævner en person, der ikke er en del af vores team, ikke handler om os, ser falsk ud, eller hvis forfatteren beder om det. Aldrig på grund af stjernerne."
+  "shop.rv.page.takenDown": "Vi fjerner kun en anmeldelse, hvis den er krænkende, nævner en person, der ikke er en del af vores team, ikke handler om os, ser falsk ud, eller hvis forfatteren beder om det. Aldrig på grund af stjernerne.",
+  "pay.nothingToPay": "Der er ikke mere at betale.",
+  "after.cancelled.cardBack": "Det, dit gavekort havde betalt, er tilbage på kortet."
 }

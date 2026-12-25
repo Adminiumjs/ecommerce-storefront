@@ -499,5 +499,20 @@
   "Check each one first": "Tjek hver enkelt først",
   "Publish at once, hold flagged ones": "Udgiv straks, hold markerede tilbage",
   "Publish at once, no filter": "Udgiv straks, uden filter",
-  "Publishing note answered": "Note om udgivelse besvaret"
+  "Publishing note answered": "Note om udgivelse besvaret",
+  "A new order with nothing left to pay": "En ny ordre, hvor der ikke mangler at blive betalt noget",
+  "An order to pay by bank transfer waits with nothing left to pay: it is paid": "En ordre til bankoverførsel venter, selvom der ikke mangler noget: den er betalt",
+  "An order to pay online waits with nothing left to pay: it is paid": "En ordre til onlinebetaling venter, selvom der ikke mangler noget: den er betalt",
+  "Each waiting order with nothing left to pay": "Hver ventende ordre, hvor der ikke mangler noget",
+  "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.": "Hvert 5. minut flyttes en ordre, der venter på penge, selvom der ikke mangler noget, til Betalt.",
+  "It still waits": "Den venter stadig",
+  "Mark it paid": "Markér den som betalt",
+  "May be cancelled": "Må annulleres",
+  "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.": "Flytter straks en ny ordre til Betalt, når et gavekort, point, et værdibevis eller en kode dækker det hele.",
+  "Nothing is left to pay on a new order: it is paid": "Der mangler ikke noget på en ny ordre: den er betalt",
+  "Nothing left to pay": "Intet at betale",
+  "Partly paid": "Delvist betalt",
+  "Waits for a transfer": "Venter på en overførsel",
+  "Goes back": "Gives tilbage",
+  "Shipping days count from": "Forsendelsesdage tælles fra"
 }

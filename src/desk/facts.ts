@@ -38,15 +38,36 @@ export function packed(data: DeskData): Row[] {
   return data.orders.filter((o) => status(o) === "packed").sort((a, b) => String(a["packed_at"] ?? "").localeCompare(String(b["packed_at"] ?? "")));
 }
 
+const waits = (order: Row): boolean => status(order) === "paying" || status(order) === "awaiting_transfer";
+
+/**
+ * Still in a waiting state with nothing left to pay: a gift card, points, a voucher or a code took care of all of it.
+ * Adminium makes it paid within minutes. (An order staff are still writing holds no pieces yet, and is none of these.)
+ */
+export function nothingLeft(order: Row): boolean {
+  return waits(order) && (num(order["pieces"]) ?? 0) > 0 && (num(order["due"]) ?? num(order["total"]) ?? 1) <= 0;
+}
+
 /** Waiting for the customer's money: on the pay page, or a bank transfer to come. */
 export function waitingForPayment(data: DeskData): Row[] {
-  return data.orders.filter((o) => status(o) === "paying" || status(o) === "awaiting_transfer");
+  return data.orders.filter((o) => waits(o) && !nothingLeft(o));
 }
+
+const cents = (payments: Row[]): number => payments.reduce((sum, p) => sum + Math.round((num(p["kept"]) ?? 0) * 100), 0);
 
 /** Money to give back: a cancelled order that still keeps some (a transfer that came late, a payment that landed after the cancel). */
 export function owed(data: DeskData): Row[] {
-  return data.orders.filter((o) => status(o) === "cancelled" && (num(o["paid"]) ?? 0) > 0);
+  return data.orders.filter((o) => status(o) === "cancelled" && owedOf(data, o) > 0);
 }
+
+/** What a cancelled order still keeps, to be sent back. A gift card's part is not: Adminium put it back on the card with the cancel. */
+export const owedOf = (data: DeskData, order: Row): number => cents(keptPayments(data, order)) / 100;
+
+/** What a gift card had paid of a cancelled order: back on the card since the cancel. */
+export const backOnCard = (data: DeskData, order: Row): number => (status(order) !== "cancelled" ? 0 : cents(paymentsOf(data, order).filter((p) => text(p["method"]) === "gift_card")) / 100);
+
+/** Cancelled as not paid in time although a gift card had paid all of it: its customer may still want it. */
+export const coveredAndCancelled = (data: DeskData, order: Row): boolean => text(order["cancel_reason"]) === "unpaid" && backOnCard(data, order) > 0 && backOnCard(data, order) >= (num(order["total"]) ?? 0);
 
 /** A paid order whose stock hold runs out within `days` (a paid order keeps its stock 45 days from placing). */
 export function holdEndingSoon(data: DeskData, now: number, days = 7): Row[] {
@@ -68,11 +89,14 @@ export const customerOf = (data: DeskData, order: Row): Row | undefined => data.
 /** Whether this person's reads of the order carry its money (the packer's do not: its limits leave the columns out). */
 export const showsMoney = (order: Row): boolean => "total" in order;
 
-/** The ways an order was paid, in the order a refund gives them back: online first, then the gift card, then a transfer. */
+/**
+ * The ways an order was paid, in the order a refund gives them back: online first, then the gift card, then a transfer.
+ * A cancelled order's gift card has its money already.
+ */
 const METHOD_ORDER = ["online", "gift_card", "transfer", "cash"];
 export function keptPayments(data: DeskData, order: Row): Row[] {
   return paymentsOf(data, order)
-    .filter((p) => (num(p["kept"]) ?? 0) > 0)
+    .filter((p) => (num(p["kept"]) ?? 0) > 0 && !(status(order) === "cancelled" && text(p["method"]) === "gift_card"))
     .sort((a, b) => METHOD_ORDER.indexOf(String(a["method"])) - METHOD_ORDER.indexOf(String(b["method"])) || Number(a.id) - Number(b.id));
 }
 
@@ -104,14 +128,15 @@ export function providerName(provider: unknown): string | null {
 }
 
 /** How an order's money stands, as a chip: its word and tone, and how it was paid. */
-export type PayState = "paid" | "part-refunded" | "refunded" | "unpaid" | "owed";
-export function payState(order: Row): PayState {
+export type PayState = "paid" | "part-refunded" | "refunded" | "unpaid" | "owed" | "card-back";
+export function payState(data: DeskData, order: Row): PayState {
   const paid = num(order["paid"]) ?? 0;
   const refunded = num(order["refunded"]) ?? 0;
   const s = status(order);
-  if (s === "cancelled") return paid > 0 ? "owed" : refunded > 0 ? "refunded" : "unpaid";
-  if (s === "paying" || s === "awaiting_transfer") return "unpaid";
-  if (paid <= 0) return refunded > 0 ? "refunded" : "unpaid";
+  if (s === "cancelled") return owedOf(data, order) > 0 ? "owed" : backOnCard(data, order) > 0 ? "card-back" : refunded > 0 ? "refunded" : "unpaid";
+  if (waits(order)) return nothingLeft(order) ? "paid" : "unpaid";
+  // Paid with no money at all: a voucher or a code took everything off.
+  if (paid <= 0) return refunded > 0 ? "refunded" : (num(order["total"]) ?? 1) <= 0 ? "paid" : "unpaid";
   return refunded > 0 ? "part-refunded" : "paid";
 }
 
@@ -130,7 +155,8 @@ export function filterOrders(data: DeskData, filter: { status: string; service: 
     if (filter.service !== "all" && !same(o["service_id"], filter.service)) return false;
     if (filter.paid === "paid" && !((num(o["paid"]) ?? 0) > 0)) return false;
     if (filter.paid === "unpaid" && (num(o["paid"]) ?? 0) > 0) return false;
-    if (filter.paid === "owed" && !(status(o) === "cancelled" && (num(o["paid"]) ?? 0) > 0)) return false;
+    if (filter.paid === "owed" && !(status(o) === "cancelled" && owedOf(data, o) > 0)) return false;
+    if (filter.paid === "card-back" && !(backOnCard(data, o) > 0)) return false;
     if (q !== "" && ![o["number"], o["name"], o["email"]].some((v) => (text(v) ?? "").toLowerCase().includes(q))) return false;
     return true;
   });
@@ -143,7 +169,7 @@ export function shipsByOf(order: Row): string | null {
 }
 
 /** The order's moves the screen offers this person (K3), as Adminium's states and the role allow. */
-export function orderMoves(order: Row, who: Person): { packed: boolean; shipped: boolean; handed: boolean; cancel: boolean; markPaid: boolean; unpack: boolean } {
+export function orderMoves(order: Row, who: Person): { packed: boolean; shipped: boolean; handed: boolean; cancel: boolean; markPaid: boolean; settle: boolean; unpack: boolean } {
   const s = status(order);
   const owner = isOwner(who);
   const updates = who.can("orders", "update");
@@ -156,7 +182,9 @@ export function orderMoves(order: Row, who: Person): { packed: boolean; shipped:
     // No cancel while the customer is paying (R3): the clock cancels it. Never once shipped. A sent gift card: its recall.
     cancel: owner && updates && ["awaiting_transfer", "paid", "sent"].includes(s),
     // A bank transfer the owner records: on an order waiting for one, or a late one on a cancelled order.
-    markPaid: owner && who.can("payments", "create") && (s === "awaiting_transfer" || (s === "cancelled" && text(order["pay_method"]) === "transfer" && (num(order["paid"]) ?? 0) <= 0 && text(order["cancel_reason"]) === "unpaid")),
+    // (One with nothing left to pay is moved without a payment: `settle`.)
+    markPaid: owner && who.can("payments", "create") && !nothingLeft(order) && (s === "awaiting_transfer" || (s === "cancelled" && text(order["pay_method"]) === "transfer" && (num(order["paid"]) ?? 0) <= 0 && text(order["cancel_reason"]) === "unpaid")),
+    settle: owner && updates && nothingLeft(order),
   };
 }
 

@@ -143,6 +143,9 @@ const unpaidBy = (other: "online" | "transfer") => ({
  */
 const ONCE_ITS_PIECES_ARE_IN = 60;
 
+/** A new order that waits for a bank transfer, with something left to pay (a gift card, points or a voucher may pay it all). */
+const WAITS_FOR_TRANSFER = { column: "asks_transfer", eq: 1 };
+
 /** The review request's reminder: four days after the request, as Bookings (plan 91). */
 export const REVIEW_REMINDER_DAYS = 4;
 
@@ -201,13 +204,13 @@ export const OUTBOX = {
   producers: [
     // Paid, online or by a transfer the owner recorded: the receipt and the dates. A gift-cards-only order has its own.
     { kind: "order-paid", link: "order_id", ...onOrder("paid", { column: "kind", eq: "goods" }) },
-    // Payments off: the order waits for a bank transfer from the moment it is written.
-    { kind: "order-transfer", link: "order_id", onCreate: { table: "orders", where: { column: "status", eq: "awaiting_transfer" } } },
+    // Payments off: the order waits for a bank transfer from the moment it is written. Not one with nothing left to pay.
+    { kind: "order-transfer", link: "order_id", onCreate: { table: "orders", where: WAITS_FOR_TRANSFER } },
     // The one reminder, on the third day at nine, unless it is paid or cancelled by then.
     {
       kind: "transfer-reminder",
       link: "order_id",
-      onCreate: { table: "orders", where: { column: "status", eq: "awaiting_transfer" } },
+      onCreate: { table: "orders", where: WAITS_FOR_TRANSFER },
       due: { date: "placed_at", days: 3, at: "09:00" },
       dropWhen: [
         { column: "due", lte: 0, reason: "paid" },

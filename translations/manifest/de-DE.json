@@ -499,5 +499,20 @@
   "Check each one first": "Jede zuerst prüfen",
   "Publish at once, hold flagged ones": "Sofort veröffentlichen, markierte zurückhalten",
   "Publish at once, no filter": "Sofort veröffentlichen, ohne Filter",
-  "Publishing note answered": "Hinweis zum Veröffentlichen beantwortet"
+  "Publishing note answered": "Hinweis zum Veröffentlichen beantwortet",
+  "A new order with nothing left to pay": "Eine neue Bestellung, für die nichts mehr zu zahlen ist",
+  "An order to pay by bank transfer waits with nothing left to pay: it is paid": "Eine Bestellung per Überweisung wartet, obwohl nichts mehr zu zahlen ist: Sie ist bezahlt",
+  "An order to pay online waits with nothing left to pay: it is paid": "Eine Bestellung zur Online-Zahlung wartet, obwohl nichts mehr zu zahlen ist: Sie ist bezahlt",
+  "Each waiting order with nothing left to pay": "Jede wartende Bestellung, für die nichts mehr zu zahlen ist",
+  "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.": "Alle 5 Minuten wird eine Bestellung, die auf Geld wartet, obwohl nichts mehr zu zahlen ist, auf „Bezahlt“ gesetzt.",
+  "It still waits": "Sie wartet noch",
+  "Mark it paid": "Als bezahlt markieren",
+  "May be cancelled": "Darf storniert werden",
+  "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.": "Setzt eine neue Bestellung sofort auf „Bezahlt“, wenn eine Geschenkkarte, Punkte, ein Gutschein oder ein Code alles abdeckt.",
+  "Nothing is left to pay on a new order: it is paid": "Für eine neue Bestellung ist nichts mehr zu zahlen: Sie ist bezahlt",
+  "Nothing left to pay": "Nichts mehr zu zahlen",
+  "Partly paid": "Teilweise bezahlt",
+  "Waits for a transfer": "Wartet auf eine Überweisung",
+  "Goes back": "Geht zurück",
+  "Shipping days count from": "Versandtage zählen ab"
 }

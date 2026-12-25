@@ -885,5 +885,10 @@
   "desk.del.confirm": "Delete the review",
   "desk.toast.deleted": "Review deleted.",
   "desk.toast.modeSaved": "Saved.",
-  "desk.sell.toldReviewsNoCustomer": "No review e-mail: this address is not one of the shop's customers."
+  "desk.sell.toldReviewsNoCustomer": "No review e-mail: this address is not one of the shop's customers.",
+  "desk.pay.nothingLeft": "Nothing left to pay",
+  "desk.pay.nothingLeftSub": "It moves to “To pack” by itself within 5 minutes.",
+  "desk.pay.cardBack": "Back on the gift card",
+  "desk.order.bannerCardPart": "This order was cancelled because the rest wasn’t paid in time. The {amount} from the gift card is back on the card.",
+  "desk.order.bannerCardCovered": "A gift card had paid all of this order. The {amount} is back on the card. Ask the customer whether they still want it."
 }

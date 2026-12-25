@@ -499,5 +499,20 @@
   "Check each one first": "Každou nejdřív zkontrolovat",
   "Publish at once, hold flagged ones": "Zveřejnit hned, označené zadržet",
   "Publish at once, no filter": "Zveřejnit hned, bez filtru",
-  "Publishing note answered": "Upozornění ke zveřejňování zodpovězeno"
+  "Publishing note answered": "Upozornění ke zveřejňování zodpovězeno",
+  "A new order with nothing left to pay": "Nová objednávka, u které už nezbývá nic zaplatit",
+  "An order to pay by bank transfer waits with nothing left to pay: it is paid": "Objednávka placená převodem čeká, i když už nezbývá nic zaplatit: je zaplacená",
+  "An order to pay online waits with nothing left to pay: it is paid": "Objednávka placená online čeká, i když už nezbývá nic zaplatit: je zaplacená",
+  "Each waiting order with nothing left to pay": "Každá čekající objednávka, u které už nezbývá nic zaplatit",
+  "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.": "Každých 5 minut se objednávka, která čeká na peníze, i když už nezbývá nic zaplatit, přesune do stavu Zaplaceno.",
+  "It still waits": "Stále čeká",
+  "Mark it paid": "Označit jako zaplacenou",
+  "May be cancelled": "Smí se zrušit",
+  "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.": "Novou objednávku hned přesune do stavu Zaplaceno, když ji celou pokryje dárková karta, body, poukaz nebo kód.",
+  "Nothing is left to pay on a new order: it is paid": "U nové objednávky už nezbývá nic zaplatit: je zaplacená",
+  "Nothing left to pay": "Nezbývá nic zaplatit",
+  "Partly paid": "Zčásti zaplaceno",
+  "Waits for a transfer": "Čeká na převod",
+  "Goes back": "Vrací se",
+  "Shipping days count from": "Dny odeslání se počítají od"
 }

@@ -5671,6 +5671,12 @@
               {
                 "to": "cancelled",
                 "requires": {
+                  "where": [
+                    {
+                      "column": "may_end",
+                      "eq": 1
+                    }
+                  ],
                   "time": {
                     "after": {
                       "column": "pay_by"
@@ -5698,6 +5704,10 @@
                     {
                       "column": "cancel_reason",
                       "isNull": false
+                    },
+                    {
+                      "column": "may_end",
+                      "eq": 1
                     }
                   ]
                 }
@@ -7519,6 +7529,382 @@
             }
           },
           {
+            "ref": "covered",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Nothing left to pay",
+              "de-DE": "Nichts mehr zu zahlen",
+              "fr-FR": "Rien à payer",
+              "da-DK": "Intet at betale",
+              "cs-CZ": "Nezbývá nic zaplatit",
+              "ar-EG": "لم يتبقَّ شيء للدفع",
+              "zh-CN": "已无需付款",
+              "zh-TW": "已無需付款"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "status",
+                          "paying"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "status",
+                          "awaiting_transfer"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          {
+                            "sub": [
+                              {
+                                "coalesce": [
+                                  "total",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "paid",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "pieces",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          1,
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "asks_transfer",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Waits for a transfer",
+              "de-DE": "Wartet auf eine Überweisung",
+              "fr-FR": "Attend un virement",
+              "da-DK": "Venter på en overførsel",
+              "cs-CZ": "Čeká na převod",
+              "ar-EG": "ينتظر تحويلًا",
+              "zh-CN": "等待转账",
+              "zh-TW": "等待轉帳"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "status",
+                      "awaiting_transfer"
+                    ]
+                  },
+                  {
+                    "sub": [
+                      1,
+                      {
+                        "if": [
+                          {
+                            "gt": [
+                              {
+                                "sub": [
+                                  {
+                                    "coalesce": [
+                                      "total",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "coalesce": [
+                                      "paid",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          0,
+                          {
+                            "if": [
+                              {
+                                "gt": [
+                                  {
+                                    "coalesce": [
+                                      "pieces",
+                                      0
+                                    ]
+                                  },
+                                  0
+                                ]
+                              },
+                              1,
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "may_end",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "May be cancelled",
+              "de-DE": "Darf storniert werden",
+              "fr-FR": "Peut être annulée",
+              "da-DK": "Må annulleres",
+              "cs-CZ": "Smí se zrušit",
+              "ar-EG": "يمكن إلغاؤه",
+              "zh-CN": "可以取消",
+              "zh-TW": "可以取消"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "cancel_reason",
+                      "unpaid"
+                    ]
+                  },
+                  {
+                    "sub": [
+                      1,
+                      {
+                        "if": [
+                          {
+                            "gt": [
+                              {
+                                "sub": [
+                                  {
+                                    "coalesce": [
+                                      "total",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "coalesce": [
+                                      "paid",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          0,
+                          {
+                            "if": [
+                              {
+                                "gt": [
+                                  {
+                                    "coalesce": [
+                                      "pieces",
+                                      0
+                                    ]
+                                  },
+                                  0
+                                ]
+                              },
+                              1,
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "part_paid",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Partly paid",
+              "de-DE": "Teilweise bezahlt",
+              "fr-FR": "Payée en partie",
+              "da-DK": "Delvist betalt",
+              "cs-CZ": "Zčásti zaplaceno",
+              "ar-EG": "مدفوع جزئيًا",
+              "zh-CN": "已付部分",
+              "zh-TW": "已付部分"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "paid",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "sub": [
+                              {
+                                "coalesce": [
+                                  "total",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "paid",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "goes_back",
+            "type": "money",
+            "nullable": true,
+            "label": {
+              "en-US": "Goes back",
+              "de-DE": "Geht zurück",
+              "fr-FR": "À rendre",
+              "da-DK": "Gives tilbage",
+              "cs-CZ": "Vrací se",
+              "ar-EG": "يُعاد إلى العميل",
+              "zh-CN": "应退还",
+              "zh-TW": "應退還"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "status",
+                          "cancelled"
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "add": [
+                              {
+                                "coalesce": [
+                                  "paid",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "refunded",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      {
+                        "coalesce": [
+                          "paid",
+                          0
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          "refunded",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "lettered_pieces",
             "type": "int",
             "nullable": true,
@@ -7988,6 +8374,46 @@
             }
           },
           {
+            "ref": "ready_from",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Shipping days count from",
+              "de-DE": "Versandtage zählen ab",
+              "fr-FR": "Jours d’expédition comptés à partir du",
+              "da-DK": "Forsendelsesdage tælles fra",
+              "cs-CZ": "Dny odeslání se počítají od",
+              "ar-EG": "تُحتسب أيام الشحن من",
+              "zh-CN": "发货天数起算时间",
+              "zh-TW": "出貨天數起算時間"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addMinutes": {
+                    "minutes": 0,
+                    "notAfter": {
+                      "column": "paid_at"
+                    }
+                  }
+                },
+                "on": [
+                  {
+                    "columns": [
+                      "paid_at"
+                    ]
+                  },
+                  {
+                    "column": "status",
+                    "values": [
+                      "paid"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "ships_by",
             "type": "date",
             "label": {
@@ -8005,7 +8431,7 @@
               "stamp": {
                 "set": {
                   "addWorkingDays": {
-                    "from": "paid_at",
+                    "from": "ready_from",
                     "days": 0,
                     "weekdays": "ship_days",
                     "cutoff": "cutoff",
@@ -21676,6 +22102,347 @@
   },
   "automations": [
     {
+      "key": "nothing-left-to-pay",
+      "name": {
+        "en-US": "Nothing is left to pay on a new order: it is paid",
+        "de-DE": "Für eine neue Bestellung ist nichts mehr zu zahlen: Sie ist bezahlt",
+        "fr-FR": "Il ne reste rien à payer sur une nouvelle commande : elle est payée",
+        "da-DK": "Der mangler ikke noget på en ny ordre: den er betalt",
+        "cs-CZ": "U nové objednávky už nezbývá nic zaplatit: je zaplacená",
+        "ar-EG": "لم يتبقَّ شيء للدفع في طلب جديد: يصبح مدفوعًا",
+        "zh-CN": "新订单已无需付款：标为已付款",
+        "zh-TW": "新訂單已無需付款：標為已付款"
+      },
+      "description": {
+        "en-US": "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.",
+        "de-DE": "Setzt eine neue Bestellung sofort auf „Bezahlt“, wenn eine Geschenkkarte, Punkte, ein Gutschein oder ein Code alles abdeckt.",
+        "fr-FR": "Passe aussitôt une nouvelle commande à Payée quand une carte cadeau, des points, un bon ou un code en couvre la totalité.",
+        "da-DK": "Flytter straks en ny ordre til Betalt, når et gavekort, point, et værdibevis eller en kode dækker det hele.",
+        "cs-CZ": "Novou objednávku hned přesune do stavu Zaplaceno, když ji celou pokryje dárková karta, body, poukaz nebo kód.",
+        "ar-EG": "ينقل الطلب الجديد فورًا إلى «مدفوع» عندما تغطي بطاقة هدية أو نقاط أو قسيمة أو رمز كامل قيمته.",
+        "zh-CN": "当礼品卡、积分、代金券或优惠码付清全部金额时，立即将新订单移至“已付款”。",
+        "zh-TW": "當禮品卡、點數、兌換券或優惠碼付清全部金額時，立即將新訂單移至「已付款」。"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "created",
+        "table": "orders",
+        "when": [
+          {
+            "left": {
+              "field": "covered"
+            },
+            "op": "is",
+            "right": 1
+          },
+          {
+            "left": {
+              "field": "counter"
+            },
+            "op": "is",
+            "right": "false"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A new order with nothing left to pay",
+              "de-DE": "Eine neue Bestellung, für die nichts mehr zu zahlen ist",
+              "fr-FR": "Une nouvelle commande où il ne reste rien à payer",
+              "da-DK": "En ny ordre, hvor der ikke mangler at blive betalt noget",
+              "cs-CZ": "Nová objednávka, u které už nezbývá nic zaplatit",
+              "ar-EG": "طلب جديد لم يتبقَّ منه شيء للدفع",
+              "zh-CN": "已无需付款的新订单",
+              "zh-TW": "已無需付款的新訂單"
+            }
+          },
+          {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "It still waits",
+              "de-DE": "Sie wartet noch",
+              "fr-FR": "Elle attend encore",
+              "da-DK": "Den venter stadig",
+              "cs-CZ": "Stále čeká",
+              "ar-EG": "ما زال ينتظر",
+              "zh-CN": "仍在等待",
+              "zh-TW": "仍在等待"
+            },
+            "condition": {
+              "left": {
+                "field": "covered"
+              },
+              "op": "is",
+              "right": 1
+            }
+          },
+          {
+            "id": "paid",
+            "kind": "action",
+            "title": {
+              "en-US": "Mark it paid",
+              "de-DE": "Als bezahlt markieren",
+              "fr-FR": "La marquer comme payée",
+              "da-DK": "Markér den som betalt",
+              "cs-CZ": "Označit jako zaplacenou",
+              "ar-EG": "وضع علامة «مدفوع»",
+              "zh-CN": "标为已付款",
+              "zh-TW": "標為已付款"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "status": "paid"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "nothing-left-online",
+      "name": {
+        "en-US": "An order to pay online waits with nothing left to pay: it is paid",
+        "de-DE": "Eine Bestellung zur Online-Zahlung wartet, obwohl nichts mehr zu zahlen ist: Sie ist bezahlt",
+        "fr-FR": "Une commande à payer en ligne attend alors qu'il ne reste rien à payer : elle est payée",
+        "da-DK": "En ordre til onlinebetaling venter, selvom der ikke mangler noget: den er betalt",
+        "cs-CZ": "Objednávka placená online čeká, i když už nezbývá nic zaplatit: je zaplacená",
+        "ar-EG": "طلب بدفع عبر الإنترنت ينتظر ولم يتبقَّ منه شيء للدفع: يصبح مدفوعًا",
+        "zh-CN": "在线支付订单已无需付款却仍在等待：标为已付款",
+        "zh-TW": "線上付款訂單已無需付款卻仍在等待：標為已付款"
+      },
+      "description": {
+        "en-US": "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.",
+        "de-DE": "Alle 5 Minuten wird eine Bestellung, die auf Geld wartet, obwohl nichts mehr zu zahlen ist, auf „Bezahlt“ gesetzt.",
+        "fr-FR": "Toutes les 5 minutes, une commande en attente d'argent alors qu'il ne reste rien à payer passe à Payée.",
+        "da-DK": "Hvert 5. minut flyttes en ordre, der venter på penge, selvom der ikke mangler noget, til Betalt.",
+        "cs-CZ": "Každých 5 minut se objednávka, která čeká na peníze, i když už nezbývá nic zaplatit, přesune do stavu Zaplaceno.",
+        "ar-EG": "كل 5 دقائق يُنقل الطلب الذي ينتظر المال ولم يتبقَّ منه شيء للدفع إلى «مدفوع».",
+        "zh-CN": "每 5 分钟，将已无需付款却仍在等待付款的订单移至“已付款”。",
+        "zh-TW": "每 5 分鐘，將已無需付款卻仍在等待付款的訂單移至「已付款」。"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "orders",
+          "where": [
+            {
+              "left": {
+                "field": "status"
+              },
+              "op": "contains",
+              "right": "paying"
+            },
+            {
+              "left": {
+                "field": "due"
+              },
+              "op": "lt",
+              "right": 0.005
+            },
+            {
+              "left": {
+                "field": "pieces"
+              },
+              "op": "gt",
+              "right": 0
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Each waiting order with nothing left to pay",
+              "de-DE": "Jede wartende Bestellung, für die nichts mehr zu zahlen ist",
+              "fr-FR": "Chaque commande en attente où il ne reste rien à payer",
+              "da-DK": "Hver ventende ordre, hvor der ikke mangler noget",
+              "cs-CZ": "Každá čekající objednávka, u které už nezbývá nic zaplatit",
+              "ar-EG": "كل طلب منتظر لم يتبقَّ منه شيء للدفع",
+              "zh-CN": "每个已无需付款的等待中订单",
+              "zh-TW": "每筆已無需付款的等待中訂單"
+            }
+          },
+          {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "It still waits",
+              "de-DE": "Sie wartet noch",
+              "fr-FR": "Elle attend encore",
+              "da-DK": "Den venter stadig",
+              "cs-CZ": "Stále čeká",
+              "ar-EG": "ما زال ينتظر",
+              "zh-CN": "仍在等待",
+              "zh-TW": "仍在等待"
+            },
+            "condition": {
+              "left": {
+                "field": "status"
+              },
+              "op": "is",
+              "right": "paying"
+            }
+          },
+          {
+            "id": "paid",
+            "kind": "action",
+            "title": {
+              "en-US": "Mark it paid",
+              "de-DE": "Als bezahlt markieren",
+              "fr-FR": "La marquer comme payée",
+              "da-DK": "Markér den som betalt",
+              "cs-CZ": "Označit jako zaplacenou",
+              "ar-EG": "وضع علامة «مدفوع»",
+              "zh-CN": "标为已付款",
+              "zh-TW": "標為已付款"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "status": "paid"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "nothing-left-transfer",
+      "name": {
+        "en-US": "An order to pay by bank transfer waits with nothing left to pay: it is paid",
+        "de-DE": "Eine Bestellung per Überweisung wartet, obwohl nichts mehr zu zahlen ist: Sie ist bezahlt",
+        "fr-FR": "Une commande à payer par virement attend alors qu'il ne reste rien à payer : elle est payée",
+        "da-DK": "En ordre til bankoverførsel venter, selvom der ikke mangler noget: den er betalt",
+        "cs-CZ": "Objednávka placená převodem čeká, i když už nezbývá nic zaplatit: je zaplacená",
+        "ar-EG": "طلب بتحويل بنكي ينتظر ولم يتبقَّ منه شيء للدفع: يصبح مدفوعًا",
+        "zh-CN": "银行转账订单已无需付款却仍在等待：标为已付款",
+        "zh-TW": "銀行轉帳訂單已無需付款卻仍在等待：標為已付款"
+      },
+      "description": {
+        "en-US": "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.",
+        "de-DE": "Alle 5 Minuten wird eine Bestellung, die auf Geld wartet, obwohl nichts mehr zu zahlen ist, auf „Bezahlt“ gesetzt.",
+        "fr-FR": "Toutes les 5 minutes, une commande en attente d'argent alors qu'il ne reste rien à payer passe à Payée.",
+        "da-DK": "Hvert 5. minut flyttes en ordre, der venter på penge, selvom der ikke mangler noget, til Betalt.",
+        "cs-CZ": "Každých 5 minut se objednávka, která čeká na peníze, i když už nezbývá nic zaplatit, přesune do stavu Zaplaceno.",
+        "ar-EG": "كل 5 دقائق يُنقل الطلب الذي ينتظر المال ولم يتبقَّ منه شيء للدفع إلى «مدفوع».",
+        "zh-CN": "每 5 分钟，将已无需付款却仍在等待付款的订单移至“已付款”。",
+        "zh-TW": "每 5 分鐘，將已無需付款卻仍在等待付款的訂單移至「已付款」。"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "orders",
+          "where": [
+            {
+              "left": {
+                "field": "status"
+              },
+              "op": "contains",
+              "right": "awaiting"
+            },
+            {
+              "left": {
+                "field": "due"
+              },
+              "op": "lt",
+              "right": 0.005
+            },
+            {
+              "left": {
+                "field": "pieces"
+              },
+              "op": "gt",
+              "right": 0
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Each waiting order with nothing left to pay",
+              "de-DE": "Jede wartende Bestellung, für die nichts mehr zu zahlen ist",
+              "fr-FR": "Chaque commande en attente où il ne reste rien à payer",
+              "da-DK": "Hver ventende ordre, hvor der ikke mangler noget",
+              "cs-CZ": "Každá čekající objednávka, u které už nezbývá nic zaplatit",
+              "ar-EG": "كل طلب منتظر لم يتبقَّ منه شيء للدفع",
+              "zh-CN": "每个已无需付款的等待中订单",
+              "zh-TW": "每筆已無需付款的等待中訂單"
+            }
+          },
+          {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "It still waits",
+              "de-DE": "Sie wartet noch",
+              "fr-FR": "Elle attend encore",
+              "da-DK": "Den venter stadig",
+              "cs-CZ": "Stále čeká",
+              "ar-EG": "ما زال ينتظر",
+              "zh-CN": "仍在等待",
+              "zh-TW": "仍在等待"
+            },
+            "condition": {
+              "left": {
+                "field": "status"
+              },
+              "op": "is",
+              "right": "awaiting_transfer"
+            }
+          },
+          {
+            "id": "paid",
+            "kind": "action",
+            "title": {
+              "en-US": "Mark it paid",
+              "de-DE": "Als bezahlt markieren",
+              "fr-FR": "La marquer comme payée",
+              "da-DK": "Markér den som betalt",
+              "cs-CZ": "Označit jako zaplacenou",
+              "ar-EG": "وضع علامة «مدفوع»",
+              "zh-CN": "标为已付款",
+              "zh-TW": "標為已付款"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "status": "paid"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "key": "gift-order-sent",
       "name": {
         "en-US": "A gift-cards-only order is paid: it is sent",
@@ -22142,8 +22909,8 @@
         "onCreate": {
           "table": "orders",
           "where": {
-            "column": "status",
-            "eq": "awaiting_transfer"
+            "column": "asks_transfer",
+            "eq": 1
           }
         }
       },
@@ -22153,8 +22920,8 @@
         "onCreate": {
           "table": "orders",
           "where": {
-            "column": "status",
-            "eq": "awaiting_transfer"
+            "column": "asks_transfer",
+            "eq": 1
           }
         },
         "due": {
@@ -25058,12 +25825,14 @@
         "legal.business.name",
         "legal.version",
         "manage_url",
+        "order.due",
         "order.goods",
         "order.legal.terms",
         "order.legal.version",
         "order.legal.withdrawal_info",
         "order.link_token",
         "order.number",
+        "order.paid",
         "order.placed_at",
         "order.service.label",
         "order.shipping",
@@ -25098,7 +25867,7 @@
       "locales": {
         "en-US": {
           "subject": "Order {{order.number}}: pay by bank transfer",
-          "preheader": "Pay {{order.total}} by {{order.transfer_by}}. Use {{order.number}} as the reference.",
+          "preheader": "Pay {{order.due}} by {{order.transfer_by}}. Use {{order.number}} as the reference.",
           "blocks": [
             {
               "block": "email.heading",
@@ -25131,7 +25900,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Send {{order.total}} by bank transfer, with {{order.number}} as the reference. We ship your order once the money arrives."
+                  "Send {{order.due}} by bank transfer, with {{order.number}} as the reference. We ship your order once the money arrives."
                 ]
               }
             },
@@ -25162,7 +25931,7 @@
                   },
                   {
                     "label": "Amount",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bank transfer",
@@ -25196,7 +25965,7 @@
                   },
                   {
                     "label": "Amount",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bank transfer",
@@ -25251,6 +26020,23 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "part-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Total",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Paid",
+                    "amount": "{{order.paid}}"
+                  }
+                ],
+                "onlyWith": "order.part_paid"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "reductions",
               "data": {
@@ -25290,7 +26076,7 @@
                   },
                   {
                     "label": "To pay",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "onlyWithout": "order.vat"
@@ -25311,7 +26097,7 @@
                   },
                   {
                     "label": "To pay",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   },
                   {
                     "label": "Incl. VAT {{order.vat_rate.percent}}",
@@ -25456,7 +26242,7 @@
         },
         "de-DE": {
           "subject": "Bestellung {{order.number}}: per Banküberweisung bezahlen",
-          "preheader": "Überweise {{order.total}} bis {{order.transfer_by}}. Verwendungszweck: {{order.number}}.",
+          "preheader": "Überweise {{order.due}} bis {{order.transfer_by}}. Verwendungszweck: {{order.number}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -25489,7 +26275,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Überweise {{order.total}} per Banküberweisung, mit {{order.number}} als Verwendungszweck. Wir verschicken deine Bestellung, sobald das Geld da ist."
+                  "Überweise {{order.due}} per Banküberweisung, mit {{order.number}} als Verwendungszweck. Wir verschicken deine Bestellung, sobald das Geld da ist."
                 ]
               }
             },
@@ -25520,7 +26306,7 @@
                   },
                   {
                     "label": "Betrag",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Banküberweisung",
@@ -25554,7 +26340,7 @@
                   },
                   {
                     "label": "Betrag",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Banküberweisung",
@@ -25609,6 +26395,23 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "part-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Gesamt",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Bezahlt",
+                    "amount": "{{order.paid}}"
+                  }
+                ],
+                "onlyWith": "order.part_paid"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "reductions",
               "data": {
@@ -25648,7 +26451,7 @@
                   },
                   {
                     "label": "Zu zahlen",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "onlyWithout": "order.vat"
@@ -25669,7 +26472,7 @@
                   },
                   {
                     "label": "Zu zahlen",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   },
                   {
                     "label": "inkl. MwSt. {{order.vat_rate.percent}}",
@@ -25814,7 +26617,7 @@
         },
         "fr-FR": {
           "subject": "Commande {{order.number}} : payez par virement bancaire",
-          "preheader": "Virez {{order.total}} au plus tard le {{order.transfer_by}}, avec {{order.number}} en référence.",
+          "preheader": "Virez {{order.due}} au plus tard le {{order.transfer_by}}, avec {{order.number}} en référence.",
           "blocks": [
             {
               "block": "email.heading",
@@ -25847,7 +26650,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Envoyez {{order.total}} par virement bancaire, avec {{order.number}} en référence. Nous expédions votre commande dès que l'argent arrive."
+                  "Envoyez {{order.due}} par virement bancaire, avec {{order.number}} en référence. Nous expédions votre commande dès que l'argent arrive."
                 ]
               }
             },
@@ -25878,7 +26681,7 @@
                   },
                   {
                     "label": "Montant",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Virement bancaire",
@@ -25912,7 +26715,7 @@
                   },
                   {
                     "label": "Montant",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Virement bancaire",
@@ -25967,6 +26770,23 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "part-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Montant total",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Payé",
+                    "amount": "{{order.paid}}"
+                  }
+                ],
+                "onlyWith": "order.part_paid"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "reductions",
               "data": {
@@ -26006,7 +26826,7 @@
                   },
                   {
                     "label": "À payer",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "onlyWithout": "order.vat"
@@ -26027,7 +26847,7 @@
                   },
                   {
                     "label": "À payer",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   },
                   {
                     "label": "Dont TVA {{order.vat_rate.percent}}",
@@ -26172,7 +26992,7 @@
         },
         "da-DK": {
           "subject": "Ordre {{order.number}}: betal med bankoverførsel",
-          "preheader": "Overfør {{order.total}} senest {{order.transfer_by}}. Brug {{order.number}} som reference.",
+          "preheader": "Overfør {{order.due}} senest {{order.transfer_by}}. Brug {{order.number}} som reference.",
           "blocks": [
             {
               "block": "email.heading",
@@ -26205,7 +27025,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Overfør {{order.total}} med bankoverførsel, med {{order.number}} som reference. Vi sender din ordre, så snart pengene er kommet."
+                  "Overfør {{order.due}} med bankoverførsel, med {{order.number}} som reference. Vi sender din ordre, så snart pengene er kommet."
                 ]
               }
             },
@@ -26236,7 +27056,7 @@
                   },
                   {
                     "label": "Beløb",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bankoverførsel",
@@ -26270,7 +27090,7 @@
                   },
                   {
                     "label": "Beløb",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bankoverførsel",
@@ -26325,6 +27145,23 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "part-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "I alt",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Betalt",
+                    "amount": "{{order.paid}}"
+                  }
+                ],
+                "onlyWith": "order.part_paid"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "reductions",
               "data": {
@@ -26364,7 +27201,7 @@
                   },
                   {
                     "label": "At betale",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "onlyWithout": "order.vat"
@@ -26385,7 +27222,7 @@
                   },
                   {
                     "label": "At betale",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   },
                   {
                     "label": "Heraf moms {{order.vat_rate.percent}}",
@@ -26530,7 +27367,7 @@
         },
         "cs-CZ": {
           "subject": "Objednávka {{order.number}}: zaplaťte bankovním převodem",
-          "preheader": "Pošlete {{order.total}} do {{order.transfer_by}}. Jako referenci uveďte {{order.number}}.",
+          "preheader": "Pošlete {{order.due}} do {{order.transfer_by}}. Jako referenci uveďte {{order.number}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -26563,7 +27400,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Pošlete {{order.total}} bankovním převodem a jako referenci uveďte {{order.number}}. Objednávku odešleme, jakmile peníze dorazí."
+                  "Pošlete {{order.due}} bankovním převodem a jako referenci uveďte {{order.number}}. Objednávku odešleme, jakmile peníze dorazí."
                 ]
               }
             },
@@ -26594,7 +27431,7 @@
                   },
                   {
                     "label": "Částka",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bankovní převod",
@@ -26628,7 +27465,7 @@
                   },
                   {
                     "label": "Částka",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bankovní převod",
@@ -26683,6 +27520,23 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "part-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Celkem",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "Zaplaceno",
+                    "amount": "{{order.paid}}"
+                  }
+                ],
+                "onlyWith": "order.part_paid"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "reductions",
               "data": {
@@ -26722,7 +27576,7 @@
                   },
                   {
                     "label": "K úhradě",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "onlyWithout": "order.vat"
@@ -26743,7 +27597,7 @@
                   },
                   {
                     "label": "K úhradě",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   },
                   {
                     "label": "Včetně DPH {{order.vat_rate.percent}}",
@@ -26888,7 +27742,7 @@
         },
         "ar-EG": {
           "subject": "الطلب {{order.number}}: ادفع بتحويل بنكي",
-          "preheader": "حوّل {{order.total}} قبل {{order.transfer_by}}، واكتب {{order.number}} مرجعًا.",
+          "preheader": "حوّل {{order.due}} قبل {{order.transfer_by}}، واكتب {{order.number}} مرجعًا.",
           "blocks": [
             {
               "block": "email.heading",
@@ -26921,7 +27775,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "أرسل {{order.total}} بتحويل بنكي، واكتب {{order.number}} مرجعًا. نشحن طلبك فور وصول المبلغ."
+                  "أرسل {{order.due}} بتحويل بنكي، واكتب {{order.number}} مرجعًا. نشحن طلبك فور وصول المبلغ."
                 ]
               }
             },
@@ -26952,7 +27806,7 @@
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "تحويل بنكي",
@@ -26986,7 +27840,7 @@
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "تحويل بنكي",
@@ -27041,6 +27895,23 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "part-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "الإجمالي",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "المدفوع",
+                    "amount": "{{order.paid}}"
+                  }
+                ],
+                "onlyWith": "order.part_paid"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "reductions",
               "data": {
@@ -27080,7 +27951,7 @@
                   },
                   {
                     "label": "المطلوب دفعه",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "onlyWithout": "order.vat"
@@ -27101,7 +27972,7 @@
                   },
                   {
                     "label": "المطلوب دفعه",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   },
                   {
                     "label": "شاملة ضريبة القيمة المضافة {{order.vat_rate.percent}}",
@@ -27246,7 +28117,7 @@
         },
         "zh-CN": {
           "subject": "订单 {{order.number}}：请通过银行转账付款",
-          "preheader": "请在 {{order.transfer_by}} 前转账 {{order.total}}，附言填写 {{order.number}}。",
+          "preheader": "请在 {{order.transfer_by}} 前转账 {{order.due}}，附言填写 {{order.number}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -27279,7 +28150,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "请通过银行转账支付 {{order.total}}，附言填写 {{order.number}}。款项到账后我们即发货。"
+                  "请通过银行转账支付 {{order.due}}，附言填写 {{order.number}}。款项到账后我们即发货。"
                 ]
               }
             },
@@ -27310,7 +28181,7 @@
                   },
                   {
                     "label": "金额",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "银行转账",
@@ -27344,7 +28215,7 @@
                   },
                   {
                     "label": "金额",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "银行转账",
@@ -27399,6 +28270,23 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "part-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "合计",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "已付",
+                    "amount": "{{order.paid}}"
+                  }
+                ],
+                "onlyWith": "order.part_paid"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "reductions",
               "data": {
@@ -27438,7 +28326,7 @@
                   },
                   {
                     "label": "应付",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "onlyWithout": "order.vat"
@@ -27459,7 +28347,7 @@
                   },
                   {
                     "label": "应付",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   },
                   {
                     "label": "含增值税 {{order.vat_rate.percent}}",
@@ -27604,7 +28492,7 @@
         },
         "zh-TW": {
           "subject": "訂單 {{order.number}}：請以銀行轉帳付款",
-          "preheader": "請在 {{order.transfer_by}} 前轉帳 {{order.total}}，附言填寫 {{order.number}}。",
+          "preheader": "請在 {{order.transfer_by}} 前轉帳 {{order.due}}，附言填寫 {{order.number}}。",
           "blocks": [
             {
               "block": "email.heading",
@@ -27637,7 +28525,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "請以銀行轉帳支付 {{order.total}}，附言填寫 {{order.number}}。款項入帳後我們即出貨。"
+                  "請以銀行轉帳支付 {{order.due}}，附言填寫 {{order.number}}。款項入帳後我們即出貨。"
                 ]
               }
             },
@@ -27668,7 +28556,7 @@
                   },
                   {
                     "label": "金額",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "銀行轉帳",
@@ -27702,7 +28590,7 @@
                   },
                   {
                     "label": "金額",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "銀行轉帳",
@@ -27757,6 +28645,23 @@
               }
             },
             {
+              "block": "email.tax-breakdown",
+              "id": "part-paid",
+              "data": {
+                "lines": [
+                  {
+                    "label": "合計",
+                    "amount": "{{order.total}}"
+                  },
+                  {
+                    "label": "已付",
+                    "amount": "{{order.paid}}"
+                  }
+                ],
+                "onlyWith": "order.part_paid"
+              }
+            },
+            {
               "block": "email.rows",
               "id": "reductions",
               "data": {
@@ -27796,7 +28701,7 @@
                   },
                   {
                     "label": "應付",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "onlyWithout": "order.vat"
@@ -27817,7 +28722,7 @@
                   },
                   {
                     "label": "應付",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   },
                   {
                     "label": "含加值稅 {{order.vat_rate.percent}}",
@@ -27977,9 +28882,9 @@
       "vars": [
         "appName",
         "manage_url",
+        "order.due",
         "order.link_token",
         "order.number",
-        "order.total",
         "order.transfer_by",
         "practice.city",
         "practice.email",
@@ -27995,7 +28900,7 @@
       "locales": {
         "en-US": {
           "subject": "Reminder: pay for order {{order.number}} by {{order.transfer_by}}",
-          "preheader": "We haven't received your bank transfer of {{order.total}} yet.",
+          "preheader": "We haven't received your bank transfer of {{order.due}} yet.",
           "blocks": [
             {
               "block": "email.heading",
@@ -28009,7 +28914,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "We haven't received your bank transfer of {{order.total}} for order {{order.number}} yet."
+                  "We haven't received your bank transfer of {{order.due}} for order {{order.number}} yet."
                 ]
               }
             },
@@ -28040,7 +28945,7 @@
                   },
                   {
                     "label": "Amount",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bank transfer",
@@ -28074,7 +28979,7 @@
                   },
                   {
                     "label": "Amount",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bank transfer",
@@ -28121,7 +29026,7 @@
         },
         "de-DE": {
           "subject": "Erinnerung: Bestellung {{order.number}} bis {{order.transfer_by}} bezahlen",
-          "preheader": "Deine Überweisung über {{order.total}} ist noch nicht bei uns eingegangen.",
+          "preheader": "Deine Überweisung über {{order.due}} ist noch nicht bei uns eingegangen.",
           "blocks": [
             {
               "block": "email.heading",
@@ -28135,7 +29040,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Deine Überweisung über {{order.total}} für Bestellung {{order.number}} ist noch nicht bei uns eingegangen."
+                  "Deine Überweisung über {{order.due}} für Bestellung {{order.number}} ist noch nicht bei uns eingegangen."
                 ]
               }
             },
@@ -28166,7 +29071,7 @@
                   },
                   {
                     "label": "Betrag",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Banküberweisung",
@@ -28200,7 +29105,7 @@
                   },
                   {
                     "label": "Betrag",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Banküberweisung",
@@ -28247,7 +29152,7 @@
         },
         "fr-FR": {
           "subject": "Rappel : payez la commande {{order.number}} au plus tard le {{order.transfer_by}}",
-          "preheader": "Nous n'avons pas encore reçu votre virement de {{order.total}}.",
+          "preheader": "Nous n'avons pas encore reçu votre virement de {{order.due}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -28261,7 +29166,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Nous n'avons pas encore reçu votre virement de {{order.total}} pour la commande {{order.number}}."
+                  "Nous n'avons pas encore reçu votre virement de {{order.due}} pour la commande {{order.number}}."
                 ]
               }
             },
@@ -28292,7 +29197,7 @@
                   },
                   {
                     "label": "Montant",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Virement bancaire",
@@ -28326,7 +29231,7 @@
                   },
                   {
                     "label": "Montant",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Virement bancaire",
@@ -28373,7 +29278,7 @@
         },
         "da-DK": {
           "subject": "Påmindelse: betal for ordre {{order.number}} senest {{order.transfer_by}}",
-          "preheader": "Vi har endnu ikke modtaget din bankoverførsel på {{order.total}}.",
+          "preheader": "Vi har endnu ikke modtaget din bankoverførsel på {{order.due}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -28387,7 +29292,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Vi har endnu ikke modtaget din bankoverførsel på {{order.total}} for ordre {{order.number}}."
+                  "Vi har endnu ikke modtaget din bankoverførsel på {{order.due}} for ordre {{order.number}}."
                 ]
               }
             },
@@ -28418,7 +29323,7 @@
                   },
                   {
                     "label": "Beløb",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bankoverførsel",
@@ -28452,7 +29357,7 @@
                   },
                   {
                     "label": "Beløb",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bankoverførsel",
@@ -28499,7 +29404,7 @@
         },
         "cs-CZ": {
           "subject": "Připomínka: zaplaťte objednávku {{order.number}} do {{order.transfer_by}}",
-          "preheader": "Váš bankovní převod na {{order.total}} jsme zatím neobdrželi.",
+          "preheader": "Váš bankovní převod na {{order.due}} jsme zatím neobdrželi.",
           "blocks": [
             {
               "block": "email.heading",
@@ -28513,7 +29418,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Váš bankovní převod na {{order.total}} za objednávku {{order.number}} jsme zatím neobdrželi."
+                  "Váš bankovní převod na {{order.due}} za objednávku {{order.number}} jsme zatím neobdrželi."
                 ]
               }
             },
@@ -28544,7 +29449,7 @@
                   },
                   {
                     "label": "Částka",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bankovní převod",
@@ -28578,7 +29483,7 @@
                   },
                   {
                     "label": "Částka",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "Bankovní převod",
@@ -28625,7 +29530,7 @@
         },
         "ar-EG": {
           "subject": "تذكير: ادفع ثمن الطلب {{order.number}} قبل {{order.transfer_by}}",
-          "preheader": "لم يصلنا تحويلك البنكي بمبلغ {{order.total}} بعد.",
+          "preheader": "لم يصلنا تحويلك البنكي بمبلغ {{order.due}} بعد.",
           "blocks": [
             {
               "block": "email.heading",
@@ -28639,7 +29544,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "لم يصلنا تحويلك البنكي بمبلغ {{order.total}} للطلب {{order.number}} بعد."
+                  "لم يصلنا تحويلك البنكي بمبلغ {{order.due}} للطلب {{order.number}} بعد."
                 ]
               }
             },
@@ -28670,7 +29575,7 @@
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "تحويل بنكي",
@@ -28704,7 +29609,7 @@
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "تحويل بنكي",
@@ -28751,7 +29656,7 @@
         },
         "zh-CN": {
           "subject": "提醒：请在 {{order.transfer_by}} 前为订单 {{order.number}} 付款",
-          "preheader": "我们尚未收到你 {{order.total}} 的银行转账。",
+          "preheader": "我们尚未收到你 {{order.due}} 的银行转账。",
           "blocks": [
             {
               "block": "email.heading",
@@ -28765,7 +29670,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "我们尚未收到你为订单 {{order.number}} 支付的 {{order.total}} 银行转账。"
+                  "我们尚未收到你为订单 {{order.number}} 支付的 {{order.due}} 银行转账。"
                 ]
               }
             },
@@ -28796,7 +29701,7 @@
                   },
                   {
                     "label": "金额",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "银行转账",
@@ -28830,7 +29735,7 @@
                   },
                   {
                     "label": "金额",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "银行转账",
@@ -28877,7 +29782,7 @@
         },
         "zh-TW": {
           "subject": "提醒：請在 {{order.transfer_by}} 前為訂單 {{order.number}} 付款",
-          "preheader": "我們尚未收到你 {{order.total}} 的銀行轉帳。",
+          "preheader": "我們尚未收到你 {{order.due}} 的銀行轉帳。",
           "blocks": [
             {
               "block": "email.heading",
@@ -28891,7 +29796,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "我們尚未收到你為訂單 {{order.number}} 支付的 {{order.total}} 銀行轉帳。"
+                  "我們尚未收到你為訂單 {{order.number}} 支付的 {{order.due}} 銀行轉帳。"
                 ]
               }
             },
@@ -28922,7 +29827,7 @@
                   },
                   {
                     "label": "金額",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "銀行轉帳",
@@ -28956,7 +29861,7 @@
                   },
                   {
                     "label": "金額",
-                    "amount": "{{order.total}}"
+                    "amount": "{{order.due}}"
                   }
                 ],
                 "kicker": "銀行轉帳",
@@ -29018,6 +29923,7 @@
       "vars": [
         "appName",
         "booking_url",
+        "order.goes_back",
         "order.number",
         "order.transfer_by",
         "practice.city",
@@ -29028,7 +29934,7 @@
       "locales": {
         "en-US": {
           "subject": "Order {{order.number}} was cancelled",
-          "preheader": "We didn't receive the bank transfer by {{order.transfer_by}}. Nothing was taken.",
+          "preheader": "We didn't receive the bank transfer by {{order.transfer_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29042,8 +29948,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "We didn't receive your bank transfer by {{order.transfer_by}}, so the order was cancelled. Nothing was taken."
+                  "We didn't receive your bank transfer by {{order.transfer_by}}, so the order was cancelled."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "We're refunding {{order.goes_back}} the way you paid. It can take a few days to show."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Nothing was taken."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29106,7 +30032,7 @@
         },
         "de-DE": {
           "subject": "Bestellung {{order.number}} wurde storniert",
-          "preheader": "Die Überweisung ist bis {{order.transfer_by}} nicht eingegangen. Es wurde nichts abgebucht.",
+          "preheader": "Die Überweisung ist bis {{order.transfer_by}} nicht eingegangen.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29120,8 +30046,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Deine Überweisung ist bis {{order.transfer_by}} nicht bei uns eingegangen, deshalb wurde die Bestellung storniert. Es wurde nichts abgebucht."
+                  "Deine Überweisung ist bis {{order.transfer_by}} nicht bei uns eingegangen, deshalb wurde die Bestellung storniert."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "Wir erstatten dir {{order.goes_back}} auf dem Weg, auf dem du bezahlt hast. Bis der Betrag sichtbar ist, kann es ein paar Tage dauern."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Es wurde nichts abgebucht."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29184,7 +30130,7 @@
         },
         "fr-FR": {
           "subject": "La commande {{order.number}} a été annulée",
-          "preheader": "Nous n'avons pas reçu le virement au plus tard le {{order.transfer_by}}. Aucun montant n'a été prélevé.",
+          "preheader": "Nous n'avons pas reçu le virement au plus tard le {{order.transfer_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29198,8 +30144,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Nous n'avons pas reçu votre virement au plus tard le {{order.transfer_by}}, la commande a donc été annulée. Aucun montant n'a été prélevé."
+                  "Nous n'avons pas reçu votre virement au plus tard le {{order.transfer_by}}, la commande a donc été annulée."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "Nous vous remboursons {{order.goes_back}} par le moyen de paiement utilisé. Cela peut prendre quelques jours."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Aucun montant n'a été prélevé."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29262,7 +30228,7 @@
         },
         "da-DK": {
           "subject": "Ordre {{order.number}} er annulleret",
-          "preheader": "Vi modtog ikke bankoverførslen senest {{order.transfer_by}}. Der blev ikke trukket noget.",
+          "preheader": "Vi modtog ikke bankoverførslen senest {{order.transfer_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29276,8 +30242,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Vi modtog ikke din bankoverførsel senest {{order.transfer_by}}, så ordren blev annulleret. Der blev ikke trukket noget."
+                  "Vi modtog ikke din bankoverførsel senest {{order.transfer_by}}, så ordren blev annulleret."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "Vi refunderer {{order.goes_back}} på den måde, du betalte. Det kan tage et par dage, før beløbet kan ses."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Der blev ikke trukket noget."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29340,7 +30326,7 @@
         },
         "cs-CZ": {
           "subject": "Objednávka {{order.number}} byla zrušena",
-          "preheader": "Bankovní převod do {{order.transfer_by}} nedorazil. Nic vám nebylo strženo.",
+          "preheader": "Bankovní převod do {{order.transfer_by}} nedorazil.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29354,8 +30340,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Váš bankovní převod do {{order.transfer_by}} nedorazil, a tak byla objednávka zrušena. Nic vám nebylo strženo."
+                  "Váš bankovní převod do {{order.transfer_by}} nedorazil, a tak byla objednávka zrušena."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "Vracíme vám {{order.goes_back}} stejnou cestou, jakou jste platili. Může trvat několik dní, než se částka objeví."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Nic vám nebylo strženo."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29418,7 +30424,7 @@
         },
         "ar-EG": {
           "subject": "أُلغي الطلب {{order.number}}",
-          "preheader": "لم يصلنا التحويل البنكي قبل {{order.transfer_by}}. لم يُخصم أي مبلغ.",
+          "preheader": "لم يصلنا التحويل البنكي قبل {{order.transfer_by}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29432,8 +30438,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "لم يصلنا تحويلك البنكي قبل {{order.transfer_by}}، لذا أُلغي الطلب. لم يُخصم أي مبلغ."
+                  "لم يصلنا تحويلك البنكي قبل {{order.transfer_by}}، لذا أُلغي الطلب."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "سنعيد إليك {{order.goes_back}} بالطريقة التي دفعت بها. قد يستغرق ظهور المبلغ بضعة أيام."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "لم يُخصم أي مبلغ."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29496,7 +30522,7 @@
         },
         "zh-CN": {
           "subject": "订单 {{order.number}} 已取消",
-          "preheader": "我们在 {{order.transfer_by}} 前未收到银行转账。未扣任何款项。",
+          "preheader": "我们在 {{order.transfer_by}} 前未收到银行转账。",
           "blocks": [
             {
               "block": "email.heading",
@@ -29510,8 +30536,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "我们在 {{order.transfer_by}} 前未收到你的银行转账，因此订单已取消。未扣任何款项。"
+                  "我们在 {{order.transfer_by}} 前未收到你的银行转账，因此订单已取消。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "我们将按你的付款方式退还 {{order.goes_back}}。到账可能需要几天。"
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "未扣任何款项。"
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29574,7 +30620,7 @@
         },
         "zh-TW": {
           "subject": "訂單 {{order.number}} 已取消",
-          "preheader": "我們在 {{order.transfer_by}} 前未收到銀行轉帳。未扣任何款項。",
+          "preheader": "我們在 {{order.transfer_by}} 前未收到銀行轉帳。",
           "blocks": [
             {
               "block": "email.heading",
@@ -29588,8 +30634,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "我們在 {{order.transfer_by}} 前未收到你的銀行轉帳，因此訂單已取消。未扣任何款項。"
+                  "我們在 {{order.transfer_by}} 前未收到你的銀行轉帳，因此訂單已取消。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "我們會依你的付款方式退還 {{order.goes_back}}。入帳可能需要幾天。"
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "未扣任何款項。"
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29667,6 +30733,7 @@
       "vars": [
         "appName",
         "booking_url",
+        "order.goes_back",
         "order.number",
         "order.placed_at",
         "practice.city",
@@ -29678,7 +30745,7 @@
       "locales": {
         "en-US": {
           "subject": "Your order {{order.number}} was cancelled",
-          "preheader": "It wasn't paid within {{practice.pay_hold_minutes}} minutes. Nothing was taken.",
+          "preheader": "It wasn't paid within {{practice.pay_hold_minutes}} minutes.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29692,8 +30759,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Your order was cancelled because it wasn't paid within {{practice.pay_hold_minutes}} minutes. Nothing was taken."
+                  "Your order was cancelled because it wasn't paid within {{practice.pay_hold_minutes}} minutes."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "We're refunding {{order.goes_back}} the way you paid. It can take a few days to show."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Nothing was taken."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29763,7 +30850,7 @@
         },
         "de-DE": {
           "subject": "Deine Bestellung {{order.number}} wurde storniert",
-          "preheader": "Sie wurde nicht innerhalb von {{practice.pay_hold_minutes}} Minuten bezahlt. Es wurde nichts abgebucht.",
+          "preheader": "Sie wurde nicht innerhalb von {{practice.pay_hold_minutes}} Minuten bezahlt.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29777,8 +30864,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Deine Bestellung wurde storniert, weil sie nicht innerhalb von {{practice.pay_hold_minutes}} Minuten bezahlt wurde. Es wurde nichts abgebucht."
+                  "Deine Bestellung wurde storniert, weil sie nicht innerhalb von {{practice.pay_hold_minutes}} Minuten bezahlt wurde."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "Wir erstatten dir {{order.goes_back}} auf dem Weg, auf dem du bezahlt hast. Bis der Betrag sichtbar ist, kann es ein paar Tage dauern."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Es wurde nichts abgebucht."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29848,7 +30955,7 @@
         },
         "fr-FR": {
           "subject": "Votre commande {{order.number}} a été annulée",
-          "preheader": "Elle n'a pas été payée dans les {{practice.pay_hold_minutes}} minutes. Aucun montant n'a été prélevé.",
+          "preheader": "Elle n'a pas été payée dans les {{practice.pay_hold_minutes}} minutes.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29862,8 +30969,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Votre commande a été annulée car elle n'a pas été payée dans les {{practice.pay_hold_minutes}} minutes. Aucun montant n'a été prélevé."
+                  "Votre commande a été annulée car elle n'a pas été payée dans les {{practice.pay_hold_minutes}} minutes."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "Nous vous remboursons {{order.goes_back}} par le moyen de paiement utilisé. Cela peut prendre quelques jours."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Aucun montant n'a été prélevé."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -29933,7 +31060,7 @@
         },
         "da-DK": {
           "subject": "Din ordre {{order.number}} er annulleret",
-          "preheader": "Den blev ikke betalt inden for {{practice.pay_hold_minutes}} minutter. Der blev ikke trukket noget.",
+          "preheader": "Den blev ikke betalt inden for {{practice.pay_hold_minutes}} minutter.",
           "blocks": [
             {
               "block": "email.heading",
@@ -29947,8 +31074,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Din ordre blev annulleret, fordi den ikke blev betalt inden for {{practice.pay_hold_minutes}} minutter. Der blev ikke trukket noget."
+                  "Din ordre blev annulleret, fordi den ikke blev betalt inden for {{practice.pay_hold_minutes}} minutter."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "Vi refunderer {{order.goes_back}} på den måde, du betalte. Det kan tage et par dage, før beløbet kan ses."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Der blev ikke trukket noget."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -30018,7 +31165,7 @@
         },
         "cs-CZ": {
           "subject": "Vaše objednávka {{order.number}} byla zrušena",
-          "preheader": "Nebyla zaplacena do {{practice.pay_hold_minutes}} minut. Nic vám nebylo strženo.",
+          "preheader": "Nebyla zaplacena do {{practice.pay_hold_minutes}} minut.",
           "blocks": [
             {
               "block": "email.heading",
@@ -30032,8 +31179,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Vaše objednávka byla zrušena, protože nebyla zaplacena do {{practice.pay_hold_minutes}} minut. Nic vám nebylo strženo."
+                  "Vaše objednávka byla zrušena, protože nebyla zaplacena do {{practice.pay_hold_minutes}} minut."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "Vracíme vám {{order.goes_back}} stejnou cestou, jakou jste platili. Může trvat několik dní, než se částka objeví."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "Nic vám nebylo strženo."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -30103,7 +31270,7 @@
         },
         "ar-EG": {
           "subject": "أُلغي طلبك {{order.number}}",
-          "preheader": "لم يُدفع خلال {{practice.pay_hold_minutes}} دقيقة. لم يُخصم أي مبلغ.",
+          "preheader": "لم يُدفع خلال {{practice.pay_hold_minutes}} دقيقة.",
           "blocks": [
             {
               "block": "email.heading",
@@ -30117,8 +31284,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "أُلغي طلبك لأنه لم يُدفع خلال {{practice.pay_hold_minutes}} دقيقة. لم يُخصم أي مبلغ."
+                  "أُلغي طلبك لأنه لم يُدفع خلال {{practice.pay_hold_minutes}} دقيقة."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "سنعيد إليك {{order.goes_back}} بالطريقة التي دفعت بها. قد يستغرق ظهور المبلغ بضعة أيام."
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "لم يُخصم أي مبلغ."
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -30188,7 +31375,7 @@
         },
         "zh-CN": {
           "subject": "你的订单 {{order.number}} 已取消",
-          "preheader": "订单未在 {{practice.pay_hold_minutes}} 分钟内付款。未扣任何款项。",
+          "preheader": "订单未在 {{practice.pay_hold_minutes}} 分钟内付款。",
           "blocks": [
             {
               "block": "email.heading",
@@ -30202,8 +31389,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "你的订单因未在 {{practice.pay_hold_minutes}} 分钟内付款而被取消。未扣任何款项。"
+                  "你的订单因未在 {{practice.pay_hold_minutes}} 分钟内付款而被取消。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "我们将按你的付款方式退还 {{order.goes_back}}。到账可能需要几天。"
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "未扣任何款项。"
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -30273,7 +31480,7 @@
         },
         "zh-TW": {
           "subject": "你的訂單 {{order.number}} 已取消",
-          "preheader": "訂單未在 {{practice.pay_hold_minutes}} 分鐘內付款。未扣任何款項。",
+          "preheader": "訂單未在 {{practice.pay_hold_minutes}} 分鐘內付款。",
           "blocks": [
             {
               "block": "email.heading",
@@ -30287,8 +31494,28 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "你的訂單因未在 {{practice.pay_hold_minutes}} 分鐘內付款而被取消。未扣任何款項。"
+                  "你的訂單因未在 {{practice.pay_hold_minutes}} 分鐘內付款而被取消。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "refund",
+              "data": {
+                "paras": [
+                  "我們會依你的付款方式退還 {{order.goes_back}}。入帳可能需要幾天。"
+                ],
+                "onlyWith": "order.goes_back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "nothing",
+              "data": {
+                "paras": [
+                  "未扣任何款項。"
+                ],
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -30374,6 +31601,7 @@
         "appName",
         "booking_url",
         "manage_url",
+        "order.goes_back",
         "order.goods",
         "order.link_token",
         "order.number",
@@ -30416,9 +31644,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "We're refunding {{order.total}} the way you paid. It can take a few days to show."
+                  "We're refunding {{order.goes_back}} the way you paid. It can take a few days to show."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -30428,7 +31656,7 @@
                 "paras": [
                   "Nothing was taken."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -30593,9 +31821,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "Wir erstatten dir {{order.total}} auf dem Weg, auf dem du bezahlt hast. Bis der Betrag sichtbar ist, kann es ein paar Tage dauern."
+                  "Wir erstatten dir {{order.goes_back}} auf dem Weg, auf dem du bezahlt hast. Bis der Betrag sichtbar ist, kann es ein paar Tage dauern."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -30605,7 +31833,7 @@
                 "paras": [
                   "Es wurde nichts abgebucht."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -30770,9 +31998,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "Nous vous remboursons {{order.total}} par le moyen de paiement utilisé. Cela peut prendre quelques jours."
+                  "Nous vous remboursons {{order.goes_back}} par le moyen de paiement utilisé. Cela peut prendre quelques jours."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -30782,7 +32010,7 @@
                 "paras": [
                   "Aucun montant n'a été prélevé."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -30947,9 +32175,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "Vi refunderer {{order.total}} på den måde, du betalte. Det kan tage et par dage, før beløbet kan ses."
+                  "Vi refunderer {{order.goes_back}} på den måde, du betalte. Det kan tage et par dage, før beløbet kan ses."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -30959,7 +32187,7 @@
                 "paras": [
                   "Der blev ikke trukket noget."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -31124,9 +32352,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "Vracíme vám {{order.total}} stejnou cestou, jakou jste platili. Může trvat několik dní, než se částka objeví."
+                  "Vracíme vám {{order.goes_back}} stejnou cestou, jakou jste platili. Může trvat několik dní, než se částka objeví."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -31136,7 +32364,7 @@
                 "paras": [
                   "Nic vám nebylo strženo."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -31301,9 +32529,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "سنعيد إليك {{order.total}} بالطريقة التي دفعت بها. قد يستغرق ظهور المبلغ بضعة أيام."
+                  "سنعيد إليك {{order.goes_back}} بالطريقة التي دفعت بها. قد يستغرق ظهور المبلغ بضعة أيام."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -31313,7 +32541,7 @@
                 "paras": [
                   "لم يُخصم أي مبلغ."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -31478,9 +32706,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "我们将按你的付款方式退还 {{order.total}}。到账可能需要几天。"
+                  "我们将按你的付款方式退还 {{order.goes_back}}。到账可能需要几天。"
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -31490,7 +32718,7 @@
                 "paras": [
                   "未扣任何款项。"
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -31655,9 +32883,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "我們會依你的付款方式退還 {{order.total}}。入帳可能需要幾天。"
+                  "我們會依你的付款方式退還 {{order.goes_back}}。入帳可能需要幾天。"
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -31667,7 +32895,7 @@
                 "paras": [
                   "未扣任何款項。"
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -31826,6 +33054,7 @@
         "booking_url",
         "manage_url",
         "order.cancel_reason.label",
+        "order.goes_back",
         "order.goods",
         "order.link_token",
         "order.number",
@@ -31877,9 +33106,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "We're refunding {{order.total}} the way you paid. It can take a few days to show."
+                  "We're refunding {{order.goes_back}} the way you paid. It can take a few days to show."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -31889,7 +33118,7 @@
                 "paras": [
                   "Nothing was taken."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -32063,9 +33292,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "Wir erstatten dir {{order.total}} auf dem Weg, auf dem du bezahlt hast. Bis der Betrag sichtbar ist, kann es ein paar Tage dauern."
+                  "Wir erstatten dir {{order.goes_back}} auf dem Weg, auf dem du bezahlt hast. Bis der Betrag sichtbar ist, kann es ein paar Tage dauern."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -32075,7 +33304,7 @@
                 "paras": [
                   "Es wurde nichts abgebucht."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -32249,9 +33478,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "Nous vous remboursons {{order.total}} par le moyen de paiement utilisé. Cela peut prendre quelques jours."
+                  "Nous vous remboursons {{order.goes_back}} par le moyen de paiement utilisé. Cela peut prendre quelques jours."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -32261,7 +33490,7 @@
                 "paras": [
                   "Aucun montant n'a été prélevé."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -32435,9 +33664,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "Vi refunderer {{order.total}} på den måde, du betalte. Det kan tage et par dage, før beløbet kan ses."
+                  "Vi refunderer {{order.goes_back}} på den måde, du betalte. Det kan tage et par dage, før beløbet kan ses."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -32447,7 +33676,7 @@
                 "paras": [
                   "Der blev ikke trukket noget."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -32621,9 +33850,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "Vracíme vám {{order.total}} stejnou cestou, jakou jste platili. Může trvat několik dní, než se částka objeví."
+                  "Vracíme vám {{order.goes_back}} stejnou cestou, jakou jste platili. Může trvat několik dní, než se částka objeví."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -32633,7 +33862,7 @@
                 "paras": [
                   "Nic vám nebylo strženo."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -32807,9 +34036,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "سنعيد إليك {{order.total}} بالطريقة التي دفعت بها. قد يستغرق ظهور المبلغ بضعة أيام."
+                  "سنعيد إليك {{order.goes_back}} بالطريقة التي دفعت بها. قد يستغرق ظهور المبلغ بضعة أيام."
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -32819,7 +34048,7 @@
                 "paras": [
                   "لم يُخصم أي مبلغ."
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -32993,9 +34222,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "我们将按你的付款方式退还 {{order.total}}。到账可能需要几天。"
+                  "我们将按你的付款方式退还 {{order.goes_back}}。到账可能需要几天。"
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -33005,7 +34234,7 @@
                 "paras": [
                   "未扣任何款项。"
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {
@@ -33179,9 +34408,9 @@
               "id": "refund",
               "data": {
                 "paras": [
-                  "我們會依你的付款方式退還 {{order.total}}。入帳可能需要幾天。"
+                  "我們會依你的付款方式退還 {{order.goes_back}}。入帳可能需要幾天。"
                 ],
-                "onlyWith": "order.paid_at"
+                "onlyWith": "order.goes_back"
               }
             },
             {
@@ -33191,7 +34420,7 @@
                 "paras": [
                   "未扣任何款項。"
                 ],
-                "onlyWithout": "order.paid_at"
+                "onlyWithout": "order.goes_back"
               }
             },
             {

@@ -3,6 +3,11 @@
  *
  *   - A gift-cards-only order, once paid, is sent: Offers & gift cards loads
  *     and mails its cards when the payment lands, and there is nothing to pack.
+ *   - An order with nothing left to pay (a gift card, points, a voucher or a
+ *     code took care of all of it) is paid the moment it is written, however
+ *     it was to be paid. Every five minutes Adminium looks again, so one that
+ *     still waits — written before this rule, or its page closed on the way —
+ *     is paid then.
  *   - "Tell me when it's back": every 15 minutes Adminium visits the waiting
  *     requests, asks Inventory whether the variant is in (at least one whole
  *     unit), and stamps the request: the stamp is what sends its e-mail (the
@@ -15,7 +20,64 @@ import { l } from "./labels.ts";
 
 const node = (id: string, kind: string, title: string, more: Record<string, unknown> = {}) => ({ id, kind, title: l(title), ...more });
 
+/** Every five minutes: the orders in a waiting state with nothing left to pay. (Read from the figures themselves, so an order from before counts.) */
+const stillWaiting = (state: "paying" | "awaiting_transfer", key: string, name: string) => ({
+  key,
+  name: l(name),
+  description: l("Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid."),
+  enabled: true,
+  trigger: {
+    kind: "schedule",
+    schedule: { kind: "interval", everyMinutes: "5" },
+    forEach: {
+      table: "orders",
+      where: [
+        // By its first word, which every database finds alike; the step below asks for the whole state.
+        { left: { field: "status" }, op: "contains", right: state.split("_")[0]! },
+        // Less than half a cent: nothing. An order staff are still writing has no pieces yet, and nothing to pay either.
+        { left: { field: "due" }, op: "lt", right: 0.005 },
+        { left: { field: "pieces" }, op: "gt", right: 0 },
+      ],
+      once: false,
+    },
+  },
+  graph: {
+    version: 1,
+    nodes: [
+      node("t", "trigger", "Each waiting order with nothing left to pay"),
+      node("still", "condition", "It still waits", { condition: { left: { field: "status" }, op: "is", right: state } }),
+      node("paid", "action", "Mark it paid", { action: { kind: "record.update", values: { status: "paid" } } }),
+    ],
+  },
+});
+
 export const AUTOMATIONS = [
+  {
+    key: "nothing-left-to-pay",
+    name: l("Nothing is left to pay on a new order: it is paid"),
+    description: l("Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it."),
+    enabled: true,
+    trigger: {
+      kind: "record",
+      event: "created",
+      table: "orders",
+      when: [
+        { left: { field: "covered" }, op: "is", right: 1 },
+        // A sale at the counter is moved by the desk that takes it, in the same press.
+        { left: { field: "counter" }, op: "is", right: "false" },
+      ],
+    },
+    graph: {
+      version: 1,
+      nodes: [
+        node("t", "trigger", "A new order with nothing left to pay"),
+        node("still", "condition", "It still waits", { condition: { left: { field: "covered" }, op: "is", right: 1 } }),
+        node("paid", "action", "Mark it paid", { action: { kind: "record.update", values: { status: "paid" } } }),
+      ],
+    },
+  },
+  stillWaiting("paying", "nothing-left-online", "An order to pay online waits with nothing left to pay: it is paid"),
+  stillWaiting("awaiting_transfer", "nothing-left-transfer", "An order to pay by bank transfer waits with nothing left to pay: it is paid"),
   {
     key: "gift-order-sent",
     name: l("A gift-cards-only order is paid: it is sent"),

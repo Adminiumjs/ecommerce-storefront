@@ -499,5 +499,20 @@
   "Check each one first": "Check each one first",
   "Publish at once, hold flagged ones": "Publish at once, hold flagged ones",
   "Publish at once, no filter": "Publish at once, no filter",
-  "Publishing note answered": "Publishing note answered"
+  "Publishing note answered": "Publishing note answered",
+  "A new order with nothing left to pay": "A new order with nothing left to pay",
+  "An order to pay by bank transfer waits with nothing left to pay: it is paid": "An order to pay by bank transfer waits with nothing left to pay: it is paid",
+  "An order to pay online waits with nothing left to pay: it is paid": "An order to pay online waits with nothing left to pay: it is paid",
+  "Each waiting order with nothing left to pay": "Each waiting order with nothing left to pay",
+  "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.": "Every 5 minutes, an order that waits for money with nothing left to pay is moved to Paid.",
+  "It still waits": "It still waits",
+  "Mark it paid": "Mark it paid",
+  "May be cancelled": "May be cancelled",
+  "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.": "Moves a new order to Paid at once when a gift card, points, a voucher or a code took care of all of it.",
+  "Nothing is left to pay on a new order: it is paid": "Nothing is left to pay on a new order: it is paid",
+  "Nothing left to pay": "Nothing left to pay",
+  "Partly paid": "Partly paid",
+  "Waits for a transfer": "Waits for a transfer",
+  "Goes back": "Goes back",
+  "Shipping days count from": "Shipping days count from"
 }

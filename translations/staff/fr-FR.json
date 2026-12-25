@@ -885,5 +885,10 @@
   "desk.del.confirm": "Supprimer l'avis",
   "desk.toast.deleted": "Avis supprimé.",
   "desk.toast.modeSaved": "Enregistré.",
-  "desk.sell.toldReviewsNoCustomer": "Pas d'e-mail d'avis : cette adresse n'est pas celle d'un client de la boutique."
+  "desk.sell.toldReviewsNoCustomer": "Pas d'e-mail d'avis : cette adresse n'est pas celle d'un client de la boutique.",
+  "desk.pay.nothingLeft": "Rien à payer",
+  "desk.pay.nothingLeftSub": "Elle passe d’elle-même à « À préparer » dans les 5 minutes.",
+  "desk.pay.cardBack": "Revenu sur la carte cadeau",
+  "desk.order.bannerCardPart": "Cette commande a été annulée car le reste n’a pas été payé à temps. Les {amount} de la carte cadeau sont revenus sur la carte.",
+  "desk.order.bannerCardCovered": "Une carte cadeau avait payé toute cette commande. Les {amount} sont revenus sur la carte. Demandez au client s’il la veut toujours."
 }

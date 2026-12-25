@@ -885,5 +885,10 @@
   "desk.del.confirm": "Slet anmeldelsen",
   "desk.toast.deleted": "Anmeldelsen er slettet.",
   "desk.toast.modeSaved": "Gemt.",
-  "desk.sell.toldReviewsNoCustomer": "Ingen anmeldelsesmail: Adressen tilhører ikke en af butikkens kunder."
+  "desk.sell.toldReviewsNoCustomer": "Ingen anmeldelsesmail: Adressen tilhører ikke en af butikkens kunder.",
+  "desk.pay.nothingLeft": "Intet mere at betale",
+  "desk.pay.nothingLeftSub": "Den rykker selv til “Skal pakkes” inden for 5 minutter.",
+  "desk.pay.cardBack": "Tilbage på gavekortet",
+  "desk.order.bannerCardPart": "Ordren blev annulleret, fordi resten ikke blev betalt til tiden. De {amount} fra gavekortet er tilbage på kortet.",
+  "desk.order.bannerCardCovered": "Et gavekort havde betalt hele ordren. De {amount} er tilbage på kortet. Spørg kunden, om ordren stadig ønskes."
 }

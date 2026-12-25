@@ -20,7 +20,7 @@ import { ArrowLeft, Ban, Check, CircleAlert, Gift, Info, Mail, PackageCheck, Tru
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import type { PaymentPanel } from "../door.ts";
-import { codesOf, customerOf, filterOrders, giftLinesOf, isGift, isOwner, keptPayments, linesOf, messagesOf, orderMoves, paymentsOf, providerName, refundsOf, shipsByOf, showsMoney, status } from "../facts.ts";
+import { backOnCard, codesOf, coveredAndCancelled, customerOf, filterOrders, giftLinesOf, isGift, isOwner, keptPayments, linesOf, messagesOf, nothingLeft, orderMoves, owedOf, paymentsOf, payState, providerName, refundsOf, shipsByOf, showsMoney, status } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { hasCarrier, ShipmentCard, ShipmentsCard } from "../shipping.tsx";
 import { go, NO_FILTER, openSheet, useDesk } from "../store.ts";
@@ -92,6 +92,7 @@ export function OrdersScreen() {
               <option value="paid">{t("desk.pay.paid")}</option>
               <option value="unpaid">{t("desk.pay.notPaid")}</option>
               <option value="owed">{t("desk.pay.owed")}</option>
+              <option value="card-back">{t("desk.pay.cardBack")}</option>
             </select>
           </div>
         )}
@@ -119,7 +120,7 @@ export function OrdersScreen() {
             <tbody>
               {rows.map((o) => {
                 const word = orderStatusWord(t, o);
-                const pay = payWord(t, fmt, o);
+                const pay = payWord(t, fmt, data, o);
                 const way = pay.state === "paid" || pay.state === "part-refunded" ? wayWord(t, data, o) : null;
                 const ships = shipsByOf(o);
                 return (
@@ -217,7 +218,7 @@ export function OrderScreen() {
   }
   const number = text(order["number"]) ?? "";
   const word = orderStatusWord(t, order);
-  const pay = payWord(t, fmt, order);
+  const pay = payWord(t, fmt, data, order);
   const moves = orderMoves(order, who);
   const lines = linesOf(data, order);
   const gifts = giftLinesOf(data, order);
@@ -234,7 +235,12 @@ export function OrderScreen() {
   function bannerOf(): { tone: "warn" | "danger" | "info"; text: string } | null {
     if (s === "cancelled") {
       const reason = text(order!["cancel_reason"]);
-      if ((num(order!["paid"]) ?? 0) > 0 && owner) return { tone: "danger", text: t("desk.order.bannerOwed", { amount: fmt.money(order!["paid"]) }) };
+      if (owedOf(data, order!) > 0 && owner) return { tone: "danger", text: t("desk.order.bannerOwed", { amount: fmt.money(owedOf(data, order!)) }) };
+      if (backOnCard(data, order!) > 0 && owner) {
+        const amount = fmt.money(backOnCard(data, order!));
+        if (coveredAndCancelled(data, order!)) return { tone: "warn", text: t("desk.order.bannerCardCovered", { amount }) };
+        if (reason === "unpaid") return { tone: "warn", text: t("desk.order.bannerCardPart", { amount }) };
+      }
       if (reason === "unpaid") return text(order!["pay_method"]) === "transfer" ? { tone: "warn", text: t("desk.order.bannerUnpaidTransfer") } : { tone: "warn", text: t("desk.order.bannerUnpaid", { minutes: num(data.settings?.["pay_hold_minutes"]) ?? 30 }) };
       if (reason === "customer") return { tone: "info", text: t("desk.order.bannerByCustomer") };
       return { tone: "info", text: t("desk.order.bannerByShop", { by: text(order!["cancelled_by"]) ?? "" }) };
@@ -315,6 +321,12 @@ export function OrderScreen() {
             <button type="button" className={`dk-btn${moves.packed ? "" : " dk-btn--primary"}`} disabled={busy} onClick={() => void run(async (d) => (await d.moveOrder(order, "handed"), t("desk.toast.handed", { number })))}>
               <Handshake size={16} aria-hidden="true" />
               {t("desk.move.handed")}
+            </button>
+          )}
+          {moves.settle && (
+            <button type="button" className="dk-btn dk-btn--primary" disabled={busy} onClick={() => void run(async (d) => (await d.moveOrder(order, "paid"), t("desk.toast.markedPaid", { number })))}>
+              <Banknote size={16} aria-hidden="true" />
+              {t("desk.move.markPaid")}
             </button>
           )}
           {moves.markPaid && (
@@ -553,18 +565,23 @@ function PaymentState({ order, panel }: { order: Row; panel: PaymentPanel | null
   const payments = paymentsOf(data, order);
   let title: string;
   let sub: string | null = null;
-  if (s === "paying") {
+  if (nothingLeft(order)) {
+    title = t("desk.pay.nothingLeft");
+    sub = t("desk.pay.nothingLeftSub");
+  } else if (s === "paying") {
     title = t("desk.pay.notPaidYet");
     sub = t("desk.pay.payBy", { time: fmt.time(order["pay_by"]) });
   } else if (s === "awaiting_transfer") {
     title = t("desk.pay.notPaidYet");
     sub = t("desk.pay.transferBy", { day: fmt.day(order["transfer_by"]), amount: fmt.money(order["due"]) });
+  } else if (payments.length === 0 && payState(data, order) === "paid") {
+    title = t("desk.pay.nothingLeft");
   } else if (payments.length === 0) {
     title = t("desk.pay.notPaid");
     sub = t("desk.pay.nothingTaken");
   } else {
     const way = wayWord(t, data, order);
-    title = way === null ? payWord(t, fmt, order).label : `${payWord(t, fmt, order).label} · ${way}`;
+    title = way === null ? payWord(t, fmt, data, order).label : `${payWord(t, fmt, data, order).label} · ${way}`;
     sub = `${fmt.dayTime(order["paid_at"])} · ${fmt.money(order["paid"])}`;
   }
   return (

@@ -691,6 +691,47 @@ describe("gift cards", () => {
     expect(text()).toMatch(/Paid \$\d+\.\d\d/);
     expect(text()).toContain("Ships today, Tue 18 Aug");
     expect(text()).toContain("Gift card · 7Q2K");
+    // Nothing is left to pay: Adminium is told so by the order's own link, no pay page is asked for, no sum is named.
+    expect(port.covered).toEqual([{ via: "link", orderId: 1067 }]);
+    expect(port.starts).toEqual([]);
+    expect(text()).not.toContain("To pay");
+  });
+
+  it("the same where the shop takes bank transfers: paid at once, no bank details, no day to pay by", async () => {
+    port.offer = { online: false, test: false };
+    port.world.base.settings.transferOn = true;
+    port.signedIn = true;
+    await mount();
+    await act(async () => useShop.setState({ customer: { name: "Priya Raman", email: "priya.r@example.com", news: true, address: { shipName: "Priya Raman", line1: "3410 Fir Ave", line2: "", city: "Portland", zip: "97214", regionId: Number(regionId("OR")) } } }));
+    await act(async () => addToBasket(product("wool-beanie"), variant("NL-BEA-MOS"), 1, "shirt"));
+    await settle();
+    await act(async () => void useCard("H8WD3RTM7Q2K"));
+    await settle();
+    await visit({ view: "checkout" });
+    await next();
+    await next();
+    expect(text()).toContain("Your gift card pays all of it.");
+    expect(text()).not.toContain("The next page shows the shop’s bank details.");
+    await pay();
+    expect(places()[0]!.pay).toBe("transfer");
+    expect(port.covered).toEqual([{ via: "link", orderId: 1067 }]);
+    expect(text()).toMatch(/Paid \$\d+\.\d\d/);
+    for (const asked of ["To pay", "Pay by", "by bank transfer"]) expect(text()).not.toContain(asked);
+  });
+
+  it("a page Adminium does not answer still asks for nothing", async () => {
+    const payments = port.payments;
+    port.payments = () => ({ ...payments(), covered: async () => Promise.reject(new Error("no")) });
+    await mount();
+    await act(async () => addToBasket(product("wool-beanie"), variant("NL-BEA-MOS"), 1, "shirt"));
+    await settle();
+    await act(async () => void useCard("H8WD3RTM7Q2K"));
+    await settle();
+    await toPay("OR");
+    await pay();
+    expect($("h1")?.textContent).toBe("Thank you, Priya — NL-1067");
+    expect(text()).toMatch(/Paid \$\d+\.\d\d/);
+    expect(text()).not.toContain("We can't take the payment right now.");
   });
 
   it("gift cards alone: no delivery step, the shopper's name and e-mail only", async () => {
@@ -810,7 +851,7 @@ describe("back from the pay page", () => {
   it("a pay link Adminium will not give: 'We can't take the payment right now.'", async () => {
     await paidAndBack("failed");
     await settle(4);
-    port.payments = () => ({ available: async () => ({ online: true, test: false }), state: async () => "failed", start: async () => Promise.reject(new Error("no")) });
+    port.payments = () => ({ available: async () => ({ online: true, test: false }), state: async () => "failed", start: async () => Promise.reject(new Error("no")), covered: async () => ({}) });
     await click(byText("button", "Pay $217.00 now"));
     expect($("h1")?.textContent).toBe("We can't take the payment right now.");
   });

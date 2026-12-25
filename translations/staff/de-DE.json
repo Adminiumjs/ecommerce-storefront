@@ -885,5 +885,10 @@
   "desk.del.confirm": "Bewertung löschen",
   "desk.toast.deleted": "Bewertung gelöscht.",
   "desk.toast.modeSaved": "Gespeichert.",
-  "desk.sell.toldReviewsNoCustomer": "Keine Bewertungs-E-Mail: Diese Adresse gehört zu keiner Kundin und keinem Kunden des Shops."
+  "desk.sell.toldReviewsNoCustomer": "Keine Bewertungs-E-Mail: Diese Adresse gehört zu keiner Kundin und keinem Kunden des Shops.",
+  "desk.pay.nothingLeft": "Nichts mehr zu zahlen",
+  "desk.pay.nothingLeftSub": "Sie wechselt innerhalb von 5 Minuten von selbst zu „Zu packen“.",
+  "desk.pay.cardBack": "Zurück auf der Geschenkkarte",
+  "desk.order.bannerCardPart": "Diese Bestellung wurde storniert, weil der Rest nicht rechtzeitig bezahlt wurde. Die {amount} von der Geschenkkarte sind wieder auf der Karte.",
+  "desk.order.bannerCardCovered": "Eine Geschenkkarte hatte diese Bestellung ganz bezahlt. Die {amount} sind wieder auf der Karte. Fragen Sie nach, ob die Bestellung noch gewünscht ist."
 }

@@ -661,5 +661,7 @@
   "shop.rv.loading": "載入中",
   "pay.reviews.no": "下單後請勿傳送評價邀請給我",
   "pay.reviews.line": "下單後，我們會寄郵件請您評價，並提醒一次。您可隨時免費拒絕：使用該郵件中的連結，或寫信至 {email}。",
-  "shop.rv.page.takenDown": "只有在評價含辱罵內容、提及非本團隊人員、與我們無關、疑似虛假，或作者要求時，我們才會撤下。絕不因星級撤下。"
+  "shop.rv.page.takenDown": "只有在評價含辱罵內容、提及非本團隊人員、與我們無關、疑似虛假，或作者要求時，我們才會撤下。絕不因星級撤下。",
+  "pay.nothingToPay": "無需再付款。",
+  "after.cancelled.cardBack": "禮物卡已支付的金額已退回卡中。"
 }

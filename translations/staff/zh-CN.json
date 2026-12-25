@@ -885,5 +885,10 @@
   "desk.del.confirm": "删除评价",
   "desk.toast.deleted": "评价已删除。",
   "desk.toast.modeSaved": "已保存。",
-  "desk.sell.toldReviewsNoCustomer": "不会发送评价邮件：该地址不属于本店的任何顾客。"
+  "desk.sell.toldReviewsNoCustomer": "不会发送评价邮件：该地址不属于本店的任何顾客。",
+  "desk.pay.nothingLeft": "无需再付款",
+  "desk.pay.nothingLeftSub": "它会在 5 分钟内自动移至“待打包”。",
+  "desk.pay.cardBack": "已退回礼品卡",
+  "desk.order.bannerCardPart": "此订单因余款未按时支付而被取消。礼品卡支付的 {amount} 已退回卡中。",
+  "desk.order.bannerCardCovered": "礼品卡已支付此订单的全部金额。{amount} 已退回卡中。请询问顾客是否仍需要此订单。"
 }

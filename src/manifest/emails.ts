@@ -163,7 +163,7 @@ export const EMAIL_EN: EmailWords = {
   reference: "Reference",
   amount: "Amount",
   payBy: "Pay by {{order.transfer_by}} or the order is cancelled.",
-  refunding: "We're refunding {{order.total}} the way you paid. It can take a few days to show.",
+  refunding: "We're refunding {{order.goes_back}} the way you paid. It can take a few days to show.",
   nothingTaken: "Nothing was taken.",
   reason: "Reason",
   refundIfApproved: "Refund if we approve it",
@@ -205,33 +205,33 @@ export const EMAIL_EN: EmailWords = {
   "order-transfer": {
     name: "Order placed, to pay by bank transfer",
     subject: "Order {{order.number}}: pay by bank transfer",
-    preheader: "Pay {{order.total}} by {{order.transfer_by}}. Use {{order.number}} as the reference.",
+    preheader: "Pay {{order.due}} by {{order.transfer_by}}. Use {{order.number}} as the reference.",
     heading: "Thank you, {{recipient.first_name}}. Here's how to pay.",
-    paras: ["Send {{order.total}} by bank transfer, with {{order.number}} as the reference. We ship your order once the money arrives."],
+    paras: ["Send {{order.due}} by bank transfer, with {{order.number}} as the reference. We ship your order once the money arrives."],
     after: ["Ships within one shipping day of your payment arriving."],
   },
   "transfer-reminder": {
     name: "Bank transfer reminder",
     subject: "Reminder: pay for order {{order.number}} by {{order.transfer_by}}",
-    preheader: "We haven't received your bank transfer of {{order.total}} yet.",
+    preheader: "We haven't received your bank transfer of {{order.due}} yet.",
     heading: "Your order is waiting for your payment",
-    paras: ["We haven't received your bank transfer of {{order.total}} for order {{order.number}} yet."],
+    paras: ["We haven't received your bank transfer of {{order.due}} for order {{order.number}} yet."],
     after: ["If you've already paid, thank you. A transfer can take a day or two to reach us."],
   },
   "transfer-cancelled": {
     name: "Cancelled: the bank transfer didn't come",
     subject: "Order {{order.number}} was cancelled",
-    preheader: "We didn't receive the bank transfer by {{order.transfer_by}}. Nothing was taken.",
+    preheader: "We didn't receive the bank transfer by {{order.transfer_by}}.",
     heading: "We cancelled order {{order.number}}",
-    paras: ["We didn't receive your bank transfer by {{order.transfer_by}}, so the order was cancelled. Nothing was taken."],
+    paras: ["We didn't receive your bank transfer by {{order.transfer_by}}, so the order was cancelled."],
     after: ["If you sent the money after that, we'll send it back to your account."],
   },
   "order-cancelled-unpaid": {
     name: "Cancelled: not paid in time",
     subject: "Your order {{order.number}} was cancelled",
-    preheader: "It wasn't paid within {{practice.pay_hold_minutes}} minutes. Nothing was taken.",
+    preheader: "It wasn't paid within {{practice.pay_hold_minutes}} minutes.",
     heading: "Your order was cancelled",
-    paras: ["Your order was cancelled because it wasn't paid within {{practice.pay_hold_minutes}} minutes. Nothing was taken."],
+    paras: ["Your order was cancelled because it wasn't paid within {{practice.pay_hold_minutes}} minutes."],
   },
   "order-cancelled": {
     name: "Cancelled as the customer asked",
@@ -428,10 +428,10 @@ const RETURN_LINES: Block = {
  * An order's figures: the goods, the shipping, the tax and the total. Where the prices include VAT (OS-EU), no tax
  * row: the total, and under it the VAT it includes, sent only with a figure (`order.vat` is empty otherwise).
  */
-const totals = (all: EmailWords, last: string, eu: EuEmailWords): Block[] => [
+const totals = (all: EmailWords, last: string, eu: EuEmailWords, sum = "{{order.total}}"): Block[] => [
   REDUCTIONS,
-  unless(facts("totals", [row(all.goods, "{{order.goods}}"), row(all.shipping, "{{order.shipping}}"), row(all.tax, "{{order.tax}}"), row(last, "{{order.total}}")]), "order.vat"),
-  only(facts("totals-vat", [row(all.goods, "{{order.goods}}"), row(all.shipping, "{{order.shipping}}"), row(last, "{{order.total}}"), row(eu.vatIncl, "{{order.vat}}")]), "order.vat"),
+  unless(facts("totals", [row(all.goods, "{{order.goods}}"), row(all.shipping, "{{order.shipping}}"), row(all.tax, "{{order.tax}}"), row(last, sum)]), "order.vat"),
+  only(facts("totals-vat", [row(all.goods, "{{order.goods}}"), row(all.shipping, "{{order.shipping}}"), row(last, sum), row(eu.vatIncl, "{{order.vat}}")]), "order.vat"),
 ];
 const orderLines = (all: EmailWords): Block[] => [LINES, giftLines(all)];
 /**
@@ -448,7 +448,7 @@ const bankDetails = (all: EmailWords, eu: EuEmailWords): Block[] => [
         row(all.routing, "{{practice.transfer_routing}}"),
         row(all.account, "{{practice.transfer_account}}"),
         row(all.reference, "{{order.number}}"),
-        row(all.amount, "{{order.total}}"),
+        row(all.amount, "{{order.due}}"),
       ],
       all.bankTransfer,
     ),
@@ -463,15 +463,17 @@ const bankDetails = (all: EmailWords, eu: EuEmailWords): Block[] => [
         row(eu.iban, "{{practice.transfer_iban}}"),
         row(eu.bic, "{{practice.transfer_bic}}"),
         row(all.reference, "{{order.number}}"),
-        row(all.amount, "{{order.total}}"),
+        row(all.amount, "{{order.due}}"),
       ],
       all.bankTransfer,
     ),
     "practice.transfer_iban",
   ),
 ];
-/** What a cancelled order's money does: what was paid goes back, or nothing was taken. */
-const moneyBack = (all: EmailWords): Block[] => [only(text("refund", all.refunding), "order.paid_at"), unless(text("nothing", all.nothingTaken), "order.paid_at")];
+/** An order partly paid when it is placed (by a gift card): what it comes to and what is paid, before what is left to pay. */
+const partPaid = (all: EmailWords): Block => only(facts("part-paid", [row(all.total, "{{order.total}}"), row(all.paid, "{{order.paid}}")]), "order.part_paid");
+/** What a cancelled order's money does: what was paid of it goes back (`goes_back`, empty where nothing was), or nothing was taken. */
+const moneyBack = (all: EmailWords): Block[] => [only(text("refund", all.refunding), "order.goes_back"), unless(text("nothing", all.nothingTaken), "order.goes_back")];
 /** When it arrives, as Adminium dated it from the payment: left out while it has no date. */
 const arrival = (all: EmailWords): Block => only(facts("arrives", [row(all.arrives, "{{order.arrives_from}} – {{order.arrives_to}}")]), "order.arrives_from");
 const yourOrder = (all: EmailWords): Block => button("order", all.yourOrder, ORDER_LINK);
@@ -498,17 +500,17 @@ function layout(kind: Exclude<Kind, "withdrawal-receipt">, all: AllWords, eu: Eu
       break;
     case "order-transfer":
       blocks.push(text("meta", all.orderMeta), legalIntro(tag), ...body, ...bankDetails(all, eu), text("pay-by", all.payBy));
-      blocks.push(...orderLines(all), ...totals(all, all.toPay, eu));
+      blocks.push(...orderLines(all), partPaid(all), ...totals(all, all.toPay, eu, "{{order.due}}"));
       blocks.push(yourOrder(all), ...wordsLines(all));
       break;
     case "transfer-reminder":
       blocks.push(...body, ...bankDetails(all, eu), text("pay-by", all.payBy), yourOrder(all));
       break;
     case "transfer-cancelled":
-      blocks.push(...body, ...orderLines(all), button("shop", all.shopAgain, SHOP_LINK));
+      blocks.push(...body, ...moneyBack(all), ...orderLines(all), button("shop", all.shopAgain, SHOP_LINK));
       break;
     case "order-cancelled-unpaid":
-      blocks.push(...body, facts("order", [row(all.order, "{{order.number}}"), row(all.placed, "{{order.placed_at}}")]));
+      blocks.push(...body, ...moneyBack(all), facts("order", [row(all.order, "{{order.number}}"), row(all.placed, "{{order.placed_at}}")]));
       blocks.push(...orderLines(all), button("shop", all.shopAgain, SHOP_LINK));
       break;
     case "order-cancelled":

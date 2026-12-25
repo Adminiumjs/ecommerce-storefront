@@ -22,6 +22,7 @@ import { announce, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { PayReturn } from "./Checkout.tsx";
 import { includesVat, vatLabel } from "./Basket.tsx";
+import { nothingLeft } from "../pay.ts";
 import { countryCode, countryName, townLine } from "../../address.ts";
 import { ConfirmSheet, StatusPill, Steps, useDay, type Step } from "./AfterParts.tsx";
 
@@ -112,9 +113,12 @@ function OrderView({ read }: { read: OrderRead }) {
   const m = (v: unknown) => money(v, currency, locale);
   const status = String(o["status"] ?? "");
   const goods = o["kind"] !== "gift";
-  const paid = isPaid(o);
   const cancelled = status === "cancelled";
-  const unpaid = status === "paying" || status === "awaiting_transfer";
+  // Waiting for money, with some left to pay. One with nothing left (a gift card, points or a voucher took care of it) is
+  // asked for nothing: Adminium makes it paid within minutes.
+  const waits = status === "paying" || status === "awaiting_transfer";
+  const unpaid = waits && !nothingLeft({ order: o, payment: null });
+  const paid = isPaid(o) || (waits && !unpaid);
   const number = String(o["number"] ?? "");
 
   const steps: Step[] = goods
@@ -244,7 +248,11 @@ function OrderView({ read }: { read: OrderRead }) {
       {cancelled && (
         <div role="status" className="nl-after-cancelled">
           <Ban size={18} aria-hidden="true" />
-          <span>{cancelText(o, t, day, base?.settings.payHoldMinutes ?? null, locale)}</span>
+          <span>
+            {cancelText(o, t, day, base?.settings.payHoldMinutes ?? null, locale)}
+            {/* What a gift card had paid of it went back onto the card with the cancel. */}
+            {o["cancel_reason"] === "unpaid" && read.payments.some((p) => p["method"] === "gift_card" && !isZero(p["amount"])) && <> {t("after.cancelled.cardBack")}</>}
+          </span>
         </div>
       )}
       {cancel === "refused" && (

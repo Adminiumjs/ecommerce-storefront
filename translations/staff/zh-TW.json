@@ -885,5 +885,10 @@
   "desk.del.confirm": "刪除評價",
   "desk.toast.deleted": "評價已刪除。",
   "desk.toast.modeSaved": "已儲存。",
-  "desk.sell.toldReviewsNoCustomer": "不會寄送評價郵件：此地址不屬於本店的任何顧客。"
+  "desk.sell.toldReviewsNoCustomer": "不會寄送評價郵件：此地址不屬於本店的任何顧客。",
+  "desk.pay.nothingLeft": "無需再付款",
+  "desk.pay.nothingLeftSub": "它會在 5 分鐘內自動移至「待包裝」。",
+  "desk.pay.cardBack": "已退回禮物卡",
+  "desk.order.bannerCardPart": "這筆訂單因餘款未按時支付而取消。禮物卡支付的 {amount} 已退回卡中。",
+  "desk.order.bannerCardCovered": "禮物卡已支付這筆訂單的全部金額。{amount} 已退回卡中。請詢問顧客是否仍需要這筆訂單。"
 }

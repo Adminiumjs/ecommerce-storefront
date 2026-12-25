@@ -227,6 +227,8 @@ export interface FakePort extends ShopPort {
   /** Hold the next answers until let go. */
   hold: () => () => void;
   starts: { via: "link" | "mine"; orderId: Id }[];
+  /** The orders the page itself asked to be made paid: nothing was left to pay on them. */
+  covered: { via: "link" | "mine"; orderId: Id }[];
   payState: PayState;
   restocks: Id[];
   signups: string[];
@@ -474,6 +476,7 @@ export function fakePort(): FakePort {
     signedIn: false,
     pictures: [],
     starts: [],
+    covered: [],
     payState: "none",
     restocks: [],
     signups: [],
@@ -544,9 +547,10 @@ export function fakePort(): FakePort {
         const id = number;
         number += 1;
         const online = pay === "online";
-        const paid = made.payment !== null && made.payment.due === "0.00";
-        const order: Row = { ...made.order, id, number: `NL-${id}`, status: paid ? "paid" : made.order["status"], placed_at: "2026-08-18T18:40:00.000Z", pay_by: online ? "2026-08-18T19:10:00.000Z" : null, transfer_note: online ? null : `NL-${id}`, paid: made.payment?.amount ?? "0.00", due: made.payment?.due ?? made.order["total"] };
-        return { ...made, order, replayed: false, link: { token: `LINK${id}CODE00000000` }, payUrl: online && !paid ? `https://pay.example/${id}` : null };
+        // As Adminium answers it: waiting for money, even with nothing left to pay. The page's own move makes it paid.
+        const covered = (made.payment?.due ?? made.order["total"]) === "0.00";
+        const order: Row = { ...made.order, id, number: `NL-${id}`, placed_at: "2026-08-18T18:40:00.000Z", pay_by: online ? "2026-08-18T19:10:00.000Z" : null, transfer_note: online ? null : `NL-${id}`, paid: made.payment?.amount ?? "0.00", due: made.payment?.due ?? made.order["total"] };
+        return { ...made, order, replayed: false, link: { token: `LINK${id}CODE00000000` }, payUrl: online && !covered ? `https://pay.example/${id}` : null };
       });
     },
     payments: (): ShopPayments => ({
@@ -556,6 +560,10 @@ export function fakePort(): FakePort {
         return `https://pay.example/${String(orderId)}`;
       },
       state: async () => port.payState,
+      covered: async (via, orderId) => {
+        port.covered.push({ via, orderId });
+        return { status: "paid" };
+      },
     }),
     restock: async (variantId) => {
       port.restocks.push(variantId);

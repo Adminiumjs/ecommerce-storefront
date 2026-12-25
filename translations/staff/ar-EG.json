@@ -885,5 +885,10 @@
   "desk.del.confirm": "حذف التقييم",
   "desk.toast.deleted": "تم حذف التقييم.",
   "desk.toast.modeSaved": "تم الحفظ.",
-  "desk.sell.toldReviewsNoCustomer": "لا رسالة لطلب تقييم: هذا العنوان ليس لأحد عملاء المتجر."
+  "desk.sell.toldReviewsNoCustomer": "لا رسالة لطلب تقييم: هذا العنوان ليس لأحد عملاء المتجر.",
+  "desk.pay.nothingLeft": "لم يتبقَّ شيء للدفع",
+  "desk.pay.nothingLeftSub": "ينتقل من تلقاء نفسه إلى «للتغليف» خلال 5 دقائق.",
+  "desk.pay.cardBack": "عاد إلى بطاقة الهدية",
+  "desk.order.bannerCardPart": "أُلغي هذا الطلب لأن الباقي لم يُدفع في الوقت المحدد. عاد مبلغ {amount} إلى بطاقة الهدية.",
+  "desk.order.bannerCardCovered": "دفعت بطاقة هدية قيمة هذا الطلب كاملة. عاد مبلغ {amount} إلى البطاقة. اسأل العميل إن كان لا يزال يريده."
 }

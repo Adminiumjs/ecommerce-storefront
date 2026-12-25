@@ -885,5 +885,10 @@
   "desk.del.confirm": "Smazat recenzi",
   "desk.toast.deleted": "Recenze smazána.",
   "desk.toast.modeSaved": "Uloženo.",
-  "desk.sell.toldReviewsNoCustomer": "Žádný e-mail s žádostí o recenzi: tato adresa nepatří žádnému zákazníkovi obchodu."
+  "desk.sell.toldReviewsNoCustomer": "Žádný e-mail s žádostí o recenzi: tato adresa nepatří žádnému zákazníkovi obchodu.",
+  "desk.pay.nothingLeft": "Nezbývá nic zaplatit",
+  "desk.pay.nothingLeftSub": "Do 5 minut se sama přesune do „K zabalení“.",
+  "desk.pay.cardBack": "Zpět na dárkové kartě",
+  "desk.order.bannerCardPart": "Objednávka byla zrušena, protože zbytek nebyl zaplacen včas. Částka {amount} z dárkové karty je zpět na kartě.",
+  "desk.order.bannerCardCovered": "Dárková karta zaplatila celou objednávku. Částka {amount} je zpět na kartě. Zeptejte se zákazníka, zda ji stále chce."
 }

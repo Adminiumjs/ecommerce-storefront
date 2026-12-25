@@ -661,5 +661,7 @@
   "shop.rv.loading": "Chargement",
   "pay.reviews.no": "Ne m'envoyez pas de demande d'avis après ma commande",
   "pay.reviews.line": "Après votre commande, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, gratuitement : avec le lien de cet e-mail ou en écrivant à {email}.",
-  "shop.rv.page.takenDown": "Nous ne retirons un avis que s'il est injurieux, nomme une personne extérieure à notre équipe, ne nous concerne pas, semble faux, ou si son auteur le demande. Jamais pour ses étoiles."
+  "shop.rv.page.takenDown": "Nous ne retirons un avis que s'il est injurieux, nomme une personne extérieure à notre équipe, ne nous concerne pas, semble faux, ou si son auteur le demande. Jamais pour ses étoiles.",
+  "pay.nothingToPay": "Il ne reste rien à payer.",
+  "after.cancelled.cardBack": "Ce que votre carte cadeau avait payé est revenu sur la carte."
 }

@@ -399,6 +399,8 @@ export interface ShopPayments {
   start(via: "link" | "mine", orderId: Id): Promise<string>;
   /** How the order's newest online payment stands. */
   state(via: "link" | "mine", orderId: Id): Promise<PayState>;
+  /** An order with nothing left to pay (a gift card, points, a voucher or a code took care of it) is paid: the customer's own move. */
+  covered(via: "link" | "mine", orderId: Id): Promise<Row>;
 }
 
 /** OS-L: what "Cancel a contract" sends, as the customer typed it. */

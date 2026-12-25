@@ -6,6 +6,17 @@ Needs Adminium **0.4.0-rc.8 or later**, as 0.2.41 did.
 
 - **The desk's stock figures** read the pieces Inventory keeps for orders under
   Inventory's own name for them.
+- **An order with nothing left to pay is paid at once.** Where a gift card,
+  points, a voucher or a code takes care of all of it, the order is paid the
+  moment it is placed, whatever way to pay it was placed with: its customer has
+  the receipt, and nothing asks for money or sets a day to pay by. Orders that
+  wait when you update are moved to Paid within minutes.
+- **An order paid in part asks for the rest.** The bank-transfer e-mail and its
+  reminder name what is left, and what is paid already. When such an order is
+  cancelled, its e-mail names the sum that goes back.
+- **Back on the gift card**, a new choice in Orders' "Paid" filter, lists the
+  cancelled orders a gift card had paid: the money is on the card again, so
+  they are no longer under "Refunds to send".
 
 ## 0.2.41 (December 2026)
 

@@ -184,6 +184,10 @@ export const setting = (column: string) => ({ table: "settings", column });
 const CLOSURES = { table: "closures", from: "from_date", to: "to_date", active: "active" };
 const shipDays = (from: string, days: string | number) => ({ addWorkingDays: { from, days, weekdays: SHIP_DAYS, cutoff: CUTOFF, closures: CLOSURES } });
 const c0 = (column: string) => ({ coalesce: [column, 0] });
+/** The order's total less what its payments hold: what `due` keeps, worked out from the row itself. */
+const LEFT_TO_PAY = { sub: [c0("total"), c0("paid")] };
+/** 1 once an order holds pieces and nothing of it is left to pay. */
+const NOTHING_LEFT = { if: [{ gt: [LEFT_TO_PAY, 0] }, 0, { if: [{ gt: [c0("pieces"), 0] }, 1, 0] }] };
 
 // ── the words the tables share ──────────────────────────────────────────────
 
@@ -785,13 +789,14 @@ export const TABLES: Table[] = [
       strict: true,
       moves: {
         // The payment makes it paid; a gift card that covered it all does, through the order's own link.
-        // Before its deadline nobody cancels an order being paid: the clock does, at the deadline.
+        // Before its deadline nobody cancels an order being paid: the clock does, at the deadline. An order with nothing
+        // left to pay never ends as "not paid" (`may_end`).
         paying: [
           { to: "paid", requires: { where: [{ column: "due", lte: 0 }] } },
-          { to: "cancelled", requires: { time: { after: { column: "pay_by" } } } },
+          { to: "cancelled", requires: { where: [{ column: "may_end", eq: 1 }], time: { after: { column: "pay_by" } } } },
         ],
         // A transfer recorded by the owner makes it paid; the customer or the shop may cancel it while it waits.
-        awaiting_transfer: [{ to: "paid", requires: { where: [{ column: "due", lte: 0 }] } }, cancel()],
+        awaiting_transfer: [{ to: "paid", requires: { where: [{ column: "due", lte: 0 }] } }, { to: "cancelled", requires: { where: [{ column: "cancel_reason", isNull: false }, { column: "may_end", eq: 1 }] } }],
         paid: [
           { to: "packed", requires: { where: [{ column: "kind", eq: "goods" }] } },
           // Goods not sent by parcel (a pickup, or bought at the counter) go to the buyer in person.
@@ -953,6 +958,18 @@ export const TABLES: Table[] = [
       money("due_goods", "Left to pay for goods", { formula: { max: [0, { sub: [{ sub: [c0("total"), c0("gifts")] }, c0("paid")] }] } }),
       money("refunded", "Refunded", { rollup: { from: "payment_refunds", via: "order_id", sum: "counted" } }),
       figure("pieces", "Pieces", { rollup: { from: "order_lines", via: "order_id", sum: "qty" } }),
+      // 1 while the order waits for money and there is none to wait for: a gift card, points, a voucher or a code took
+      // care of all of it. The rule `nothing-left-to-pay` makes it paid, and nobody is told how to pay. (Counted only
+      // once it holds pieces: an order staff write begins empty, at nothing.)
+      { ref: "covered", type: "int", nullable: true, label: l("Nothing left to pay"), rules: { personal: false, formula: { if: [{ or: [{ eq: ["status", "paying"] }, { eq: ["status", "awaiting_transfer"] }] }, NOTHING_LEFT, 0] } } },
+      // 1 while it waits for a bank transfer with something left to pay: what the e-mails with the bank details go by.
+      { ref: "asks_transfer", type: "int", nullable: true, label: l("Waits for a transfer"), rules: { personal: false, formula: { if: [{ eq: ["status", "awaiting_transfer"] }, { sub: [1, NOTHING_LEFT] }, 0] } } },
+      // 0 only for a cancel that says "not paid in time" of an order with nothing left to pay: no clock makes that move.
+      { ref: "may_end", type: "int", nullable: true, label: l("May be cancelled"), rules: { personal: false, formula: { if: [{ eq: ["cancel_reason", "unpaid"] }, { sub: [1, NOTHING_LEFT] }, 1] } } },
+      // 1 while something of it is paid and something is not, else empty: the e-mails' line about what is paid already.
+      { ref: "part_paid", type: "int", nullable: true, label: l("Partly paid"), rules: { personal: false, formula: { if: [{ and: [{ gt: [c0("paid"), 0] }, { gt: [LEFT_TO_PAY, 0] }] }, 1, { div: [0, 0] }] } } },
+      // On a cancelled order, what was paid of it and goes back, or has gone: what its e-mail says. Empty where nothing was.
+      { ref: "goes_back", type: "money", nullable: true, label: l("Goes back"), rules: { personal: false, formula: { if: [{ and: [{ eq: ["status", "cancelled"] }, { gt: [{ add: [c0("paid"), c0("refunded")] }, 0] }] }, { add: [c0("paid"), c0("refunded")] }, { div: [0, 0] }] } } },
       // The pieces made with the buyer's words (a name on a sleeve): made to the buyer's own specification, so outside
       // the right of withdrawal (§ 312g(2) no. 1 BGB; product research, not legal advice), never sent back but faulty,
       // and once paid not the customer's to cancel.
@@ -989,9 +1006,12 @@ export const TABLES: Table[] = [
       // Its stock stays held 45 days from placing: a paid order keeps its stock until it is packed.
       at("stock_until", "Stock held until", { ...opt, rules: stamp({ addMinutes: { hours: 45 * 24 } }, onCreate) }),
       at("paid_at", "Paid at", { ...opt, rules: { rollup: { from: "payments", via: "order_id", latest: { of: "paid_at", by: "paid_at" } } } }),
+      // What the shipping days count from: the payment; the move to paid where none was needed (a voucher or a code took
+      // everything off). (Now, but never later than the payment.)
+      at("ready_from", "Shipping days count from", { ...opt, rules: stamp({ addMinutes: { minutes: 0, notAfter: { column: "paid_at" } } }, [{ columns: ["paid_at"] }, onState("status", "paid")]) }),
       // When it ships and arrives, worked out from the payment: the same day before the cut-off, else the next shipping day.
       // (And on the move to paid: an order a gift card pays in full has its payment in the create, before the move.)
-      date("ships_by", "Ships by", { ...opt, rules: stamp(shipDays("paid_at", 0), [{ columns: ["paid_at"] }, onState("status", "paid")]) }),
+      date("ships_by", "Ships by", { ...opt, rules: stamp(shipDays("ready_from", 0), [{ columns: ["paid_at"] }, onState("status", "paid")]) }),
       // (They watch the payment too: the payment's total moves `paid_at` alone, and works out only the stamps that watch it.)
       date("arrives_from", "Arrives from", { ...opt, rules: stamp(shipDays("ships_by", "transit_min"), [{ columns: ["paid_at", "ships_by", "transit_min"] }, onState("status", "paid")]) }),
       date("arrives_to", "Arrives by", { ...opt, rules: stamp(shipDays("ships_by", "transit_max"), [{ columns: ["paid_at", "ships_by", "transit_max"] }, onState("status", "paid")]) }),

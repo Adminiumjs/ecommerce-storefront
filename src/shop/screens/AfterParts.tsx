@@ -12,6 +12,7 @@ import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { dayShort, shopDay } from "../format.ts";
 import type { Row } from "../port.ts";
 import { useDialog } from "../parts.tsx";
+import { nothingLeft } from "../pay.ts";
 import { useShop } from "../store.ts";
 
 const STATUS_WORDS: Record<string, MessageKey> = {
@@ -37,7 +38,9 @@ const STATUS_TONE: Record<string, "in" | "low" | "out" | "info"> = {
 /** An order's status, as the customer reads it. */
 export function StatusPill({ order }: { order: Row }) {
   const { t } = useI18n();
-  const status = String(order["status"] ?? "");
+  const said = String(order["status"] ?? "");
+  // Waiting with nothing left to pay (a gift card, points or a voucher took care of it) is paid, to its customer.
+  const status = (said === "paying" || said === "awaiting_transfer") && nothingLeft({ order, payment: null }) ? "paid" : said;
   const key = STATUS_WORDS[status];
   if (key === undefined) return null;
   return (

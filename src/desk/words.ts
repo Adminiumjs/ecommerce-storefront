@@ -31,8 +31,8 @@ export function orderStatusWord(t: TFunction, order: Row): { label: string; tone
   }
 }
 
-export function payWord(t: TFunction, fmt: Fmt, order: Row): { label: string; tone: Tone; state: PayState } {
-  const state = payState(order);
+export function payWord(t: TFunction, fmt: Fmt, data: DeskData, order: Row): { label: string; tone: Tone; state: PayState } {
+  const state = payState(data, order);
   switch (state) {
     case "paid":
       return { label: t("desk.pay.paid"), tone: "pos", state };
@@ -42,6 +42,8 @@ export function payWord(t: TFunction, fmt: Fmt, order: Row): { label: string; to
       return { label: t("desk.pay.refunded"), tone: "neutral", state };
     case "owed":
       return { label: t("desk.pay.owed"), tone: "danger", state };
+    case "card-back":
+      return { label: t("desk.pay.cardBack"), tone: "neutral", state };
     default:
       return { label: t("desk.pay.notPaid"), tone: "neutral", state };
   }

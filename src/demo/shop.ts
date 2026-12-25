@@ -514,7 +514,7 @@ export class DemoShop implements ShopPort {
         w.insert("payments", { order_id: order.id, method: "gift_card", card_id: made.card.row.id, card_last4: made.card.row["last4"], amount: money(made.card.amount), card_balance_after: money(after), paid_at: w.nowIso(), made_by: "customer" });
       }
       w.changed();
-      if (pay === "transfer") w.mail("order-transfer", { to: order["email"], orderId: order.id, language: order["language"] });
+      if (pay === "transfer" && cents(order["due"]) > 0) w.mail("order-transfer", { to: order["email"], orderId: order.id, language: order["language"] });
       if (cents(order["due"]) <= 0 && ["paying", "awaiting_transfer"].includes(String(order["status"]))) {
         w.moveOrder(order.id, String(order["status"]), "paid", {}, CUSTOMER);
         if (order["kind"] === "gift") w.sendCards(order);
@@ -569,6 +569,14 @@ export class DemoShop implements ShopPort {
           if (order === undefined) throw refused("PUBLIC_REF_NOT_FOUND", 404);
           if (["paid", "packed", "shipped", "sent"].includes(String(order["status"]))) return "paid";
           return w.payStates.get(String(order.id)) ?? "none";
+        }),
+      covered: (_via, orderId) =>
+        answer(() => {
+          const order = w.get("orders", orderId);
+          if (order === undefined) throw refused("PUBLIC_REF_NOT_FOUND", 404);
+          if (cents(order["due"]) > 0 || !["paying", "awaiting_transfer"].includes(String(order["status"]))) throw refused("PUBLIC_STATE_REFUSED", 409);
+          w.moveOrder(order.id, String(order["status"]), "paid", {}, CUSTOMER);
+          return publicRow(order);
         }),
     };
   }

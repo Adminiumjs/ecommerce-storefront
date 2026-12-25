@@ -859,6 +859,7 @@ export class AdminiumShop implements ShopPort {
       },
       start: (via, orderId) => answer(async () => (await through(via).payments.start(refs[via], String(orderId))).payUrl),
       state: (via, orderId) => answer(async (): Promise<PayState> => (await through(via).payments.state(refs[via], String(orderId))).state),
+      covered: (via, orderId) => answer(() => through(via).update<Row>(refs[via], String(orderId), { status: "paid" })),
     };
   }
 

@@ -15,7 +15,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { useI18n } from "../../i18n/index.tsx";
 import { payAgain, stopPay, useCheckout } from "../checkout.ts";
 import { count, dayRange, dayShort, isZero, minus, money, shopDay, shopTime } from "../format.ts";
-import { firstName, type Held } from "../pay.ts";
+import { dueOf, firstName, nothingLeft, type Held } from "../pay.ts";
 import { LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
 import { go, today, useShop } from "../store.ts";
@@ -58,11 +58,6 @@ function BackToShop({ accent = false }: { accent?: boolean }) {
       {t("pay.backToShop")}
     </ShopLink>
   );
-}
-
-/** What is still to pay on the order: its own `due`, as Adminium keeps it. */
-function dueOf(held: Held): string {
-  return str(held.order["due"]) ?? held.payment?.due ?? str(held.order["total"]) ?? "0";
 }
 
 export function Paying() {
@@ -216,12 +211,12 @@ function PlacedTotals({ held }: { held: Held }) {
       {codes.length === 0 && !isZero(o["discount"]) && <TotalRow label={t("shop.basket.discount")} value={minus(o["discount"], currency, locale)} pos />}
       {goods && <TotalRow label={held.service === null ? t("shop.basket.shipping") : `${t("shop.basket.shipping")} · ${held.service}`} value={isZero(o["shipping"]) ? t("shop.basket.free") : m(o["shipping"])} words={isZero(o["shipping"])} />}
       {!includesVat(o) && <TotalRow label={t("shop.basket.tax")} value={m(o["tax"])} />}
-      <TotalRow label={t("shop.basket.total")} value={m(o["total"])} strong={!card} />
+      <TotalRow label={t("shop.basket.total")} value={m(o["total"])} strong={!card || isZero(held.payment?.due)} />
       {includesVat(o) && o["vat"] != null && <TotalRow label={vatLabel(o, t, locale)} value={m(o["vat"])} />}
       {card && held.payment !== null && (
         <>
           <TotalRow label={held.card === null ? t("shop.basket.giftCard") : `${t("shop.basket.giftCard")} · ${held.card}`} value={minus(held.payment.amount, currency, locale)} pos />
-          <TotalRow label={t("shop.basket.toPay")} value={m(held.payment.due)} strong />
+          {!isZero(held.payment.due) && <TotalRow label={t("shop.basket.toPay")} value={m(held.payment.due)} strong />}
         </>
       )}
     </div>
@@ -236,13 +231,15 @@ export function Confirmation({ held }: { held: Held }) {
   const number = <Mono>{str(o["number"]) ?? ""}</Mono>;
   const name = firstName(held.name);
   // An order paid online reaches its confirmation only once paid (by the pay page, or a gift card in full).
-  const paid = held.online || PAID.has(String(o["status"] ?? ""));
+  // One with nothing left to pay is paid too, however it was to be paid: nothing is asked for.
+  const paid = held.online || PAID.has(String(o["status"] ?? "")) || nothingLeft(held);
   const transfer = !held.online && !paid;
   const goods = held.lines.length > 0;
   const m = (v: unknown) => <Mono>{money(v, currency, locale)}</Mono>;
   const shipsDay = shopDay(o["ships_by"] ?? o["est_ships_by"], tz);
   const from = o["arrives_from"] ?? o["est_from"];
   const to = o["arrives_to"] ?? o["est_to"];
+  // (A gift card that paid all of it: what it paid, where the order's own figure is not here yet.)
   const paidAmount = isZero(o["paid"]) ? o["total"] : o["paid"];
   const transferBy = shopDay(o["transfer_by"], tz);
   const note = str(o["transfer_note"]);

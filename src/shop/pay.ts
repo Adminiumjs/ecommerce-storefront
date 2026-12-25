@@ -11,6 +11,7 @@
 import { newClientKey } from "@adminiumjs/public-client";
 
 import type { AdminiumShop } from "./door.ts";
+import { isZero } from "./format.ts";
 import type { Applied, Id, PayState, Posting, Quote, Row, ShopPort, StockWord } from "./port.ts";
 import type { BasketLine } from "./store.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
@@ -204,6 +205,17 @@ export function movedLines(orderable: readonly BasketLine[], quote: Quote): { li
  * finish, not paid yet, cancelled unpaid, paid after it was cancelled, or a
  * pay link Adminium would not give.
  */
+/** What is still to pay on an order: its own `due`, as Adminium keeps it. */
+export function dueOf(held: Pick<Held, "order" | "payment">): string {
+  const said = [held.order["due"], held.payment?.due, held.order["total"]].find((v) => v !== null && v !== undefined && v !== "");
+  return said === undefined ? "0" : String(said);
+}
+
+/** Whether nothing is left to pay on it. An answer that names no figure says nothing of the kind. */
+export function nothingLeft(held: Pick<Held, "order" | "payment">): boolean {
+  return (held.order["due"] ?? held.payment?.due ?? held.order["total"] ?? null) !== null && isZero(dueOf(held));
+}
+
 export type Back = "handoff" | "checking" | "confirming" | "paid" | "failed" | "notPaid" | "expired" | "paidCancelled" | "startRefused";
 
 /** The statuses an order is in once its money is in. */
