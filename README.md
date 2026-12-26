@@ -13,9 +13,9 @@ cut-off — and the shop ships Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.4.15** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.17** or later, on SQLite, Postgres or MySQL.
 - Nothing else is required: browsing, ordering, paying, packing and shipping work on
-  Adminium alone. Eight add-ons are offered at install, four of them ticked:
+  Adminium alone. Nine add-ons are offered at install, four of them ticked:
   - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it
     is packed, and tells shoppers "Only 3 left" and "Sold out". Without it every variant
     sells, and the desk marks one "Sold out" by hand.
@@ -31,19 +31,17 @@ cut-off — and the shop ships Monday to Friday.
   - **Barcode labels** — SKU labels for the stockroom.
   - **Live chat** and **Landing pages** — a chat window on the shop; landing pages for a
     season or a sale.
+  - **Deliveries** (1.0.58 or later) — the shop's own vans: rounds for the office, a phone
+    for the driver, a page for the customer. See "The shop's own van" below.
 
-**Deliveries** (the shop's own vans: rounds for the office, a phone for the driver, a page
-for the customer) is prepared but not offered at install yet: the shop suggests eight
-add-ons already, and the Adminium it asks for takes no ninth. One line in
-`src/van.ts` names it (`DELIVERIES_NAMED`), and `van.test.ts` fails on the day it
-can be switched on. See "The shop's own van" below.
+## Updating to 0.2.43
 
-## Updating to the next version
-
-Update Adminium first (**0.4.15** or later), then the shop. The update keeps every row, and
+Update Adminium first (**0.4.17** or later), then the shop. The update keeps every row, and
 orders that wait, are packed or are shipped go on as they were. It asks you to allow what
 the new version shows on the shop's public page: whether an order goes with the shop's own
-van, its day, and how far it is. Allow it, or keep 0.2.42.
+van, its day, and how far it is. Allow it, or keep 0.2.42. A shop that does not install
+Deliveries sees no difference; one that wants its own van installs the add-on (1.0.58 or
+later) and marks a shipping service "Our own van".
 
 ## Updating to 0.2.42
 
@@ -124,13 +122,17 @@ otherwise.
   may still be handed over; the desk says so, and shows it if it happened.
 - **A corrected address reaches the driver**, by the owner or the manager, until the driver
   has set off for the door; and again after a failed try.
+- **Handed over only in part**, the order says how much ("3 of 6"), its customer reads that
+  the shop will be in touch, and Today reminds the desk until money went back or a month
+  has passed.
 - **The order turns to Shipped by itself** when the driver sets off for the door, or when it
   was handed over or could not be. The shop's own "shipped" e-mail stays unsent for these
   orders, because Deliveries writes to the customer.
 - **A delivery that failed decides nothing.** The desk says what happened and whether the van
   comes again; the shop sends it again or gives the money back.
 - **Deliveries switched off or removed**, the service is not offered, and an order that is
-  under way can be shipped by hand like any other.
+  under way can be shipped by hand like any other. Its address can still be corrected as long
+  as Deliveries has no stop of it; otherwise once Deliveries is back.
 - **Someone who has their details removed in the shop** is still named in Deliveries for now:
   the desk says so on the order and on Today, and staff remove them there too ("Remove this
   person's details" on the stop).
