@@ -293,7 +293,13 @@ describe.skipIf(why !== null)(`codes and gift cards at Northline's checkout${why
           expect(await balanceOf(card.id)).toBe("30.00");
 
           // Orders from before keep what they have, and staff can cancel them.
-          for (const made of [coded, carded]) ok(await stand.staff.patch(`${stand.data("orders")}/${String(made.body.data["id"])}`, { values: { status: "cancelled", cancel_reason: "asked" } }));
+          // (Their half hour to pay is over by this clock: the shop's own rule may have cancelled one a moment earlier.)
+          for (const made of [coded, carded]) {
+            const id = made.body.data["id"];
+            const done = await stand.staff.patch(`${stand.data("orders")}/${String(id)}`, { values: { status: "cancelled", cancel_reason: "asked" } });
+            expect([200, 409], JSON.stringify(done.body).slice(0, 400)).toContain(done.status);
+            expect((await stand.row("orders", id))["status"]).toBe("cancelled");
+          }
         } finally {
           ok(await stand.staff.patch("/api/v1/add-ons/offers", { attachedTo: "ecommerce-shop", enabled: true }));
         }
