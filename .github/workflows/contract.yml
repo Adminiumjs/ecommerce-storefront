@@ -4,16 +4,17 @@
 # build, the unit suite, the manifest; never hand-edited).
 #
 #   the contract   `src/contract/`: this repo's manifest and sample installed,
-#                  with Inventory, Offers & gift cards, Invoices & Receipts and
-#                  Forms & surveys, on a BUILT Adminium on SQLite, Postgres 16
+#                  with Inventory, Offers & gift cards, Invoices & Receipts,
+#                  Forms & surveys and Deliveries, on a BUILT Adminium on SQLite, Postgres 16
 #                  and MySQL 8.4 — a shopper's order and what follows it, the
 #                  stock and code races, payments, returns, reviews, the
 #                  desk's roles, every e-mail sent to the SMTP sink, the
 #                  owner's Landing pages drawn inside the built shop, and the
 #                  rework installed into a database still holding the old
 #                  example's tables, and the last release (0.2.39, its
-#                  package) updated in place to this build, and 0.2.41 with
-#                  orders waiting for their money, or on the way. It skips
+#                  package) updated in place to this build, 0.2.41 with orders
+#                  waiting for their money, and 0.2.42 with orders on
+#                  the way. It skips
 #                  without the checkouts; here `ADMINIUM_REQUIRE_CONTRACT=1`
 #                  makes a skip a failure, so it cannot go quietly green.
 #   the builds     both hosted sides and the website's demo (`demo.json`).
@@ -32,8 +33,8 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.4.15
-  ADD_ONS_REF: v1.0.57
+  ADMINIUM_REF: v0.4.17
+  ADD_ONS_REF: v1.0.58
 
 jobs:
   contract:
@@ -103,20 +104,20 @@ jobs:
       # The add-ons the contract installs: the four the shop ticks at install,
       # DHL and Barcode labels, which the desk mounts, and Landing pages, whose
       # live pages the shop shows inside itself (`pages.contract.test.ts`); and
-      # Deliveries, once the release named above has it (`van.contract.test.ts`).
+      # Deliveries, for the shop's own van (`van.contract.test.ts`).
       - name: Build the add-ons the shop names
         run: |
           cd .add-ons
           npm ci
           for key in inventory offers invoices forms shipping-dhl barcode-labels pages deliveries; do
-            if [ -d "packages/$key" ]; then npm run build -w "packages/$key"; elif [ "$key" != deliveries ]; then exit 1; fi
+            npm run build -w "packages/$key"
           done
 
-      # Two earlier releases, as an operator has them installed: the update contracts install these bytes, checked
+      # Three earlier releases, as an operator has them installed: the update contracts install these bytes, checked
       # against RELEASES.json, and update them in place to this build.
       - name: The earlier releases' packages
         run: |
-          for version in 0.2.39 0.2.41; do
+          for version in 0.2.39 0.2.41 0.2.42; do
             curl -fsSL "https://downloads.adminium.dev/apps/ecommerce-shop/ecommerce-shop-$version.tgz" -o "$RUNNER_TEMP/ecommerce-shop-$version.tgz"
           done
 
@@ -143,6 +144,7 @@ jobs:
           ADMINIUM_REQUIRE_CONTRACT: "1"
           CONTRACT_FROM_0239: ${{ runner.temp }}/ecommerce-shop-0.2.39.tgz
           CONTRACT_FROM_0241: ${{ runner.temp }}/ecommerce-shop-0.2.41.tgz
+          CONTRACT_FROM_0242: ${{ runner.temp }}/ecommerce-shop-0.2.42.tgz
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
         # One file at a time: each boots a server on every engine.

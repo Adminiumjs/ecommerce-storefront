@@ -5,13 +5,6 @@
  */
 export type VanRow = Record<string, unknown>;
 
-/**
- * Whether the manifest names Deliveries: THE ONE LINE THAT SWITCHES THE VAN ON (`manifest/van.ts` says what for, and
- * when). While it says no, an order hands Deliveries nothing, so the checkout does not offer the van and the desk does
- * not count on it, even where somebody installed Deliveries for itself.
- */
-export const DELIVERIES_NAMED: boolean = false;
-
 /** Whether a customer's removal in the shop reaches the stop by itself. No Adminium in reach carries it yet, so the desk says what to do by hand. */
 export const REMOVAL_REACHES_DELIVERIES: boolean = false;
 
@@ -48,5 +41,11 @@ export function vanState(order: VanRow): VanState | null {
 }
 
 /** How a delivery ended, by the figure the order keeps of it (`delivery_how`); null for a reason only the shop knows. */
-export const HOW = { door: 1, neighbour: 2, left: 3, counter: 4, nobody: 5 } as const;
+export const HOW = { door: 1, neighbour: 2, left: 3, counter: 4, nobody: 5, part: 6 } as const;
 export const howOf = (order: VanRow): number | null => (set(order["delivery_how"]) ? Number(order["delivery_how"]) : null);
+
+/** "3/6" as Deliveries writes that only some of it was handed over; null for anything else. */
+export function partOf(note: unknown): { some: string; all: string } | null {
+  const found = /^(\d+)\/(\d+)$/.exec(String(note ?? ""));
+  return found === null ? null : { some: found[1]!, all: found[2]! };
+}

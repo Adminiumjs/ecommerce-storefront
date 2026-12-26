@@ -22,14 +22,17 @@ describe("counted entries", () => {
   });
 
   it("ask for a floor that reads the words (0.3.98 counts, 0.4.0-rc.5 publishes reviews) and pass its validator; an older floor refuses them", () => {
-    expect(MIN_ADMINIUM).toBe("0.4.15");
+    expect(MIN_ADMINIUM).toBe("0.4.17");
     expect(shipped.compatibility["minAdminiumVersion"]).toBe(MIN_ADMINIUM);
     const now = validateManifest(shipped);
     expect(now.ok ? [] : now.issues).toEqual([]);
     const older = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.3.96" } });
-    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("review.publish"), expect.stringContaining("counted")]);
+    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual(expect.arrayContaining([expect.stringContaining("review.publish"), expect.stringContaining("counted")]));
     // An rc before the review word's `publish` reads it not.
     const rc4 = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.4.0-rc.4" } });
-    expect(rc4.ok ? [] : rc4.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("review.publish")]);
+    expect(rc4.ok ? [] : rc4.issues.map((i) => JSON.stringify(i.path))).toContainEqual(expect.stringContaining("review.publish"));
+    // 0.4.16 takes eight suggested add-ons; Deliveries is the ninth.
+    const eight = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.4.16" } });
+    expect(eight.ok ? [] : eight.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("addOns.suggests")]);
   });
 });

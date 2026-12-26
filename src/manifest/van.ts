@@ -3,15 +3,6 @@
  * orders on a round, gives the driver a phone and the customer a page) and
  * what it hears back.
  *
- * ONE LINE SWITCHES IT ON: `DELIVERIES_NAMED` in `src/van.ts`. An app may suggest eight
- * add-ons on the Adminium this one asks for, and the shop suggests eight, so
- * Deliveries cannot be named yet; and neither a feature nor a posting may ask
- * for an add-on the manifest does not name. Until then the columns, the moves
- * and the screens are here and nothing fills them: no service is marked as the
- * van's, and an order goes as it always did. `van.test.ts` asks the validator
- * of the app's floor whether it takes a ninth, and fails on the day it does
- * and that line still says no.
- *
  * Three postings, and two on the order itself: an answer goes only to the
  * posting that made the stop, so `van` is posted once and hears, and
  * `van-address` is posted again whenever the address changes and hears
@@ -19,9 +10,6 @@
  * address, its lines.
  */
 import { l } from "./labels.ts";
-
-/** Whether the manifest names Deliveries. Switch it on (`src/van.ts`) with a floor (`MIN_ADMINIUM`) that takes more than eight suggested add-ons. */
-export { DELIVERIES_NAMED } from "../van.ts";
 
 export const DELIVERIES = "deliveries";
 export const DELIVERIES_RANGE = "^1.0.58";
@@ -86,17 +74,6 @@ export const VAN_ON_ORDERS = [
 export const VAN_ON_LINES = [{ id: "van-line", needs: VAN_FEATURE, via: "order_id", into: into("line"), ...handedOver, map: { name: "product_name", quantity: "qty", note: "variant_label" } }];
 
 type Doc = Record<string, unknown>;
-type Named = { suggests: Doc[]; features: Doc[] };
-
-/** The add-ons with Deliveries among them; `insteadOf` leaves one out for it, on an Adminium that takes eight. */
-export function withDeliveries(addOns: Named, insteadOf?: string): Named {
-  const gone = addOns.suggests.filter((s) => s["key"] === insteadOf).map((s) => s["key"]);
-  return {
-    suggests: [...addOns.suggests.filter((s) => !gone.includes(s["key"])), VAN_SUGGESTION],
-    features: [...addOns.features.filter((f) => !(f["requires"] as string[]).some((key) => gone.includes(key))), VAN_FEATURE_ENTRY],
-  };
-}
-
 /** The tables with the van's postings on the order and its lines. */
 export function withVanPostings<T extends { ref: string; postings?: Doc[] }>(tables: readonly T[]): T[] {
   const more: Record<string, Doc[]> = { orders: VAN_ON_ORDERS, order_lines: VAN_ON_LINES };

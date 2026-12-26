@@ -8,7 +8,6 @@
  * is paid, carrying the total shown and the retry key; a refusal read as the
  * pages read one.
  */
-import { DELIVERIES_NAMED } from "../van.ts";
 import { describe, expect, it } from "vitest";
 
 import { AdminiumShop, productFilters, type ShopServed } from "./door.ts";
@@ -177,9 +176,9 @@ describe("the shop's add-ons", () => {
     expect(read.query.toString()).not.toContain("H8WD3RTM7Q2K");
   });
 
-  it("counts on Deliveries only while this app hands it its orders, however it came to be installed", () => {
+  it("counts on Deliveries where it is connected", () => {
     const { shop } = door(() => ({ body: {} }), { addOns: { deliveries: { present: true } } });
-    expect(shop.features().deliveries).toBe(DELIVERIES_NAMED);
+    expect(shop.features().deliveries).toBe(true);
   });
 });
 

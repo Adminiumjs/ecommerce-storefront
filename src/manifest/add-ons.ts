@@ -12,6 +12,7 @@
  * of the shop works as before. Shipping labels buys real labels on the shop's
  * own Shippo account (`shipping-labels`). DHL stays a demo of the dispatch flow
  * (`labels`). Without either, staff type the carrier and tracking number.
+ * Deliveries puts orders on the shop's own vans (`own-van`, `van.ts`).
  *
  * Every range names this round's add-ons release: Inventory's words for a
  * hold, Offers' cards sold online and their recall, Invoices' packing slip and
@@ -19,6 +20,7 @@
  * Barcode labels attached to this shop's 0.2 line.
  */
 import { l } from "./labels.ts";
+import { VAN_FEATURE_ENTRY, VAN_SUGGESTION } from "./van.ts";
 
 export const ADD_ONS_RANGE = "^1.0.33";
 /** Plan 91: Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
@@ -34,6 +36,7 @@ export const ADD_ONS = {
     { key: "shipping-shippo", range: "^1.0.36", reason: l("Buy shipping labels on your own Shippo account.") },
     { key: "barcode-labels", range: ADD_ONS_RANGE, reason: l("Print SKU labels for the stockroom.") },
     { key: "live-chat", range: ADD_ONS_RANGE, reason: l("Answer shoppers in a chat window on the shop.") },
+    VAN_SUGGESTION,
   ],
   features: [
     { id: "stock", label: l("Stock per size and colour"), requires: ["inventory"] },
@@ -45,5 +48,6 @@ export const ADD_ONS = {
     { id: "labels", label: l("DHL dispatch (demo carrier)"), requires: ["shipping-dhl"] },
     { id: "shipping-labels", label: l("Shipping labels"), requires: ["shipping-shippo"] },
     { id: "sku-labels", label: l("SKU labels"), requires: ["barcode-labels"] },
+    VAN_FEATURE_ENTRY,
   ],
 };

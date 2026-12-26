@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.42",
+  "version": "0.2.43",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.15",
+    "minAdminiumVersion": "0.4.17",
     "engines": [
       "sqlite",
       "postgres",
@@ -260,6 +260,20 @@
           "zh-CN": "在店铺的聊天窗口中答复顾客。",
           "zh-TW": "在商店的聊天視窗中答覆顧客。"
         }
+      },
+      {
+        "key": "deliveries",
+        "range": "^1.0.58",
+        "reason": {
+          "en-US": "Drive orders to customers yourself: rounds for the office, a phone for the driver, a page for the customer.",
+          "de-DE": "Bestellungen selbst ausfahren: Touren für das Büro, ein Telefon für den Fahrer, eine Seite für den Kunden.",
+          "fr-FR": "Livrez vous-même vos commandes : des tournées pour le bureau, un téléphone pour le chauffeur, une page pour le client.",
+          "da-DK": "Kør selv ordrerne ud: ruter til kontoret, en telefon til chaufføren, en side til kunden.",
+          "cs-CZ": "Rozvážejte objednávky sami: trasy pro kancelář, telefon pro řidiče, stránka pro zákazníka.",
+          "ar-EG": "توصيل الطلبات بسيارتك: جولات للمكتب، وهاتف للسائق، وصفحة للعميل.",
+          "zh-CN": "自己送货上门：办公室安排车次，司机用手机，顾客有专属页面。",
+          "zh-TW": "自己送貨到府：辦公室安排車次，司機用手機，顧客有專屬頁面。"
+        }
       }
     ],
     "features": [
@@ -405,6 +419,22 @@
         },
         "requires": [
           "barcode-labels"
+        ]
+      },
+      {
+        "id": "own-van",
+        "label": {
+          "en-US": "Our own van",
+          "de-DE": "Unser eigener Wagen",
+          "fr-FR": "Notre propre camionnette",
+          "da-DK": "Vores egen varevogn",
+          "cs-CZ": "Naše vlastní dodávka",
+          "ar-EG": "سيارتنا الخاصة",
+          "zh-CN": "本店货车",
+          "zh-TW": "本店貨車"
+        },
+        "requires": [
+          "deliveries"
         ]
       }
     ]
@@ -5766,6 +5796,97 @@
               }
             },
             "map": {}
+          },
+          {
+            "id": "van",
+            "needs": "own-van",
+            "into": {
+              "addOn": "deliveries",
+              "ledger": "stops",
+              "action": "stop"
+            },
+            "only": {
+              "column": "by_van",
+              "eq": true
+            },
+            "post": {
+              "on": {
+                "to": [
+                  "packed",
+                  "shipped"
+                ]
+              }
+            },
+            "reverse": {
+              "on": {
+                "to": [
+                  "paid",
+                  "cancelled"
+                ],
+                "from": [
+                  "packed"
+                ]
+              }
+            },
+            "map": {
+              "reference": "number",
+              "language": "language"
+            },
+            "receipt": "van_receipt",
+            "hears": {
+              "delivery_state": "state",
+              "delivery_stage": "stage",
+              "delivered_at": "ended_at",
+              "delivery_note": "outcome",
+              "window_from": "window_from",
+              "window_to": "window_to",
+              "delivery_day": "run_day",
+              "again_on": "again_on"
+            }
+          },
+          {
+            "id": "van-address",
+            "needs": "own-van",
+            "into": {
+              "addOn": "deliveries",
+              "ledger": "stops",
+              "action": "address"
+            },
+            "only": {
+              "column": "by_van",
+              "eq": true
+            },
+            "post": {
+              "on": {
+                "to": [
+                  "packed",
+                  "shipped"
+                ]
+              }
+            },
+            "reverse": {
+              "on": {
+                "to": [
+                  "paid",
+                  "cancelled"
+                ],
+                "from": [
+                  "packed"
+                ]
+              }
+            },
+            "onChange": "repost",
+            "map": {
+              "name": "ship_name",
+              "line1": "address_line1",
+              "line2": "address_line2",
+              "postcode": "zip",
+              "town": "city",
+              "country": "ship_country",
+              "phone": "phone",
+              "email": "email",
+              "wanted_day": "van_day"
+            }
           }
         ],
         "states": {
@@ -7566,9 +7687,33 @@
                                   },
                                   5,
                                   {
-                                    "div": [
-                                      0,
-                                      0
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "delivery_stage",
+                                          4
+                                        ]
+                                      },
+                                      {
+                                        "if": [
+                                          {
+                                            "isNull": "delivery_note"
+                                          },
+                                          {
+                                            "div": [
+                                              0,
+                                              0
+                                            ]
+                                          },
+                                          6
+                                        ]
+                                      },
+                                      {
+                                        "div": [
+                                          0,
+                                          0
+                                        ]
+                                      }
                                     ]
                                   }
                                 ]
@@ -10444,6 +10589,40 @@
             "map": {
               "what": "variant_id",
               "quantity": "qty"
+            }
+          },
+          {
+            "id": "van-line",
+            "needs": "own-van",
+            "via": "order_id",
+            "into": {
+              "addOn": "deliveries",
+              "ledger": "stops",
+              "action": "line"
+            },
+            "post": {
+              "on": {
+                "to": [
+                  "packed",
+                  "shipped"
+                ]
+              }
+            },
+            "reverse": {
+              "on": {
+                "to": [
+                  "paid",
+                  "cancelled"
+                ],
+                "from": [
+                  "packed"
+                ]
+              }
+            },
+            "map": {
+              "name": "product_name",
+              "quantity": "qty",
+              "note": "variant_label"
             }
           }
         ],

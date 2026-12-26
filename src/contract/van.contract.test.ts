@@ -20,23 +20,18 @@ import { randomBytes } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { buildManifest } from "../manifest/build.ts";
-import { DELIVERIES, DELIVERIES_NAMED, HEARD } from "../manifest/van.ts";
-import { appBundle, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
+import { DELIVERIES, HEARD } from "../manifest/van.ts";
+import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { ADD_ONS, ADMIN, CLOCK, customer, goodsOrder, num, place, shopOf, standUp, yes, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 
 const why = missing() ?? [...ADD_ONS, DELIVERIES].map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
-// Asked of a checkout that has no Deliveries yet, this one skips until the manifest names it.
-if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1" && DELIVERIES_NAMED) throw new Error(`the van contract must run here, and cannot: ${why}`);
+if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the van contract must run here, and cannot: ${why}`);
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5480);
 /** Answers come by way of Adminium's queue, behind the mails of a whole morning. */
 const HEARING = 90_000;
 const HOUR = 3_600_000;
 const iso = (at: number) => new Date(at).toISOString();
 const day = (value: unknown) => (value === null || value === undefined ? null : String(value).slice(0, 10));
-
-/** The manifest with the van: as it ships once it names Deliveries, else with Deliveries in the place of one the van has nothing to do with. */
-const VAN_MANIFEST = JSON.stringify(buildManifest(DELIVERIES_NAMED ? {} : { van: true, insteadOf: "live-chat" }));
 
 describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
@@ -96,9 +91,9 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
       const staged = (n: number) => (row: Row) => row["delivery_stage"] !== null && num(row["delivery_stage"]) === n;
 
       /** An order the desk takes over the phone for `service`, with nothing left to pay. */
-      const paidOrder = async (service: "van" | "standard", sku = "NL-MUG-MOS", more: Row = {}): Promise<Row> => {
+      const paidOrder = async (service: "van" | "standard", sku = "NL-MUG-MOS", more: Row = {}, qty = 1): Promise<Row> => {
         const order = await stand.create("orders", { name: "Ada Hale", email: `ada.${engine}@northline-shoppers.dev`, language: "en-US", kind: "goods", pay_method: "transfer", status: "awaiting_transfer", ship_name: "Ada Hale", address_line1: "500 Pine St", city: "Springfield", zip: "97477", region_id: shop.region("OR")["id"], offer_id: shop.offer(service, "OR")["id"], ...more });
-        await stand.create("order_lines", { order_id: order["id"], variant_id: shop.variant(sku)["id"], qty: 1 });
+        await stand.create("order_lines", { order_id: order["id"], variant_id: shop.variant(sku)["id"], qty });
         const { due } = await get(order);
         if (num(due) > 0) await stand.create("payments", { order_id: order["id"], method: "transfer", amount: due, paid_at: iso(now()) });
         const row = await get(order);
@@ -126,7 +121,7 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
       };
 
       beforeAll(async () => {
-        stand = await standUp(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, "van", { app: appBundle({ manifest: VAN_MANIFEST }), addOns: [...ADD_ONS, DELIVERIES] });
+        stand = await standUp(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, "van", { addOns: [...ADD_ONS, DELIVERIES] });
         started = Date.now();
         // The owner marks a service as the van's, and gives it a price in the zones it drives to.
         const service = await stand.create("shipping_services", { code: "van", label: "Our own van", own_van: true, transit_min: 1, transit_max: 1, position: 9 });
@@ -268,6 +263,19 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         await home(run);
       });
 
+      it("learns that only some of it was handed over", async () => {
+        const order = await paidOrder("van", "NL-MUG-MOS", {}, 3);
+        await pack(order);
+        const [stop] = await stopsOf(order);
+        const run = await letOut([stop!]);
+        const [item] = (await stand.rows("deliveries_stop_items")).filter((i) => String(i["stop_id"]) === String(stop!["id"]));
+        await set(driver, "deliveries_stop_items", item!["id"], { short: 1 });
+        await handOver(stop!, { kind: "door" });
+        const row = await heard(order, "that only some of it came", (o) => o["status"] === "shipped" && staged(4)(o));
+        expect([row["delivery_state"], row["delivery_note"], num(row["delivery_how"])]).toEqual(["delivered", "2/3", 6]);
+        await home(run);
+      });
+
       it("learns it was not delivered, and decides nothing: the money and the order stay staff's", async () => {
         const order = await paidOrder("van");
         await pack(order);
@@ -322,6 +330,49 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         expect((await set(packer, "orders", order["id"], { status: "handed" }, { from: "paid" }))["status"]).toBe("handed");
         await home(run);
       });
+
+      it("has a person's details removed from Deliveries with their account: by themselves, by staff, and while it is switched off", async () => {
+        const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));
+        const TABLES = ["deliveries_stops", "deliveries_stop_items", "deliveries_handovers", "deliveries_tries"];
+        /** Every word Deliveries still has of somebody, over the tables a stop writes to. */
+        const kept = async (words: string[]): Promise<string[]> => {
+          const all = JSON.stringify(await Promise.all(TABLES.map((table) => stand.rows(table))));
+          return words.filter((word) => all.includes(word));
+        };
+        for (const [way, name, street] of [["self", "Vera Quint", "11 Birch Way"], ["staff", "Willa Quint", "12 Birch Way"], ["off", "Xena Quint", "13 Birch Way"]] as const) {
+          const who = { name, email: `${way}.gone.${engine}@northline-shoppers.dev` };
+          const words = [name, who.email, street];
+          const known = await customer(stand, who.name, who.email);
+          const order = await paidOrder("van", "NL-MUG-MOS", { ...who, customer_id: known["id"], ship_name: name, address_line1: street });
+          await pack(order);
+          await heard(order, "its stop", staged(1));
+          const [stop] = await stopsOf(order);
+          const run = await letOut([stop!]);
+          await handOver(stop!, { kind: "door", to_name: name });
+          await heard(order, "delivered", staged(4));
+          await home(run);
+          expect(await kept(words), way).toEqual(words);
+          if (way === "off") await toggle(false);
+          try {
+            if (way === "self") {
+              const tab = stand.shopper();
+              await tab.signIn(stand.server, who.email);
+              const gone = await tab.raw("DELETE", "/api/v1/public/account");
+              expect([200, 202, 204], JSON.stringify(gone.body).slice(0, 400)).toContain(gone.status);
+            } else {
+              const gone = await stand.staff.post<{ data: unknown }>("/api/v1/privacy/erase", { address: who.email, confirm: who.email });
+              expect(gone.status, JSON.stringify(gone.body).slice(0, 600)).toBe(200);
+            }
+          } finally {
+            if (way === "off") await toggle(true);
+          }
+          const deadline = Date.now() + 30_000;
+          while ((await kept(words)).length > 0 && Date.now() < deadline) await new Promise((done) => setTimeout(done, 1_000));
+          expect(await kept(words), way).toEqual([]);
+          // What was handed over, and that it was, stays.
+          expect((await stopsOf(order)).map((s) => s["state"]), way).toEqual(["delivered"]);
+        }
+      }, 300_000);
 
       it("packs every order while Deliveries is switched off, and catches up when it is back", async () => {
         const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));

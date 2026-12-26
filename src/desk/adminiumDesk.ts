@@ -24,8 +24,6 @@ import { engineSend } from "../add-ons/connected.ts";
 import type { ShipFromValues, ShippingStatus, LegalNeed } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "@adminiumjs/app-kit/staff";
-import { DELIVERIES_NAMED } from "../van.ts";
-import { DELIVERIES } from "./facts.ts";
 import { momentOf } from "./time.ts";
 import { deleteReview, readHolds, type RvHold, type RvReason } from "../reviews-module/index.ts";
 import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, SkinPackage, StaffLandingPages, StaffPayments, StockRows, Table } from "./door.ts";
@@ -243,8 +241,7 @@ export class AdminiumDesk implements DeskDoor {
     return {
       zone: this.cfg.timezone ?? this.cfg.serverTimezone ?? "UTC",
       currency: this.cfg.currency ?? "USD",
-      // Deliveries counts only while this app hands it anything (`van.ts`).
-      addOns: Object.keys(this.cfg.addOns).filter((key) => key !== DELIVERIES || DELIVERIES_NAMED),
+      addOns: Object.keys(this.cfg.addOns),
       addOnSettings: Object.fromEntries(Object.entries(this.cfg.addOns).map(([key, addOn]) => [key, { ...addOn.settings }])),
       appSettings: { ...this.cfg.settings },
       connectionId: this.cfg.connectionId,
