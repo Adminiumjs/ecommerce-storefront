@@ -325,14 +325,23 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
 
       it("packs every order while Deliveries is switched off, and catches up when it is back", async () => {
         const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));
-        const [van, parcel] = [await paidOrder("van"), await paidOrder("standard")];
+        const [van, parcel, stands] = [await paidOrder("van"), await paidOrder("standard"), await paidOrder("van")];
+        await pack(stands);
+        await heard(stands, "its stop", staged(1));
         /** What the checkout goes by: a service of the van's is offered only while this says yes. */
         const present = async () => ok(await stand.staff.get<{ addOns?: Record<string, { present?: boolean }> }>("/apps/ecommerce-shop/customer/surface-config.json")).addOns?.[DELIVERIES]?.present ?? false;
         expect(await present()).toBe(true);
         await toggle(false);
         try {
+          // An address is put right on any order Deliveries has nothing on: packed or not, by parcel or with the van.
+          for (const order of [parcel, van]) await set(owner, "orders", order["id"], { address_line1: "7 Oak St" });
           await pack(parcel);
           await pack(van);
+          for (const order of [parcel, van]) expect((await set(owner, "orders", order["id"], { address_line1: "9 Elm St" }))["address_line1"]).toBe("9 Elm St");
+          // The one with a stop would leave the driver at the old door: refused by name, and it goes on otherwise.
+          const held = await change(owner, "orders", stands["id"], { address_line1: "9 Elm St" });
+          expect([held.status, held.body]).toMatchObject([409, { error: { code: "POSTING_REFUSED", details: { reason: "add-on-holds", name: "Deliveries", cause: "off" } } }]);
+          expect((await get(stands))["address_line1"]).toBe("500 Pine St");
           expect(await stopsOf(van)).toEqual([]);
           expect((await get(van))["delivery_stage"] ?? null).toBeNull();
           expect(await present()).toBe(false);
@@ -341,7 +350,10 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         }
         ok(await stand.staff.post("/api/v1/ledgers/deliveries/stops/catch-up", { connectionId: stand.connectionId }));
         await heard(van, "the stop that was missed", staged(1));
-        expect((await stopsOf(van)).map((s) => s["line1"])).toEqual(["500 Pine St"]);
+        expect((await stopsOf(van)).map((s) => s["line1"])).toEqual(["9 Elm St"]);
+        expect(await stopsOf(parcel)).toEqual([]);
+        await set(owner, "orders", stands["id"], { address_line1: "9 Elm St" });
+        expect((await stopsOf(stands)).map((s) => [s["state"], s["line1"]])).toEqual([["waiting", "9 Elm St"]]);
       });
 
       it("is paid, packed, unpacked and cancelled while Deliveries is switched off, two days after it was placed", async () => {
