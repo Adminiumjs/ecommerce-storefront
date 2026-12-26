@@ -172,7 +172,8 @@ describe.skipIf(why !== null)(`the desk on a built Adminium${why === null ? "" :
         expect([403, 422]).toContain(refused(await doors.packer.recordTransfer({ order: asPacker, amount: "1.00", paidOn: "2026-08-18", note: null, key: "packer-transfer" }).catch((e: unknown) => e)));
         // Round the desk: the Payment panel's own way of recording a payment by hand (ACC-1).
         const byHand = await callers.packer.post("/api/v1/payments/record-payment", { connectionId, table: "ecommerce_shop_orders", recordId: String(paid.id), amount: "1.00", way: "bank-transfer", paidOn: "2026-08-18", note: null, key: "packer-by-hand-0001", approvalCode: null, last4: null });
-        expect(byHand.status).toBe(403);
+        // Adminium 0.4.17 lets a desk ask at all, and has no such record for whoever may not add a payment to it.
+        expect([403, 404]).toContain(byHand.status);
         // Nothing moved, and nothing was written.
         const after = await doors.owner.load();
         expect(orderOf(after, "NL-1064")["status"]).toBe("paid");
