@@ -216,6 +216,8 @@ export interface FakePort extends ShopPort {
   signedIn: boolean;
   /** Offers' least gift card, in the shop's money: a card sold under it is refused by the gift-card ledger. Null: none. */
   cardMin: number | null;
+  /** The owner has Offers switched off: nothing new of it is taken, as Adminium 0.4.17 answers. */
+  offersOff: boolean;
   /** Photos the products have (the sample has none): what picturesOf answers. */
   pictures: Picture[];
   /** Refuse the next quote or place with this refusal. */
@@ -302,6 +304,7 @@ export function fakePort(): FakePort {
     });
     const applied: Quote["applied"] = [];
     (body.children.order_codes ?? []).forEach(({ values }, i) => {
+      if (port.offersOff) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: i, reason: "add-on-off" });
       const code = data.CODES[values.typed as keyof typeof data.CODES];
       if (code === undefined) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: i, column: "typed", reason: "unknown" });
       if (!code.guests && !port.signedIn) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: i, column: "typed", reason: "needs-sign-in" });
@@ -341,7 +344,9 @@ export function fakePort(): FakePort {
     const vat = included ? fixed(vatInside(net + shipping, settings.vatRate ?? "0")) : null;
     let payment: Quote["payment"] = null;
     const card = body.children.payments?.[0]?.values.card_code;
-    if (card !== undefined) {
+    // Switched off, a dry run says no to a card, typed in or for sale, and gives no reason; the save names it.
+    if (port.offersOff && (card !== undefined || giftRows.length > 0)) postings.push({ ledger: "value", state: "refused" } as never);
+    else if (card !== undefined) {
       const balance = cards.get(card);
       if (balance === undefined) throw refuse({ code: "PUBLIC_CARD_REFUSED", status: 409, reason: "not-valid" });
       // A gift card pays for goods, never for another gift card.
@@ -473,6 +478,7 @@ export function fakePort(): FakePort {
     calls,
     offer: { online: true, test: false },
     cardMin: null,
+    offersOff: false,
     signedIn: false,
     pictures: [],
     starts: [],
@@ -538,6 +544,7 @@ export function fakePort(): FakePort {
       calls.push({ call: "place", kind, pay, body, clientKey, expect });
       return answer((): Placed => {
         const made = figures(kind, pay, body);
+        if (port.offersOff && made.postings.some((p) => p.ledger === "value")) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: body.children.payments === undefined ? "gift_lines" : "payments", index: 0, reason: "add-on-off" });
         if (made.postings.some((p) => p.ledger === "value" && p.state === "refused")) throw refuse({ code: "PUBLIC_CARD_REFUSED", status: 409 });
         if (made.postings.some((p) => p.state === "refused")) {
           const p = made.postings.find((x) => x.state === "refused")!;

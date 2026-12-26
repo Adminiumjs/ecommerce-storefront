@@ -51,7 +51,7 @@ import {
 import { count, dayRange, dayShort, isZero, money } from "../format.ts";
 import { Field, FieldError, LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import type { Quote } from "../port.ts";
-import { announce, giftNotSold, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, useShop } from "../store.ts";
+import { announce, giftNotSold, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, switchedOff, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { CardBox, CodeBox, Totals } from "./Basket.tsx";
 import { Confirmation, Paying } from "./CheckoutDone.tsx";
@@ -474,7 +474,7 @@ function PayStep() {
           {notSold && (
             <p className="nl-error nl-co-gift-refused" role="alert">
               <CircleAlert size={14} aria-hidden="true" />
-              <span>{t("pay.ref.giftNotSold")}</span>
+              <span>{t(switchedOff(quote) ? "pay.ref.giftOff" : "pay.ref.giftNotSold")}</span>
             </p>
           )}
           {/* The contract button (CD32): the kit's, in the shop's own face and colours, never carrying the amount; its lock

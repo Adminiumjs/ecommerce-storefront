@@ -64,6 +64,11 @@ export function refusalWords(t: TFunction, error: unknown): { text: string; tone
     const reason = String(error.params["reason"] ?? error.params["code"] ?? "");
     // Offers' recall: the gift card was spent, so the shop cannot take it back.
     if (/spent|used-up|USED_UP|SPENT/i.test(`${reason} ${error.code} ${error.message}`) && /recall|card/i.test(`${reason} ${error.code} ${error.message}`)) return { text: t("desk.err.cardSpent"), tone: "warn" };
+    // An add-on the owner switched off, or one that cannot answer: what still goes, and what waits for it.
+    if (reason === "add-on-off") return { text: t("desk.err.addOnOff"), tone: "warn" };
+    if (reason === "add-on-keeps") return { text: t("desk.err.addOnKeeps"), tone: "warn" };
+    if (reason === "add-on-holds" && typeof error.params["name"] === "string") return { text: t("desk.err.addOnHolds", { name: error.params["name"] }), tone: "warn" };
+    if (reason === "add-on-unavailable" || reason === "add-on-holds") return { text: t("desk.err.addOnAway"), tone: "warn" };
     if (error.code === "ROW_CHANGED" || error.code === "WRITE_CONFLICT" || error.code === "STATE_MOVE_REFUSED") return { text: t("desk.err.moved"), tone: "warn" };
     if (error.status === 403) return { text: t("desk.err.notAllowed"), tone: "danger" };
     if (reason === "BALANCE_EXCEEDED" || /cap|exceed/i.test(error.code)) return { text: t("desk.err.tooMuch"), tone: "warn" };

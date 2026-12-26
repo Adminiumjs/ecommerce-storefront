@@ -261,6 +261,48 @@ describe.skipIf(why !== null)(`codes and gift cards at Northline's checkout${why
         expect((await cardOfLine(spent.body.data["id"]))["status"]).toBe("active");
       }, 240_000);
 
+      it("sells on with Offers switched off, takes no code and no card, and says it is switched off", async () => {
+        const card = await cardWith("30.00");
+        const spent = await cardWith("10.00");
+        const goodsOf = (who: string, more: Parameters<typeof goodsOrder>[5] = {}) => goodsOrder(shop, guest(who), "OR", "standard", [["NL-MUG-SLA", 1]], more);
+        const coded = await place(paying, goods(), goodsOrder(shop, guest("abe"), "OR", "standard", [["NL-CAS45-MOS-ML", 1]], { codes: ["TRAIL15"] }));
+        const carded = await place(paying, goods(), goodsOf("bea", { card: spent.code }));
+        expect([coded.status, carded.status], JSON.stringify([coded.body, carded.body]).slice(0, 600)).toEqual([201, 201]);
+        // A fresh hour for this visitor, past every order above.
+        await later(61 * MINUTE);
+        ok(await stand.staff.patch("/api/v1/add-ons/offers", { attachedTo: "ecommerce-shop", enabled: false }));
+        try {
+          const plain = await place(paying, goods(), goodsOf("dan"));
+          expect([plain.status, plain.code ?? null], JSON.stringify(plain.body).slice(0, 600)).toEqual([201, null]);
+
+          // A code, known or not: refused at the dry run already, on the code.
+          for (const code of ["TRAIL15", "NOSUCHCODE"]) {
+            const asked = await paying.quote(goods(), goodsOf("eli", { codes: [code] }));
+            expect([asked.status, asked.code, asked.params["child"], asked.params["index"], asked.params["reason"]]).toEqual([400, "PUBLIC_WRITE_REFUSED", "order_codes", 0, "add-on-off"]);
+          }
+          // A card to pay with, and one for sale: the dry run says no without a reason, the save names it.
+          const gift = [{ amount_id: shop.giftAmount(50)["id"], to_name: "Zed", to_email: mail("zed") }];
+          for (const [child, write] of [["payments", goodsOf("fay", { card: card.code })], ["gift_lines", goodsOf("gus", { gifts: gift })]] as const) {
+            const asked = await paying.quote(goods(), write);
+            expect(asked.status, JSON.stringify(asked.body).slice(0, 400)).toBe(200);
+            const said = (asked.body.postings ?? []).filter((p) => p["ledger"] === "value" && p["state"] === "refused");
+            expect(said.map((p) => p["reason"] ?? null), child).toEqual([null]);
+            const made = await place(paying, goods(), write);
+            expect([made.status, made.code, made.params["child"], made.params["reason"]]).toEqual([400, "PUBLIC_WRITE_REFUSED", child, "add-on-off"]);
+          }
+          expect(await balanceOf(card.id)).toBe("30.00");
+
+          // Orders from before keep what they have, and staff can cancel them.
+          for (const made of [coded, carded]) ok(await stand.staff.patch(`${stand.data("orders")}/${String(made.body.data["id"])}`, { values: { status: "cancelled", cancel_reason: "asked" } }));
+        } finally {
+          ok(await stand.staff.patch("/api/v1/add-ons/offers", { attachedTo: "ecommerce-shop", enabled: true }));
+        }
+        // Switched on again, the code and the card are good again, and the cancelled order's card has its money back.
+        await until(async () => ((await balanceOf(spent.id)) === "10.00" ? true : undefined), "the cancelled order's card money", 90_000);
+        const again = await paying.quote(goods(), goodsOrder(shop, guest("ivy"), "OR", "standard", [["NL-CAS45-MOS-ML", 1]], { codes: ["TRAIL15"], card: card.code }));
+        expect([again.status, money(again.body.data["discount"])], JSON.stringify(again.body).slice(0, 400)).toEqual([200, "32.85"]);
+      }, 300_000);
+
       it("calls a card back when the Owner cancels its packed order, and refuses once the card is spent", async () => {
         const roles = ok(await stand.staff.get<{ roles: { id: string; name: string; key?: string }[] }>("/api/v1/roles")).roles;
         const role = roles.find((r) => /owner/i.test(r.name) || /owner/i.test(r.key ?? ""))!;

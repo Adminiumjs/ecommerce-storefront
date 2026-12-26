@@ -22,6 +22,10 @@ What is new:
 - **The address of a van order can be corrected on the desk** until the driver has set off.
 - **Someone who has their details removed in the shop** is still named in Deliveries. The desk
   reminds you, on the order and on Today, to remove them there as well.
+- **With Offers & gift cards switched off** for the shop, orders go on: from Adminium 0.4.17 an
+  order with no code and no gift card is sold as before. The basket and the checkout say that
+  codes or gift cards can't be used, or bought, right now, instead of that they don't know
+  them; the desk says which part waits for an add-on that is switched off.
 - **The paid e-mail's preview line** says the day the order ships, and no longer the days it
   arrives: they are in the e-mail, by parcel or with the van.
 

@@ -225,6 +225,18 @@ describe.skipIf(why !== null)(`selling in person on a built Adminium${why === nu
         expect((await messagesFor(notAsked.id)).filter((m) => String(m["kind"]).startsWith("review-"))).toEqual([]);
       }, 180_000);
 
+      it("sells at the counter with Offers switched off", async () => {
+        const switched = (enabled: boolean) => admin.patch("/api/v1/add-ons/offers", { attachedTo: "ecommerce-shop", enabled });
+        ok(await switched(false));
+        try {
+          const asked = sale(await doors.manager.load(), {});
+          const order = await doors.manager.sell(asked, (await doors.manager.quoteSale(asked)).total);
+          expect(order["status"]).toBe("handed");
+        } finally {
+          ok(await switched(true));
+        }
+      }, 180_000);
+
       it("sells one to collect later: paid, then handed over from the order", async () => {
         const data = await doors.owner.load();
         const asked = sale(data, { delivery: "later", name: "Lena Park", phone: "+1 503 555 0101" });

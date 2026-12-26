@@ -21,7 +21,7 @@ import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
 import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, nothingLeft, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
 import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type ShopPort, type StockWord } from "./port.ts";
-import { codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
+import { ADD_ON_OFF, cardNoteOf, codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
 export type FieldId = "email" | "name" | "shipName" | "line1" | "city" | "region" | "zip" | "phone";
@@ -57,6 +57,8 @@ export type Refusal =
   | { kind: "words"; key: string }
   /** A gift card the basket sells that Offers won't make (its amount outside the shop's least and most, cards paused). */
   | { kind: "giftNotSold" }
+  /** A gift card the basket sells while the owner has Offers switched off. */
+  | { kind: "giftOff" }
   /** As many orders as Adminium takes online from this address (a day's, or a signed-in customer's unpaid ones). */
   | { kind: "limit" };
 
@@ -605,6 +607,15 @@ async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: 
     const without = codes.filter((_, i) => i !== r.index);
     const quote = await port.quote(kind, pay, orderBody(values, { codes: without })).catch(() => null);
     set({ refusal: { kind: "code", code, reason: r.reason, quote } });
+    return;
+  }
+  if (r.reason === ADD_ON_OFF && r.child === "gift_lines") {
+    set({ refusal: { kind: "giftOff" } });
+    return;
+  }
+  if (r.child === "payments" && shop().card !== null) {
+    dropCard();
+    useShop.setState({ cardNote: cardNoteOf(r.reason) });
     return;
   }
   const wordsLine = refusedWordsLine(r);

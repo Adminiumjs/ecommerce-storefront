@@ -780,6 +780,79 @@ describe("a gift card Offers won't make", () => {
   });
 });
 
+describe("Offers switched off by the owner", () => {
+  const giftToSam = async () => act(async () => (await import("./store.ts")).addGift({ amountId: 1, amount: "25.00", toName: "Sam", toEmail: "sam@example.com", message: "" }));
+
+  it("sells an order with nothing of Offers on it", async () => {
+    port.offersOff = true;
+    await mount();
+    await priyasBasket();
+    await toPay("OR");
+    await pay();
+    expect(places()).toHaveLength(1);
+    expect(left).toHaveLength(1);
+  });
+
+  it("takes a typed code and a typed card off, says neither can be used now, and never that it doesn't know them", async () => {
+    port.offersOff = true;
+    await mount();
+    await priyasBasket();
+    await act(async () => void useCard("H8WD3RTM7Q2K"));
+    await settle();
+    await act(async () => void useCode("TRAIL15"));
+    await settle();
+    const s = useShop.getState();
+    expect([s.codes, s.codeNote, s.card, s.cardNote, s.basketQuote?.state]).toEqual([[], { code: "TRAIL15", note: "off" }, null, "off", "ok"]);
+    await toPay("OR");
+    expect(text()).toContain("Codes can’t be used right now.");
+    expect(text()).toContain("Gift cards can’t be used right now.");
+    expect(text()).not.toContain("We don’t know");
+    await pay();
+    expect(places()).toHaveLength(1);
+  });
+
+  it("says a gift card in the basket can't be bought now, before the button, which waits", async () => {
+    port.offersOff = true;
+    await mount();
+    await giftToSam();
+    await settle();
+    await visit({ view: "checkout" });
+    await type("#co-name", "Priya Raman");
+    await type("#co-email", "priya.r@example.com");
+    await next();
+    expect(text()).toContain("Gift cards can’t be bought right now.");
+    expect(text()).not.toContain("at this amount");
+    expect(document.querySelector<HTMLButtonElement>(".nl-co-pay")?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("is told at the save when it was switched off after the last look: the card for sale, and the card typed in", async () => {
+    await mount();
+    await giftToSam();
+    await settle();
+    await visit({ view: "checkout" });
+    await type("#co-name", "Priya Raman");
+    await type("#co-email", "priya.r@example.com");
+    await next();
+    port.offersOff = true;
+    await pay();
+    expect(text()).toContain("Gift cards can’t be bought right now.");
+    expect(text()).not.toContain("That didn’t work");
+  });
+
+  it("lets go of a typed card at the save, and says why", async () => {
+    await mount();
+    await priyasBasket();
+    await act(async () => void useCard("H8WD3RTM7Q2K"));
+    await settle();
+    await toPay("OR");
+    port.offersOff = true;
+    await pay();
+    expect([useShop.getState().card, useShop.getState().cardNote]).toEqual([null, "off"]);
+    await pay();
+    expect(left).toHaveLength(1);
+  });
+});
+
 describe("back from the pay page", () => {
   /** Priya pays online, leaves for the pay page, and comes back to a fresh page. */
   async function paidAndBack(state: FakePort["payState"]): Promise<void> {

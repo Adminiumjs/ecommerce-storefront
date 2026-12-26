@@ -14,7 +14,7 @@ import { count, isZero, last4, minus, money, percent } from "../format.ts";
 import { Picture, PrintedWords, ShopLink, useDialog } from "../parts.tsx";
 import type { Quote, Row as OrderRow } from "../port.ts";
 import { taxModeOf } from "../../vat.ts";
-import { basketPieces, dropCard, dropCode, go, homeOffer, lineRoom, openDrawer, orderableLines, linePicture, removeGift, removeLine, setLineQty, useCard, useCode, useShop, type BasketLine, type CodeNote } from "../store.ts";
+import { basketPieces, dropCard, dropCode, go, homeOffer, lineRoom, openDrawer, orderableLines, linePicture, removeGift, removeLine, setLineQty, switchedOff, useCard, useCode, useShop, type BasketLine, type CodeNote } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 
 /** The quote's line for a basket line: Adminium answers the order's lines in the order they were sent. */
@@ -279,6 +279,7 @@ const CODE_NOTES: Record<Exclude<CodeNote, null>, MessageKey> = {
   ended: "shop.code.ended",
   "not-valid": "shop.code.unknown",
   "too-many": "shop.code.tooMany",
+  off: "shop.code.off",
 };
 
 /** "Have a code?": typed, tried by a dry run, and Adminium's answer said beside it. */
@@ -342,6 +343,8 @@ export function CodeBox({ id = "code-in" }: { id?: string }) {
   );
 }
 
+const CARD_NOTES: Record<"unknown" | "short" | "off", MessageKey> = { unknown: "shop.card.unknown", short: "shop.card.short", off: "shop.card.off" };
+
 /** "Pay with a gift card": the 12-character code; what it pays is Adminium's to say. */
 export function CardBox({ id = "gift-in" }: { id?: string }) {
   const { t, locale } = useI18n();
@@ -381,7 +384,7 @@ export function CardBox({ id = "gift-in" }: { id?: string }) {
       {note !== null && (
         <div id={`${id}-msg`} className="nl-error">
           <CircleAlert size={14} aria-hidden="true" />
-          <span>{t(note === "short" ? "shop.card.short" : "shop.card.unknown")}</span>
+          <span>{t(CARD_NOTES[note])}</span>
         </div>
       )}
     </form>
@@ -392,6 +395,7 @@ export function CardBox({ id = "gift-in" }: { id?: string }) {
 function QuoteState() {
   const { t } = useI18n();
   const state = useShop((s) => s.basketQuote?.state ?? null);
+  const giftOff = useShop((s) => s.gifts.length > 0 && s.card === null && switchedOff(s.basketQuote?.quote ?? null));
   if (state === "closed") return <div className="nl-notice">{t("shop.basket.closed")}</div>;
   if (state === "signIn")
     return (
@@ -403,6 +407,8 @@ function QuoteState() {
       </div>
     );
   if (state === "failed") return <div className="nl-notice">{t("shop.failed.short")}</div>;
+  // Said here already, not first at the order button: a gift card for sale while the owner has Offers switched off.
+  if (giftOff) return <div className="nl-notice">{t("pay.ref.giftOff")}</div>;
   return null;
 }
 

@@ -77,7 +77,7 @@ export interface CardStock {
   left: number | null;
 }
 
-export type CodeNote = "unknown" | "needs-sign-in" | "nothing-to-take-off" | "not-first-order" | "ended" | "not-valid" | "too-many" | null;
+export type CodeNote = "unknown" | "needs-sign-in" | "nothing-to-take-off" | "not-first-order" | "ended" | "not-valid" | "too-many" | "off" | null;
 
 export interface BasketQuote {
   /** What was asked: a later answer to an older question is dropped. */
@@ -157,7 +157,7 @@ export interface ShopState {
   codes: string[];
   codeNote: { code: string; note: CodeNote } | null;
   card: string | null;
-  cardNote: "unknown" | "short" | null;
+  cardNote: "unknown" | "short" | "off" | null;
   basketQuote: BasketQuote | null;
   /** Inventory's words for each basket line's variant, by variant id. */
   basketStock: Record<string, StockWord>;
@@ -875,6 +875,9 @@ export function refusedWordsLine(refused: { child: string | null; column: string
   return orderableLines()[refused.index] ?? null;
 }
 
+/** Adminium's reason when the owner switched the add-on off: nothing new of it is taken, and the rest of the order sells. */
+export const ADD_ON_OFF = "add-on-off";
+
 /** The code a refusal is about, by its place among the typed codes. */
 export function codeNoteOf(reason: string | null): CodeNote {
   switch (reason) {
@@ -884,9 +887,17 @@ export function codeNoteOf(reason: string | null): CodeNote {
     case "not-first-order":
     case "ended":
       return reason;
+    // The owner switched Offers off: the code may well be a good one.
+    case ADD_ON_OFF:
+      return "off";
     default:
       return "unknown";
   }
+}
+
+/** What the box for a gift card says when Adminium refuses the card typed in it. */
+export function cardNoteOf(reason: string | null): "unknown" | "off" {
+  return reason === ADD_ON_OFF ? "off" : "unknown";
 }
 
 let basketAsk = 0;
@@ -929,6 +940,12 @@ export async function requoteBasket(): Promise<void> {
   try {
     const quote = await s.port.quote(kind, pay, orderBody(values));
     if (ask !== basketAsk) return;
+    // Offers switched off: a dry run says no to the card without a reason, where a save names it. It pays nothing.
+    if (get().card !== null && switchedOff(quote)) {
+      set({ card: null, cardNote: "off", clientKey: newClientKey() });
+      keepBasket();
+      return requoteBasket();
+    }
     set({ basketQuote: { key: String(ask), state: "ok", quote } });
   } catch (error) {
     if (ask !== basketAsk) return;
@@ -943,7 +960,7 @@ export async function requoteBasket(): Promise<void> {
       }
       // A card typed in to pay that Adminium refused; with none typed in, the no is about a card the basket sells.
       if ((r.code === "PUBLIC_CARD_REFUSED" || r.child === "payments") && get().card !== null) {
-        set({ card: null, cardNote: "unknown", clientKey: newClientKey() });
+        set({ card: null, cardNote: cardNoteOf(r.reason), clientKey: newClientKey() });
         keepBasket();
         return requoteBasket();
       }
@@ -978,6 +995,11 @@ export async function requoteBasket(): Promise<void> {
  */
 export function giftNotSold(quote: Quote | null, card: string | null): boolean {
   return card === null && (quote?.postings.some((p) => p.ledger === "value" && p.state === "refused") ?? false);
+}
+
+/** Whether a quote's no of the gift-card ledger is the add-on's being switched off: Offers' own no names its reason. */
+export function switchedOff(quote: Quote | null): boolean {
+  return quote?.postings.some((p) => p.ledger === "value" && p.state === "refused" && p.reason === undefined) ?? false;
 }
 
 /** Whether a quote says some ledger cannot take the order right now (stock or gift cards unreachable). */

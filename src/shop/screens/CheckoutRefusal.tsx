@@ -40,6 +40,8 @@ function Title({ refusal }: { refusal: Refusal }) {
       return <>{t("words.line.refused")}</>;
     case "giftNotSold":
       return <>{t("pay.ref.giftNotSold")}</>;
+    case "giftOff":
+      return <>{t("pay.ref.giftOff")}</>;
     case "limit":
       return <LimitWords />;
   }
