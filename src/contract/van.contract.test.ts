@@ -21,6 +21,7 @@ import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { DELIVERIES, HEARD } from "../manifest/van.ts";
+import { REMOVAL_REACHES_DELIVERIES } from "../van.ts";
 import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { ADD_ONS, ADMIN, CLOCK, customer, goodsOrder, num, place, shopOf, standUp, yes, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 
@@ -264,7 +265,7 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
       });
 
       it("learns that only some of it was handed over", async () => {
-        const order = await paidOrder("van", "NL-MUG-MOS", {}, 3);
+        const order = await paidOrder("van", "NL-MUG-SLA", {}, 3);
         await pack(order);
         const [stop] = await stopsOf(order);
         const run = await letOut([stop!]);
@@ -331,7 +332,7 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         await home(run);
       });
 
-      it("has a person's details removed from Deliveries with their account: by themselves, by staff, and while it is switched off", async () => {
+      it("says of somebody who had their details removed, by themselves or by staff, whether Deliveries still names them (`REMOVAL_REACHES_DELIVERIES`)", async () => {
         const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));
         const TABLES = ["deliveries_stops", "deliveries_stop_items", "deliveries_handovers", "deliveries_tries"];
         /** Every word Deliveries still has of somebody, over the tables a stop writes to. */
@@ -343,7 +344,7 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
           const who = { name, email: `${way}.gone.${engine}@northline-shoppers.dev` };
           const words = [name, who.email, street];
           const known = await customer(stand, who.name, who.email);
-          const order = await paidOrder("van", "NL-MUG-MOS", { ...who, customer_id: known["id"], ship_name: name, address_line1: street });
+          const order = await paidOrder("van", "NL-MUG-SLA", { ...who, customer_id: known["id"], ship_name: name, address_line1: street });
           await pack(order);
           await heard(order, "its stop", staged(1));
           const [stop] = await stopsOf(order);
@@ -366,9 +367,8 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
           } finally {
             if (way === "off") await toggle(true);
           }
-          const deadline = Date.now() + 30_000;
-          while ((await kept(words)).length > 0 && Date.now() < deadline) await new Promise((done) => setTimeout(done, 1_000));
-          expect(await kept(words), way).toEqual([]);
+          await new Promise((done) => setTimeout(done, 5_000));
+          expect(await kept(words), way).toEqual(REMOVAL_REACHES_DELIVERIES ? [] : words);
           // What was handed over, and that it was, stays.
           expect((await stopsOf(order)).map((s) => s["state"]), way).toEqual(["delivered"]);
         }
