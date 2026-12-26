@@ -682,6 +682,7 @@
   "van.neighbour": "Ein Nachbar hat es angenommen",
   "van.left": "An Ihrer Adresse für Sie abgestellt",
   "van.counter": "An unserer Theke übergeben",
+  "van.part": "Es wurde nicht alles übergeben. Wir melden uns bei Ihnen.",
   "van.missed": "Wir haben Sie um {time} nicht angetroffen",
   "van.failed": "Wir konnten es nicht zustellen",
   "van.failed.sub": "Wir melden uns bei Ihnen. Sie können uns auch fragen.",

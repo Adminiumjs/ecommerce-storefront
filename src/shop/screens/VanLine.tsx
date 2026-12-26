@@ -54,7 +54,7 @@ export function VanLine({ order }: { order: Row }) {
     case "delivered":
       icon = <Check size={20} />;
       head = rich(t, "van.delivered", { time: at });
-      sub = how === HOW.neighbour ? t("van.neighbour") : how === HOW.left ? t("van.left") : how === HOW.counter ? t("van.counter") : t("van.door");
+      sub = how === HOW.part ? t("van.part") : how === HOW.neighbour ? t("van.neighbour") : how === HOW.left ? t("van.left") : how === HOW.counter ? t("van.counter") : t("van.door");
       break;
     case "failed":
       icon = <X size={20} />;

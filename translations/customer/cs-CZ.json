@@ -682,6 +682,7 @@
   "van.neighbour": "Převzali to sousedé",
   "van.left": "Necháno pro vás na vaší adrese",
   "van.counter": "Předáno u našeho pultu",
+  "van.part": "Nepředalo se všechno. Ozveme se vám.",
   "van.missed": "V {time} jsme vás nezastihli",
   "van.failed": "Nepodařilo se ji doručit",
   "van.failed.sub": "Ozveme se vám. Můžete se nás také zeptat.",

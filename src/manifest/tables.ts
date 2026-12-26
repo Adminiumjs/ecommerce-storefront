@@ -33,6 +33,7 @@ import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { CUTOFF, SHIP_DAYS, VAN_DAYS } from "./settings.ts";
 import { DELIVERY_STATES, HEARD, STAGE, VAN_ADDRESS, VAN_RECEIPT } from "./van.ts";
+import { HOW } from "../van.ts";
 import { SKIN_IDS, SKIN_NAMES } from "../shop/looks/ids.ts";
 import { FACE_IDS, FACES } from "../shop/looks/data.ts";
 
@@ -196,9 +197,10 @@ const NOTHING = { div: [0, 0] };
 const BY_VAN = { eq: ["by_van", true] };
 const stageIs = (...stages: number[]) => (stages.length === 1 ? { eq: ["delivery_stage", stages[0]!] } : { or: stages.map((stage) => ({ eq: ["delivery_stage", stage] })) });
 
-/** The ends a customer's page tells apart: 1 for the first. */
+/** The ends a customer's page tells apart: 1 for the first. One that was delivered in any other word came in part ("3/6"). */
 export const DELIVERY_HOWS = ["door", "neighbour", "left", "counter", "nobody_there"] as const;
-const DELIVERY_HOW = DELIVERY_HOWS.reduceRight<unknown>((rest, how, i) => ({ if: [{ eq: ["delivery_note", how] }, i + 1, rest] }), NOTHING);
+const IN_PART = { if: [stageIs(STAGE.delivered), { if: [{ isNull: "delivery_note" }, NOTHING, HOW.part] }, NOTHING] };
+const DELIVERY_HOW = DELIVERY_HOWS.reduceRight<unknown>((rest, how, i) => ({ if: [{ eq: ["delivery_note", how] }, i + 1, rest] }), IN_PART);
 /** Its stop was made and stands (one the office took out says 0): Deliveries writes to the customer. */
 const VAN_TELLS = { if: [BY_VAN, { if: [{ isNull: VAN_RECEIPT }, NOTHING, { if: [stageIs(STAGE.stopped), NOTHING, 1] }] }, NOTHING] };
 /** Until it has left; and one with the van, while the driver is not at its door: before, and after a failed try. */

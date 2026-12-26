@@ -682,6 +682,7 @@
   "van.neighbour": "A neighbour took it",
   "van.left": "Left for you at your address",
   "van.counter": "Handed over at our counter",
+  "van.part": "Not everything was handed over. We will get back to you.",
   "van.missed": "We missed you at {time}",
   "van.failed": "We could not deliver it",
   "van.failed.sub": "We will get back to you. You can also ask us.",

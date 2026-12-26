@@ -64,6 +64,7 @@ describe("the van on the customer's own order page", () => {
     expect(line({ ...ENDED, delivery_stage: 4, delivery_how: 1 })).toContain("Delivered at 15:20Handed over at the door");
     expect(line({ ...ENDED, delivery_stage: 4, delivery_how: 2 })).toContain("A neighbour took it");
     expect(line({ ...ENDED, delivery_stage: 4, delivery_how: 3 })).toContain("Left for you at your address");
+    expect(line({ ...ENDED, delivery_stage: 4, delivery_how: 6 })).toContain("Not everything was handed over. We will get back to you.");
     expect(line({ ...ENDED, delivery_stage: 5, delivery_how: 5, again_on: "2026-08-21" })).toContain("We missed you at 15:20We’ll come again on Fri 21 Aug");
     expect(line({ ...ENDED, delivery_stage: 5, delivery_how: null })).toContain("We could not deliver itWe will get back to you.");
   });

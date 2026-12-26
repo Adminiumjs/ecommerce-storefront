@@ -9,7 +9,7 @@
  * same function: a tile and its list cannot disagree.
  */
 import type { DeskData, Person } from "./door.ts";
-import { isVan, stageOf, STAGES } from "../van.ts";
+import { isVan, partOf, stageOf, STAGES } from "../van.ts";
 import { num, same, text, type Id, type Row } from "./wire.ts";
 
 export const DHL = "shipping-dhl";
@@ -48,9 +48,27 @@ export function packedForVan(data: DeskData, addOns: readonly string[]): { rows:
 /** Unpacked, but the van had handed it over already: it is not in the shop any more, and only its buyer has it. */
 export const goneWithVan = (order: Row): boolean => isVan(order) && status(order) === "paid" && stageOf(order) === STAGES.delivered;
 
-/** What the van leaves to the shop: a delivery that failed with no new day set (send it again, or the money back), and an order handed over after it was called back. */
-export function vanToDecide(data: DeskData): Row[] {
-  return data.orders.filter((o) => goneWithVan(o) || (isVan(o) && ["packed", "shipped"].includes(status(o)) && stageOf(o) === STAGES.failed && text(o["again_on"]) === null));
+/** How much of an order the van handed over, when it was not all of it: "3/6" is three of six. */
+export const handedInPart = (order: Row): { some: string; all: string } | null => (stageOf(order) === STAGES.delivered ? partOf(order["delivery_note"]) : null);
+
+/** How long a delivery that did not work out, or only in part, is named on Today. */
+const DECIDE_DAYS = 30;
+/**
+ * What the van leaves to the shop: a delivery that failed with no new day set (send it again, or the money back), one
+ * that was handed over only in part, each until its money went back or a month went by; and an order handed over after
+ * it was called back.
+ */
+export function vanToDecide(data: DeskData, now: number): Row[] {
+  return data.orders.filter((o) => {
+    if (goneWithVan(o)) return true;
+    if (!isVan(o) || !["packed", "shipped"].includes(status(o))) return false;
+    const part = handedInPart(o) !== null;
+    if (!part && (stageOf(o) !== STAGES.failed || text(o["again_on"]) !== null)) return false;
+    const money = payState(data, o);
+    if (money === "refunded" || (part && money === "part-refunded")) return false;
+    const ended = Date.parse(text(o["delivered_at"]) ?? "");
+    return Number.isNaN(ended) || now - ended <= DECIDE_DAYS * 86_400_000;
+  });
 }
 
 /** Packed, waiting to go: every one, or with `addOns` only the parcels (what the van takes is `packedForVan`'s). */

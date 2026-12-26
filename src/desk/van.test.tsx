@@ -15,6 +15,7 @@ import { $, $$, button, clickEl, main, mount, press, type, unmount } from "./tes
 afterEach(unmount);
 
 const ON = ["inventory", "offers", "invoices", "forms", "deliveries"];
+const OFF = ON.filter((key) => key !== "deliveries");
 /** 14:00–16:00 in Portland, on Thursday 20 August. */
 const WINDOW = { delivery_day: "2026-08-20", window_from: "2026-08-20T21:00:00.000Z", window_to: "2026-08-20T23:00:00.000Z" };
 const HEARD = { van_receipt: 7, address_open: 1 };
@@ -107,6 +108,39 @@ describe("an order with the shop's own van", () => {
     await unmount();
     await mount(door("packer", failed));
     expect($("[data-tile=undelivered] .dk-tile-num")?.textContent).toBe("1");
+  });
+
+  it("handed over in part: how many of how many, and the shop decides about the rest", async () => {
+    const part = { ...HEARD, status: "shipped", delivery_state: "delivered", delivery_stage: 4, delivered_at: "2026-08-20T22:20:00.000Z", delivery_note: "3/6", delivery_how: 6 };
+    const d = door("owner", part);
+    await openOrder(d);
+    expect(chip()).toBe("Delivered in part");
+    expect(card()).toContain("3 of 6 handed over, 15:20");
+    expect(card()).toContain("The rest comes back to the shop with the van.");
+    expect(refundHere()).toBeDefined();
+    await unmount();
+    await mount(d);
+    expect($("[data-tile=undelivered] .dk-tile-num")?.textContent).toBe("1");
+    await unmount();
+    // Money went back for it, or a month went by: it is no longer named.
+    await mount(door("owner", { ...part, refunded: "10.00" }));
+    expect($("[data-tile=undelivered]")).toBeNull();
+    await unmount();
+    await mount(door("owner", { ...part, delivered_at: "2026-06-20T22:20:00.000Z" }));
+    expect($("[data-tile=undelivered]")).toBeNull();
+  });
+
+  it("Deliveries switched off: the address of an order it never had can be put right, that of one with a stop cannot", async () => {
+    const d = door("owner", { address_open: 1 }, OFF);
+    await openOrder(d);
+    await press("Correct the address");
+    await type(line1(), "12 Fir Lane");
+    await press("Save the address");
+    expect(d.calls).toEqual([{ op: "saveOrder", args: ["NL-1059", { address_line1: "12 Fir Lane" }] }]);
+    await unmount();
+    await openOrder(door("owner", { ...HEARD, ...WINDOW, delivery_state: "planned", delivery_stage: 1 }, OFF));
+    expect(card()).toContain("The address can be corrected when Deliveries is back.");
+    expect(button("Correct the address")).toBeUndefined();
   });
 
   it("a reason of the shop's own stands in quotes, as it was written", async () => {

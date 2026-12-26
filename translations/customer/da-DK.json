@@ -682,6 +682,7 @@
   "van.neighbour": "En nabo tog imod",
   "van.left": "Stillet til dig på din adresse",
   "van.counter": "Udleveret ved vores disk",
+  "van.part": "Ikke alt blev afleveret. Vi vender tilbage til dig.",
   "van.missed": "Vi traf dig ikke kl. {time}",
   "van.failed": "Vi kunne ikke levere den",
   "van.failed.sub": "Vi vender tilbage til dig. Du kan også spørge os.",

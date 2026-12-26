@@ -682,6 +682,7 @@
   "van.neighbour": "由鄰居代收",
   "van.left": "已放在您的地址處",
   "van.counter": "已在本店櫃檯交給您",
+  "van.part": "這次沒有全部送達。我們會與您聯絡。",
   "van.missed": "{time} 送貨時您不在",
   "van.failed": "未能送達",
   "van.failed.sub": "我們會與您聯絡，您也可以向我們詢問。",

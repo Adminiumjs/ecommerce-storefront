@@ -15,13 +15,13 @@ import { useT, type MessageKey } from "../i18n/index.tsx";
 import { REMOVAL_REACHES_DELIVERIES, STAGES, howOf, isVan, stageOf, HOW } from "../van.ts";
 import type { DeskData, Person } from "./door.ts";
 import { useData, useEnv, useRun } from "./env.tsx";
-import { customerOf, DELIVERIES, goesWithVan, isOwner, orderMoves, status } from "./facts.ts";
+import { customerOf, DELIVERIES, handedInPart, isOwner, orderMoves, status } from "./facts.ts";
 import { useFmt, type Fmt } from "./format.ts";
 import { go, openSheet } from "./store.ts";
 import { Card, Fig, type Tone } from "./ui.tsx";
 import { num, text, type Row } from "./wire.ts";
 
-type VanChip = "toPlan" | "planned" | "onVan" | "onWay" | "checking" | "delivered" | "failed" | "takenBack";
+type VanChip = "toPlan" | "planned" | "onVan" | "onWay" | "checking" | "delivered" | "part" | "failed" | "takenBack";
 const CHIP: Record<VanChip, { word: MessageKey; tone: Tone; icon: ReactNode }> = {
   toPlan: { word: "desk.van.chip.toPlan", tone: "neutral", icon: <Inbox size={13} /> },
   planned: { word: "desk.van.chip.planned", tone: "neutral", icon: <CalendarDays size={13} /> },
@@ -29,6 +29,7 @@ const CHIP: Record<VanChip, { word: MessageKey; tone: Tone; icon: ReactNode }> =
   onWay: { word: "desk.van.chip.onWay", tone: "accent", icon: <Navigation size={13} /> },
   checking: { word: "desk.van.chip.checking", tone: "warn", icon: <CircleHelp size={13} /> },
   delivered: { word: "desk.van.chip.delivered", tone: "pos", icon: <Check size={13} /> },
+  part: { word: "desk.van.chip.part", tone: "warn", icon: <CircleHelp size={13} /> },
   failed: { word: "desk.van.chip.failed", tone: "danger", icon: <X size={13} /> },
   takenBack: { word: "desk.van.chip.takenBack", tone: "neutral", icon: <Undo2 size={13} className="dk-flip" /> },
 };
@@ -45,7 +46,7 @@ export function vanChip(order: Row): VanChip | null {
     case STAGES.onWay:
       return text(order["delivery_state"]) === "in_doubt" ? "checking" : "onWay";
     case STAGES.delivered:
-      return "delivered";
+      return handedInPart(order) === null ? "delivered" : "part";
     case STAGES.failed:
       return "failed";
     default:
@@ -88,12 +89,13 @@ function Ended({ order }: { order: Row }) {
   const t = useT();
   const fmt = useFmt();
   const note = text(order["delivery_note"]);
+  const part = handedInPart(order);
   const key = stageOf(order) === STAGES.delivered ? DONE[howOf(order) ?? 0] : note === null ? undefined : REASON[note];
   const time = fmt.time(order["delivered_at"]);
   const plain: MessageKey = stageOf(order) === STAGES.delivered ? "desk.van.chip.delivered" : "desk.van.chip.failed";
   return (
     <p className="dk-van-big">
-      {key !== undefined ? t(key) : note === null ? t(plain) : <bdi>“{note}”</bdi>}
+      {part !== null ? t("desk.van.part", part) : key !== undefined ? t(key) : note === null ? t(plain) : <bdi>“{note}”</bdi>}
       {time !== "" && (
         <>
           {fmt.comma}
@@ -118,9 +120,13 @@ export function removedLately(data: DeskData, now: number): Row[] {
   });
 }
 
-/** Whether this person may put a van order's address right now: the owner or the manager, while the driver is not at the door. */
+/**
+ * Whether this person may put a van order's address right now: the owner or the manager, while the driver is not at the
+ * door. While Deliveries is switched off, only an order it has said nothing of: a stop would keep the old address, and
+ * Adminium refuses the change.
+ */
 export const mayCorrectAddress = (order: Row, who: Person, addOns: readonly string[]): boolean =>
-  goesWithVan(order, addOns) && isOwner(who) && who.can("orders", "update") && num(order["address_open"]) === 1 && ["paid", "packed", "shipped"].includes(status(order)) && text(order["address_line1"]) !== null;
+  isVan(order) && (addOns.includes(DELIVERIES) || stageOf(order) === null) && isOwner(who) && who.can("orders", "update") && num(order["address_open"]) === 1 && ["paid", "packed", "shipped"].includes(status(order)) && text(order["address_line1"]) !== null;
 
 /** The card on an order that goes with the shop's own van. */
 export function VanCard({ order }: { order: Row }) {
@@ -172,6 +178,15 @@ export function VanCard({ order }: { order: Row }) {
       </div>
       {say("desk.van.backNote")}
     </>
+  );
+
+  const moneyBack = owner && who.can("payment_refunds", "create") && (num(order["paid"]) ?? 0) > 0 && (
+    <div className="dk-moves">
+      <button type="button" className="dk-btn" onClick={() => openSheet({ kind: "refund", orderId: order.id, returnId: null })}>
+        <Banknote size={16} aria-hidden="true" />
+        {t("desk.order.refund")}
+      </button>
+    </div>
   );
 
   let body: ReactNode;
@@ -243,6 +258,17 @@ export function VanCard({ order }: { order: Row }) {
           </>
         );
         break;
+      case "part":
+        body = (
+          <>
+            <Ended order={order} />
+            {say("desk.van.partNote")}
+            <p className="dk-van-next">{t("desk.van.decide")}</p>
+            {moneyBack}
+            {!owner && say("desk.van.ownerMoney")}
+          </>
+        );
+        break;
       case "failed":
         body = (
           <>
@@ -256,14 +282,7 @@ export function VanCard({ order }: { order: Row }) {
               <>
                 {say("desk.van.comesBack")}
                 <p className="dk-van-next">{t("desk.van.decide")}</p>
-                {owner && who.can("payment_refunds", "create") && (num(order["paid"]) ?? 0) > 0 && (
-                  <div className="dk-moves">
-                    <button type="button" className="dk-btn" onClick={() => openSheet({ kind: "refund", orderId: order.id, returnId: null })}>
-                      <Banknote size={16} aria-hidden="true" />
-                      {t("desk.order.refund")}
-                    </button>
-                  </div>
-                )}
+                {moneyBack}
                 {say("desk.van.sendAgain")}
                 {!owner && say("desk.van.ownerMoney")}
               </>

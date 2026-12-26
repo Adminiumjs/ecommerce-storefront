@@ -20,7 +20,7 @@ import { ArrowLeft, Ban, Check, CircleAlert, Gift, Info, Mail, PackageCheck, Tru
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import type { PaymentPanel } from "../door.ts";
-import { backOnCard, codesOf, coveredAndCancelled, customerOf, filterOrders, giftLinesOf, isGift, isOwner, keptPayments, linesOf, messagesOf, nothingLeft, orderMoves, owedOf, paymentsOf, payState, providerName, refundsOf, shipsByOf, showsMoney, status } from "../facts.ts";
+import { backOnCard, codesOf, coveredAndCancelled, customerOf, filterOrders, giftLinesOf, handedInPart, isGift, isOwner, keptPayments, linesOf, messagesOf, nothingLeft, orderMoves, owedOf, paymentsOf, payState, providerName, refundsOf, shipsByOf, showsMoney, status } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { hasCarrier, ShipmentCard, ShipmentsCard } from "../shipping.tsx";
 import { VanCard } from "../van.tsx";
@@ -281,7 +281,7 @@ export function OrderScreen() {
   if (isVan(order) && text(order["carrier"]) === null) add("shipped", t("desk.van.tl"), order["shipped_at"]);
   else add("shipped", t("desk.tl.shipped", { carrier: text(order["carrier"]) ?? "", tracking: text(order["tracking"]) ?? "" }), order["shipped_at"]);
   if (s === "shipped" && !isVan(order) && text(order["arrives_to"]) !== null) timeline.push({ key: "arrives", label: t("desk.tl.arrives"), when: `${fmt.day(order["arrives_from"])} – ${fmt.day(order["arrives_to"])}` });
-  if (stageOf(order) === STAGES.delivered) add("delivered", t("desk.van.chip.delivered"), order["delivered_at"]);
+  if (stageOf(order) === STAGES.delivered) add("delivered", t(handedInPart(order) === null ? "desk.van.chip.delivered" : "desk.van.chip.part"), order["delivered_at"]);
   add("cancelled", t("desk.tl.cancelled"), order["cancelled_at"]);
   for (const refund of owner ? refundsOf(data, order) : []) {
     add(`refund-${String(refund.id)}`, t("desk.tl.refund", { amount: fmt.money(refund["amount"]), state: refundStateWord(t, refund) }), refund["made_at"]);

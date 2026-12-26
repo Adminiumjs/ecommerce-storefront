@@ -682,6 +682,7 @@
   "van.neighbour": "Remise dans le voisinage",
   "van.left": "Déposée pour vous à votre adresse",
   "van.counter": "Remise à notre comptoir",
+  "van.part": "Tout n’a pas été remis. Nous reviendrons vers vous.",
   "van.missed": "Nous vous avons manqué à {time}",
   "van.failed": "Nous n’avons pas pu la livrer",
   "van.failed.sub": "Nous reviendrons vers vous. Vous pouvez aussi nous écrire.",
