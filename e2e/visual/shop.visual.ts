@@ -123,6 +123,32 @@ const STATES: State[] = [
   { id: "find", path: "find", proof: ".nl-code-form", looks: REDUCED },
   { id: "sign-in", path: "sign-in", proof: "#nl-code-signIn-email", looks: REDUCED },
   { id: "account", path: "./", drive: (p) => go(p, "account"), proof: ".nl-acc-news", looks: REDUCED },
+  // A member's points on the account, their reward in hand after a swap, and that reward on an order at checkout.
+  {
+    id: "account-reward",
+    path: "./",
+    drive: async (p) => {
+      await go(p, "account");
+      await p.locator(".nl-pts-row .nl-btn").first().click();
+      await p.locator("[role='alertdialog'] .nl-btn--accent").click();
+    },
+    proof: ".nl-pts--held",
+    looks: REDUCED,
+  },
+  {
+    id: "checkout-reward",
+    path: "./",
+    drive: async (p) => {
+      await go(p, "account");
+      await expect(p.locator(".nl-pts-row").first()).toBeVisible();
+      await shortcut(p, "fill-details");
+      await p.locator(".nl-pts-offer .nl-btn").first().click();
+      await p.locator("[role='alertdialog'] .nl-btn--accent").click();
+      await expect(p.locator(".nl-pts-brings")).toBeVisible();
+    },
+    proof: ".nl-applied",
+    looks: REDUCED,
+  },
   { id: "gift-cards", path: "gift-cards", proof: ".nl-amount[aria-pressed='true']", looks: REDUCED },
   { id: "gift-balance", path: "gift-cards/balance", proof: "#gc-code", looks: REDUCED },
   { id: "help-shipping", path: "help/shipping", proof: ".nl-ship-table", looks: REDUCED },

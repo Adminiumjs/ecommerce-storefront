@@ -19,8 +19,8 @@ cut-off — and the shop ships Monday to Friday.
   - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it
     is packed, and tells shoppers "Only 3 left" and "Sold out". Without it every variant
     sells, and the desk marks one "Sold out" by hand.
-  - **Offers & gift cards** (ticked) — discount codes and gift cards at checkout, and
-    e-gift cards sold online.
+  - **Offers & gift cards** (1.0.58 or later, ticked) — discount codes and gift cards at
+    checkout, e-gift cards sold online, and customers' points. See "Customers' points" below.
   - **Invoices & Receipts** (ticked) — the customer's receipt, and packing slips for a
     day's orders printed as one job.
   - **Forms & surveys** (ticked) — reviews from customers who bought (published by the
@@ -33,6 +33,22 @@ cut-off — and the shop ships Monday to Friday.
     season or a sale.
   - **Deliveries** (1.0.59 or later) — the shop's own vans: rounds for the office, a phone
     for the driver, a page for the customer. See "The shop's own van" below.
+
+## Updating to 0.2.45
+
+Needs Adminium 0.4.17 or later, as 0.2.44 did: update Adminium first, then the shop, then
+Offers & gift cards where you use it. The update keeps every row. It adds the table
+`points_rules` and three empty columns (`orders.points_on`, `orders.points_due`,
+`payment_refunds.points_on`).
+
+- **Customers' points** (below) are new, and off until you switch them on in Offers & gift
+  cards 1.0.58 or later. With an older one nothing changes: codes and gift cards work as before.
+- **The update shows what is new to allow:** visitors' pages read the points program; the shop's
+  roles keep it; and the owner and the manager read Offers' members and levels.
+- **Open the desk once after you switch points on.** Until then the shop's pages know nothing of
+  them, and an order placed before then brings none.
+
+With Deliveries installed, 1.0.59 or later goes first, as for 0.2.44.
 
 ## Updating to 0.2.44
 
@@ -122,6 +138,38 @@ skin, with a preview before it goes live. Live landing pages open inside the sho
 **In Adminium's console** (the Online shop section): the Overview, every record, and the
 shop's price lists: shipping services and prices, states with their sales tax, closures,
 size guides and gift card amounts.
+
+## Customers' points
+
+With **Offers & gift cards** (1.0.58 or later) in use and its points switched on, customers
+collect points with their orders and swap them for the rewards you set there. One program holds
+for every app that gives points: a customer who also collects at the till of Point of Sale, under
+the same e-mail address, is one member with one balance. Without the add-on, or with its points
+off, nothing of this shows anywhere.
+
+- **Nobody becomes a member without saying yes.** A customer signs in and presses Join on their
+  account, beside the terms you wrote in Offers (without terms there, nobody can join). An
+  account or an order alone joins nobody.
+- **An order brings points once it has shipped, or was handed over in the shop**, by the rate set
+  in Offers, for what its goods came to after reductions, without shipping and tax. With the
+  shop's own van that is when the driver sets off for the door. The basket and the checkout tell
+  a member how many. An order for gift cards brings none; nor does one from before the update, or
+  from before points were switched on.
+- **A refund takes back its part**, and a second one only what it adds. A refund the payment
+  service never sent puts them back.
+- **The customer's account** shows the balance, what it is good for, when points end, and every
+  point there was. A swap makes a reward that is theirs alone: used on an order at checkout, or
+  undone until then. A cancelled order gives it back. They can leave at any time; their name and
+  e-mail address then go from the program.
+- **The owner and the manager see** a customer's points beside their order, and change none:
+  giving or taking points by hand is done in Offers. The packer sees none.
+- **One thing keeps the shop's pages up to date:** the desk. While it is open, it carries the
+  rate, the terms and whether points are on from Offers to the shop's pages, as it opens, when
+  you come back to its window, and every ten minutes. Open the desk once after switching points
+  on, off, or changing the terms.
+- **With the add-on switched off** (not removed), orders with nothing of Offers are taken, sent
+  and refunded as ever; a code, a gift card or a reward is refused, with words that say so.
+  Switched on again, everybody has the points they had; orders sent in between bring none.
 
 ## The shop's own van
 

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.45 (December 2026)
+
+Needs Adminium **0.4.17 or later**, as 0.2.44 did: update Adminium first, then the shop, then
+Offers & gift cards. It updates an install on 0.2.44 in place and keeps every row; orders on
+their way go on as they were.
+
+- **Customers collect points.** With Offers & gift cards 1.0.58 or later and its points switched
+  on, a customer joins on their account with a press of their own, an order brings points once it
+  has shipped or was handed over, and a refund takes back its part. Their account shows what they
+  have, what it is good for and when it ends; they swap points for a reward, undo it, and leave.
+  At checkout a reward goes on the order with one press. Gift card orders bring no points.
+- **One program with your other apps.** A customer who collects at the till of Point of Sale
+  under the same e-mail address is one member with one balance.
+- **The owner and the manager see a customer's points** beside their order.
+- **An order waits for the price with what was just added.** Somebody who typed a code, a gift
+  card or a reward and pressed the order button at once could send the order without it. The button now
+  waits for the new price.
+- **A page left open during an update** says so and offers "Load again", instead of going blank.
+- **Without Offers & gift cards nothing changes.**
+- **The update shows what is new to allow:** visitors' pages read the points program, the shop's
+  roles keep it, and the owner and the manager read Offers' members and levels. Open the desk
+  once after you switch points on.
+
 ## 0.2.44 (December 2026)
 
 Needs Adminium **0.4.17 or later**, as 0.2.43 did. It updates an install on 0.2.43 in place,

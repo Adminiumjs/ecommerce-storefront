@@ -14,8 +14,9 @@
 #                  example's tables, and the last release (0.2.39, its
 #                  package) updated in place to this build, 0.2.41 with orders
 #                  waiting for their money, 0.2.42 with orders on
-#                  the way, and 0.2.43 beside Deliveries 1.0.58 with stops
-#                  of people who are then removed. It skips
+#                  the way, 0.2.43 beside Deliveries 1.0.58 with stops
+#                  of people who are then removed, and 0.2.44 beside an
+#                  Offers & gift cards from before it kept points. It skips
 #                  without the checkouts; here `ADMINIUM_REQUIRE_CONTRACT=1`
 #                  makes a skip a failure, so it cannot go quietly green.
 #   the builds     both hosted sides and the website's demo (`demo.json`).
@@ -34,8 +35,10 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.4.17
+  ADMINIUM_REF: v0.4.18
   ADD_ONS_REF: v1.0.59
+  # The add-ons from before Offers & gift cards kept points: a shop is updated beside it.
+  OLD_ADD_ONS_REF: v1.0.57
 
 jobs:
   contract:
@@ -93,6 +96,13 @@ jobs:
           ref: ${{ env.ADD_ONS_REF }}
           path: .add-ons
 
+      - name: Check out the add-ons from before points
+        uses: actions/checkout@v4
+        with:
+          repository: Adminiumjs/add-ons
+          ref: ${{ env.OLD_ADD_ONS_REF }}
+          path: .add-ons-old
+
       # The e2e boot script serves the built server and the built dashboard, on
       # the engine it is asked for — the same composition `adminium start` runs.
       - name: Build Adminium (the server, the dashboard, the e2e boot)
@@ -113,12 +123,15 @@ jobs:
           for key in inventory offers invoices forms shipping-dhl barcode-labels pages deliveries; do
             npm run build -w "packages/$key"
           done
+          cd "$GITHUB_WORKSPACE/.add-ons-old"
+          npm ci
+          npm run build -w packages/offers
 
-      # Four earlier releases, as an operator has them installed: the update contracts install these bytes, checked
+      # Five earlier releases, as an operator has them installed: the update contracts install these bytes, checked
       # against RELEASES.json, and update them in place to this build. And the Deliveries 0.2.43 ran beside.
       - name: The earlier releases' packages
         run: |
-          for version in 0.2.39 0.2.41 0.2.42 0.2.43; do
+          for version in 0.2.39 0.2.41 0.2.42 0.2.43 0.2.44; do
             curl -fsSL "https://downloads.adminium.dev/apps/ecommerce-shop/ecommerce-shop-$version.tgz" -o "$RUNNER_TEMP/ecommerce-shop-$version.tgz"
           done
           curl -fsSL "https://downloads.adminium.dev/add-ons/deliveries/deliveries-1.0.58.tgz" -o "$RUNNER_TEMP/deliveries-1.0.58.tgz"
@@ -127,6 +140,7 @@ jobs:
         run: |
           mv "$GITHUB_WORKSPACE/.adminium-product" "$RUNNER_TEMP/adminium-product"
           mv "$GITHUB_WORKSPACE/.add-ons" "$RUNNER_TEMP/add-ons"
+          mv "$GITHUB_WORKSPACE/.add-ons-old" "$RUNNER_TEMP/add-ons-old"
 
       - name: Types
         run: npx tsc -b
@@ -143,11 +157,13 @@ jobs:
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
+          CONTRACT_OLD_ADD_ONS_REPO: ${{ runner.temp }}/add-ons-old
           ADMINIUM_REQUIRE_CONTRACT: "1"
           CONTRACT_FROM_0239: ${{ runner.temp }}/ecommerce-shop-0.2.39.tgz
           CONTRACT_FROM_0241: ${{ runner.temp }}/ecommerce-shop-0.2.41.tgz
           CONTRACT_FROM_0242: ${{ runner.temp }}/ecommerce-shop-0.2.42.tgz
           CONTRACT_FROM_0243: ${{ runner.temp }}/ecommerce-shop-0.2.43.tgz
+          CONTRACT_FROM_0244: ${{ runner.temp }}/ecommerce-shop-0.2.44.tgz
           CONTRACT_DELIVERIES_1058: ${{ runner.temp }}/deliveries-1.0.58.tgz
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
