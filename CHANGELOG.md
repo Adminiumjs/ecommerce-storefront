@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.44 (December 2026)
+
+Needs Adminium **0.4.17 or later**, as 0.2.43 did. It updates an install on 0.2.43 in place,
+keeps every row, and adds one column to Customers.
+
+**With Deliveries installed, update Deliveries first** (1.0.59 or later), then the shop. Beside
+an older Deliveries, connected or switched off, the shop's "Update" button stays grey and nothing
+changes. Or tick Deliveries in the shop's update window, press "Download it", and update both at
+once.
+
+**The update asks you to allow one thing:** visitors "could also delete more of what is kept
+about them". That is "Delete my details", below. Allow it, or keep 0.2.43.
+
+- **Someone who has their details removed is removed from Deliveries too**, whether they do it
+  themselves on the shop's page or staff do it on Adminium's privacy page: name, address,
+  telephone, e-mail, who took the parcel and the photo of the door. The stop, its number and how
+  it ended stay, and so does the order, as tax law asks. Orders made with 0.2.43 are included.
+- **The desk's reminder to remove them by hand is gone** where it is no longer needed. It stays
+  for people removed while 0.2.43 ran, who are still named on their stop, and for an order
+  packed after the removal, whose stop has the order's address. For a stop still to drive, the desk now says that
+  it names nobody any more and that the address is on the order; it can't be written back onto
+  the stop.
+- **"Delete my details"** on the shop's page also empties the address of their newsletter
+  sign-up, as a removal by staff did.
+
 ## 0.2.43 (December 2026)
 
 Needs Adminium **0.4.17 or later** (0.2.42 needed 0.4.0-rc.8). Update Adminium first,

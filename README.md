@@ -31,8 +31,23 @@ cut-off — and the shop ships Monday to Friday.
   - **Barcode labels** — SKU labels for the stockroom.
   - **Live chat** and **Landing pages** — a chat window on the shop; landing pages for a
     season or a sale.
-  - **Deliveries** (1.0.58 or later) — the shop's own vans: rounds for the office, a phone
+  - **Deliveries** (1.0.59 or later) — the shop's own vans: rounds for the office, a phone
     for the driver, a page for the customer. See "The shop's own van" below.
+
+## Updating to 0.2.44
+
+Needs Adminium 0.4.17 or later, as 0.2.43 did. The update keeps every row and adds one column
+to Customers. It asks you to allow one thing: visitors "could also delete more of what is kept
+about them", which is what "Delete my details" now does. Allow it, or keep 0.2.43.
+
+**With Deliveries installed, update Deliveries first** (1.0.59 or later), then the shop.
+Beside an older Deliveries, connected or switched off, the "Update" button of the shop stays
+grey and nothing changes: 0.2.43 goes on. Instead of going to Deliveries you can tick it in the
+shop's update window, press "Download it", leave "Update it too" ticked, and update both at once.
+Without Deliveries there is nothing to do first.
+
+Somebody who had their details removed while 0.2.43 ran is still named on their stop: the desk
+goes on asking you to remove them there.
 
 ## Updating to 0.2.43
 
@@ -133,9 +148,13 @@ otherwise.
 - **Deliveries switched off or removed**, the service is not offered, and an order that is
   under way can be shipped by hand like any other. Its address can still be corrected as long
   as Deliveries has no stop of it; otherwise once Deliveries is back.
-- **Someone who has their details removed in the shop** is still named in Deliveries for now:
-  the desk says so on the order and on Today, and staff remove them there too ("Remove this
-  person's details" on the stop).
+- **Someone who has their details removed**, by themselves on the shop's page or by staff on
+  Adminium's privacy page, is removed from their stops in Deliveries too: name, address,
+  telephone, e-mail, who took the parcel, the photo of the door. That there was a stop, its
+  number and how it ended stay, and so does the order, as tax law asks. A stop still to drive
+  names nobody any more: the desk says so, and the address is on the order. An order packed
+  after the removal is a new stop with the order's address; the desk reminds the owner to
+  remove it there once it is delivered.
 
 A shop without Deliveries sees none of this.
 

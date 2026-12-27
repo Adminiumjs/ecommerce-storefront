@@ -382,7 +382,8 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
               words.push(`Nils Nextdoor${String(count)}x`, `Flat ${String(900 + count)}x`);
             }
             if (end === "failed") await failed(stop!, "nobody_there");
-            await heard(order, end, staged(end === "failed" ? 5 : 4));
+            // …and turned to Shipped by itself, so that nothing but the removal moves it from here on.
+            await heard(order, end, (row) => staged(end === "failed" ? 5 : 4)(row) && row["status"] === "shipped");
             await home(run);
           }
           return { order, stop: (await stopsOf(order))[0]!, words, email: who.email };
