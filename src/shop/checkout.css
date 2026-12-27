@@ -179,6 +179,7 @@
 /* The contract button's lock (the kit's icon, `kit-contract-icon`): laid out as the words' neighbour, as before. */
 .nl-co-pay .kit-contract-icon { display: flex; flex: none; }
 .nl-co-paynote { margin: 0; font-size: var(--text-sm); color: var(--fg-muted); text-align: center; }
+.nl-co-typed { margin-block-start: 6px; }
 
 /* ── the summary ───────────────────────────────────────────────────────── */
 
