@@ -9,6 +9,7 @@
  * door hands rows back as the API answers them and never adds a figure of
  * its own.
  */
+import type { CustomerPoints } from "../points.ts";
 import type { RvHold, RvReason } from "../reviews-module/index.ts";
 import type { EngineCarrier } from "../add-ons/vendor/host/engine-carrier.ts";
 import type { Id, Row } from "./wire.ts";
@@ -39,7 +40,8 @@ export type Table =
   | "return_lines"
   | "messages"
   // OS-L: "Cancel a contract", as typed
-  | "withdrawals";
+  | "withdrawals"
+  | "points_rules";
 
 export type Action = "read" | "create" | "update" | "delete";
 
@@ -291,6 +293,13 @@ export interface DeskDoor {
    */
   savePrefs?(prefs: { locale?: string; theme?: "system" | "light" | "dark" }): Promise<void>;
   load(): Promise<DeskData>;
+  /**
+   * Keeps the points program's rules, as Offers & gift cards has them, in the shop's own row, where its pages may read
+   * them. Absent in the demo; nothing for a role that may not write the row.
+   */
+  carryPoints?(): Promise<void>;
+  /** The points of whoever has this address; null for nobody, or while the shop has no program. */
+  customerPoints?(email: string): Promise<CustomerPoints | null>;
 
   /** An order along its states, from the one the screen saw: a row that moved on since is refused. */
   moveOrder(order: Row, to: string, values?: Record<string, unknown>): Promise<Row>;

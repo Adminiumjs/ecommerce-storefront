@@ -10,6 +10,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { Catch } from "../Catch.tsx";
 import { I18nProvider, preloadChangedWords } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
 import type { ShopPort } from "./port.ts";
@@ -39,7 +40,9 @@ export function mountShop(mount: HTMLElement, port: ShopPort): void {
   createRoot(mount).render(
     <StrictMode>
       <I18nProvider>
-        <ShopApp />
+        <Catch>
+          <ShopApp />
+        </Catch>
       </I18nProvider>
     </StrictMode>,
   );
@@ -61,7 +64,9 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
     createRoot(mount).render(
       <StrictMode>
         <I18nProvider>
-          <ShopApp />
+          <Catch>
+            <ShopApp />
+          </Catch>
         </I18nProvider>
       </StrictMode>,
     );

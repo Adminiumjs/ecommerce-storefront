@@ -967,5 +967,7 @@
   "desk.address.missing": "Tento údaj je potřeba.",
   "desk.address.save": "Uložit adresu",
   "desk.address.saved": "Adresa opravena",
-  "desk.van.onBoard": "Další {count} už je v dodávce.|Další {count} už jsou v dodávce.|Dalších {count} už je v dodávce.|Dalších {count} už je v dodávce."
+  "desk.van.onBoard": "Další {count} už je v dodávce.|Další {count} už jsou v dodávce.|Dalších {count} už je v dodávce.|Dalších {count} už je v dodávce.",
+  "desk.order.points": "{count} bod|{count} body|{count} bodu|{count} bodů",
+  "desk.order.reward": "Odměna"
 }

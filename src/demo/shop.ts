@@ -26,6 +26,7 @@ import {
   type PayMethod,
   type PayState,
   type Picture,
+  type PointsDoor,
   type Placed,
   type Posting,
   type Product,
@@ -107,6 +108,8 @@ interface Composed {
   lines: Row[];
   gifts: Row[];
   codes: { typed: string; code: Code }[];
+  /** The reward swapped points for, as typed (`held:<id>`). */
+  reward: string | null;
   card: { row: Row; amount: number } | null;
   applied: Applied[];
   postings: Posting[];
@@ -417,7 +420,15 @@ export class DemoShop implements ShopPort {
       return gift;
     });
     // Offers: each typed code taken, or refused with its reason.
-    const codes = (body.children.order_codes ?? []).map(({ values: cv }, i) => {
+    const mine = signedIn === null ? null : String(w.get("customers", signedIn)?.["email"] ?? "");
+    const held: { typed: string; name: string; amount: number }[] = [];
+    const codes = (body.children.order_codes ?? []).flatMap(({ values: cv }, i) => {
+      if (String(cv.typed).startsWith("held:")) {
+        const reward = w.points.reward(mine, String(cv.typed));
+        if (reward === null || lines.length === 0) throw refused("PUBLIC_WRITE_REFUSED", 400, { child: "order_codes", index: i, column: "typed", reason: reward === null ? "not-valid" : "nothing-to-take-off" });
+        held.push({ typed: String(cv.typed), ...reward });
+        return [];
+      }
       const typed = String(cv.typed).trim().toUpperCase();
       const code = w.offerCodes[typed];
       const reason = codeRefusal(code, {
@@ -427,7 +438,7 @@ export class DemoShop implements ShopPort {
         lineCategories: lines.map((l) => w.categorySlug(l["category_id"]) ?? ""),
       });
       if (reason !== null || code === undefined) throw refused("PUBLIC_WRITE_REFUSED", 400, { child: "order_codes", index: i, column: "typed", reason: reason ?? "unknown" });
-      return { typed, code };
+      return [{ typed, code }];
     });
     const applied: Applied[] = [];
     if (codes.length > 0) {
@@ -440,6 +451,21 @@ export class DemoShop implements ShopPort {
         const off = lineDiscounts(lines, [code], (line) => w.categorySlug(line["category_id"])).reduce((a, b) => a + b, 0);
         applied.push({ line: null, name: code.label, kind: "code", amount: money(off), typed: true });
       }
+    }
+    const reward = held[0];
+    if (reward !== undefined) {
+      // Off what the codes left, shared over the lines by what each comes to: never more than the goods.
+      const open = lines.map((line) => cents(line["line"]) - cents(line["discount"] ?? 0));
+      const all = open.reduce((a, b) => a + b, 0);
+      const off = Math.min(all, Math.round(reward.amount * 100));
+      let left = off;
+      lines.forEach((line, i) => {
+        const part = i === lines.length - 1 ? left : Math.min(left, Math.round((off * open[i]!) / Math.max(1, all)));
+        left -= part;
+        line["discount"] = money(cents(line["discount"] ?? 0) + part);
+      });
+      order["discount"] = money(cents(order["discount"] ?? 0) + off);
+      applied.push({ line: null, name: `Voucher · ${reward.name}`, kind: "voucher", amount: money(off), typed: true });
     }
     deriveOrderMoney(order, lines, gifts, [], []);
     // A gift card pays the goods, never another gift card.
@@ -465,7 +491,7 @@ export class DemoShop implements ShopPort {
       if (left === null || left >= n(line["qty"])) return [];
       return [{ ledger: "stock", state: "refused", reason: "out-of-stock", line: i, path: ["order_lines", i], ...(left > 0 ? { left: String(left) } : {}) }];
     });
-    return { order, lines, gifts, codes, card, applied, postings };
+    return { order, lines, gifts, codes, reward: reward?.typed ?? null, card, applied, postings };
   }
 
   quote(kind: OrderKind, pay: PayMethod, body: OrderBody): Promise<Quote> {
@@ -508,6 +534,11 @@ export class DemoShop implements ShopPort {
         w.insert("gift_lines", { ...rest, order_id: order.id });
       }
       for (const c of made.codes) w.insert("order_codes", { order_id: order.id, typed: c.typed, code_id: c.typed, voucher_id: null, removed_at: null });
+      if (made.reward !== null) {
+        const row = made.applied.at(-1)!;
+        w.insert("order_codes", { order_id: order.id, typed: made.reward, code_id: null, voucher_id: made.reward.slice(5), removed_at: null, applied_name: row.name, applied_amount: row.amount });
+        w.points.use(String(order["email"] ?? ""), made.reward, order.id);
+      }
       if (made.card !== null && made.card.amount > 0) {
         const after = cents(made.card.row["balance"]) - made.card.amount;
         made.card.row["balance"] = money(after);
@@ -532,6 +563,7 @@ export class DemoShop implements ShopPort {
     const card = w.all("payments").find((p) => same(p["order_id"], order.id) && p["method"] === "gift_card");
     const codes = w.all("order_codes").filter((c) => same(c["order_id"], order.id));
     const applied: Applied[] = codes.flatMap((c): Applied[] => {
+      if (typeof c["applied_name"] === "string") return [{ line: null, name: c["applied_name"], kind: "voucher", amount: String(c["applied_amount"]), typed: true }];
       const code = w.offerCodes[String(c["typed"])];
       if (code === undefined) return [];
       const off = lineDiscounts(lines, [code], (line) => w.categorySlug(line["category_id"])).reduce((a, b) => a + b, 0);
@@ -639,6 +671,16 @@ export class DemoShop implements ShopPort {
   features(): ShopFeatures {
     const on = (key: string) => this.world.addOns.has(key);
     return { forms: on("forms"), offers: on("offers"), inventory: on("inventory"), deliveries: on("deliveries") };
+  }
+
+  points(): PointsDoor {
+    const { points } = this.world;
+    const who = () => String(this.world.get("customers", this.afterDoor.customerId())?.["email"] ?? "");
+    return {
+      program: async () => points.program,
+      mine: () => answer(() => points.mine(who())),
+      act: (act) => answer(() => points.act(who(), act)),
+    };
   }
 
   after(): AfterPort {
@@ -765,6 +807,7 @@ export class DemoAfter implements AfterPort {
   forgetMe(): Promise<void> {
     return answer(() => {
       const me = this.world.get("customers", this.session);
+      if (me !== undefined) this.world.points.forget(String(me["email"] ?? ""));
       if (me !== undefined) Object.assign(me, { name: null, email: null, news: false, in_deliveries: false, forgotten_at: this.world.nowIso() });
       this.session = null;
       this.world.changed();

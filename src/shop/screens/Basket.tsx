@@ -7,14 +7,14 @@
  * and the checkout's summary (`CodeBox`, `CardBox`, `Totals`), not the drawer.
  */
 import { ArrowRight, Ban, CircleAlert, Gift, Minus, Plus, RotateCcw, ShoppingBasket, Tag, Trash2, Truck, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { count, isZero, last4, minus, money, percent } from "../format.ts";
 import { Picture, PrintedWords, ShopLink, useDialog } from "../parts.tsx";
 import type { Quote, Row as OrderRow } from "../port.ts";
 import { taxModeOf } from "../../vat.ts";
-import { basketPieces, dropCard, dropCode, go, homeOffer, lineRoom, openDrawer, orderableLines, linePicture, removeGift, removeLine, setLineQty, switchedOff, useCard, useCode, useShop, type BasketLine, type CodeNote } from "../store.ts";
+import { basketPieces, dropCard, dropCode, go, homeOffer, lineRoom, openDrawer, orderableLines, linePicture, removeGift, removeLine, setDraft, setLineQty, switchedOff, useDraft, useShop, type BasketLine, type CodeNote } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 
 /** The quote's line for a basket line: Adminium answers the order's lines in the order they were sent. */
@@ -289,7 +289,7 @@ export function CodeBox({ id = "code-in" }: { id?: string }) {
   const note = useShop((s) => s.codeNote);
   const quote = useShop((s) => s.basketQuote?.quote ?? null);
   const currency = useShop((s) => s.config.currency);
-  const [draft, setDraft] = useState("");
+  const draft = useShop((s) => s.codeDraft);
   const typed = quote?.applied.filter((a) => a.typed) ?? [];
   return (
     <div className="nl-box-stack">
@@ -310,15 +310,14 @@ export function CodeBox({ id = "code-in" }: { id?: string }) {
         className="nl-box-form"
         onSubmit={(e) => {
           e.preventDefault();
-          useCode(draft);
-          setDraft("");
+          useDraft("code");
         }}
       >
         <label htmlFor={id} className="nl-label">
           {t("shop.code.have")}
         </label>
         <div className="nl-inline-form">
-          <input id={id} className="nl-input nl-mono-input" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" autoCapitalize="characters" aria-invalid={note !== null ? true : undefined} aria-describedby={note !== null ? `${id}-msg` : undefined} />
+          <input id={id} className="nl-input nl-mono-input" value={draft} onChange={(e) => setDraft("code", e.target.value)} autoComplete="off" autoCapitalize="characters" aria-invalid={note !== null ? true : undefined} aria-describedby={note !== null ? `${id}-msg` : undefined} />
           <button type="submit" className="nl-btn nl-btn--ink">
             {t("shop.code.use")}
           </button>
@@ -352,7 +351,7 @@ export function CardBox({ id = "gift-in" }: { id?: string }) {
   const note = useShop((s) => s.cardNote);
   const payment = useShop((s) => s.basketQuote?.quote?.payment ?? null);
   const currency = useShop((s) => s.config.currency);
-  const [draft, setDraft] = useState("");
+  const draft = useShop((s) => s.cardDraft);
   if (card !== null) {
     return (
       <div className="nl-applied" role="status">
@@ -369,14 +368,14 @@ export function CardBox({ id = "gift-in" }: { id?: string }) {
       className="nl-box-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (useCard(draft)) setDraft("");
+        useDraft("card");
       }}
     >
       <label htmlFor={id} className="nl-label">
         {t("shop.card.pay")}
       </label>
       <div className="nl-inline-form">
-        <input id={id} className="nl-input nl-mono-input" value={draft} placeholder={t("shop.card.placeholder")} onChange={(e) => setDraft(e.target.value)} autoComplete="off" autoCapitalize="characters" aria-invalid={note !== null ? true : undefined} aria-describedby={note !== null ? `${id}-msg` : undefined} />
+        <input id={id} className="nl-input nl-mono-input" value={draft} placeholder={t("shop.card.placeholder")} onChange={(e) => setDraft("card", e.target.value)} autoComplete="off" autoCapitalize="characters" aria-invalid={note !== null ? true : undefined} aria-describedby={note !== null ? `${id}-msg` : undefined} />
         <button type="submit" className="nl-btn nl-btn--ink">
           {t("shop.code.use")}
         </button>

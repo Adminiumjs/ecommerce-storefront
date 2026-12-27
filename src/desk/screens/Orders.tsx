@@ -20,6 +20,8 @@ import { ArrowLeft, Ban, Check, CircleAlert, Gift, Info, Mail, PackageCheck, Tru
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import type { PaymentPanel } from "../door.ts";
+import { isHeld } from "../../points.ts";
+import { CustomerPointsLine } from "../points.tsx";
 import { backOnCard, codesOf, coveredAndCancelled, customerOf, filterOrders, giftLinesOf, handedInPart, isGift, isOwner, keptPayments, linesOf, messagesOf, nothingLeft, orderMoves, owedOf, paymentsOf, payState, providerName, refundsOf, shipsByOf, showsMoney, status } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { hasCarrier, ShipmentCard, ShipmentsCard } from "../shipping.tsx";
@@ -251,7 +253,10 @@ export function OrderScreen() {
     return null;
   }
 
-  const codes = codesOf(data, order).map((c) => text(c["typed"])).filter((c): c is string => c !== null);
+  const codes = codesOf(data, order)
+    // A reward the customer swapped points for has no code anybody could read out: it is said by its name for one.
+    .map((c) => (isHeld(c["typed"]) ? t("desk.order.reward") : text(c["typed"])))
+    .filter((c): c is string => c !== null);
   const included = taxModeOf(order["tax_mode"]) === "included";
   const home = homeCountry(data.settings);
   const country = countryCode(order["ship_country"]) || home;
@@ -491,6 +496,7 @@ export function OrderScreen() {
                   <Latin>{text(order["email"])}</Latin>
                 </span>
               )}
+              {money && text(order["email"]) !== null && <CustomerPointsLine email={text(order["email"])!} status={status(order)} />}
               {text(order["phone"]) !== null && (
                 <a className="dk-muted" href={`tel:${text(order["phone"])!.replace(/[^\d+]/g, "")}`}>
                   <Latin>{text(order["phone"])}</Latin>

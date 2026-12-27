@@ -53,6 +53,8 @@ export interface Column {
   index?: true;
   scale?: number | "currency";
   rules?: Record<string, unknown>;
+  /** Kept off the dashboard's forms and lists. */
+  hidden?: true;
   label?: Labels | Record<string, string>;
 }
 
@@ -90,6 +92,16 @@ const REVIEW_ASK = {
     },
   ],
 };
+
+// ── points, kept by Offers & gift cards ─────────────────────────────────────
+//
+// An order hands its points over once it has shipped or was handed over, and only when it was made while the shop's
+// points were on (`points_on`, copied from the program's row as it is made). Until that row says so nothing is handed
+// over at all: an Offers from before it kept points refuses every row that names them, and a parcel must never wait
+// for an add-on.
+
+/** 1 once the order is on its way or in the buyer's hands and was made while points were on; empty otherwise. */
+const POINTS_DUE = { if: [{ and: [{ or: [{ eq: ["status", "shipped"] }, { eq: ["status", "handed"] }] }, { eq: ["points_on", 1] }] }, 1, { div: [0, 0] }] };
 
 /** The record of a sale and its money, kept for the tax years whoever asks to be forgotten. */
 const KEPT_FOR_TAX = { law: "tax" } as const;
@@ -815,6 +827,15 @@ export const TABLES: Table[] = [
     postings: [
       // A code's use is taken when the order is written and given back on every way to cancelled, the clock's included.
       { id: "uses", into: { addOn: "offers", ledger: "value", action: "redeem" }, needs: "codes", post: { on: { create: true } }, reverse: { on: { to: ["cancelled"] } }, map: {} },
+      // A shipped or handed-over order brings its member points, for what its goods came to after what was taken off,
+      // before shipping, tax and gift cards. There is no way back from either state: only a refund takes points back.
+      {
+        id: "points",
+        into: { addOn: "offers", ledger: "points", action: "points-earn" },
+        needs: "points",
+        post: { on: { column: "points_due", set: true } },
+        map: { email: "email", base: "net", app: { value: "ecommerce-shop" }, label: "number" },
+      },
     ],
     states: {
       column: "status",
@@ -1126,6 +1147,9 @@ export const TABLES: Table[] = [
       // 1 when the order may be asked for a review: written after the update, a customer's, with a line, not refused,
       // and made online or by staff who told the buyer. What both review e-mails wait on.
       { ref: "review_ask", type: "int", nullable: true, label: l("Asked for a review"), rules: { personal: false, formula: REVIEW_ASK } },
+      // Whether the shop's points were on when it was made (the program's row, kept with it), and whether it is to bring any.
+      int("points_on", "Counts for points", { ...opt, hidden: true, rules: { personal: false, default: { from: { table: "points_rules", column: "points_on" } } } }),
+      int("points_due", "Brings points", { ...opt, hidden: true, rules: { personal: false, formula: POINTS_DUE } }),
     ],
   },
   {
@@ -1352,6 +1376,17 @@ export const TABLES: Table[] = [
         map: { amount: "amount", against_table: { value: "ecommerce-shop:payments" }, against_row: "payment_id" },
         only: { column: "method", eq: "gift_card" },
       },
+      // What was given back takes the order's points back in the same proportion, a second refund only what it adds; a
+      // refund the payment service never sent puts them back.
+      {
+        id: "points-back",
+        into: { addOn: "offers", ledger: "points", action: "points-return" },
+        needs: "points",
+        via: "order_id",
+        post: { on: { column: "points_on", set: true, own: true } },
+        reverse: { on: { column: "refund_state", in: ["not-sent"], own: true } },
+        map: { order: "order_id", amount: "amount", order_base: { parent: "net" }, order_total: { parent: "total" }, app: { value: "ecommerce-shop" } },
+      },
     ],
     columns: [
       id,
@@ -1368,6 +1403,8 @@ export const TABLES: Table[] = [
       choice("refund_state", "Refund", { asked: "Asked", pending: "On its way", done: "Refunded", "not-sent": "Not sent" }, opt),
       text("provider_ref", 255, "Refund reference", opt),
       money("counted", "Counted", { formula: { if: [{ eq: ["refund_state", "not-sent"] }, 0, "amount"] } }),
+      // Whether the order was one points are kept for: only then is Offers told of what went back.
+      int("points_on", "Counts for points", { ...opt, hidden: true, rules: { personal: false, ...frozen("order_id", "points_on") } }),
     ],
   },
   {
@@ -1581,6 +1618,28 @@ export const TABLES: Table[] = [
         "no-longer-needed": "No longer needed",
         "by-hand": "Skipped by hand",
       }, opt),
+    ],
+  },
+  {
+    // The points program as Offers & gift cards has it, in one row: Offers keeps its rules off every public page, and a
+    // customer must read the terms before they say yes. The desk writes the row as it opens, and marks it off once
+    // Offers is gone or its points are (`src/desk/points.tsx`). It is set in Offers, never here.
+    ref: "points_rules",
+    label: l("Points program"),
+    labelPlural: l("Points program"),
+    keyField: "name",
+    columns: [
+      id,
+      // One row, whichever screen wrote it first.
+      text("name", 16, "Name", { default: "points", unique: true, rules: { personal: false } }),
+      // 1 while points are on in Offers, empty otherwise: every order keeps it as it was when it was made.
+      int("points_on", "Points are on", { ...opt, rules: { personal: false } }),
+      choice("points_by", "Points are counted by", { money: "Money spent", order: "Order" }, opt),
+      { ref: "points_each", type: "decimal", scale: 2, nullable: true, label: l("Points for each"), rules: { personal: false } },
+      price("points_from", "Points from an order of", { ...opt, rules: { personal: false } }),
+      int("points_months", "Months points are kept", { ...opt, rules: { personal: false } }),
+      int("points_warn_days", "Days a customer is told before points end", { ...opt, rules: { personal: false } }),
+      { ref: "points_terms", type: "text", nullable: true, label: l("Terms of the points program"), rules: { personal: false } },
     ],
   },
 ];

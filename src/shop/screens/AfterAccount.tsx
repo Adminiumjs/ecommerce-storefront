@@ -12,11 +12,13 @@ import { forget, openDelete, openFromAccount, setNews, showReturn, signOut, useA
 import type { Id, Row } from "../port.ts";
 import { money } from "../format.ts";
 import { ShopLink } from "../parts.tsx";
+import { usePoints } from "../points.ts";
 import { announce, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { CodeFlow } from "./AfterCode.tsx";
 import { returnStepKey } from "./AfterOrder.tsx";
 import { ConfirmSheet, StatusPill, useDay } from "./AfterParts.tsx";
+import { PointsCard } from "./Points.tsx";
 
 const proved = (o: Row) => o["customer_proved"] === true || o["customer_proved"] === 1 || o["customer_proved"] === "1";
 
@@ -72,6 +74,7 @@ export function AccountScreen() {
           {t("after.err.unreachable")}
         </div>
       )}
+      <PointsCard />
       <section className="nl-acc-section" aria-labelledby="nl-acc-orders">
         <h2 id="nl-acc-orders" className="nl-h4">
           {t("after.account.orders")}
@@ -198,13 +201,14 @@ function DeleteSheet() {
   const { t } = useI18n();
   const sheet = useAfter((s) => s.deleteSheet);
   const close = () => openDelete(false);
+  const member = usePoints((s) => s.mine?.member != null);
   return (
     <ConfirmSheet
       idBase="nl-delete"
       open={sheet.open}
       onClose={close}
       title={t("after.delete.q")}
-      text={t("after.delete.text")}
+      text={member ? `${t("after.delete.text")} ${t("after.delete.points")}` : t("after.delete.text")}
       keep={t("after.delete.keep")}
       confirm={t("after.delete.yes")}
       busy={sheet.busy}

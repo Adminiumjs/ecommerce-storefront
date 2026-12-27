@@ -386,7 +386,6 @@
   "Sun": "Sonne",
   "Swatch": "Farbmuster",
   "Take bank transfers": "Banküberweisungen annehmen",
-  "Take discount codes and gift cards at checkout, and sell e-gift cards.": "Rabattcodes und Geschenkkarten an der Kasse annehmen und E-Geschenkkarten verkaufen.",
   "Take reviews from customers who bought.": "Bewertungen von Kunden sammeln, die gekauft haben.",
   "Taking orders": "Nimmt Bestellungen an",
   "Tent": "Zelt",
@@ -545,5 +544,18 @@
   "Van's day, if paid now": "Tag des Wagens, wenn jetzt bezahlt wird",
   "Pickup and van at once": "Abholung und Wagen zugleich",
   "Goes with our own van": "Fährt mit unserem eigenen Wagen",
-  "Goes with a carrier": "Geht mit einem Paketdienst"
+  "Goes with a carrier": "Geht mit einem Paketdienst",
+  "Points": "Punkte",
+  "Points are on": "Punkte sind eingeschaltet",
+  "Points are counted by": "Punkte zählen nach",
+  "Money spent": "Ausgegebenes Geld",
+  "Points for each": "Punkte je Einheit",
+  "Points from an order of": "Punkte ab einer Bestellung von",
+  "Months points are kept": "Monate, die Punkte gelten",
+  "Terms of the points program": "Bedingungen des Punkteprogramms",
+  "Counts for points": "Zählt für Punkte",
+  "Brings points": "Bringt Punkte",
+  "Points program": "Punkteprogramm",
+  "Days a customer is told before points end": "Tage Vorwarnung, bevor Punkte enden",
+  "Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.": "Rabattcodes und Geschenkkarten an der Kasse annehmen, E-Geschenkkarten verkaufen und Kunden Punkte sammeln lassen."
 }

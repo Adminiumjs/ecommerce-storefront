@@ -967,5 +967,7 @@
   "desk.address.missing": "Ce champ est nécessaire.",
   "desk.address.save": "Enregistrer l’adresse",
   "desk.address.saved": "Adresse corrigée",
-  "desk.van.onBoard": "{count} autre est déjà dans la camionnette.|{count} autres sont déjà dans la camionnette.|{count} autres sont déjà dans la camionnette."
+  "desk.van.onBoard": "{count} autre est déjà dans la camionnette.|{count} autres sont déjà dans la camionnette.|{count} autres sont déjà dans la camionnette.",
+  "desk.order.points": "{count} point|{count} points|{count} points",
+  "desk.order.reward": "Récompense"
 }

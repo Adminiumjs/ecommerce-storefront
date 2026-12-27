@@ -23,6 +23,7 @@ import WORLD from "../sample/northline-data.json";
 
 import { dayIn, momentOf } from "../desk/time.ts";
 import { addWorkingDays, byId, cents, closuresIn, COUNTED, deriveAll, lineDiscounts, money, n, nextBusinessDay, same, set, wallTime, type Code } from "./rules.ts";
+import { DemoPoints } from "./points.ts";
 import { DEMO_START, DEMO_ZONE, sampleTables, STOCK, type Row, type Tables } from "./sample.ts";
 
 /** A refusal the world makes, as Adminium would: each door says it in its own error. */
@@ -92,6 +93,8 @@ export class DemoWorld {
   readonly payStates = new Map<string, "open" | "confirming" | "paid" | "failed">();
   /** The codes "e-mailed" to an address, newest last: the demo has no post office, so the card types them. */
   readonly codes = new Map<string, string[]>();
+  /** The points Offers keeps for the customers. */
+  readonly points: DemoPoints;
   /** Offers' codes, by what a shopper types. */
   readonly offerCodes: Record<string, Code>;
   private readonly listeners = new Set<() => void>();
@@ -122,6 +125,7 @@ export class DemoWorld {
     // Offers decided each code's share when the sample's orders were written: worked out once, then kept.
     for (const order of this.all("orders")) this.applyCodes(order, this.all("order_lines").filter((l) => same(l["order_id"], order.id)));
     deriveAll(this.tables, this.now);
+    this.points = new DemoPoints(() => this.now, () => this.today(), () => this.all("orders"));
   }
 
   // ── reading ───────────────────────────────────────────────────────────────

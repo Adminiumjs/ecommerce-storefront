@@ -28,6 +28,7 @@ import {
   nextStep,
   offersFor,
   pickOffer,
+  orderReady,
   placeOrder,
   prefillAddress,
   regionOf,
@@ -51,9 +52,10 @@ import {
 import { count, dayRange, dayShort, isZero, money } from "../format.ts";
 import { Field, FieldError, LockIcon, Picture, PrintedWords, ShopLink, Spinner } from "../parts.tsx";
 import type { Quote } from "../port.ts";
-import { announce, giftNotSold, linePicture, NONE, openSignIn, orderableLines, orderKind, payMethod, switchedOff, useShop } from "../store.ts";
+import { announce, giftNotSold, linePicture, NONE, openSignIn, orderableLines, orderHolds, orderKind, payMethod, switchedOff, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { CardBox, CodeBox, Totals } from "./Basket.tsx";
+import { BringsLine, CheckoutPoints } from "./Points.tsx";
 import { Confirmation, Paying } from "./CheckoutDone.tsx";
 import { RefusalDialog } from "./CheckoutRefusal.tsx";
 import { BeforeOrder, CheckoutStartLines } from "./CheckoutLegal.tsx";
@@ -425,7 +427,16 @@ function PayStep() {
   const offer = chosenOffer(s);
   const goods = orderKind() === "goods";
   const transferGuest = needsSignIn();
-  const busy = goods && offer !== null && s.quotes[String(offer.id)]?.state === "busy";
+  const ready = orderReady(s);
+  const codeNote = useShop((x) => x.codeNote);
+  const cardNote = useShop((x) => x.cardNote);
+  // The press found a code or a card typed and never used. Refused, its box says why: the shopper is taken there.
+  const refusedBox = !s.typedOn ? null : codeNote !== null ? "code-in2" : cardNote !== null ? "gift-in2" : null;
+  useEffect(() => {
+    if (refusedBox === null) return;
+    document.getElementById(refusedBox)?.focus();
+    useCheckout.setState({ typedOn: false });
+  }, [refusedBox]);
   // A gift card the basket sells that Offers won't make: said before the button, which waits (owner, 2026-12-01).
   const card = useShop((x) => x.card);
   const notSold = giftNotSold(quote, card);
@@ -484,13 +495,14 @@ function PayStep() {
             type="button"
             className="nl-btn nl-btn--accent nl-btn--add nl-co-pay"
             busy={s.checking}
-            unavailable={quote === null || busy || notSold}
+            unavailable={!ready || notSold}
             icon={s.checking ? <Spinner size={18} /> : <LockIcon size={17} />}
             onClick={() => void placeOrder()}
           >
             {s.checking ? t("pay.checking") : payLabel(quote, t)}
           </ContractButton>
           <p className="nl-co-paynote">{note}</p>
+          <div role="status">{s.typedOn && ready && refusedBox === null && <p className="nl-co-paynote nl-co-typed">{t("pay.typedOn")}</p>}</div>
           {s.failed && (
             <div role="alert">
               <FieldError id="co-pay-err">{t("shop.failed.short")}</FieldError>
@@ -560,10 +572,12 @@ function Summary() {
       <div className="nl-summary-boxes">
         <CodeBox id="code-in2" />
         <CardBox id="gift-in2" />
+        {goods && <CheckoutPoints net={Number(quote?.order["net"] ?? 0)} />}
       </div>
       <div className="nl-co-totals">
         <Totals quote={quote} withTax={withTax} {...(goods && offer !== null ? { serviceLabel: serviceName(offer) ?? "" } : {})} />
       </div>
+      <BringsLine net={Number(quote?.order["net"] ?? 0)} />
     </aside>
   );
 }
@@ -637,6 +651,8 @@ export function CheckoutScreen() {
   // A code or a gift card the basket's own dry run took off changes the order without a new basket key.
   const codes = useShop((s) => s.codes);
   const card = useShop((s) => s.card);
+  // A line Inventory just called sold out leaves the order too.
+  const holds = useShop(() => orderHolds());
   useShop((s) => s.basketQuote);
   useShop((s) => s.basketStock);
   const moved = useRef(false);
@@ -645,7 +661,7 @@ export function CheckoutScreen() {
   // Every change to the order (its lines, codes, gift card), the sign-in or the way to pay prices each service again.
   useEffect(() => {
     if (stage === "form") void requoteOffers();
-  }, [clientKey, codes, card, signedIn, online, loading, stage]);
+  }, [clientKey, codes, card, holds, signedIn, online, loading, stage]);
 
   // Signed in (before or on this page), the last order's address fills what is still empty.
   useEffect(() => {

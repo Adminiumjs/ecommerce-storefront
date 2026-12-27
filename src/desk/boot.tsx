@@ -18,6 +18,7 @@ import "../styles/tokens.css";
 import "../styles/base.css";
 import "./desk.css";
 
+import { Catch } from "../Catch.tsx";
 import { I18nProvider, preloadChangedWords, useI18n } from "../i18n/index.tsx";
 import { resolveLocale } from "../i18n/locales.ts";
 import { APP_KEY } from "../surface-nav.ts";
@@ -25,6 +26,7 @@ import { AdminiumDesk } from "./adminiumDesk.ts";
 import { DeskApp } from "./DeskApp.tsx";
 import { DeskProvider, reload, type DeskEnv } from "./env.tsx";
 import { DESK_NAV } from "./nav.ts";
+import { keepPoints } from "./points.tsx";
 import { currentView, go, useDesk, type View } from "./store.ts";
 import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import { loadStaffConfig } from "./transport/staffConnection.ts";
@@ -116,10 +118,13 @@ export async function bootDesk(mount: HTMLElement): Promise<void> {
         <HostLocale />
         <PaidLabelSlot />
         <DeskProvider env={env}>
-          <DeskApp />
+          <Catch>
+            <DeskApp />
+          </Catch>
         </DeskProvider>
       </I18nProvider>
     </StrictMode>,
   );
   await reload(door);
+  keepPoints(door);
 }

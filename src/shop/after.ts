@@ -22,6 +22,7 @@ import { shopDay } from "./format.ts";
 import { isShopError, type Id, type Row } from "./port.ts";
 import { lineKeyOf, wordsToSend, wordsTrouble } from "./lettering.ts";
 import { go, heldElsewhere, MAX_QTY, onOpen, openSignIn, reopenShop, requoteBasket, setLineQty, toast, today, useShop, wordOf, type BasketLine, type Customer } from "./store.ts";
+import { forgetPoints, readPoints } from "./points.ts";
 import { leaveForHome } from "./gate.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
 
@@ -351,6 +352,8 @@ async function signedIn(): Promise<void> {
   const [me, orders, returns] = await Promise.all([d.me(), d.myOrders(), d.myReturns().catch(() => [] as Row[])]);
   set({ me, account: { state: "ok", orders, returns } });
   useShop.setState({ customer: me === null ? null : { name: me.name, email: me.email, news: me.news, address: lastAddress(orders) } });
+  // Their points, where the shop keeps any: never in the way of signing in.
+  void readPoints();
 }
 
 let restored = false;
@@ -396,6 +399,7 @@ export async function signOut(): Promise<void> {
     // The client drops its session whatever the server answered.
   }
   useShop.setState({ customer: null });
+  forgetPoints();
   choose(null);
   set({ me: null, account: { state: "idle", orders: [], returns: [] }, opened: get().opened?.via === "mine" ? null : get().opened });
   go({ view: "home" });
@@ -430,6 +434,7 @@ export async function forget(): Promise<"done" | "code" | "failed"> {
     return "failed";
   }
   useShop.setState({ customer: null });
+  forgetPoints();
   choose(null);
   set({ me: null, account: { state: "idle", orders: [], returns: [] }, opened: null, deleteSheet: { open: false, step: "ask", busy: false, failed: false } });
   go({ view: "home" });

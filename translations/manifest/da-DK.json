@@ -386,7 +386,6 @@
   "Sun": "Sol",
   "Swatch": "Farveprøve",
   "Take bank transfers": "Tag imod bankoverførsler",
-  "Take discount codes and gift cards at checkout, and sell e-gift cards.": "Tag imod rabatkoder og gavekort ved kassen, og sælg e-gavekort.",
   "Take reviews from customers who bought.": "Indsaml anmeldelser fra kunder, der har købt.",
   "Taking orders": "Tager imod bestillinger",
   "Tent": "Telt",
@@ -545,5 +544,18 @@
   "Van's day, if paid now": "Varevognens dag, hvis der betales nu",
   "Pickup and van at once": "Afhentning og varevogn på én gang",
   "Goes with our own van": "Kører med vores egen varevogn",
-  "Goes with a carrier": "Sendes med fragtfirma"
+  "Goes with a carrier": "Sendes med fragtfirma",
+  "Points": "Point",
+  "Points are on": "Point er slået til",
+  "Points are counted by": "Point tælles efter",
+  "Money spent": "Brugte penge",
+  "Points for each": "Point pr. enhed",
+  "Points from an order of": "Point fra en bestilling på",
+  "Months points are kept": "Måneder, point gælder",
+  "Terms of the points program": "Vilkår for pointprogrammet",
+  "Counts for points": "Tæller til point",
+  "Brings points": "Giver point",
+  "Points program": "Pointprogram",
+  "Days a customer is told before points end": "Dages varsel, før point udløber",
+  "Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.": "Tag imod rabatkoder og gavekort ved kassen, sælg e-gavekort, og lad kunder samle point."
 }

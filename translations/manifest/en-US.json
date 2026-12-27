@@ -386,7 +386,6 @@
   "Sun": "Sun",
   "Swatch": "Swatch",
   "Take bank transfers": "Take bank transfers",
-  "Take discount codes and gift cards at checkout, and sell e-gift cards.": "Take discount codes and gift cards at checkout, and sell e-gift cards.",
   "Take reviews from customers who bought.": "Take reviews from customers who bought.",
   "Taking orders": "Taking orders",
   "Tent": "Tent",
@@ -545,5 +544,18 @@
   "Van's day, if paid now": "Van's day, if paid now",
   "Pickup and van at once": "Pickup and van at once",
   "Goes with our own van": "Goes with our own van",
-  "Goes with a carrier": "Goes with a carrier"
+  "Goes with a carrier": "Goes with a carrier",
+  "Points": "Points",
+  "Points are on": "Points are on",
+  "Points are counted by": "Points are counted by",
+  "Money spent": "Money spent",
+  "Points for each": "Points for each",
+  "Points from an order of": "Points from an order of",
+  "Months points are kept": "Months points are kept",
+  "Terms of the points program": "Terms of the points program",
+  "Counts for points": "Counts for points",
+  "Brings points": "Brings points",
+  "Points program": "Points program",
+  "Days a customer is told before points end": "Days a customer is told before points end",
+  "Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.": "Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points."
 }

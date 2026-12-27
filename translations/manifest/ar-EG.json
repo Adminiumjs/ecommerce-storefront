@@ -386,7 +386,6 @@
   "Sun": "شمس",
   "Swatch": "عينة اللون",
   "Take bank transfers": "اقبل التحويلات البنكية",
-  "Take discount codes and gift cards at checkout, and sell e-gift cards.": "اقبل رموز الخصم وبطاقات الهدايا عند الدفع، وبِع بطاقات هدايا إلكترونية.",
   "Take reviews from customers who bought.": "اجمع تقييمات الزبائن الذين اشتروا.",
   "Taking orders": "يستقبل الطلبات",
   "Tent": "خيمة",
@@ -545,5 +544,18 @@
   "Van's day, if paid now": "يوم السيارة، عند الدفع الآن",
   "Pickup and van at once": "استلام وسيارة معًا",
   "Goes with our own van": "تخرج مع سيارتنا الخاصة",
-  "Goes with a carrier": "يُرسل مع شركة شحن"
+  "Goes with a carrier": "يُرسل مع شركة شحن",
+  "Points": "النقاط",
+  "Points are on": "النقاط مفعّلة",
+  "Points are counted by": "تُحسب النقاط حسب",
+  "Money spent": "المبلغ المدفوع",
+  "Points for each": "النقاط لكل وحدة",
+  "Points from an order of": "النقاط من طلب بقيمة",
+  "Months points are kept": "أشهر الاحتفاظ بالنقاط",
+  "Terms of the points program": "شروط برنامج النقاط",
+  "Counts for points": "يُحتسب للنقاط",
+  "Brings points": "يمنح نقاطًا",
+  "Points program": "برنامج النقاط",
+  "Days a customer is told before points end": "أيام التنبيه قبل انتهاء النقاط",
+  "Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.": "اقبل رموز الخصم وبطاقات الهدايا عند الدفع، وبِع بطاقات هدايا إلكترونية، ودع العملاء يجمعون النقاط."
 }

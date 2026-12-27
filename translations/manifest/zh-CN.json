@@ -386,7 +386,6 @@
   "Sun": "太阳",
   "Swatch": "色样",
   "Take bank transfers": "接受银行转账",
-  "Take discount codes and gift cards at checkout, and sell e-gift cards.": "结账时接受折扣码和礼品卡，并销售电子礼品卡。",
   "Take reviews from customers who bought.": "收集已购买顾客的评价。",
   "Taking orders": "接受订单",
   "Tent": "帐篷",
@@ -545,5 +544,18 @@
   "Van's day, if paid now": "货车配送日（若现在付款）",
   "Pickup and van at once": "同时为自取和货车配送",
   "Goes with our own van": "由本店货车送出",
-  "Goes with a carrier": "由快递公司寄送"
+  "Goes with a carrier": "由快递公司寄送",
+  "Points": "积分",
+  "Points are on": "积分已开启",
+  "Points are counted by": "积分计算方式",
+  "Money spent": "消费金额",
+  "Points for each": "每单位积分",
+  "Points from an order of": "起算积分的订单金额",
+  "Months points are kept": "积分保留月数",
+  "Terms of the points program": "积分计划条款",
+  "Counts for points": "计入积分",
+  "Brings points": "可得积分",
+  "Points program": "积分计划",
+  "Days a customer is told before points end": "积分到期前提醒天数",
+  "Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.": "结账时接受折扣码和礼品卡，销售电子礼品卡，并让顾客累积积分。"
 }

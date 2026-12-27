@@ -26,6 +26,7 @@ import { checkTarget } from "./skin/routes.ts";
 import { LOOK_COLUMNS, PICTURE_COLUMNS, PICTURES } from "./theme.ts";
 import { countryCode } from "../address.ts";
 import { isShippedTag, type ShippedTag } from "../i18n/locales.ts";
+import { levelsOf, myPointsOf, rewardsOf, rulesOf } from "../points.ts";
 import { taxModeOf } from "../vat.ts";
 import { modeOf, reviewsSource, takenOf, type RvOpen, type RvSource, type RvSent, type RvTaken } from "../reviews-module/index.ts";
 import {
@@ -38,6 +39,7 @@ import {
   type OrderBody,
   type OrderKind,
   type PayMethod,
+  type PointsDoor,
   type PayOffer,
   type PayState,
   type Picture,
@@ -892,6 +894,42 @@ export class AdminiumShop implements ShopPort {
       const row = await this.client.create<Row>(this.refs.withdrawals, { ...values, client_key: clientKey });
       return { number: text(row["number"]), receivedAt: text(row["received_at"]) };
     });
+  }
+
+  /** Offers & gift cards' points for the signed-in customer, beside the rules the desk keeps for the shop. */
+  points(): PointsDoor {
+    const a = ADD_ON_REFS;
+    return {
+      program: async () => {
+        try {
+          const refs = (await this.clientConfig()).refs;
+          // Offers brings its entries to the shop's key while it is in use for the app (those for a signed-in customer
+          // alone are not named to a visitor, so the ones anybody may know of are looked for).
+          if (![a.pointsRewards, a.pointsLots, this.refs.pointsRules].every((ref) => ref in refs)) return null;
+          const rules = rulesOf((await this.all(this.refs.pointsRules))[0]);
+          if (rules === null) return null;
+          const [levels, rewards] = await Promise.all([this.all(a.pointsLevels), this.all(a.pointsRewards)]);
+          return { rules, levels: levelsOf(levels), rewards: rewardsOf(rewards) };
+        } catch {
+          return null;
+        }
+      },
+      mine: (program, today) =>
+        answer(async () => {
+          const [members, lots, entries, vouchers] = await Promise.all([a.pointsMember, a.pointsLots, a.pointsEntries, a.pointsVouchers].map((ref) => this.all(ref)));
+          return myPointsOf({ members: members!, lots: lots!, entries: entries!, vouchers: vouchers! }, program, today);
+        }),
+      act: (act, clientKey) => {
+        const values =
+          act.kind === "join" ? { ...(act.name === null || act.name.trim() === "" ? {} : { name: act.name.trim().slice(0, 80) }), language: act.language }
+          : act.kind === "swap" ? { reward_id: Number(act.reward) }
+          : act.kind === "undo" ? { voucher_id: Number(act.voucher) }
+          : {};
+        return answer(async () => {
+          await this.client.createTree<Row>(a.pointsAct, { values: { kind: act.kind, ...values, client_key: clientKey } });
+        });
+      },
+    };
   }
 
   features(): ShopFeatures {

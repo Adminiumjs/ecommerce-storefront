@@ -967,5 +967,7 @@
   "desk.address.missing": "Diese Angabe fehlt.",
   "desk.address.save": "Adresse speichern",
   "desk.address.saved": "Adresse berichtigt",
-  "desk.van.onBoard": "{count} weitere ist schon im Wagen.|{count} weitere sind schon im Wagen."
+  "desk.van.onBoard": "{count} weitere ist schon im Wagen.|{count} weitere sind schon im Wagen.",
+  "desk.order.points": "{count} Punkt|{count} Punkte",
+  "desk.order.reward": "Prämie"
 }

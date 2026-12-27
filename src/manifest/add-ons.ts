@@ -4,7 +4,8 @@
  *
  * Five are needed by a feature and offered ticked: Inventory counts each
  * variant's stock (`stock`); Offers & gift cards takes codes and gift cards
- * and sells e-gift cards (`codes`, `gift-cards`); Invoices & Receipts draws
+ * and sells e-gift cards (`codes`, `gift-cards`) and keeps the customers'
+ * points (`points`); Invoices & Receipts draws
  * the receipt and the packing slip (`receipts`, `packing-slips`); Forms &
  * surveys keeps the customers' reviews (`reviews`). A newsletter yes is
  * confirmed by Adminium's own mail where the shop is in the EU or the EEA,
@@ -26,10 +27,13 @@ export const ADD_ONS_RANGE = "^1.0.33";
 /** Plan 91: Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
 export const FORMS_RANGE = "^1.0.34";
 
+/** Offers & gift cards from the release that keeps points, their rewards and what a customer does with them on the shop's pages. */
+export const OFFERS_RANGE = "^1.0.58";
+
 export const ADD_ONS = {
   suggests: [
     { key: "inventory", range: ADD_ONS_RANGE, checked: true, reason: l("Count each size and colour, hold what is ordered, and show shoppers \"Only 3 left\".") },
-    { key: "offers", range: ADD_ONS_RANGE, checked: true, reason: l("Take discount codes and gift cards at checkout, and sell e-gift cards.") },
+    { key: "offers", range: OFFERS_RANGE, checked: true, reason: l("Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.") },
     { key: "invoices", range: ADD_ONS_RANGE, checked: true, reason: l("Give customers a receipt, and print packing slips for a day's orders.") },
     { key: "forms", range: FORMS_RANGE, checked: true, reason: l("Take reviews from customers who bought.") },
     { key: "shipping-dhl", range: ADD_ONS_RANGE, reason: l("Try DHL's dispatch flow on the desk (a demo carrier this release).") },
@@ -42,6 +46,8 @@ export const ADD_ONS = {
     { id: "stock", label: l("Stock per size and colour"), requires: ["inventory"] },
     { id: "codes", label: l("Discount codes and offers"), requires: ["offers"] },
     { id: "gift-cards", label: l("Gift cards"), requires: ["offers"] },
+    // The points an order brings, kept by Offers & gift cards for every app on the server.
+    { id: "points", label: l("Points"), requires: ["offers"] },
     { id: "receipts", label: l("Receipts"), requires: ["invoices"] },
     { id: "packing-slips", label: l("Packing slips"), requires: ["invoices"] },
     { id: "reviews", label: l("Customer reviews"), requires: ["forms"] },

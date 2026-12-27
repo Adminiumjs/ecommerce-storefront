@@ -14,13 +14,13 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
-import { heldCheckout, resetCheckout, useCheckout } from "./checkout.ts";
+import { heldCheckout, placeOrder, resetCheckout, useCheckout } from "./checkout.ts";
 import { dayRange } from "./format.ts";
 import { keepHeld, keptHeld, setLeave, setOrderReader, type Held } from "./pay.ts";
 import { ShopError, type Placed, type Refused } from "./port.ts";
 import ShopApp from "./ShopApp.tsx";
 import { PayReturn } from "./screens/Checkout.tsx";
-import { addToBasket, go, loadShop, resetShop, useCard, useCode, useShop } from "./store.ts";
+import { addToBasket, go, loadShop, resetShop, useCard, useCode, useReward, useShop } from "./store.ts";
 import { fakePort, type FakePort } from "./testing.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -746,6 +746,134 @@ describe("gift cards", () => {
     await pay();
     expect(places()[0]!.kind).toBe("gift");
     expect(places()[0]!.body.values).toEqual({ language: "en-US", name: "Priya Raman", email: "priya.r@example.com" });
+  });
+});
+
+/** What was sent of a code and of a gift card, order by order. */
+const taken = () => places().map((c) => ({ codes: (c.body.children.order_codes ?? []).map((r) => r.values.typed), card: c.body.children.payments?.[0]?.values.card_code ?? null, expect: c.call === "place" ? c.expect : null }));
+
+describe("a code or a gift card still being looked at when the button is pressed", () => {
+  it("goods: nothing goes at the price without it; pressed again, the order goes with it at the new total", async () => {
+    await mount();
+    await priyasBasket();
+    await toPay("OR");
+    const release = port.hold();
+    await act(async () => {
+      useCard("H8WD3RTM7Q2K");
+      // The very press that follows, before the page has drawn anything.
+      await Promise.race([placeOrder(), Promise.resolve()]);
+    });
+    await act(async () => $(".nl-co-pay")!.click());
+    expect(places()).toHaveLength(0);
+    expect($(".nl-co-pay")?.getAttribute("aria-disabled")).toBe("true");
+    await act(async () => release());
+    await settle();
+    expect(places()).toHaveLength(0);
+    await pay();
+    expect(taken()).toEqual([{ codes: [], card: "H8WD3RTM7Q2K", expect: "217.00" }]);
+  });
+
+  it("gift cards alone: the button waits for the price with it", async () => {
+    await mount();
+    await act(async () => (await import("./store.ts")).addGift({ amountId: 1, amount: "25.00", toName: "Sam", toEmail: "sam@example.com", message: "" }));
+    await settle();
+    await visit({ view: "checkout" });
+    await type("#co-name", "Priya Raman");
+    await type("#co-email", "priya.r@example.com");
+    await next();
+    const release = port.hold();
+    await act(async () => useCode("TRAIL15"));
+    expect($(".nl-co-pay")?.getAttribute("aria-disabled")).toBe("true");
+    await act(async () => void placeOrder());
+    await act(async () => release());
+    await settle();
+    expect(places()).toHaveLength(0);
+    // Gift cards qualify for no code: said beside the box, and the order goes once the shopper presses again.
+    expect(text()).toContain("Nothing in your basket qualifies for this code.");
+    await pay();
+    expect(taken()).toEqual([{ codes: [], card: null, expect: "25.00" }]);
+  });
+
+  it("typed but never used: the press puts it on the order and sends nothing; the next one sends the order with it", async () => {
+    await mount();
+    await priyasBasket();
+    await act(async () => addToBasket(product("cascade-45"), variant("NL-CAS45-SLA-SM"), 1, "backpack"));
+    await toPay("OR");
+    await type("#code-in2", "trail15");
+    await pay();
+    expect(places()).toHaveLength(0);
+    expect($(".nl-co-summary")?.textContent).toContain("TRAIL15");
+    expect(text()).toContain("It is on your order now. Check the total, then press again.");
+    await type("#gift-in2", "H8WD-3RTM-7Q2K");
+    await pay();
+    expect(places()).toHaveLength(0);
+    await pay();
+    expect(taken()).toEqual([{ codes: ["TRAIL15"], card: "H8WD3RTM7Q2K", expect: expect.any(String) }]);
+    expect(text()).not.toContain("It is on your order now.");
+  });
+
+  it("typed, never used and no good: the box says why, nothing is sent, and the next press sends the order without it", async () => {
+    await mount();
+    await priyasBasket();
+    await toPay("OR");
+    await type("#code-in2", "NOSUCH");
+    await pay();
+    expect(places()).toHaveLength(0);
+    expect(text()).toContain("We don’t know that code.");
+    expect(text()).not.toContain("It is on your order now.");
+    await type("#gift-in2", "H8WD");
+    await pay();
+    expect(places()).toHaveLength(0);
+    expect(text()).toContain("Enter the 12-character code from the e-mail.");
+    await type("#gift-in2", "");
+    await pay();
+    expect(taken()).toEqual([{ codes: [], card: null, expect: "217.00" }]);
+  });
+});
+
+describe("a reward the customer swapped points for", () => {
+  const useIt = async () => {
+    port.rewards["held:7"] = { name: "$5.00 off", off: 500 };
+    await act(async () => useReward({ id: "7", name: "$5.00 off" }));
+    await settle();
+  };
+
+  it("goes on the order after every code, and is said by its name, never by its number", async () => {
+    await mount();
+    await priyasBasket();
+    await act(async () => addToBasket(product("cascade-45"), variant("NL-CAS45-SLA-SM"), 1, "backpack"));
+    await useIt();
+    await act(async () => useCode("TRAIL15"));
+    await toPay("OR");
+    expect(text()).not.toContain("held:");
+    await pay();
+    expect(taken()[0]?.codes).toEqual(["TRAIL15", "held:7"]);
+  });
+
+  it("gone by the time of the save: the dialog says it, the order stays without it, and the next press sends it", async () => {
+    await mount();
+    await priyasBasket();
+    await useIt();
+    await toPay("OR");
+    delete port.rewards["held:7"];
+    await pay();
+    expect($('[role="alertdialog"]')?.textContent).toContain("$5.00 off");
+    expect(useShop.getState().rewardNote).toBeNull();
+    await click($(".nl-co-ref-order"));
+    expect(taken().at(-1)).toEqual({ codes: [], card: null, expect: "217.00" });
+  });
+
+  it("refused by the dry run: off the order, with why, and a code beside it stays", async () => {
+    await mount();
+    await priyasBasket();
+    await act(async () => addToBasket(product("cascade-45"), variant("NL-CAS45-SLA-SM"), 1, "backpack"));
+    await act(async () => useCode("TRAIL15"));
+    await settle();
+    port.rewards["held:7"] = { name: "$5.00 off", off: 500, least: 100_000 };
+    await act(async () => useReward({ id: "7", name: "$5.00 off" }));
+    await settle();
+    expect(useShop.getState()).toMatchObject({ codes: ["TRAIL15"], codeNote: null, reward: null, rewardNote: { kind: "minimum", amount: "1000.00" } });
+    expect(useShop.getState().basketQuote?.state).toBe("ok");
   });
 });
 

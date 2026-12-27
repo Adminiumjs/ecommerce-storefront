@@ -1851,3 +1851,7 @@ textarea.dk-input {
   margin: 0;
   padding: 0;
 }
+
+/* A customer's points under their address. */
+.dk-points { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.dk-points svg { flex-shrink: 0; }

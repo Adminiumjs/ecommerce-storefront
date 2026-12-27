@@ -15,6 +15,7 @@ import type { AddOnRegistry } from "../add-ons/host.ts";
 import type { RvReason } from "../reviews-module/index.ts";
 import type { DeskData, DeskDoor, DeskFacts, Drawn, PaymentPanel, Person, SkinPackage, StaffLandingPages, StaffPayments, Table } from "../desk/door.ts";
 import { ApiError, type Id, type Row } from "../desk/wire.ts";
+import type { CustomerPoints } from "../points.ts";
 import { LOOK_COLUMNS } from "../shop/theme.ts";
 import { DRAFT_ADDRESS, pagesAsked, STORY_ADDRESS } from "./pages.ts";
 import { cents, money, n, same } from "./rules.ts";
@@ -75,6 +76,10 @@ export class DemoDesk implements DeskDoor {
   /** The demo takes payments online and no money moves; Robin may give money back, which the demo does at once. */
   payments(): StaffPayments {
     return { on: true, online: true, test: false, refund: true };
+  }
+
+  async customerPoints(email: string): Promise<CustomerPoints | null> {
+    return this.world.points.customer(email);
   }
 
   /** DHL's client half compiled into the demo, answering from its demo carrier: no real booking is made. */

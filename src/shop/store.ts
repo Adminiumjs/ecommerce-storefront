@@ -18,6 +18,7 @@ import { browserKey, KEYS } from "../browser-keys.ts";
 
 import type { MessageKey } from "../i18n/index.tsx";
 import { documentLanguage } from "./door.ts";
+import { heldCode } from "../points.ts";
 import { cardCode } from "./format.ts";
 import { lineKeyOf, wordsToSend } from "./lettering.ts";
 import { isShopError, type Id, type LineValues, type OrderBody, type OrderKind, type PayMethod, type PayOffer, type Product, type ProductDetail, type Quote, type Reviews, type Row, type ShippingOffer, type ShopBase, type ShopConfig, type ShopPort, type ShopSurface, type SortKey, type StockWord, type SurfaceGate, type Variant } from "./port.ts";
@@ -78,6 +79,9 @@ export interface CardStock {
 }
 
 export type CodeNote = "unknown" | "needs-sign-in" | "nothing-to-take-off" | "not-first-order" | "ended" | "not-valid" | "too-many" | "off" | null;
+
+/** Why a reward could not go on the order; Adminium names the least an order needs for one that has a least. */
+export type RewardNote = { kind: "items" | "off" | "invalid" | "tooMany" } | { kind: "minimum"; amount: string };
 
 export interface BasketQuote {
   /** What was asked: a later answer to an older question is dropped. */
@@ -158,6 +162,12 @@ export interface ShopState {
   codeNote: { code: string; note: CodeNote } | null;
   card: string | null;
   cardNote: "unknown" | "short" | "off" | null;
+  /** The reward the signed-in customer swapped points for and put on this order: sent beside the codes, never as one they could read out. */
+  reward: { id: string; name: string } | null;
+  rewardNote: RewardNote | null;
+  /** What is typed in the two boxes and not used yet: "Order and pay" uses it first, so it is never left out unsaid. */
+  codeDraft: string;
+  cardDraft: string;
   basketQuote: BasketQuote | null;
   /** Inventory's words for each basket line's variant, by variant id. */
   basketStock: Record<string, StockWord>;
@@ -235,6 +245,10 @@ function initial(): Omit<ShopState, "port"> {
     codeNote: null,
     card: kept.card,
     cardNote: null,
+    reward: null,
+    rewardNote: null,
+    codeDraft: "",
+    cardDraft: "",
     basketQuote: null,
     basketStock: {},
     drawer: false,
@@ -800,6 +814,43 @@ export function dropCard(): void {
   basketChanged();
 }
 
+/** Puts a reward the customer swapped points for on this order: Adminium prices the order with it, or says why not. */
+export function useReward(held: { id: string; name: string }): void {
+  set({ reward: { id: held.id, name: held.name }, rewardNote: null });
+  basketChanged();
+}
+
+export function dropReward(note: RewardNote | null = null): void {
+  set({ reward: null, rewardNote: note });
+  basketChanged();
+}
+
+/** The reward is not the customer's any more (undone, signed out, left the program): off the order with it. */
+export function forgetReward(still: readonly string[] = []): void {
+  const { reward } = get();
+  if (reward !== null && !still.includes(reward.id)) dropReward();
+}
+
+/** What the shopper types in a box, kept with the shop: the button knows of it, and another page's box shows it. */
+export function setDraft(box: "code" | "card", typed: string): void {
+  set(box === "code" ? { codeDraft: typed } : { cardDraft: typed });
+}
+
+/** Whether something is typed in a box and not used yet. */
+export function draftWaiting(): boolean {
+  const s = get();
+  return s.codeDraft.trim() !== "" || (s.card === null && s.cardDraft.trim() !== "");
+}
+
+/** Uses what is typed in a box. A gift card's code that can't be one stays there to be mended. */
+export function useDraft(box: "code" | "card"): void {
+  const typed = box === "code" ? get().codeDraft : get().cardDraft;
+  if (box === "code") {
+    set({ codeDraft: "" });
+    useCode(typed);
+  } else if (useCard(typed)) set({ cardDraft: "" });
+}
+
 /** Anything that changes the order makes a new retry key: a save is held to the basket the shopper saw. */
 function basketChanged(): void {
   set({ clientKey: newClientKey(), wordsRefused: null });
@@ -809,7 +860,7 @@ function basketChanged(): void {
 
 /** Empty the basket once its order is made, with a new retry key for the next. */
 export function emptyBasket(): void {
-  set({ basket: [], gifts: [], codes: [], card: null, codeNote: null, cardNote: null, basketQuote: null, wordsRefused: null, clientKey: newClientKey() });
+  set({ basket: [], gifts: [], codes: [], card: null, codeNote: null, cardNote: null, reward: null, rewardNote: null, codeDraft: "", cardDraft: "", basketQuote: null, wordsRefused: null, clientKey: newClientKey() });
   keepBasket();
 }
 
@@ -843,10 +894,12 @@ export function homeOfferOf(base: ShopBase | null): { regionId: Id; offer: Shipp
  * The order as it would be sent: the shopper's values, then each line that
  * can be sent, each gift card, the typed codes and a gift card paying.
  */
-export function orderBody(values: Row, options: { codes?: readonly string[]; card?: string | null } = {}): OrderBody {
+export function orderBody(values: Row, options: { codes?: readonly string[]; card?: string | null; reward?: null } = {}): OrderBody {
   const s = get();
   const lines = orderableLines();
-  const codes = options.codes ?? s.codes;
+  // The codes first and the reward after them: a refusal names its row by its place (`refusedReward`).
+  const reward = options.reward === undefined ? s.reward : options.reward;
+  const codes = [...(options.codes ?? s.codes), ...(reward === null ? [] : [heldCode(reward.id)])];
   const card = options.card === undefined ? s.card : options.card;
   return {
     values: { language: documentLanguage(), ...values },
@@ -861,6 +914,11 @@ export function orderBody(values: Row, options: { codes?: readonly string[]; car
       ...(card === null || card === undefined ? {} : { payments: [{ values: { card_code: card } }] }),
     },
   };
+}
+
+/** What the order holds, as one string: a price is this order's only while it was asked for the same. */
+export function orderHolds(): string {
+  return JSON.stringify(orderBody({}).children);
 }
 
 /** A basket line as the order sends it: its variant, how many, and its words when it has them. */
@@ -898,6 +956,28 @@ export function codeNoteOf(reason: string | null): CodeNote {
 /** What the box for a gift card says when Adminium refuses the card typed in it. */
 export function cardNoteOf(reason: string | null): "unknown" | "off" {
   return reason === ADD_ON_OFF ? "off" : "unknown";
+}
+
+/** Whether a refusal of an order's code is about the reward on it: the reward is sent after every code. */
+export function refusedReward(index: number): boolean {
+  const s = get();
+  return s.reward !== null && index >= s.codes.length;
+}
+
+/** What the page says when Adminium refuses a reward. */
+export function rewardNoteOf(refused: { reason: string | null; params: Readonly<Record<string, unknown>> }): RewardNote {
+  switch (refused.reason) {
+    case "needs-minimum":
+      return { kind: "minimum", amount: String(refused.params["amount"] ?? "") };
+    case "not-for-these-items":
+    case "nothing-to-take-off":
+      return { kind: "items" };
+    case ADD_ON_OFF:
+    case "add-on-unavailable":
+      return { kind: "off" };
+    default:
+      return { kind: "invalid" };
+  }
 }
 
 let basketAsk = 0;
@@ -951,6 +1031,11 @@ export async function requoteBasket(): Promise<void> {
     if (ask !== basketAsk) return;
     if (isShopError(error)) {
       const r = error.refused;
+      if (r.child === "order_codes" && r.index !== null && refusedReward(r.index)) {
+        set({ reward: null, rewardNote: rewardNoteOf(r), clientKey: newClientKey() });
+        keepBasket();
+        return requoteBasket();
+      }
       if (r.child === "order_codes" && r.index !== null) {
         const code = get().codes[r.index] ?? "";
         // The order changed (a code left it): a new retry key, as for any change of the basket.
@@ -972,6 +1057,9 @@ export async function requoteBasket(): Promise<void> {
       }
       if (r.code === "PUBLIC_RATE_LIMITED" && get().codes.length > 0) {
         set({ codeNote: { code: get().codes.at(-1) ?? "", note: "too-many" } });
+      } else if (r.code === "PUBLIC_RATE_LIMITED" && get().reward !== null) {
+        set({ reward: null, rewardNote: { kind: "tooMany" }, clientKey: newClientKey() });
+        return requoteBasket();
       }
       // A bank-transfer shop prices only for a signed-in customer.
       if (r.code === "PUBLIC_REF_NOT_FOUND" && pay === "transfer") {

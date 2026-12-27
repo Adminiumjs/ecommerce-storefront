@@ -54,6 +54,8 @@ export const SHOP_REFS = {
   news: ["news_signups", "_verified"],
   // OS-L: "Cancel a contract", for anyone
   withdrawals: ["withdrawals", ""],
+  // the points program's rules, as the desk keeps them for the shop
+  pointsRules: ["points_rules", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
 /** Each entry the order's own link key opens. */
@@ -76,6 +78,17 @@ export const ADD_ON_REFS = {
   reviewTotals: "forms_review_totals",
   /** Offers & gift cards: one card's balance, opened by its code. */
   giftCard: "offers_gift_cards_unlocked",
+  /**
+   * Offers & gift cards' points: the rewards and levels anyone may see, the signed-in customer's own balance, months,
+   * entries and vouchers, and what they do (join, swap, undo, leave).
+   */
+  pointsRewards: "offers_points_rewards",
+  pointsLevels: "offers_points_levels",
+  pointsMember: "offers_points_members_verified",
+  pointsLots: "offers_points_lots_verified",
+  pointsEntries: "offers_points_entries_verified",
+  pointsVouchers: "offers_vouchers_verified",
+  pointsAct: "offers_points_actions_verified",
 } as const;
 
 export type ShopRefName = keyof typeof SHOP_REFS;

@@ -218,6 +218,8 @@ export interface FakePort extends ShopPort {
   cardMin: number | null;
   /** The owner has Offers switched off: nothing new of it is taken, as Adminium 0.4.17 answers. */
   offersOff: boolean;
+  /** The rewards the shopper swapped points for, by what goes on an order (`held:<id>`); amounts in cents. */
+  rewards: Record<string, { name: string; off: number; least?: number }>;
   /** Photos the products have (the sample has none): what picturesOf answers. */
   pictures: Picture[];
   /** Refuse the next quote or place with this refusal. */
@@ -305,6 +307,21 @@ export function fakePort(): FakePort {
     const applied: Quote["applied"] = [];
     (body.children.order_codes ?? []).forEach(({ values }, i) => {
       if (port.offersOff) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: i, reason: "add-on-off" });
+      if (values.typed.startsWith("held:")) {
+        const reward = port.rewards[values.typed];
+        const goods = lines.reduce((sum, l) => sum + l.line - l.discount, 0);
+        if (reward === undefined) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: i, column: "typed", reason: "not-valid" });
+        if (goods < (reward.least ?? 0)) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: i, column: "typed", reason: "needs-minimum", params: { amount: fixed(reward.least ?? 0) } });
+        const off = Math.min(goods, reward.off);
+        let rest = off;
+        for (const l of lines) {
+          const part = Math.min(rest, l.line - l.discount);
+          l.discount += part;
+          rest -= part;
+        }
+        applied.push({ line: null, name: `Voucher · ${reward.name}`, kind: "voucher", amount: fixed(off), typed: true });
+        return;
+      }
       const code = data.CODES[values.typed as keyof typeof data.CODES];
       if (code === undefined) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: i, column: "typed", reason: "unknown" });
       if (!code.guests && !port.signedIn) throw refuse({ code: "PUBLIC_WRITE_REFUSED", child: "order_codes", index: i, column: "typed", reason: "needs-sign-in" });
@@ -479,6 +496,7 @@ export function fakePort(): FakePort {
     offer: { online: true, test: false },
     cardMin: null,
     offersOff: false,
+    rewards: {},
     signedIn: false,
     pictures: [],
     starts: [],

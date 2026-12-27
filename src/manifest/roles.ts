@@ -12,7 +12,8 @@
  *            a carrier and a tracking number, a return received and whether
  *            each piece goes back in stock; buying a label with its price
  *            hidden, inside the owner's limits. Never a price, a refund, a
- *            customer, a payment, a cancel or "Mark as paid".
+ *            customer, a payment, a cancel or "Mark as paid". Their desk
+ *            carries the points program's rules over from Offers & gift cards.
  *
  * The desk shows or hides a button by the role, but the grants and limits
  * below are what refuse the write: a hidden button is not a lock. The
@@ -57,6 +58,8 @@ export const REVIEW_SAID_AT_SALE = ["told_reviews"];
 export const SHIPPING_DECIDED = ["ship_country", "label_carrier", "label_tracking"];
 /** What Deliveries says of an order's stop, and the receipt it answers by: Adminium's to write, nobody's to type. */
 export const DELIVERIES_DECIDED = HEARD;
+/** Whether points were on when the order was made: the program's row says it, nobody types it. */
+export const POINTS_DECIDED = ["points_on"];
 /** How an order's tax worked when it was placed: the shop's settings then, never typed on the order. */
 export const TAX_DECIDED = ["tax_mode", "vat_rate"];
 
@@ -132,6 +135,15 @@ const REVIEWS = [
 /** What Offers & gift cards wrote on an order: what each code took off. */
 const APPLIED_READ = { addOn: "offers", table: "applied", actions: ["read"], limit: { readable: ["source_table", "source_row", "source_line", "name", "kind", "amount", "typed", "at"] } };
 
+/** The program's rules as Offers & gift cards keeps them: what the desk carries to the shop's pages (`points_rules`). */
+const POINTS_RULES_READ = { addOn: "offers", table: "settings", actions: ["read"], limit: { readable: ["points_state", "points_by", "points_each", "points_from", "points_months", "points_warn_days", "points_terms"] } };
+/** A customer's points beside their order: read, never changed. Who joins, swaps or leaves is the customer, on the shop's pages. */
+const POINTS_READ = [
+  POINTS_RULES_READ,
+  { addOn: "offers", table: "points_members", actions: ["read", "read_pii"], limit: { readable: ["id", "name", "email", "state", "merged_into", "forgotten", "balance", "ever", "level_id"] } },
+  { addOn: "offers", table: "points_levels", actions: ["read"], limit: { readable: ["id", "name", "from_points"] } },
+];
+
 /**
  * Gift cards printed in batches and sold one by one, in person (Offers & gift cards): a batch made and printed, a sold
  * card activated by its code, the batches' cards read with their codes, so a batch or one card may be printed again.
@@ -179,9 +191,9 @@ const OWNER = {
     limits: {
       orders: {
         // The review tick is said when the sale is made (the counter's "told them"), never changed after (MOD-6).
-        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...REVIEW_SAID_AT_SALE).concat(["status"]),
+        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED, ...REVIEW_SAID_AT_SALE).concat(["status"]),
         // An order taken at the counter says it was, and that it is paid in cash: the shop's own way to pay, not a door's.
-        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED).concat(["pay_method"]),
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED).concat(["pay_method"]),
         creatableValues: { pay_method: ["cash"] },
         writableValues: { cancel_reason: SHOP_CANCEL_REASONS },
       },
@@ -193,7 +205,7 @@ const OWNER = {
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
       order_lines: { writable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES), creatable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES) },
     },
-    tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ, ...CARD_BATCHES],
+    tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ, ...POINTS_READ, ...CARD_BATCHES],
 };
 
 /**
@@ -222,11 +234,13 @@ export const ROLES = [
     screensOnly: true,
     permissions: [
       "app:@:staff",
-      ...["settings", "categories", "products", "variants", "option_values", "product_pictures", "shipping_services", "zones", "regions", "closures", "orders", "order_lines", "returns", "return_lines"].flatMap((table) => grant(table, "read")),
+      ...["settings", "categories", "products", "variants", "option_values", "product_pictures", "shipping_services", "zones", "regions", "closures", "orders", "order_lines", "returns", "return_lines", "points_rules"].flatMap((table) => grant(table, "read")),
       pii("orders"),
       ...grant("orders", "update"),
       ...grant("returns", "update"),
       ...grant("return_lines", "update"),
+      // The points program's row, kept for the shop's pages by whichever desk is open.
+      ...grant("points_rules", "create", "update"),
       // A label with its price hidden, inside the limits the owner sets. With none set, the owner books.
       "shipping:@:book",
     ],
@@ -244,6 +258,6 @@ export const ROLES = [
       returns: { readable: PACKER_RETURN_READS, writable: ["status", "staff_note"], writableValues: { status: ["received"] }, writableFrom: { status: ["approved"] } },
       return_lines: { readable: PACKER_RETURN_LINE_READS, writable: ["restock", "received"] },
     },
-    tables: INVENTORY_READS.map((entry) => (entry.table === "stock_points" ? { ...entry, limit: { readable: ["id", "item_id", "place_id", "on_hand", "available", "reserved", "low", "state"] } } : entry)),
+    tables: [...INVENTORY_READS.map((entry) => (entry.table === "stock_points" ? { ...entry, limit: { readable: ["id", "item_id", "place_id", "on_hand", "available", "reserved", "low", "state"] } } : entry)), POINTS_RULES_READ],
   },
 ];

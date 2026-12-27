@@ -386,7 +386,6 @@
   "Sun": "Slunce",
   "Swatch": "Vzorek",
   "Take bank transfers": "Přijímat bankovní převody",
-  "Take discount codes and gift cards at checkout, and sell e-gift cards.": "Přijímat slevové kódy a dárkové karty v pokladně a prodávat elektronické dárkové karty.",
   "Take reviews from customers who bought.": "Sbírat recenze od zákazníků, kteří nakoupili.",
   "Taking orders": "Přijímá objednávky",
   "Tent": "Stan",
@@ -545,5 +544,18 @@
   "Van's day, if paid now": "Den dodávky, při zaplacení teď",
   "Pickup and van at once": "Vyzvednutí i dodávka zároveň",
   "Goes with our own van": "Jede naší vlastní dodávkou",
-  "Goes with a carrier": "Jede s dopravcem"
+  "Goes with a carrier": "Jede s dopravcem",
+  "Points": "Body",
+  "Points are on": "Body jsou zapnuté",
+  "Points are counted by": "Body se počítají podle",
+  "Money spent": "Utracené částky",
+  "Points for each": "Bodů za každou jednotku",
+  "Points from an order of": "Body od objednávky za",
+  "Months points are kept": "Měsíce platnosti bodů",
+  "Terms of the points program": "Podmínky bodového programu",
+  "Counts for points": "Počítá se do bodů",
+  "Brings points": "Přináší body",
+  "Points program": "Bodový program",
+  "Days a customer is told before points end": "Dny upozornění před koncem bodů",
+  "Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.": "Přijímat slevové kódy a dárkové karty v pokladně, prodávat elektronické dárkové karty a nechat zákazníky sbírat body."
 }

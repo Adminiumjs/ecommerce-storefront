@@ -967,5 +967,7 @@
   "desk.address.missing": "Dette skal udfyldes.",
   "desk.address.save": "Gem adressen",
   "desk.address.saved": "Adressen er rettet",
-  "desk.van.onBoard": "{count} mere er allerede i varevognen.|{count} mere er allerede i varevognen."
+  "desk.van.onBoard": "{count} mere er allerede i varevognen.|{count} mere er allerede i varevognen.",
+  "desk.order.points": "{count} point|{count} point",
+  "desk.order.reward": "Belønning"
 }

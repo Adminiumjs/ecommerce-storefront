@@ -20,8 +20,9 @@ import { hasStates, postcodeOk, tidyPostcode } from "../address.ts";
 import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
 import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, nothingLeft, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
+import { readMyPoints } from "./points.ts";
 import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type ShopPort, type StockWord } from "./port.ts";
-import { ADD_ON_OFF, cardNoteOf, codeNoteOf, dropCard, dropCode, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useShop } from "./store.ts";
+import { ADD_ON_OFF, cardNoteOf, codeNoteOf, dropCard, dropCode, draftWaiting, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderHolds, dropReward, refusedReward, rewardNoteOf, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useDraft, useShop, type RewardNote } from "./store.ts";
 
 export type StepId = "contact" | "delivery" | "pay";
 export type FieldId = "email" | "name" | "shipName" | "line1" | "city" | "region" | "zip" | "phone";
@@ -47,7 +48,8 @@ export interface OfferQuote {
 export type Refusal =
   | { kind: "prices"; quote: Quote | null; total: string | null; moved: { key: string; name: string; label: string; was: string; now: string }[] }
   | { kind: "stock"; quote: Quote | null; marks: Mark[]; busy: boolean }
-  | { kind: "code"; code: string; reason: string | null; quote: Quote | null }
+  /** A code, or (with `reward`: what its own line then says) the reward the customer swapped points for. */
+  | { kind: "code"; code: string; reason: string | null; quote: Quote | null; reward?: RewardNote }
   | { kind: "tooMany" }
   | { kind: "closed" }
   // The shop's legal texts got a new version while the shopper ordered (Adminium 0.3.86): read again, shown, and
@@ -78,6 +80,10 @@ export interface CheckoutState {
   errors: Partial<Record<FieldId, true>>;
   /** Each offer's dry run, by offer id, for the state chosen. */
   quotes: Record<string, OfferQuote>;
+  /** What the order held when they were asked (`orderHolds`): a code put on it since makes them another order's. */
+  quotedFor: string;
+  /** The button found something typed in a box and not used: it is being put on the order, which goes at the next press. */
+  typedOn: boolean;
   checking: boolean;
   /** The save did not get through (no answer, or one the page has no words for): said under the button. */
   failed: boolean;
@@ -102,6 +108,8 @@ const initial = (): CheckoutState => ({
   offerId: null,
   errors: {},
   quotes: {},
+  quotedFor: "",
+  typedOn: false,
   checking: false,
   failed: false,
   refusal: null,
@@ -364,6 +372,16 @@ export function chosenQuote(s: CheckoutState = get()): Quote | null {
   return offer === null ? null : (s.quotes[String(offer.id)]?.quote ?? null);
 }
 
+/**
+ * Whether the total on screen is this order's: its dry run is done, and nothing (a code, a gift card, a reward) was
+ * put on the order or taken off it since. Until then the button waits, and nothing is sent.
+ */
+export function orderReady(s: CheckoutState = get()): boolean {
+  if (chosenQuote(s) === null) return false;
+  if (orderKind() === "gift") return shop().basketQuote?.state === "ok";
+  return s.quotes[String(chosenOffer(s)!.id)]?.state === "ok" && s.quotedFor === orderHolds();
+}
+
 /** The values the order is sent with: the contact, and for goods the address and the service. */
 export function orderValues(): Row {
   const s = get();
@@ -433,7 +451,7 @@ export async function requoteOffers(): Promise<void> {
     return;
   }
   const region = idOf(regionId);
-  set({ quotes: Object.fromEntries(offers.map((o) => [String(o.id), { state: "busy", quote: get().quotes[String(o.id)]?.quote ?? null }])) });
+  set({ quotedFor: orderHolds(), quotes: Object.fromEntries(offers.map((o) => [String(o.id), { state: "busy", quote: get().quotes[String(o.id)]?.quote ?? null }])) });
   await Promise.all(
     offers.map(async (offer) => {
       let next: OfferQuote;
@@ -475,10 +493,22 @@ function keyFor(values: Row): string {
   return retry.key;
 }
 
-/** Pay / Place the order: sent at the total of the dry run on screen. */
+/**
+ * Pay / Place the order: sent at the total of the dry run on screen, once that is the order's own. A code or a gift
+ * card typed and never used is put on the order first, and nothing is sent: the shopper sees the total it makes (or
+ * why it can't be used), and presses again.
+ */
 export async function placeOrder(): Promise<void> {
+  if (get().checking) return;
+  if (draftWaiting()) {
+    set({ typedOn: true });
+    if (shop().codeDraft.trim() !== "") useDraft("code");
+    if (shop().card === null && shop().cardDraft.trim() !== "") useDraft("card");
+    return;
+  }
   const quote = chosenQuote();
-  if (quote === null || get().checking) return;
+  if (quote === null || !orderReady()) return;
+  set({ typedOn: false });
   await send(String(quote.order["total"] ?? ""));
 }
 
@@ -601,6 +631,12 @@ async function refused(error: unknown, kind: OrderKind, pay: PayMethod, values: 
     default:
       break;
   }
+  if (r.child === "order_codes" && r.index !== null && refusedReward(r.index)) {
+    const name = shop().reward?.name ?? "";
+    const quote = await port.quote(kind, pay, orderBody(values, { reward: null })).catch(() => null);
+    set({ refusal: { kind: "code", code: name, reason: r.reason, quote, reward: rewardNoteOf(r) } });
+    return;
+  }
   if (r.child === "order_codes" && r.index !== null) {
     const codes = shop().codes;
     const code = codes[r.index] ?? "";
@@ -710,7 +746,8 @@ export async function orderAtRefusal(): Promise<void> {
     const now = new Map(lines.map((l, i) => [l.key, quote.lines[i]?.["each"]] as const));
     useShop.setState({ basket: shop().basket.map((l) => (now.get(l.key) === undefined || now.get(l.key) === null ? l : { ...l, added: String(now.get(l.key)) })) });
   }
-  if (refusal.kind === "code") {
+  if (refusal.kind === "code" && refusal.reward !== undefined) dropReward(refusal.reward);
+  else if (refusal.kind === "code") {
     dropCode(refusal.code);
     useShop.setState({ codeNote: { code: refusal.code, note: codeNoteOf(refusal.reason) } });
   }
@@ -747,7 +784,10 @@ async function afterPlaced(placed: Placed, values: Row, pay: PayMethod, newsWait
     ...(newsWaits ? { newsWaits } : {}),
     ...(values["no_email"] === true ? { noEmail: true } : {}),
   };
+  const rewarded = shop().reward !== null;
   emptyBasket();
+  // The reward is spent with the order: it leaves the account.
+  if (rewarded) void readMyPoints();
   if (nothingLeft(held)) {
     // A gift card, points, a voucher or a code took care of all of it: nothing to send the shopper off to pay. The
     // page says so to Adminium at once (its own rule does the same, so a move it has made already is no trouble).

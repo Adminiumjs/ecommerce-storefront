@@ -11,6 +11,7 @@ import type { PageEntry, ServedPage } from "./pages-read.ts";
 import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 import type { Target } from "./skin/props.ts";
 import type { AfterPort } from "./after-port.ts";
+import type { MyPoints, PointsAct, PointsProgram } from "../points.ts";
 import type { TaxMode } from "../vat.ts";
 import type { ShippedTag } from "../i18n/locales.ts";
 
@@ -484,6 +485,16 @@ export interface ShopSurface {
  */
 export type SurfaceGate = "sign-in" | "not-member" | "closed";
 
+/** The points program and a customer's own points, through the entries Offers & gift cards adds to the shop's key. */
+export interface PointsDoor {
+  /** The program as anyone may read it; null while there is none (Offers not in use, points off, not carried over yet). Never throws. */
+  program(): Promise<PointsProgram | null>;
+  /** The signed-in customer's own points; `today` is the shop's day. */
+  mine(program: PointsProgram, today: string): Promise<MyPoints>;
+  /** They join, swap, undo a swap or leave; `clientKey` keeps a press from counting twice. */
+  act(act: PointsAct, clientKey: string): Promise<void>;
+}
+
 export interface ShopPort {
   config(): Promise<ShopConfig>;
   base(): Promise<ShopBase>;
@@ -513,6 +524,8 @@ export interface ShopPort {
   /** The order, saved once, at the total the shopper was shown. */
   place(kind: OrderKind, pay: PayMethod, body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed>;
   payments(): ShopPayments;
+  /** A signed-in customer's points, kept by Offers & gift cards. Absent: a shop with none. */
+  points?(): PointsDoor;
   /** "Tell me when it's back", for a signed-in customer. */
   restock(variantId: Id): Promise<void>;
   /**

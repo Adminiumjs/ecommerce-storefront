@@ -967,5 +967,7 @@
   "desk.address.missing": "此项必填。",
   "desk.address.save": "保存地址",
   "desk.address.saved": "地址已更正",
-  "desk.van.onBoard": "另有 {count} 个已装车。"
+  "desk.van.onBoard": "另有 {count} 个已装车。",
+  "desk.order.points": "{count} 积分",
+  "desk.order.reward": "奖励"
 }

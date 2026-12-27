@@ -222,6 +222,9 @@ const CATALOGUE = [
   { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo", "tab_icon", "hero_picture", "story_picture"], everySurface: true },
 ];
 
+/** The points program: whether it is on, what an order brings, how long points are kept, and the terms a customer says yes to. */
+export const POINTS_SELECT = ["id", "points_on", "points_by", "points_each", "points_from", "points_months", "points_warn_days", "points_terms"];
+
 // ── placing an order ─────────────────────────────────────────────────────────
 
 /**
@@ -442,6 +445,9 @@ export const PUBLIC_ACCESS = [
   // Then the guest doors with no e-mail (`_verified_8` parcel, `_verified_9` pickup): online only.
   placeOrder("goods", "online", false, true),
   placeOrder("goods", "online", true, true),
+
+  // The points program's rules, beside Offers & gift cards' own entries for a customer's points.
+  { table: "points_rules", methods: ["GET"], select: POINTS_SELECT },
 
   // ── a message to the shop, and the newsletter box ────────────────────────────
   {

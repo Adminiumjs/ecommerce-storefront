@@ -386,7 +386,6 @@
   "Sun": "太陽",
   "Swatch": "色樣",
   "Take bank transfers": "接受銀行轉帳",
-  "Take discount codes and gift cards at checkout, and sell e-gift cards.": "結帳時接受折扣碼和禮品卡，並販售電子禮品卡。",
   "Take reviews from customers who bought.": "收集已購買顧客的評價。",
   "Taking orders": "接受訂單",
   "Tent": "帳篷",
@@ -545,5 +544,18 @@
   "Van's day, if paid now": "貨車配送日（若現在付款）",
   "Pickup and van at once": "同時為自取和貨車配送",
   "Goes with our own van": "由本店貨車送出",
-  "Goes with a carrier": "由貨運公司寄送"
+  "Goes with a carrier": "由貨運公司寄送",
+  "Points": "點數",
+  "Points are on": "點數已開啟",
+  "Points are counted by": "點數計算方式",
+  "Money spent": "消費金額",
+  "Points for each": "每單位點數",
+  "Points from an order of": "起算點數的訂單金額",
+  "Months points are kept": "點數保留月數",
+  "Terms of the points program": "點數計畫條款",
+  "Counts for points": "計入點數",
+  "Brings points": "可得點數",
+  "Points program": "點數計畫",
+  "Days a customer is told before points end": "點數到期前提醒天數",
+  "Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.": "結帳時接受折扣碼和禮品卡，販售電子禮品卡，並讓顧客累積點數。"
 }

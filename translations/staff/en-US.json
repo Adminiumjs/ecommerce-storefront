@@ -967,5 +967,7 @@
   "desk.address.missing": "This is needed.",
   "desk.address.save": "Save the address",
   "desk.address.saved": "Address corrected",
-  "desk.van.onBoard": "{count} more is on the van already.|{count} more are on the van already."
+  "desk.van.onBoard": "{count} more is on the van already.|{count} more are on the van already.",
+  "desk.order.points": "{count} point|{count} points",
+  "desk.order.reward": "Reward"
 }

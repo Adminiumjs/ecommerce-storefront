@@ -92,7 +92,7 @@ export function Steps({ steps, label }: { steps: Step[]; label: string }) {
 }
 
 /** A yes-or-no sheet over the page: the safe answer first, and focused. */
-export function ConfirmSheet({ open, onClose, title, text, keep, confirm, onConfirm, busy = false, children, idBase }: { open: boolean; onClose: () => void; title: string; text: ReactNode; keep: string; confirm: string; onConfirm: () => void; busy?: boolean; children?: ReactNode; idBase: string }) {
+export function ConfirmSheet({ open, onClose, title, text, keep, confirm, onConfirm, busy = false, children, idBase, tone = "danger", note }: { open: boolean; onClose: () => void; title: string; text: ReactNode; keep: string; confirm: string; onConfirm: () => void; busy?: boolean; children?: ReactNode; idBase: string; /** A yes that takes nothing away is not drawn as a danger. */ tone?: "danger" | "accent"; /** Said under the question, its buttons left as they are. */ note?: ReactNode }) {
   const ref = useDialog(open, onClose);
   if (!open) return null;
   return (
@@ -105,6 +105,7 @@ export function ConfirmSheet({ open, onClose, title, text, keep, confirm, onConf
           <p id={`${idBase}-text`} className="nl-sheet-text">
             {text}
           </p>
+          {note}
           {children}
         </div>
         {children === undefined && (
@@ -112,7 +113,7 @@ export function ConfirmSheet({ open, onClose, title, text, keep, confirm, onConf
             <button type="button" className="nl-btn nl-btn--quiet nl-sheet-btn" data-autofocus onClick={onClose}>
               {keep}
             </button>
-            <button type="button" className="nl-btn nl-btn--danger nl-sheet-btn" onClick={onConfirm} aria-busy={busy || undefined} disabled={busy}>
+            <button type="button" className={`nl-btn nl-btn--${tone} nl-sheet-btn`} onClick={onConfirm} aria-busy={busy || undefined} disabled={busy}>
               {confirm}
             </button>
           </div>

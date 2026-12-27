@@ -69,6 +69,12 @@ export function dayLong(day: unknown, locale: string): string {
   return date === null ? "" : new Intl.DateTimeFormat(dateLocale(locale), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(date);
 }
 
+/** "28 July 2029": a day that may be years away. */
+export function dayYear(day: unknown, locale: string): string {
+  const date = typeof day === "string" ? asDate(day) : null;
+  return date === null ? "" : new Intl.DateTimeFormat(dateLocale(locale), { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).format(date);
+}
+
 /** Two days as one window: "Fri 21 – Tue 25 Aug", or one day when they are the same. */
 export function dayRange(from: unknown, to: unknown, locale: string): string {
   const a = typeof from === "string" ? asDate(from) : null;
