@@ -145,6 +145,8 @@ const STATES: State[] = [
       await p.locator(".nl-pts-offer .nl-btn").first().click();
       await p.locator("[role='alertdialog'] .nl-btn--accent").click();
       await expect(p.locator(".nl-pts-brings")).toBeVisible();
+      // The header sticks where the page was scrolled to: a picture of the whole page begins at its top.
+      await p.evaluate(() => window.scrollTo(0, 0));
     },
     proof: ".nl-applied",
     looks: REDUCED,

@@ -501,8 +501,11 @@ function PayStep() {
           >
             {s.checking ? t("pay.checking") : payLabel(quote, t)}
           </ContractButton>
-          <p className="nl-co-paynote">{note}</p>
-          <div role="status">{s.typedOn && ready && refusedBox === null && <p className="nl-co-paynote nl-co-typed">{t("pay.typedOn")}</p>}</div>
+          {/* One place for both lines: an empty status of its own would leave a gap under the first. */}
+          <div>
+            <p className="nl-co-paynote">{note}</p>
+            <div role="status">{s.typedOn && ready && refusedBox === null && <p className="nl-co-paynote nl-co-typed">{t("pay.typedOn")}</p>}</div>
+          </div>
           {s.failed && (
             <div role="alert">
               <FieldError id="co-pay-err">{t("shop.failed.short")}</FieldError>

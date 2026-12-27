@@ -191,3 +191,14 @@ One state is new and four moved; nothing else moved (the full run matched every 
 - **Moved: `reviews`** (8 looks): the count shows once (in the summary), not again above the list.
 
 Remade in the PC's Playwright image (`@playwright/test` 1.62.1) with `--update-snapshots=changed`: 380 passed.
+
+## 0.2.45: customers' points
+
+Two states are new and one moved; nothing else moved (the full run matched every other baseline).
+
+- **Moved: `account`** (5 looks): the demo's shop has a points program and Priya is a member, so her account opens
+  with her points: the balance, what it is good for, when they end.
+- **New: `account-reward`** (5 looks): a reward swapped for there, in hand, with its Undo.
+- **New: `checkout-reward`** (5 looks): that reward on an order, its line in the summary, and what the order brings.
+
+Made by the `visual` workflow itself, in its Playwright image.
