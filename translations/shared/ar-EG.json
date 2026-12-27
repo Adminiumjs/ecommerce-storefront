@@ -50,5 +50,8 @@
   "desk.nav.sell": "بيع",
   "desk.nav.cards": "بطاقات الهدايا",
   "shop.page.changed": "آخر تغيير {date}",
-  "desk.nav.skin": "المظهر"
+  "desk.nav.skin": "المظهر",
+  "catch.title": "تعذّر فتح هذه الصفحة",
+  "catch.body": "ربما جرى تحديثها قبل قليل. أعد تحميلها وتابع من حيث توقفت.",
+  "catch.again": "إعادة التحميل"
 }

@@ -50,5 +50,8 @@
   "desk.nav.sell": "Sælg",
   "desk.nav.cards": "Gavekort",
   "shop.page.changed": "Sidst ændret {date}",
-  "desk.nav.skin": "Skin"
+  "desk.nav.skin": "Skin",
+  "catch.title": "Siden kunne ikke åbnes",
+  "catch.body": "Den er sikkert lige blevet opdateret. Indlæs den igen, og fortsæt, hvor du slap.",
+  "catch.again": "Indlæs igen"
 }

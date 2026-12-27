@@ -50,5 +50,8 @@
   "desk.nav.sell": "Prodej",
   "desk.nav.cards": "Dárkové karty",
   "shop.page.changed": "Naposledy změněno {date}",
-  "desk.nav.skin": "Skin"
+  "desk.nav.skin": "Skin",
+  "catch.title": "Tuto stránku se nepodařilo otevřít",
+  "catch.body": "Nejspíš se právě aktualizovala. Načtěte ji znovu a pokračujte, kde jste skončili.",
+  "catch.again": "Načíst znovu"
 }

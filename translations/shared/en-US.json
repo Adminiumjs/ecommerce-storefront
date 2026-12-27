@@ -50,5 +50,8 @@
   "desk.nav.sell": "Sell",
   "desk.nav.cards": "Gift cards",
   "shop.page.changed": "Last changed {date}",
-  "desk.nav.skin": "Skin"
+  "desk.nav.skin": "Skin",
+  "catch.title": "This page could not be opened",
+  "catch.body": "It was probably updated a moment ago. Load it again and go on where you were.",
+  "catch.again": "Load again"
 }

@@ -16,6 +16,7 @@
 import "./styles/tokens.css";
 import "./styles/base.css";
 
+import { drawLoadAgain } from "./Catch.tsx";
 import { DEMO, SURFACE_SIDE } from "./surface.ts";
 
 const container = document.getElementById("root");
@@ -36,4 +37,8 @@ async function boot(mount: HTMLElement): Promise<void> {
   await bootShop(mount);
 }
 
-void boot(container);
+boot(container).catch((error: unknown) => {
+  // A start whose file went with an update a moment ago: said so, never a blank page.
+  console.error(error);
+  drawLoadAgain(container);
+});

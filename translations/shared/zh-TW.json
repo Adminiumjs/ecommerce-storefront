@@ -50,5 +50,8 @@
   "desk.nav.sell": "銷售",
   "desk.nav.cards": "禮品卡",
   "shop.page.changed": "最後更改於 {date}",
-  "desk.nav.skin": "外觀"
+  "desk.nav.skin": "外觀",
+  "catch.title": "無法開啟此頁面",
+  "catch.body": "它可能剛剛更新過。重新載入後即可繼續。",
+  "catch.again": "重新載入"
 }

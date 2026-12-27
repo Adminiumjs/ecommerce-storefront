@@ -50,5 +50,8 @@
   "desk.nav.sell": "Vendre",
   "desk.nav.cards": "Cartes cadeaux",
   "shop.page.changed": "Dernière modification le {date}",
-  "desk.nav.skin": "Skin"
+  "desk.nav.skin": "Skin",
+  "catch.title": "Cette page n’a pas pu s’ouvrir",
+  "catch.body": "Elle vient probablement d’être mise à jour. Rechargez-la et reprenez où vous en étiez.",
+  "catch.again": "Recharger"
 }
