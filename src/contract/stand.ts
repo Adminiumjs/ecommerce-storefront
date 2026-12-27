@@ -175,7 +175,7 @@ export interface Stand {
 const tableName = (ref: string) => (ref.includes("_") && /^(inventory|offers|invoices|forms|deliveries)_/.test(ref) ? ref : `${PREFIX}${ref}`);
 
 /** Boot, install with the four add-ons, set Portland's clock and dollars, add the sample (unless asked not to), and open the shop. */
-export async function standUp(engine: Engine, port: number, name: string, options: { sample?: boolean; clock?: number; built?: boolean; app?: Bundle & { key: string; version: string }; addOns?: readonly string[] } = {}): Promise<Stand> {
+export async function standUp(engine: Engine, port: number, name: string, options: { sample?: boolean; clock?: number; built?: boolean; app?: Bundle & { key: string; version: string }; addOns?: readonly string[]; earlier?: readonly (Bundle & { key: string; version: string })[] } = {}): Promise<Stand> {
   const clock = options.clock ?? CLOCK;
   const server = await boot(engine, port, clock - 60_000, { database: dbName(name, engine) });
   try {
@@ -190,7 +190,8 @@ export async function standUp(engine: Engine, port: number, name: string, option
     } else {
       connectionId = ok(await staff.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
     }
-    const addOns = (options.addOns ?? ADD_ONS).map((key) => addOnBundle(key));
+    // With `earlier`, that add-on's released package in the place of the checkout's.
+    const addOns = (options.addOns ?? ADD_ONS).map((key) => options.earlier?.find((one) => one.key === key) ?? addOnBundle(key));
     for (const addOn of addOns) {
       const staged = await staff.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(addOn.integrity)}`, addOn.buffer);
       if (![200, 201].includes(staged.status)) throw new Error(`${addOn.key} upload: ${JSON.stringify(staged.body).slice(0, 600)}`);

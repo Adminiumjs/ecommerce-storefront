@@ -21,7 +21,6 @@ import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { DELIVERIES, HEARD } from "../manifest/van.ts";
-import { REMOVAL_REACHES_DELIVERIES } from "../van.ts";
 import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { ADD_ONS, ADMIN, CLOCK, customer, goodsOrder, num, place, shopOf, standUp, yes, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 
@@ -77,6 +76,18 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         const link = (await stand.rows("inventory_links")).find((l) => String(l["source_row"] ?? l["source_id"]) === String(shop.variant(sku)["id"]))!;
         const point = (await stand.rows("inventory_stock_points")).find((p) => String(p["item_id"]) === String(link["item_id"]))!;
         return [num(point["on_hand"]), num(point["held"] ?? point["reserved"] ?? 0), num(point["available"])];
+      };
+
+      /** What there is most of, for a test that packs many. */
+      const plenty = async (): Promise<string> => {
+        const [variants, points] = [await stand.rows("variants"), await stand.rows("inventory_stock_points")];
+        const free = new Map<string, number>();
+        for (const link of await stand.rows("inventory_links")) {
+          const sku = variants.find((v) => String(v["id"]) === String(link["source_row"]))?.["sku"];
+          if (typeof sku !== "string" || !sku.startsWith("NL-") || sku.startsWith("NL-BTL")) continue;
+          free.set(sku, points.filter((p) => String(p["item_id"]) === String(link["item_id"])).reduce((sum, p) => sum + num(p["available"]), 0));
+        }
+        return [...free].sort((a, b) => b[1] - a[1])[0]![0];
       };
 
       /** Waits until the order says so, and says what it said last when it never does. */
@@ -332,47 +343,91 @@ describe.skipIf(why !== null)(`Northline's own van${why === null ? "" : ` — sk
         await home(run);
       });
 
-      it("says of somebody who had their details removed, by themselves or by staff, whether Deliveries still names them (`REMOVAL_REACHES_DELIVERIES`)", async () => {
+      it("somebody has their details removed: by themselves, by the shop's owner, by an administrator, with Deliveries switched off; and nobody else's stop is touched", async () => {
         const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));
-        const TABLES = ["deliveries_stops", "deliveries_stop_items", "deliveries_handovers", "deliveries_tries"];
         /** Every word Deliveries still has of somebody, over the tables a stop writes to. */
         const kept = async (words: string[]): Promise<string[]> => {
-          const all = JSON.stringify(await Promise.all(TABLES.map((table) => stand.rows(table))));
+          const all = JSON.stringify(await Promise.all(["stops", "stop_items", "handovers", "tries"].map((table) => stand.rows(`deliveries_${table}`))));
           return words.filter((word) => all.includes(word));
         };
-        for (const [way, name, street] of [["self", "Vera Quint", "11 Birch Way"], ["staff", "Willa Quint", "12 Birch Way"], ["off", "Xena Quint", "13 Birch Way"]] as const) {
-          const who = { name, email: `${way}.gone.${engine}@northline-shoppers.dev` };
-          const words = [name, who.email, street];
+        const erase = async (who: Caller, address: string) => {
+          const gone = await who.post<{ data: unknown }>("/api/v1/privacy/erase", { address, confirm: address });
+          expect(gone.status, JSON.stringify(gone.body).slice(0, 600)).toBe(200);
+        };
+        type End = "waiting" | "planned" | "door" | "neighbour" | "failed";
+        type Way = "self" | "owner" | "admin" | "off";
+        let count = 0;
+        const sku = await plenty();
+        /** An order of somebody new, packed, and driven as far as `end`. */
+        const driven = async (end: End) => {
+          count += 1;
+          const [name, street] = [`Vera Quint${String(count)}x`, `${String(710 + count)} Birch Way`];
+          const who = { name, email: `gone.${String(count)}.${engine}@northline-shoppers.dev` };
           const known = await customer(stand, who.name, who.email);
-          const order = await paidOrder("van", "NL-MUG-SLA", { ...who, customer_id: known["id"], ship_name: name, address_line1: street });
+          const order = await paidOrder("van", sku, { ...who, customer_id: known["id"], ship_name: name, address_line1: street });
           await pack(order);
           await heard(order, "its stop", staged(1));
           const [stop] = await stopsOf(order);
-          const run = await letOut([stop!]);
-          await handOver(stop!, { kind: "door", to_name: name });
-          await heard(order, "delivered", staged(4));
-          await home(run);
-          expect(await kept(words), way).toEqual(words);
+          const words = [name, who.email, street];
+          let run: Row | null = null;
+          if (end === "planned") {
+            // On a round the office has not let out yet.
+            const later = await make(planner, "deliveries_runs", { day: "2026-08-19", starts_at: iso(now() + 24 * HOUR), ends_at: iso(now() + 25 * HOUR) });
+            await set(planner, "deliveries_stops", stop!["id"], { run_id: later["id"], position: 1, state: "planned" });
+          } else if (end !== "waiting") {
+            run = await letOut([stop!]);
+            if (end === "door") await handOver(stop!, { kind: "door", to_name: name });
+            if (end === "neighbour") {
+              await handOver(stop!, { kind: "neighbour", to_name: `Nils Nextdoor${String(count)}x`, left_where: `Flat ${String(900 + count)}x` });
+              words.push(`Nils Nextdoor${String(count)}x`, `Flat ${String(900 + count)}x`);
+            }
+            if (end === "failed") await failed(stop!, "nobody_there");
+            await heard(order, end, staged(end === "failed" ? 5 : 4));
+            await home(run);
+          }
+          return { order, stop: (await stopsOf(order))[0]!, words, email: who.email };
+        };
+
+        const other = await driven("neighbour");
+        const cases: [Way, End][] = [["self", "waiting"], ["self", "planned"], ["self", "neighbour"], ["owner", "door"], ["owner", "failed"], ["admin", "neighbour"], ["admin", "planned"], ["off", "door"]];
+        for (const [way, end] of cases) {
+          const { order, stop, words, email } = await driven(end);
+          const said = `${way}, ${end}`;
+          expect(await kept(words), said).toEqual(words);
+          const before = await get(order);
           if (way === "off") await toggle(false);
           try {
             if (way === "self") {
               const tab = stand.shopper();
-              await tab.signIn(stand.server, who.email);
+              await tab.signIn(stand.server, email);
               const gone = await tab.raw("DELETE", "/api/v1/public/account");
               expect([200, 202, 204], JSON.stringify(gone.body).slice(0, 400)).toContain(gone.status);
-            } else {
-              const gone = await stand.staff.post<{ data: unknown }>("/api/v1/privacy/erase", { address: who.email, confirm: who.email });
-              expect(gone.status, JSON.stringify(gone.body).slice(0, 600)).toBe(200);
-            }
+            } else await erase(way === "owner" ? owner : stand.staff, email);
           } finally {
             if (way === "off") await toggle(true);
           }
-          await new Promise((done) => setTimeout(done, 5_000));
-          expect(await kept(words), way).toEqual(REMOVAL_REACHES_DELIVERIES ? [] : words);
-          // What was handed over, and that it was, stays.
-          expect((await stopsOf(order)).map((s) => s["state"]), way).toEqual(["delivered"]);
+          expect(await kept(words), said).toEqual([]);
+          // That there was a stop, its number and how it ended stay, and the order as the law has it kept.
+          const [now] = await stopsOf(order);
+          expect([now!["id"], now!["state"], now!["reference"], now!["run_id"] ?? null], said).toEqual([stop["id"], stop["state"], order["number"], stop["run_id"] ?? null]);
+          expect((await stand.rows("deliveries_stop_items")).filter((item) => String(item["stop_id"]) === String(stop["id"])).length, said).toBe(1);
+          const after = await get(order);
+          for (const ref of ["number", "status", "total", "ship_name", "address_line1", "delivery_stage"]) expect(after[ref], `${said}: ${ref}`).toEqual(before[ref]);
         }
-      }, 300_000);
+        expect(await kept(other.words)).toEqual(other.words);
+      }, 900_000);
+
+      it("an order packed after its customer was removed is a stop with the order's address: the desk can tell by when it was packed", async () => {
+        const who = { name: "Yara Quint", email: `yara.gone.${engine}@northline-shoppers.dev` };
+        const known = await customer(stand, who.name, who.email);
+        const order = await paidOrder("van", await plenty(), { ...who, customer_id: known["id"], ship_name: who.name, address_line1: "14 Birch Way" });
+        ok(await stand.staff.post("/api/v1/privacy/erase", { address: who.email, confirm: who.email }));
+        await pack(order);
+        const row = await heard(order, "its stop", staged(1));
+        expect((await stopsOf(order)).map((s) => s["line1"])).toEqual(["14 Birch Way"]);
+        const forgotten = (await stand.row("customers", known["id"]))["forgotten_at"];
+        expect(Date.parse(String(row["packed_at"])), `${String(row["packed_at"])} and ${String(forgotten)}`).toBeGreaterThan(Date.parse(String(forgotten)));
+      }, 180_000);
 
       it("packs every order while Deliveries is switched off, and catches up when it is back", async () => {
         const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));
