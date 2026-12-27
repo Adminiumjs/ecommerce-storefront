@@ -31,8 +31,8 @@ describe("counted entries", () => {
     // An rc before the review word's `publish` reads it not.
     const rc4 = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.4.0-rc.4" } });
     expect(rc4.ok ? [] : rc4.issues.map((i) => JSON.stringify(i.path))).toContainEqual(expect.stringContaining("review.publish"));
-    // 0.4.16 takes eight suggested add-ons; Deliveries is the ninth.
+    // 0.4.16 takes eight suggested add-ons (Deliveries is the ninth), and does not know a posting as a copy of a person.
     const eight = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.4.16" } });
-    expect(eight.ok ? [] : eight.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("addOns.suggests")]);
+    expect(eight.ok ? [] : eight.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringMatching(/^"people\.0\.copies\.\d+\.posting"$/), expect.stringContaining("addOns.suggests")]);
   });
 });

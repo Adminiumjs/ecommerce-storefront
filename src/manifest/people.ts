@@ -13,7 +13,9 @@
  * are its recipient (found by the address), onto a message they sent and a
  * newsletter sign-up. Each copy is declared, so finding, exporting and erasing
  * a person reaches it; an order and its money are the shop's record of a
- * sale, which the law keeps (`keep` on their tables).
+ * sale, which the law keeps (`keep` on their tables). An order that went with
+ * the shop's own van is copied once more, onto its stop in Deliveries: that
+ * is no record of the sale, and goes.
  */
 import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 import { LOCALES } from "./labels.ts";
@@ -71,6 +73,9 @@ export const PEOPLE = [
       { table: "enquiries", column: "name", holds: "name" },
       { table: "enquiries", column: "email", holds: "email" },
       { table: "news_signups", column: "email", holds: "email", via: "customer_id" },
+      // What the shop handed to its own van: the stop, who took the parcel, the photo of the door. Which of its rows are
+      // the person's, Deliveries says (1.0.59 or newer).
+      { posting: "van" },
       // A "Cancel a contract" declaration's name and address (legal-kit): found by the address, kept with the row the law
       // keeps for the contract's time, and said so on erase.
       ...withdrawalPeopleCopies(),

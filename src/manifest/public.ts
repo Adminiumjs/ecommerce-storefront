@@ -410,8 +410,9 @@ export const PUBLIC_ACCESS = [
     claim: { verify: "email-link", email: "email" },
     humanCheck: true,
     // "Delete my details" stops every link their orders were e-mailed with, takes back the newsletter, and drops
-    // their waiting back-in-stock requests. Their orders stay, as tax law asks.
-    forget: { columns: ["email", "name", "news"], stamp: "forgotten_at", links: true },
+    // their waiting back-in-stock requests. Their orders stay, as tax law asks. `copies`: what is not kept by law goes with
+    // them, a newsletter sign-up and their stops in Deliveries, and `in_deliveries` says so.
+    forget: { columns: ["email", "name", "news", "in_deliveries"], stamp: "forgotten_at", links: true, copies: true },
   },
   { table: "orders", methods: ["GET", "PATCH"], level: "verified", claimedBy: { table: "customers", column: "customer_id" }, select: ORDER_SELECT, documents: ["receipt"], ...OWN_MOVES },
   ...underOrder(),

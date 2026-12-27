@@ -947,6 +947,7 @@
   "desk.van.gone": "Rozvoz není dostupný.",
   "desk.van.goneNote": "To je poslední zpráva. Balte jako vždy, dodávka se to dozví později. Adresu půjde opravit, až bude Rozvoz zpět.",
   "desk.van.address": "Opravit adresu",
+  "desk.van.nameless": "Tato osoba si nechala odstranit údaje, zastávka v Rozvozu už proto nikoho neuvádí. Jméno a adresa jsou zde u objednávky: řekněte je řidiči.",
   "desk.van.removed": "Tato osoba si tu nechala odstranit údaje. Rozvoz má stále jméno a adresu: u zastávky tam zvolte „Odstranit údaje této osoby“.",
   "desk.van.tile": "Vlastní dodávka: k rozhodnutí",
   "desk.van.tl": "Vyjela s dodávkou",

@@ -947,6 +947,7 @@
   "desk.van.gone": "Lieferungen ist nicht erreichbar.",
   "desk.van.goneNote": "Das ist der letzte Stand. Packen Sie wie immer, der Wagen erfährt es später. Die Adresse lässt sich ändern, wenn Lieferungen wieder da ist.",
   "desk.van.address": "Adresse berichtigen",
+  "desk.van.nameless": "Diese Person hat ihre Angaben entfernen lassen, der Stopp in Lieferungen nennt darum niemanden mehr. Name und Adresse stehen hier an der Bestellung: Bitte dem Fahrer sagen.",
   "desk.van.removed": "Diese Person hat ihre Angaben hier entfernen lassen. Lieferungen hat Name und Adresse noch: Bitte dort am Stopp „Angaben zu dieser Person entfernen“ wählen.",
   "desk.van.tile": "Eigener Wagen: Sie entscheiden",
   "desk.van.tl": "Mit dem Wagen losgefahren",

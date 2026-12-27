@@ -178,15 +178,48 @@ describe("an order with the shop's own van", () => {
     }
   });
 
-  it("a person who had their details removed: the owner is told that Deliveries still holds them", async () => {
-    const d = door("owner", { ...HEARD, status: "shipped", delivery_state: "delivered", delivery_stage: 4, delivery_note: "door", delivery_how: 1, customer_id: 1 });
-    d.data.customers[0]!["forgotten_at"] = "2026-08-17T10:00:00.000Z";
-    await openOrder(d);
-    expect(card()).toContain("“Remove this person’s details”");
-    await unmount();
-    await mount(d);
-    expect(main()).toContain("Deliveries still has the name and address");
-    expect(main()).toContain("NL-1059");
+  describe("a person who had their details removed", () => {
+    /** Their order, packed on 16 August; they had their details removed at `at`. */
+    const gone = (at: string, more: Record<string, unknown> = {}, deliveries?: string): FakeDoor => {
+      const d = door("owner", { ...HEARD, status: "shipped", delivery_state: "delivered", delivery_stage: 4, delivery_note: "door", delivery_how: 1, customer_id: 1, packed_at: "2026-08-16T10:00:00.000Z", ...more });
+      d.data.customers[0]!["forgotten_at"] = at;
+      if (deliveries !== undefined) d.addOnVersions = { deliveries };
+      return d;
+    };
+    const says = async (d: FakeDoor): Promise<[card: boolean, today: boolean]> => {
+      await openOrder(d);
+      const on = card().includes("“Remove this person’s details”");
+      await unmount();
+      await mount(d);
+      const today = main().includes("Deliveries still has the name and address");
+      await unmount();
+      return [on, today];
+    };
+
+    it("their removal reaches Deliveries, so nobody is asked to do it by hand", async () => {
+      for (const version of [undefined, "1.0.59", "1.0.60", "1.1.0", "2.0.0"]) expect(await says(gone("2026-08-17T10:00:00.000Z", {}, version)), version).toEqual([false, false]);
+    });
+
+    it("the owner is still told where the Deliveries here is an older one, the order was packed after the removal, or the shop could not pass it on then", async () => {
+      for (const version of ["1.0.58", "1.0.9", "0.9.99"]) expect(await says(gone("2026-08-17T10:00:00.000Z", {}, version)), version).toEqual([true, true]);
+      expect(await says(gone("2026-08-15T10:00:00.000Z", {}, "1.0.59"))).toEqual([true, true]);
+      for (const [mark, told] of [[true, true], [1, true], [false, false], [0, false]] as const) {
+        const d = gone("2026-08-17T10:00:00.000Z", {}, "1.0.59");
+        d.data.customers[0]!["in_deliveries"] = mark;
+        expect(await says(d), String(mark)).toEqual([told, told]);
+      }
+    });
+
+    it("a stop still to drive names nobody: the owner is told where the address is, and cannot write it back onto the stop", async () => {
+      const planned = { ...WINDOW, status: "packed", delivery_state: "planned", delivery_stage: 1, delivery_note: null, delivery_how: null };
+      await openOrder(gone("2026-08-17T10:00:00.000Z", planned, "1.0.59"));
+      expect(card()).toContain("names nobody any more");
+      expect(button("Correct the address")).toBeUndefined();
+      await unmount();
+      await openOrder(gone("2026-08-15T10:00:00.000Z", planned, "1.0.59"));
+      expect(card()).not.toContain("names nobody any more");
+      expect(button("Correct the address")).toBeDefined();
+    });
   });
 
   it("the packing screen lists what goes with the van apart from the parcels", async () => {

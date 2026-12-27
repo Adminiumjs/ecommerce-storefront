@@ -765,7 +765,7 @@ export class DemoAfter implements AfterPort {
   forgetMe(): Promise<void> {
     return answer(() => {
       const me = this.world.get("customers", this.session);
-      if (me !== undefined) Object.assign(me, { name: null, email: null, news: false, forgotten_at: this.world.nowIso() });
+      if (me !== undefined) Object.assign(me, { name: null, email: null, news: false, in_deliveries: false, forgotten_at: this.world.nowIso() });
       this.session = null;
       this.world.changed();
     });

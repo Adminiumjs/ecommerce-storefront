@@ -947,6 +947,7 @@
   "desk.van.gone": "Leveringer kan ikke nås.",
   "desk.van.goneNote": "Det er det sidste, vi har hørt. Pak som altid, varevognen får det at vide senere. Adressen kan rettes, når Leveringer er tilbage.",
   "desk.van.address": "Ret adressen",
+  "desk.van.nameless": "Denne person har fået sine oplysninger fjernet, så stoppet i Leveringer nævner ingen længere. Navn og adresse står her på ordren: sig dem til chaufføren.",
   "desk.van.removed": "Denne person har fået sine oplysninger fjernet her. Leveringer har stadig navn og adresse: vælg “Fjern denne persons oplysninger” på stoppet dér.",
   "desk.van.tile": "Egen varevogn: I bestemmer",
   "desk.van.tl": "Kørt af sted med varevognen",

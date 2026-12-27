@@ -772,6 +772,9 @@ export const TABLES: Table[] = [
       bool("news", "News e-mails", false),
       at("news_since", "News since", { ...opt, rules: stamp("now", { column: "news", values: [true] }) }),
       at("forgotten_at", "Details deleted", opt),
+      // Yes until a removal takes their details out of Deliveries too (`forget`, public.ts). Of somebody removed before
+      // the shop could do that it stays yes, so the desk goes on asking for it by hand.
+      bool("in_deliveries", "May still be in Deliveries", true),
       at("created_at", "First seen", { ...opt, rules: stamp("now", onCreate) }),
       figure("orders_count", "Orders", { rollup: { from: "orders", via: "customer_id", count: true } }),
     ],

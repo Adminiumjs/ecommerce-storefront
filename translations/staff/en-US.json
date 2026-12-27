@@ -947,6 +947,7 @@
   "desk.van.gone": "Deliveries cannot be reached.",
   "desk.van.goneNote": "This is the last we heard. Pack as always, the van hears of it later. The address can be corrected when Deliveries is back.",
   "desk.van.address": "Correct the address",
+  "desk.van.nameless": "This person had their details removed, so the stop in Deliveries names nobody any more. The name and address are here, on the order: tell the driver.",
   "desk.van.removed": "This person had their details removed here. Deliveries still has the name and address: please use “Remove this person’s details” on the stop there.",
   "desk.van.tile": "Own van: you decide",
   "desk.van.tl": "Set off with the van",

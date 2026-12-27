@@ -947,6 +947,7 @@
   "desk.van.gone": "Livraisons est injoignable.",
   "desk.van.goneNote": "C’est la dernière information reçue. Préparez comme d’habitude, la camionnette l’apprendra plus tard. L’adresse pourra être corrigée au retour de Livraisons.",
   "desk.van.address": "Corriger l’adresse",
+  "desk.van.nameless": "Cette personne a fait supprimer ses données : l’arrêt dans Livraisons ne nomme plus personne. Le nom et l’adresse sont ici, sur la commande : dites-les au livreur.",
   "desk.van.removed": "Cette personne a fait supprimer ses données ici. Livraisons a encore le nom et l’adresse : choisissez « Supprimer les données de cette personne » sur l’arrêt.",
   "desk.van.tile": "Notre camionnette : à décider",
   "desk.van.tl": "Partie avec la camionnette",

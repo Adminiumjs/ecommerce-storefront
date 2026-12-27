@@ -12,7 +12,7 @@
 import { l } from "./labels.ts";
 
 export const DELIVERIES = "deliveries";
-export const DELIVERIES_RANGE = "^1.0.58";
+export const DELIVERIES_RANGE = "^1.0.59";
 export const VAN_FEATURE = "own-van";
 
 export const VAN_SUGGESTION = { key: DELIVERIES, range: DELIVERIES_RANGE, reason: l("Drive orders to customers yourself: rounds for the office, a phone for the driver, a page for the customer.") };

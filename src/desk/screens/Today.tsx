@@ -54,7 +54,7 @@ export function TodayScreen() {
   const pack = toPack(data);
   const done = packed(data, facts.addOns);
   const undelivered = vanToDecide(data, door.now());
-  const removed = owner ? removedLately(data, door.now()) : [];
+  const removed = owner ? removedLately(data, facts, door.now()) : [];
   const waiting = waitingForPayment(data);
   const asked = returnsIn(data, "asked");
   const back = returnsIn(data, "approved");

@@ -5,12 +5,16 @@
  */
 export type VanRow = Record<string, unknown>;
 
-/**
- * Whether a customer's removal in the shop reaches the stop by itself. Adminium carries it from 0.4.17 on where the
- * add-on says which of its columns are the person's (`holdsPeople`); Deliveries 1.0.58 says none, so the desk says what
- * to do by hand. Once it does, `people.ts` names the posting among a customer's copies, and this turns true.
- */
-export const REMOVAL_REACHES_DELIVERIES: boolean = false;
+/** The first Deliveries that says which of its rows hold a person, so that a removal in the shop reaches them. */
+export const REMOVAL_REACHES_FROM = "1.0.59";
+
+/** Whether a customer's removal in the shop reaches the stops of a Deliveries of this version; one that is not told is taken as new enough. */
+export function removalReaches(version: string | undefined): boolean {
+  if (version === undefined) return true;
+  const [has, needs] = [version, REMOVAL_REACHES_FROM].map((v) => v.split("-")[0]!.split(".").map(Number)) as [number[], number[]];
+  for (let i = 0; i < 3; i += 1) if ((has[i] ?? 0) !== needs[i]) return (has[i] ?? 0) > needs[i]!;
+  return true;
+}
 
 export const STAGES = { stopped: 0, waiting: 1, onVan: 2, onWay: 3, delivered: 4, failed: 5 } as const;
 

@@ -170,6 +170,8 @@ export interface DeskFacts {
   currency: string;
   /** The add-ons attached and switched on, by key. */
   addOns: string[];
+  /** The version of each of them, where Adminium says it. */
+  addOnVersions?: Record<string, string>;
   /** Each attached add-on's settings that Adminium hands a browser (never a secret), by key. */
   addOnSettings: Record<string, Record<string, unknown>>;
   /** The app's own settings (`ship_days`, `cutoff`), as the staff config says them. */

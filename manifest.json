@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.43",
+  "version": "0.2.44",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -263,7 +263,7 @@
       },
       {
         "key": "deliveries",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "reason": {
           "en-US": "Drive orders to customers yourself: rounds for the office, a phone for the driver, a page for the customer.",
           "de-DE": "Bestellungen selbst ausfahren: Touren für das Büro, ein Telefon für den Fahrer, eine Seite für den Kunden.",
@@ -5640,6 +5640,21 @@
               "zh-TW": "資料已刪除"
             },
             "nullable": true
+          },
+          {
+            "ref": "in_deliveries",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "May still be in Deliveries",
+              "de-DE": "Kann noch in Lieferungen stehen",
+              "fr-FR": "Peut encore figurer dans Livraisons",
+              "da-DK": "Kan stadig stå i Leveringer",
+              "cs-CZ": "Může být ještě v Rozvozu",
+              "ar-EG": "قد يكون لا يزال في «التوصيل»",
+              "zh-CN": "可能仍在“配送”中",
+              "zh-TW": "可能仍在「配送」中"
+            }
           },
           {
             "ref": "created_at",
@@ -19847,10 +19862,12 @@
         "columns": [
           "email",
           "name",
-          "news"
+          "news",
+          "in_deliveries"
         ],
         "stamp": "forgotten_at",
-        "links": true
+        "links": true,
+        "copies": true
       }
     },
     {
@@ -23127,6 +23144,9 @@
           "column": "email",
           "holds": "email",
           "via": "customer_id"
+        },
+        {
+          "posting": "van"
         },
         {
           "table": "withdrawals",

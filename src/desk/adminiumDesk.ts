@@ -242,6 +242,7 @@ export class AdminiumDesk implements DeskDoor {
       zone: this.cfg.timezone ?? this.cfg.serverTimezone ?? "UTC",
       currency: this.cfg.currency ?? "USD",
       addOns: Object.keys(this.cfg.addOns),
+      addOnVersions: Object.fromEntries(Object.entries(this.cfg.addOns).flatMap(([key, { version }]) => (typeof version === "string" ? [[key, version]] : []))),
       addOnSettings: Object.fromEntries(Object.entries(this.cfg.addOns).map(([key, addOn]) => [key, { ...addOn.settings }])),
       appSettings: { ...this.cfg.settings },
       connectionId: this.cfg.connectionId,

@@ -12,8 +12,8 @@ import { useState, type ReactNode } from "react";
 import { Banknote, CalendarDays, Check, CircleHelp, CloudOff, Inbox, Lock, MapPin, Navigation, Truck, Undo2, X } from "lucide-react";
 
 import { useT, type MessageKey } from "../i18n/index.tsx";
-import { REMOVAL_REACHES_DELIVERIES, STAGES, howOf, isVan, stageOf, HOW } from "../van.ts";
-import type { DeskData, Person } from "./door.ts";
+import { removalReaches, STAGES, howOf, isVan, stageOf, HOW } from "../van.ts";
+import type { DeskData, DeskFacts, Person } from "./door.ts";
 import { useData, useEnv, useRun } from "./env.tsx";
 import { customerOf, DELIVERIES, handedInPart, isOwner, orderMoves, status } from "./facts.ts";
 import { useFmt, type Fmt } from "./format.ts";
@@ -106,15 +106,25 @@ function Ended({ order }: { order: Row }) {
   );
 }
 
-/** A person who had their details removed in the shop, whose stop still names them: Deliveries is told by hand until it hears of it itself. */
-export function removedStillInVan(data: DeskData, order: Row): boolean {
-  return !REMOVAL_REACHES_DELIVERIES && num(order["van_receipt"]) !== null && text(customerOf(data, order)?.["forgotten_at"]) !== null;
+/** Whether an order's stop was made of somebody who has had their details removed in the shop since, or had before. */
+const removedOf = (data: DeskData, order: Row): string | null => (num(order["van_receipt"]) === null ? null : text(customerOf(data, order)?.["forgotten_at"]));
+
+/**
+ * A person who had their details removed in the shop, whose stop still names them, so that Deliveries is to be told by
+ * hand: removed before the shop could pass it on (0.2.43), beside a Deliveries it does not reach, or before the order
+ * was packed, which made a stop with the address the order keeps.
+ */
+export function removedStillInVan(data: DeskData, order: Row, facts: DeskFacts): boolean {
+  const removed = removedOf(data, order);
+  if (removed === null) return false;
+  const before = customerOf(data, order)?.["in_deliveries"];
+  return before === true || before === 1 || !removalReaches(facts.addOnVersions?.[DELIVERIES]) || Date.parse(String(order["packed_at"])) > Date.parse(removed);
 }
 
 /** The orders of people who had their details removed in the last 30 days: what Today reminds the owner of. */
-export function removedLately(data: DeskData, now: number): Row[] {
+export function removedLately(data: DeskData, facts: DeskFacts, now: number): Row[] {
   return data.orders.filter((o) => {
-    if (!removedStillInVan(data, o)) return false;
+    if (!removedStillInVan(data, o, facts)) return false;
     const at = Date.parse(String(customerOf(data, o)?.["forgotten_at"]));
     return !Number.isNaN(at) && now - at <= 30 * 86_400_000;
   });
@@ -123,10 +133,10 @@ export function removedLately(data: DeskData, now: number): Row[] {
 /**
  * Whether this person may put a van order's address right now: the owner or the manager, while the driver is not at the
  * door. While Deliveries is switched off, only an order it has said nothing of: a stop would keep the old address, and
- * Adminium refuses the change.
+ * Adminium refuses the change. Not on a stop that names nobody any more: the correction would name them again.
  */
-export const mayCorrectAddress = (order: Row, who: Person, addOns: readonly string[]): boolean =>
-  isVan(order) && (addOns.includes(DELIVERIES) || stageOf(order) === null) && isOwner(who) && who.can("orders", "update") && num(order["address_open"]) === 1 && ["paid", "packed", "shipped"].includes(status(order)) && text(order["address_line1"]) !== null;
+export const mayCorrectAddress = (data: DeskData, order: Row, who: Person, facts: DeskFacts): boolean =>
+  isVan(order) && (removedOf(data, order) === null || removedStillInVan(data, order, facts)) && (facts.addOns.includes(DELIVERIES) || stageOf(order) === null) && isOwner(who) && who.can("orders", "update") && num(order["address_open"]) === 1 && ["paid", "packed", "shipped"].includes(status(order)) && text(order["address_line1"]) !== null;
 
 /** The card on an order that goes with the shop's own van. */
 export function VanCard({ order }: { order: Row }) {
@@ -139,10 +149,15 @@ export function VanCard({ order }: { order: Row }) {
   const owner = isOwner(who);
   const s = status(order);
   if (!isVan(order) || !["paid", "packed", "shipped", "handed", "cancelled"].includes(s)) return null;
-  const on = door.facts().addOns.includes(DELIVERIES);
+  const facts = door.facts();
+  const on = facts.addOns.includes(DELIVERIES);
   const chip = vanChip(order);
   // Cancelled before the van heard of it: there is nothing to say.
   if (chip === null && (s === "cancelled" || s === "handed")) return null;
+
+  const still = removedStillInVan(data, order, facts);
+  // Removed while the van had yet to come: its stop names nobody, and the driver has to be told the door.
+  const nameless = !still && removedOf(data, order) !== null && [STAGES.waiting, STAGES.onVan, STAGES.onWay].some((stage) => stage === stageOf(order));
 
   const paid = t("desk.status.paid");
   const shipped = t("desk.status.shipped");
@@ -310,13 +325,14 @@ export function VanCard({ order }: { order: Row }) {
       <div className="dk-van">
         {body}
         {on && owner && chip === "onWay" && mark(<Lock size={16} />, "info", "desk.van.locked", "desk.van.lockedNote")}
-        {mayCorrectAddress(order, who, door.facts().addOns) && (
+        {mayCorrectAddress(data, order, who, facts) && (
           <button type="button" className="dk-link dk-van-link" onClick={() => openSheet({ kind: "address", orderId: order.id })}>
             <MapPin size={14} aria-hidden="true" />
             {t("desk.van.address")}
           </button>
         )}
-        {owner && removedStillInVan(data, order) && <div className="dk-note">{t("desk.van.removed")}</div>}
+        {owner && still && <div className="dk-note">{t("desk.van.removed")}</div>}
+        {owner && nameless && <div className="dk-note">{t("desk.van.nameless")}</div>}
       </div>
     </Card>
   );

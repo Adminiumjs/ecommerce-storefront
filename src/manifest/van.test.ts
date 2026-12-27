@@ -28,7 +28,7 @@ describe("Deliveries in the manifest", () => {
   it("is offered as the ninth add-on, unticked, for a feature of its own that the three postings need", () => {
     expect(issues(shipped)).toEqual([]);
     expect(shipped.addOns.suggests).toHaveLength(9);
-    expect(shipped.addOns.suggests.at(-1)).toMatchObject({ key: DELIVERIES, range: "^1.0.58" });
+    expect(shipped.addOns.suggests.at(-1)).toMatchObject({ key: DELIVERIES, range: "^1.0.59" });
     expect(shipped.addOns.suggests.at(-1)).not.toHaveProperty("checked");
     expect(shipped.addOns.features).toContainEqual(expect.objectContaining({ id: VAN_FEATURE, requires: [DELIVERIES] }));
     const postings = shipped.requiredSchema.tables.flatMap((t) => (t.postings ?? []).filter((p) => p["needs"] === VAN_FEATURE).map((p) => [t.ref, p["id"]]));

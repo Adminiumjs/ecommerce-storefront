@@ -33,6 +33,8 @@ export class FakeDoor implements DeskDoor {
   readonly calls: Call[] = [];
   data: DeskData;
   addOns: string[];
+  /** The versions Adminium says of them. */
+  addOnVersions: Record<string, string> = {};
   private readonly addOnSettings: Record<string, Record<string, unknown>>;
   private readonly paying: StaffPayments | null;
 
@@ -53,7 +55,7 @@ export class FakeDoor implements DeskDoor {
     };
   }
   facts(): DeskFacts {
-    return { zone: "America/Los_Angeles", currency: "USD", addOns: this.addOns, addOnSettings: this.addOnSettings, appSettings: { cutoff: "14:00", ship_days: "mon,tue,wed,thu,fri" }, connectionId: "c1" };
+    return { zone: "America/Los_Angeles", currency: "USD", addOns: this.addOns, addOnVersions: this.addOnVersions, addOnSettings: this.addOnSettings, appSettings: { cutoff: "14:00", ship_days: "mon,tue,wed,thu,fri" }, connectionId: "c1" };
   }
   now(): number {
     return NOW;
