@@ -60,7 +60,7 @@ describe.skipIf(why !== null)(`0.2.43 updated, and a removal reaches the van${wh
       const update = (planChecksum: string) =>
         stand.staff.post<{ to?: string; error?: { code: string; message: string } }>(`/api/v1/apps/ecommerce-shop/update?connectionId=${encodeURIComponent(stand.connectionId)}`, {
           planChecksum,
-          publicAccess: true, publicWider: true,
+          publicAccess: true, publicWider: true, roleTables: true,
           version: next.version,
         });
       const installed = async () => ok(await stand.staff.get<{ apps: { key: string; version: string }[] }>("/api/v1/apps")).apps.find((a) => a.key === "ecommerce-shop")?.version;
