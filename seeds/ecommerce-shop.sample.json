@@ -2,6 +2,216 @@
   "format": "adminium.sample/1",
   "app": "ecommerce-shop",
   "weekAnchor": "tue",
+  "assets": {
+    "photo:basalt-shell--ember-2": {
+      "file": "seeds/photos/basalt-shell--ember-2.jpg",
+      "sha256": "f3e6d763d338662b76aed1cc0a4dbd7a12248b72df751d7229e6271215243260"
+    },
+    "photo:basalt-shell--ember": {
+      "file": "seeds/photos/basalt-shell--ember.jpg",
+      "sha256": "61503bd82dedb4b439cb26fb9fbe48f48901eef9b6bf7ca3ee9486afbc33ec93"
+    },
+    "photo:basalt-shell--slate": {
+      "file": "seeds/photos/basalt-shell--slate.jpg",
+      "sha256": "132b87872638593cf04d2affc8f9245ae86963226305796a0b2a800986ec2103"
+    },
+    "photo:camp-slide--moss": {
+      "file": "seeds/photos/camp-slide--moss.jpg",
+      "sha256": "dac15bc539e9edac89f34381386051cd643bc0d0bf20c82354108755def9c651"
+    },
+    "photo:camp-slide--slate": {
+      "file": "seeds/photos/camp-slide--slate.jpg",
+      "sha256": "e360f17ae5189e7755ac6e720e320b9bad8968383e46432d1fbd7ca9d021038c"
+    },
+    "photo:cascade-45--moss": {
+      "file": "seeds/photos/cascade-45--moss.jpg",
+      "sha256": "8091cf47eb31aa6f0ab4fb52e9820683fe4645135871e09093f0f1eef1a65ea1"
+    },
+    "photo:cascade-45--slate-2": {
+      "file": "seeds/photos/cascade-45--slate-2.jpg",
+      "sha256": "4c78aedf22e98418c4bd1fd21d2b08d3e38609b1c2f1f475d090f4cdd37fe3da"
+    },
+    "photo:cascade-45--slate": {
+      "file": "seeds/photos/cascade-45--slate.jpg",
+      "sha256": "a1dc5a8cef027c8671f640e4ecd17149a5e1b4bf423f65e7bf0859b3337f55be"
+    },
+    "photo:category-camp": {
+      "file": "seeds/photos/category-camp.jpg",
+      "sha256": "f4d8df8a37283a17cf681c8daa7ed32564cb0e36edf4fa081c0cc8692ebfafaa"
+    },
+    "photo:category-clothing": {
+      "file": "seeds/photos/category-clothing.jpg",
+      "sha256": "ef8a179ca0ed4672f7c88e54215b7bea6783cc13b5aa25e9759eaf5e5b2faa32"
+    },
+    "photo:category-footwear": {
+      "file": "seeds/photos/category-footwear.jpg",
+      "sha256": "b49e2934dc5c93c74d6520ab81260abc9d52f8eb742d70fbe9c5dca439baf08d"
+    },
+    "photo:category-packs": {
+      "file": "seeds/photos/category-packs.jpg",
+      "sha256": "096b3bcbc3e3e275a8b09b0f03ef0a8b14cddd08cece47bcf97d2eaad0d78385"
+    },
+    "photo:drybag-20--ember": {
+      "file": "seeds/photos/drybag-20--ember.jpg",
+      "sha256": "dd94a0dfd52b81d1765d9e2de69212f951d4dd156505418ef85b0e2acb6ab381"
+    },
+    "photo:drybag-20--glacier": {
+      "file": "seeds/photos/drybag-20--glacier.jpg",
+      "sha256": "d0233b77849cb6b680866d9639fe650350808fc84c24cc7fc525a12d0b09d50e"
+    },
+    "photo:ember-2-2": {
+      "file": "seeds/photos/ember-2-2.jpg",
+      "sha256": "29058dda9381d1e21143f0594f6bf0d867cc31558702f387cc7b232762908fca"
+    },
+    "photo:ember-2": {
+      "file": "seeds/photos/ember-2.jpg",
+      "sha256": "5ea32244fea3f2bfa5cf9cdcedefe9e077f1ccda7ac999cf8636eab07b40353a"
+    },
+    "photo:fir-fleece--moss": {
+      "file": "seeds/photos/fir-fleece--moss.jpg",
+      "sha256": "d1416c928960448ea94bf16c4b2e301de7c090d4765d858f5009e0d81baa7a2a"
+    },
+    "photo:fir-fleece--sand-2": {
+      "file": "seeds/photos/fir-fleece--sand-2.jpg",
+      "sha256": "27d2a553f0fde0b4cd9766953fcd18a550e2bd7c0403c3a952cc3e0761f1420b"
+    },
+    "photo:fir-fleece--sand": {
+      "file": "seeds/photos/fir-fleece--sand.jpg",
+      "sha256": "67743bbed4644871d6a31d787beaa3880858f9bcecdedb7dc983de74e3c0d102"
+    },
+    "photo:fir-fleece--slate": {
+      "file": "seeds/photos/fir-fleece--slate.jpg",
+      "sha256": "e79afe780265e0f20f6d1083a284b1e25957fad0f6a72121c64f4ac8cc131e47"
+    },
+    "photo:headlamp-400": {
+      "file": "seeds/photos/headlamp-400.jpg",
+      "sha256": "6525aef29ab96b766686c4002cc45cebc9dc9db22d04661a7614971f24882171"
+    },
+    "photo:hero": {
+      "file": "seeds/photos/hero.jpg",
+      "sha256": "1785d9b979db7359365d0feaa4e152718442f17188e51bfc717cb356f2215557"
+    },
+    "photo:hiking-socks": {
+      "file": "seeds/photos/hiking-socks.jpg",
+      "sha256": "16dfbfc891d04a24f06676e3b6592efe98aac7ca3efd740164b5a27a549f859d"
+    },
+    "photo:insulated-750--ember": {
+      "file": "seeds/photos/insulated-750--ember.jpg",
+      "sha256": "d6782a7c56e598cf05fa88a0e3bc52525985a36de60cf72f7a9c482b25fa6f4d"
+    },
+    "photo:insulated-750--glacier": {
+      "file": "seeds/photos/insulated-750--glacier.jpg",
+      "sha256": "bd6de229f027e3c43a57c1f0d09c76492d0574012b89a079ec1d318f8b410912"
+    },
+    "photo:insulated-750--moss": {
+      "file": "seeds/photos/insulated-750--moss.jpg",
+      "sha256": "053950b287b4ffbbc96eabe449479e7c06bc00f5bc03f82f0856931904d43425"
+    },
+    "photo:loft-20": {
+      "file": "seeds/photos/loft-20.jpg",
+      "sha256": "d2b2b67110dd40367a5601bfbb38bd056331bfc4d4cafedf4c3739578f0f859b"
+    },
+    "photo:logo": {
+      "file": "seeds/photos/logo.png",
+      "sha256": "64ffe442a84b826f36dcc9359b0d782bff9b01044ad831d430c98cef69295a25"
+    },
+    "photo:merino-crew--glacier": {
+      "file": "seeds/photos/merino-crew--glacier.jpg",
+      "sha256": "60a00eefa341a70c50501f8176bdbbd2144bfe588a833efa9c6f20b9bc24d89a"
+    },
+    "photo:merino-crew--slate": {
+      "file": "seeds/photos/merino-crew--slate.jpg",
+      "sha256": "e1a80f0d7f49bc67088e0148aa9692a2b83300de27c9689d5dac76a50507e81e"
+    },
+    "photo:pine-mug--ember": {
+      "file": "seeds/photos/pine-mug--ember.jpg",
+      "sha256": "af6d6cb975960e419abd7d46ea5656145a4c1001bf78a7834c672af9f6337a0a"
+    },
+    "photo:pine-mug--moss-2": {
+      "file": "seeds/photos/pine-mug--moss-2.jpg",
+      "sha256": "6cdb42f3e1587f5bbd97255b145c27bb4db85b66fa1c09d3d08dac89f7647255"
+    },
+    "photo:pine-mug--moss": {
+      "file": "seeds/photos/pine-mug--moss.jpg",
+      "sha256": "86d7132414b8790db693f1497406afb2ab77e00f8fb8afcaf5d7eb7d234d9005"
+    },
+    "photo:pine-mug--slate": {
+      "file": "seeds/photos/pine-mug--slate.jpg",
+      "sha256": "7877b4a47f26f63a213a32d4f2e2226ba5a97ef146a577f1b8dd3d674060e2c5"
+    },
+    "photo:ridge-mid-2": {
+      "file": "seeds/photos/ridge-mid-2.jpg",
+      "sha256": "bd9a9d367cef3cb492e820a75abb6510a421fe6a65b5e707623ef26a549f47c1"
+    },
+    "photo:ridge-mid": {
+      "file": "seeds/photos/ridge-mid.jpg",
+      "sha256": "4a17a1f0eb36991c2a842ca7f98632ce09efc6726e3768c4f54463e608d04007"
+    },
+    "photo:ridgeline-28--ember": {
+      "file": "seeds/photos/ridgeline-28--ember.jpg",
+      "sha256": "3a9c0cf1098b2c4eb8345d5ccc62a5948f8397d5c4b3f33232bbe75cd121c4fd"
+    },
+    "photo:ridgeline-28--moss": {
+      "file": "seeds/photos/ridgeline-28--moss.jpg",
+      "sha256": "d3dc9532b93c57d815bda0d1b16cea5b0274bb8fd2520e48ee57be875eeb169f"
+    },
+    "photo:ridgeline-28--slate": {
+      "file": "seeds/photos/ridgeline-28--slate.jpg",
+      "sha256": "c95a805b0250ae85c990aa59a8b937289f293b2a33860e5e4fbe415d39b48d9a"
+    },
+    "photo:story": {
+      "file": "seeds/photos/story.jpg",
+      "sha256": "ee4a60e6b9b7c9601fc069d829dcc9c1c3e7932b8697d16476845cf7d852bf5d"
+    },
+    "photo:summit-duffel--slate": {
+      "file": "seeds/photos/summit-duffel--slate.jpg",
+      "sha256": "62048a8302cce4f31838fa748dd7694e119af0a39a2baac0750b2cbdfc614d8e"
+    },
+    "photo:tab-icon": {
+      "file": "seeds/photos/tab-icon.png",
+      "sha256": "fe3f80e99dc8101a7275649d23df4985c3729e4a59bffa9b99c0f559e9e37157"
+    },
+    "photo:talus-runner": {
+      "file": "seeds/photos/talus-runner.jpg",
+      "sha256": "21f000f1467d33a8bd0aa2f4aad90ba2a5ce4b3909c0974c6100926934a7fb0c"
+    },
+    "photo:trail-shorts--sand": {
+      "file": "seeds/photos/trail-shorts--sand.jpg",
+      "sha256": "19a7415c8fd0870e79d937ce70606c03c9d33efd7b0521e72db5ccb34bbc48ce"
+    },
+    "photo:trail-shorts--slate": {
+      "file": "seeds/photos/trail-shorts--slate.jpg",
+      "sha256": "9f613909f794cf3db08fc5a0c163f416fb7d06d6654edf5dce6cd573f025f3bd"
+    },
+    "photo:trail-stove": {
+      "file": "seeds/photos/trail-stove.jpg",
+      "sha256": "8d78a74109b0b2079fbca3b884fb04e52273499319b2d51471fb10f40791e53d"
+    },
+    "photo:trailhead-hip--ember": {
+      "file": "seeds/photos/trailhead-hip--ember.jpg",
+      "sha256": "ca57f3fcc0b1bc673b332dc922ba35243ae2f73038b3d900c49716203caa8a26"
+    },
+    "photo:trailhead-hip--sand": {
+      "file": "seeds/photos/trailhead-hip--sand.jpg",
+      "sha256": "493d72c3d73b41561cfaa8718f2f79f41c87bcbd2dbb0b722def7ae41261371e"
+    },
+    "photo:trailhead-hip--slate": {
+      "file": "seeds/photos/trailhead-hip--slate.jpg",
+      "sha256": "de3ef331aeafde9c939e5e880600da1d839e11a01da97f5899873d64c78f079b"
+    },
+    "photo:wool-beanie--ember": {
+      "file": "seeds/photos/wool-beanie--ember.jpg",
+      "sha256": "9b0ba2f7aff12825bf96927a5500c1a94a210919f8bf1a3f6883faa4a195c617"
+    },
+    "photo:wool-beanie--moss": {
+      "file": "seeds/photos/wool-beanie--moss.jpg",
+      "sha256": "d61ad4aa5010c36887224263ae1fdef16dd787c5742181c156bd4ad3a590f99a"
+    },
+    "photo:wool-beanie--slate": {
+      "file": "seeds/photos/wool-beanie--slate.jpg",
+      "sha256": "a8ee46bf972b1c236f4e917960f51b205a1e1ca797e768571480508add8e5937"
+    }
+  },
   "tables": [
     {
       "ref": "settings",
@@ -31,7 +241,21 @@
           "privacy": "We keep what we need to send your order: your name, e-mail and address. We never sell it and we never share it with other customers.\n\nNews e-mails go only to people who ticked the box. Every news e-mail has a link to stop them.\n\nAfter an order we may e-mail you to ask for a review (our legitimate interest). A review you send shows your first name and initial if we publish it.\n\nYou can delete your details from your account at any time. Orders you placed stay on the shop's records.",
           "terms": "Prices are in US dollars. Shipping and tax are added at checkout; tax depends on the state you ship to.\n\nWe ship to US addresses only. You can send things back within 30 days after we ship.\n\nGift cards can be used for anything in the shop. They can't be exchanged for money.",
           "home_title": "Gear for wet trails and long days",
-          "home_sub": "Shells, packs and camp kit, sent from our shop in Portland, Oregon."
+          "home_sub": "Shells, packs and camp kit, sent from our shop in Portland, Oregon.",
+          "logo": {
+            "@asset": "photo:logo"
+          },
+          "tab_icon": {
+            "@asset": "photo:tab-icon"
+          },
+          "hero_picture": {
+            "@asset": "photo:hero"
+          },
+          "hero_picture_alt": "Two hikers on a wet trail through an old forest",
+          "story_picture": {
+            "@asset": "photo:story"
+          },
+          "story_picture_alt": "People trying on boots and packs in the shop"
         }
       ]
     },
@@ -43,6 +267,9 @@
           "name": "Packs & bags",
           "slug": "packs",
           "icon": "backpack",
+          "picture": {
+            "@asset": "photo:category-packs"
+          },
           "position": 1
         },
         {
@@ -50,6 +277,9 @@
           "name": "Clothing",
           "slug": "clothing",
           "icon": "shirt",
+          "picture": {
+            "@asset": "photo:category-clothing"
+          },
           "position": 2
         },
         {
@@ -57,6 +287,9 @@
           "name": "Footwear",
           "slug": "footwear",
           "icon": "footprints",
+          "picture": {
+            "@asset": "photo:category-footwear"
+          },
           "position": 3
         },
         {
@@ -64,6 +297,9 @@
           "name": "Camp",
           "slug": "camp",
           "icon": "tent",
+          "picture": {
+            "@asset": "photo:category-camp"
+          },
           "position": 4
         }
       ]
@@ -1070,17 +1306,6 @@
       "ref": "option_values",
       "rows": [
         {
-          "@label": "option:ridgeline-28:colour:slate",
-          "product_id": {
-            "@ref": "product:ridgeline-28"
-          },
-          "kind": "colour",
-          "code": "slate",
-          "label": "Slate",
-          "hex": "#4b5563",
-          "position": 1
-        },
-        {
           "@label": "option:ridgeline-28:colour:moss",
           "product_id": {
             "@ref": "product:ridgeline-28"
@@ -1089,6 +1314,17 @@
           "code": "moss",
           "label": "Moss",
           "hex": "#5f7a4a",
+          "position": 1
+        },
+        {
+          "@label": "option:ridgeline-28:colour:slate",
+          "product_id": {
+            "@ref": "product:ridgeline-28"
+          },
+          "kind": "colour",
+          "code": "slate",
+          "label": "Slate",
+          "hex": "#4b5563",
           "position": 2
         },
         {
@@ -1147,6 +1383,17 @@
           "position": 2
         },
         {
+          "@label": "option:trailhead-hip:colour:sand",
+          "product_id": {
+            "@ref": "product:trailhead-hip"
+          },
+          "kind": "colour",
+          "code": "sand",
+          "label": "Sand",
+          "hex": "#c8b48a",
+          "position": 1
+        },
+        {
           "@label": "option:trailhead-hip:colour:slate",
           "product_id": {
             "@ref": "product:trailhead-hip"
@@ -1155,7 +1402,7 @@
           "code": "slate",
           "label": "Slate",
           "hex": "#4b5563",
-          "position": 1
+          "position": 2
         },
         {
           "@label": "option:trailhead-hip:colour:ember",
@@ -1166,17 +1413,6 @@
           "code": "ember",
           "label": "Ember",
           "hex": "#c2410c",
-          "position": 2
-        },
-        {
-          "@label": "option:trailhead-hip:colour:sand",
-          "product_id": {
-            "@ref": "product:trailhead-hip"
-          },
-          "kind": "colour",
-          "code": "sand",
-          "label": "Sand",
-          "hex": "#c8b48a",
           "position": 3
         },
         {
@@ -1213,17 +1449,6 @@
           "position": 1
         },
         {
-          "@label": "option:basalt-shell:colour:slate",
-          "product_id": {
-            "@ref": "product:basalt-shell"
-          },
-          "kind": "colour",
-          "code": "slate",
-          "label": "Slate",
-          "hex": "#4b5563",
-          "position": 1
-        },
-        {
           "@label": "option:basalt-shell:colour:ember",
           "product_id": {
             "@ref": "product:basalt-shell"
@@ -1232,6 +1457,17 @@
           "code": "ember",
           "label": "Ember",
           "hex": "#c2410c",
+          "position": 1
+        },
+        {
+          "@label": "option:basalt-shell:colour:slate",
+          "product_id": {
+            "@ref": "product:basalt-shell"
+          },
+          "kind": "colour",
+          "code": "slate",
+          "label": "Slate",
+          "hex": "#4b5563",
           "position": 2
         },
         {
@@ -1290,17 +1526,6 @@
           "position": 5
         },
         {
-          "@label": "option:fir-fleece:colour:moss",
-          "product_id": {
-            "@ref": "product:fir-fleece"
-          },
-          "kind": "colour",
-          "code": "moss",
-          "label": "Moss",
-          "hex": "#5f7a4a",
-          "position": 1
-        },
-        {
           "@label": "option:fir-fleece:colour:sand",
           "product_id": {
             "@ref": "product:fir-fleece"
@@ -1309,6 +1534,17 @@
           "code": "sand",
           "label": "Sand",
           "hex": "#c8b48a",
+          "position": 1
+        },
+        {
+          "@label": "option:fir-fleece:colour:moss",
+          "product_id": {
+            "@ref": "product:fir-fleece"
+          },
+          "kind": "colour",
+          "code": "moss",
+          "label": "Moss",
+          "hex": "#5f7a4a",
           "position": 2
         },
         {
@@ -1367,17 +1603,6 @@
           "position": 4
         },
         {
-          "@label": "option:merino-crew:colour:slate",
-          "product_id": {
-            "@ref": "product:merino-crew"
-          },
-          "kind": "colour",
-          "code": "slate",
-          "label": "Slate",
-          "hex": "#4b5563",
-          "position": 1
-        },
-        {
           "@label": "option:merino-crew:colour:glacier",
           "product_id": {
             "@ref": "product:merino-crew"
@@ -1386,6 +1611,17 @@
           "code": "glacier",
           "label": "Glacier",
           "hex": "#7fa7b8",
+          "position": 1
+        },
+        {
+          "@label": "option:merino-crew:colour:slate",
+          "product_id": {
+            "@ref": "product:merino-crew"
+          },
+          "kind": "colour",
+          "code": "slate",
+          "label": "Slate",
+          "hex": "#4b5563",
           "position": 2
         },
         {
@@ -1433,17 +1669,6 @@
           "position": 4
         },
         {
-          "@label": "option:trail-shorts:colour:sand",
-          "product_id": {
-            "@ref": "product:trail-shorts"
-          },
-          "kind": "colour",
-          "code": "sand",
-          "label": "Sand",
-          "hex": "#c8b48a",
-          "position": 1
-        },
-        {
           "@label": "option:trail-shorts:colour:slate",
           "product_id": {
             "@ref": "product:trail-shorts"
@@ -1452,6 +1677,17 @@
           "code": "slate",
           "label": "Slate",
           "hex": "#4b5563",
+          "position": 1
+        },
+        {
+          "@label": "option:trail-shorts:colour:sand",
+          "product_id": {
+            "@ref": "product:trail-shorts"
+          },
+          "kind": "colour",
+          "code": "sand",
+          "label": "Sand",
+          "hex": "#c8b48a",
           "position": 2
         },
         {
@@ -1763,17 +1999,6 @@
           "position": 2
         },
         {
-          "@label": "option:pine-mug:colour:ember",
-          "product_id": {
-            "@ref": "product:pine-mug"
-          },
-          "kind": "colour",
-          "code": "ember",
-          "label": "Ember",
-          "hex": "#c2410c",
-          "position": 1
-        },
-        {
           "@label": "option:pine-mug:colour:moss",
           "product_id": {
             "@ref": "product:pine-mug"
@@ -1782,6 +2007,17 @@
           "code": "moss",
           "label": "Moss",
           "hex": "#5f7a4a",
+          "position": 1
+        },
+        {
+          "@label": "option:pine-mug:colour:ember",
+          "product_id": {
+            "@ref": "product:pine-mug"
+          },
+          "kind": "colour",
+          "code": "ember",
+          "label": "Ember",
+          "hex": "#c2410c",
           "position": 2
         },
         {
@@ -1826,6 +2062,565 @@
           "code": "moss",
           "label": "Moss",
           "hex": "#5f7a4a",
+          "position": 3
+        }
+      ]
+    },
+    {
+      "ref": "product_pictures",
+      "rows": [
+        {
+          "product_id": {
+            "@ref": "product:ridgeline-28"
+          },
+          "colour_id": {
+            "@ref": "option:ridgeline-28:colour:moss"
+          },
+          "picture": {
+            "@asset": "photo:ridgeline-28--moss"
+          },
+          "alt": "Ridgeline 28 Daypack, Moss",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:ridgeline-28"
+          },
+          "colour_id": {
+            "@ref": "option:ridgeline-28:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:ridgeline-28--slate"
+          },
+          "alt": "Ridgeline 28 Daypack, Slate",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:ridgeline-28"
+          },
+          "colour_id": {
+            "@ref": "option:ridgeline-28:colour:ember"
+          },
+          "picture": {
+            "@asset": "photo:ridgeline-28--ember"
+          },
+          "alt": "Ridgeline 28 Daypack, Ember",
+          "position": 3
+        },
+        {
+          "product_id": {
+            "@ref": "product:cascade-45"
+          },
+          "colour_id": {
+            "@ref": "option:cascade-45:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:cascade-45--slate"
+          },
+          "alt": "Cascade 45 Trekking Pack, Slate",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:cascade-45"
+          },
+          "colour_id": {
+            "@ref": "option:cascade-45:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:cascade-45--slate-2"
+          },
+          "alt": "Cascade 45 Trekking Pack, Slate, in use",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:cascade-45"
+          },
+          "colour_id": {
+            "@ref": "option:cascade-45:colour:moss"
+          },
+          "picture": {
+            "@asset": "photo:cascade-45--moss"
+          },
+          "alt": "Cascade 45 Trekking Pack, Moss",
+          "position": 3
+        },
+        {
+          "product_id": {
+            "@ref": "product:trailhead-hip"
+          },
+          "colour_id": {
+            "@ref": "option:trailhead-hip:colour:sand"
+          },
+          "picture": {
+            "@asset": "photo:trailhead-hip--sand"
+          },
+          "alt": "Trailhead Hip Pack, Sand",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:trailhead-hip"
+          },
+          "colour_id": {
+            "@ref": "option:trailhead-hip:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:trailhead-hip--slate"
+          },
+          "alt": "Trailhead Hip Pack, Slate",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:trailhead-hip"
+          },
+          "colour_id": {
+            "@ref": "option:trailhead-hip:colour:ember"
+          },
+          "picture": {
+            "@asset": "photo:trailhead-hip--ember"
+          },
+          "alt": "Trailhead Hip Pack, Ember",
+          "position": 3
+        },
+        {
+          "product_id": {
+            "@ref": "product:drybag-20"
+          },
+          "colour_id": {
+            "@ref": "option:drybag-20:colour:ember"
+          },
+          "picture": {
+            "@asset": "photo:drybag-20--ember"
+          },
+          "alt": "Dry Bag 20 L, Ember",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:drybag-20"
+          },
+          "colour_id": {
+            "@ref": "option:drybag-20:colour:glacier"
+          },
+          "picture": {
+            "@asset": "photo:drybag-20--glacier"
+          },
+          "alt": "Dry Bag 20 L, Glacier",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:summit-duffel"
+          },
+          "colour_id": {
+            "@ref": "option:summit-duffel:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:summit-duffel--slate"
+          },
+          "alt": "Summit Duffel 60 L, Slate",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:basalt-shell"
+          },
+          "colour_id": {
+            "@ref": "option:basalt-shell:colour:ember"
+          },
+          "picture": {
+            "@asset": "photo:basalt-shell--ember"
+          },
+          "alt": "Basalt Rain Shell, Ember",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:basalt-shell"
+          },
+          "colour_id": {
+            "@ref": "option:basalt-shell:colour:ember"
+          },
+          "picture": {
+            "@asset": "photo:basalt-shell--ember-2"
+          },
+          "alt": "Basalt Rain Shell, Ember, in use",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:basalt-shell"
+          },
+          "colour_id": {
+            "@ref": "option:basalt-shell:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:basalt-shell--slate"
+          },
+          "alt": "Basalt Rain Shell, Slate",
+          "position": 3
+        },
+        {
+          "product_id": {
+            "@ref": "product:fir-fleece"
+          },
+          "colour_id": {
+            "@ref": "option:fir-fleece:colour:sand"
+          },
+          "picture": {
+            "@asset": "photo:fir-fleece--sand"
+          },
+          "alt": "Fir Fleece Pullover, Sand",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:fir-fleece"
+          },
+          "colour_id": {
+            "@ref": "option:fir-fleece:colour:sand"
+          },
+          "picture": {
+            "@asset": "photo:fir-fleece--sand-2"
+          },
+          "alt": "Fir Fleece Pullover, Sand, in use",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:fir-fleece"
+          },
+          "colour_id": {
+            "@ref": "option:fir-fleece:colour:moss"
+          },
+          "picture": {
+            "@asset": "photo:fir-fleece--moss"
+          },
+          "alt": "Fir Fleece Pullover, Moss",
+          "position": 3
+        },
+        {
+          "product_id": {
+            "@ref": "product:fir-fleece"
+          },
+          "colour_id": {
+            "@ref": "option:fir-fleece:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:fir-fleece--slate"
+          },
+          "alt": "Fir Fleece Pullover, Slate",
+          "position": 4
+        },
+        {
+          "product_id": {
+            "@ref": "product:merino-crew"
+          },
+          "colour_id": {
+            "@ref": "option:merino-crew:colour:glacier"
+          },
+          "picture": {
+            "@asset": "photo:merino-crew--glacier"
+          },
+          "alt": "Merino Base Layer Crew, Glacier",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:merino-crew"
+          },
+          "colour_id": {
+            "@ref": "option:merino-crew:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:merino-crew--slate"
+          },
+          "alt": "Merino Base Layer Crew, Slate",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:trail-shorts"
+          },
+          "colour_id": {
+            "@ref": "option:trail-shorts:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:trail-shorts--slate"
+          },
+          "alt": "Trail Shorts, Slate",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:trail-shorts"
+          },
+          "colour_id": {
+            "@ref": "option:trail-shorts:colour:sand"
+          },
+          "picture": {
+            "@asset": "photo:trail-shorts--sand"
+          },
+          "alt": "Trail Shorts, Sand",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:wool-beanie"
+          },
+          "colour_id": {
+            "@ref": "option:wool-beanie:colour:ember"
+          },
+          "picture": {
+            "@asset": "photo:wool-beanie--ember"
+          },
+          "alt": "Wool Beanie, Ember",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:wool-beanie"
+          },
+          "colour_id": {
+            "@ref": "option:wool-beanie:colour:moss"
+          },
+          "picture": {
+            "@asset": "photo:wool-beanie--moss"
+          },
+          "alt": "Wool Beanie, Moss",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:wool-beanie"
+          },
+          "colour_id": {
+            "@ref": "option:wool-beanie:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:wool-beanie--slate"
+          },
+          "alt": "Wool Beanie, Slate",
+          "position": 3
+        },
+        {
+          "product_id": {
+            "@ref": "product:hiking-socks"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:hiking-socks"
+          },
+          "alt": "Hiking Socks, two pairs",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:talus-runner"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:talus-runner"
+          },
+          "alt": "Talus Trail Runner",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:ridge-mid"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:ridge-mid"
+          },
+          "alt": "Ridge Mid Hiking Boot",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:ridge-mid"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:ridge-mid-2"
+          },
+          "alt": "Ridge Mid Hiking Boot, in use",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:camp-slide"
+          },
+          "colour_id": {
+            "@ref": "option:camp-slide:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:camp-slide--slate"
+          },
+          "alt": "Camp Slide, Slate",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:camp-slide"
+          },
+          "colour_id": {
+            "@ref": "option:camp-slide:colour:moss"
+          },
+          "picture": {
+            "@asset": "photo:camp-slide--moss"
+          },
+          "alt": "Camp Slide, Moss",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:ember-2"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:ember-2"
+          },
+          "alt": "Ember 2 Tent",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:ember-2"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:ember-2-2"
+          },
+          "alt": "Ember 2 Tent, in use",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:loft-20"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:loft-20"
+          },
+          "alt": "Loft 20° Sleeping Bag",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:pine-mug"
+          },
+          "colour_id": {
+            "@ref": "option:pine-mug:colour:moss"
+          },
+          "picture": {
+            "@asset": "photo:pine-mug--moss"
+          },
+          "alt": "Pine Mug 12 oz, Moss",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:pine-mug"
+          },
+          "colour_id": {
+            "@ref": "option:pine-mug:colour:moss"
+          },
+          "picture": {
+            "@asset": "photo:pine-mug--moss-2"
+          },
+          "alt": "Pine Mug 12 oz, Moss, in use",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:pine-mug"
+          },
+          "colour_id": {
+            "@ref": "option:pine-mug:colour:ember"
+          },
+          "picture": {
+            "@asset": "photo:pine-mug--ember"
+          },
+          "alt": "Pine Mug 12 oz, Ember",
+          "position": 3
+        },
+        {
+          "product_id": {
+            "@ref": "product:pine-mug"
+          },
+          "colour_id": {
+            "@ref": "option:pine-mug:colour:slate"
+          },
+          "picture": {
+            "@asset": "photo:pine-mug--slate"
+          },
+          "alt": "Pine Mug 12 oz, Slate",
+          "position": 4
+        },
+        {
+          "product_id": {
+            "@ref": "product:trail-stove"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:trail-stove"
+          },
+          "alt": "Trail Stove",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:headlamp-400"
+          },
+          "colour_id": null,
+          "picture": {
+            "@asset": "photo:headlamp-400"
+          },
+          "alt": "Headlamp 400",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:insulated-750"
+          },
+          "colour_id": {
+            "@ref": "option:insulated-750:colour:glacier"
+          },
+          "picture": {
+            "@asset": "photo:insulated-750--glacier"
+          },
+          "alt": "Insulated Bottle 750 ml, Glacier",
+          "position": 1
+        },
+        {
+          "product_id": {
+            "@ref": "product:insulated-750"
+          },
+          "colour_id": {
+            "@ref": "option:insulated-750:colour:ember"
+          },
+          "picture": {
+            "@asset": "photo:insulated-750--ember"
+          },
+          "alt": "Insulated Bottle 750 ml, Ember",
+          "position": 2
+        },
+        {
+          "product_id": {
+            "@ref": "product:insulated-750"
+          },
+          "colour_id": {
+            "@ref": "option:insulated-750:colour:moss"
+          },
+          "picture": {
+            "@asset": "photo:insulated-750--moss"
+          },
+          "alt": "Insulated Bottle 750 ml, Moss",
           "position": 3
         }
       ]

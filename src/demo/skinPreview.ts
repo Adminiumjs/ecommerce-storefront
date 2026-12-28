@@ -10,8 +10,7 @@
  * shortcuts and the visual run: a line under the name, a green accent and a
  * warm page, a serif for headings, round corners, the promises hidden, the
  * announcement with its own link words, the footer's contact lines and an
- * Instagram link, and the demo's made-up hero and story pictures as the
- * owner's own (in the demo a picture column holds its address).
+ * Instagram link, and two of the sample's pictures as the owner's own (in the demo a picture column holds its address).
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
@@ -21,7 +20,7 @@ import { go as deskGo } from "../desk/store.ts";
 import { showPreview, stopPreview } from "../shop/preview.ts";
 import { goView, loadShop } from "../shop/store.ts";
 import { demoAdminium } from "./adminium.ts";
-import { DEMO_HERO, DEMO_STORY } from "./photos.ts";
+import { photoUrl } from "./photos.ts";
 import { setPersona } from "./shortcuts.ts";
 
 /** The owner's theme the demo shows: what the Skin pane would write. */
@@ -38,10 +37,10 @@ export const OWNER_THEME: Readonly<Record<string, string | boolean | null>> = {
   announcement_link_label: "See the shells",
   footer_contact: "1400 NW Kearney St, Suite 210, Portland\nhello@northline.example",
   footer_links: "Instagram https://instagram.com/northline.example\nMastodon https://mastodon.social/@northline",
-  hero_picture: DEMO_HERO,
-  hero_picture_alt: "A rain shell drying on a line above a wet trail",
-  story_picture: DEMO_STORY,
-  story_picture_alt: "The shop's counter on NW Kearney Street",
+  hero_picture: photoUrl("ember-2-2"),
+  hero_picture_alt: "An orange tent beside a lake in the mist",
+  story_picture: photoUrl("fir-fleece--sand-2"),
+  story_picture_alt: "Hands packing a fleece into a box at the shop's counter",
 };
 
 /** The owner's theme made live on the demo's settings row, and the shop drawn in it. */

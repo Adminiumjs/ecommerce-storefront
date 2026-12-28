@@ -3707,14 +3707,14 @@
      "type": "swatch",
      "values": [
       {
-       "id": "slate",
-       "label": "Slate",
-       "hex": "#4b5563"
-      },
-      {
        "id": "moss",
        "label": "Moss",
        "hex": "#5f7a4a"
+      },
+      {
+       "id": "slate",
+       "label": "Slate",
+       "hex": "#4b5563"
       },
       {
        "id": "ember",
@@ -3827,6 +3827,11 @@
      "type": "swatch",
      "values": [
       {
+       "id": "sand",
+       "label": "Sand",
+       "hex": "#c8b48a"
+      },
+      {
        "id": "slate",
        "label": "Slate",
        "hex": "#4b5563"
@@ -3835,11 +3840,6 @@
        "id": "ember",
        "label": "Ember",
        "hex": "#c2410c"
-      },
-      {
-       "id": "sand",
-       "label": "Sand",
-       "hex": "#c8b48a"
       }
      ]
     }
@@ -3977,14 +3977,14 @@
      "type": "swatch",
      "values": [
       {
-       "id": "slate",
-       "label": "Slate",
-       "hex": "#4b5563"
-      },
-      {
        "id": "ember",
        "label": "Ember",
        "hex": "#c2410c"
+      },
+      {
+       "id": "slate",
+       "label": "Slate",
+       "hex": "#4b5563"
       }
      ]
     },
@@ -4054,14 +4054,14 @@
      "type": "swatch",
      "values": [
       {
-       "id": "moss",
-       "label": "Moss",
-       "hex": "#5f7a4a"
-      },
-      {
        "id": "sand",
        "label": "Sand",
        "hex": "#c8b48a"
+      },
+      {
+       "id": "moss",
+       "label": "Moss",
+       "hex": "#5f7a4a"
       },
       {
        "id": "slate",
@@ -4132,14 +4132,14 @@
      "type": "swatch",
      "values": [
       {
-       "id": "slate",
-       "label": "Slate",
-       "hex": "#4b5563"
-      },
-      {
        "id": "glacier",
        "label": "Glacier",
        "hex": "#7fa7b8"
+      },
+      {
+       "id": "slate",
+       "label": "Slate",
+       "hex": "#4b5563"
       }
      ]
     },
@@ -4205,14 +4205,14 @@
      "type": "swatch",
      "values": [
       {
-       "id": "sand",
-       "label": "Sand",
-       "hex": "#c8b48a"
-      },
-      {
        "id": "slate",
        "label": "Slate",
        "hex": "#4b5563"
+      },
+      {
+       "id": "sand",
+       "label": "Sand",
+       "hex": "#c8b48a"
       }
      ]
     },
@@ -4658,14 +4658,14 @@
      "type": "swatch",
      "values": [
       {
-       "id": "ember",
-       "label": "Ember",
-       "hex": "#c2410c"
-      },
-      {
        "id": "moss",
        "label": "Moss",
        "hex": "#5f7a4a"
+      },
+      {
+       "id": "ember",
+       "label": "Ember",
+       "hex": "#c2410c"
       },
       {
        "id": "slate",

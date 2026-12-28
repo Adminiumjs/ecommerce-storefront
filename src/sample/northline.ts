@@ -44,7 +44,8 @@
  * number, so the shop's own next order is NL-1067. Every address ends in
  * `example.com`, which nobody receives mail for.
  */
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { SETTINGS as APP_SETTINGS, SHIP_DAYS as SHIP_DAYS_KEY } from "../manifest/settings.ts";
 
@@ -66,6 +67,8 @@ export interface SampleBundle {
   app: "ecommerce-shop";
   addOn?: "inventory" | "offers";
   weekAnchor: "tue";
+  /** The pictures the rows name, each a file of the package and its hash. */
+  assets?: Record<string, { file: string; sha256: string }>;
   tables: Table[];
   moves?: Move[];
 }
@@ -312,6 +315,39 @@ export const OFFERS = WORLD.SERVICES.flatMap((s) =>
   }),
 );
 
+// ── the pictures ───────────────────────────────────────────────────────
+
+const PHOTOS = new URL("../../seeds/photos/", import.meta.url);
+
+/** The sample's pictures, by the label a row names one with: made for this shop, no real person, place or brand in them. */
+const ASSETS: Record<string, { file: string; sha256: string }> = Object.fromEntries(
+  readdirSync(PHOTOS)
+    .filter((name) => name.match(/\.(jpg|png)$/) !== null)
+    .sort()
+    .map((name) => [`photo:${name.slice(0, -4)}`, { file: `seeds/photos/${name}`, sha256: createHash("sha256").update(readFileSync(new URL(name, PHOTOS))).digest("hex") }]),
+);
+
+const asset = (name: string): { "@asset": string } => {
+  if (ASSETS[`photo:${name}`] === undefined) throw new Error(`no picture called ${name} in seeds/photos`);
+  return { "@asset": `photo:${name}` };
+};
+
+/** Each product's pictures: one in every colour it is sold in, or one; a second where the shop has it (`<name>-2`). */
+function pictureRows(): Row[] {
+  return WORLD.PRODUCTS.flatMap((p) => {
+    const colours = p.options.find((o) => o.key === "colour")?.values ?? [null];
+    return colours
+      .flatMap((c) => {
+        const name = c === null ? p.id : `${p.id}--${c.id}`;
+        const alt = c === null ? p.name : `${p.name}, ${c.label}`;
+        const shots = [{ picture: asset(name), alt }];
+        if (ASSETS[`photo:${name}-2`] !== undefined) shots.push({ picture: asset(`${name}-2`), alt: `${alt}, in use` });
+        return shots.map((shot) => ({ product_id: ref(`product:${p.id}`), colour_id: c === null ? null : ref(optionLabel(p.id, "colour", c.id)), ...shot }));
+      })
+      .map((row, i) => ({ ...row, position: i + 1 }));
+  });
+}
+
 const SETTINGS: Row = {
   shop_name: SHOP.name,
   email: SHOP.email,
@@ -341,6 +377,12 @@ const SETTINGS: Row = {
   // The demo shop's own home page words, as its owner would type them in Settings.
   home_title: "Gear for wet trails and long days",
   home_sub: "Shells, packs and camp kit, sent from our shop in Portland, Oregon.",
+  logo: asset("logo"),
+  tab_icon: asset("tab-icon"),
+  hero_picture: asset("hero"),
+  hero_picture_alt: "Two hikers on a wet trail through an old forest",
+  story_picture: asset("story"),
+  story_picture_alt: "People trying on boots and packs in the shop",
 };
 
 /**
@@ -636,9 +678,10 @@ export function sampleBundle(): SampleBundle {
     format: "adminium.sample/1",
     app: "ecommerce-shop",
     weekAnchor: "tue",
+    assets: ASSETS,
     tables: [
       { ref: "settings", onlyIfEmpty: true, rows: [SETTINGS] },
-      { ref: "categories", rows: WORLD.CATEGORIES.map((c, i) => ({ "@label": `category:${c.id}`, name: c.name, slug: c.id, icon: c.icon, position: i + 1 })) },
+      { ref: "categories", rows: WORLD.CATEGORIES.map((c, i) => ({ "@label": `category:${c.id}`, name: c.name, slug: c.id, icon: c.icon, picture: asset(`category-${c.id}`), position: i + 1 })) },
       {
         ref: "size_guides",
         rows: Object.entries(WORLD.GUIDES).map(([key, g]) => ({ "@label": `guide:${key}`, name: g.title, columns_json: g.cols, rows_json: g.rows })),
@@ -666,6 +709,7 @@ export function sampleBundle(): SampleBundle {
         })),
       },
       { ref: "option_values", rows: options },
+      { ref: "product_pictures", rows: pictureRows() },
       {
         ref: "variants",
         rows: WORLD.VARIANTS.map((v) => {

@@ -19,6 +19,7 @@ import SHOP_BUNDLE from "../../seeds/ecommerce-shop.sample.json";
 import STOCK_BUNDLE from "../../seeds/ecommerce-shop.inventory.sample.json";
 
 import { addDays, momentOf } from "../desk/time.ts";
+import { assetUrl } from "./photos.ts";
 
 export type Row = Record<string, unknown> & { id: number };
 export type Tables = Record<string, Row[]>;
@@ -57,6 +58,8 @@ function resolveValue(value: unknown, labels: ReadonlyMap<string, number>, start
     if (id === undefined) throw new Error(`the sample names "${record["@ref"]}" before any row is labelled so`);
     return id;
   }
+  // A picture column holds the picture's address in the demo.
+  if (typeof record["@asset"] === "string") return assetUrl(record["@asset"]);
   if (typeof record["@table"] === "string") return realTable(record["@table"]);
   // So long before the demo's moment (`PT1H20M`), or so long after it (`@in`).
   for (const [key, sign] of [["@ago", -1], ["@in", 1]] as const) {

@@ -12,6 +12,7 @@
 import { StrictMode, useEffect, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 
+import "../desk/tokens.css";
 import "../desk/desk.css";
 
 import { I18nProvider, useI18n } from "../i18n/index.tsx";

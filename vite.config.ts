@@ -37,7 +37,7 @@ const config: UserConfig & { test: InlineConfig } = {
         demo: { ...DEMO_CARD, note: { labelKey: "note.demo" }, messages: CARD_MESSAGES },
       },
     }),
-    // The demo's made-up photos ship in the demo build only (`demo-assets.ts`).
+    // The sample's pictures ship in the demo build only (`demo-assets.ts`).
     demoAssetsPlugin(),
   ],
   /*

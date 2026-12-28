@@ -3,7 +3,7 @@
  * are in the demo build and in no other: a hosted surface (either side) and a
  * connected build carry none of them. The control is the demo build, which
  * must carry every marker — a marker it lacked would prove nothing absent.
- * The same for the demo's made-up photos (`src/demo/photos/`, dropped from
+ * The same for the sample's pictures (`seeds/photos/`, which the demo shows, dropped from
  * other builds by `demo-assets.ts`): every one in the demo build, none
  * elsewhere.
  */
@@ -19,8 +19,8 @@ const REPO = resolve(__dirname, "..", "..");
 /** Literals only the demo's modules hold: a gift card's whole code in its world, a card label, its pay step's address, the protocol's prefix. */
 const MARKERS = ["K2PX9QWAM4TD", "Back to Tuesday morning", "demo-pay:", "adminium:demo:"];
 
-/** The made-up photos as the generator names them: one a product, one a category, the hero and the story. */
-const PHOTOS = readdirSync(join(REPO, "src", "demo", "photos")).filter((f) => f.endsWith(".jpg"));
+/** The sample's photographs: the products', the categories', the hero and the story. */
+const PHOTOS = readdirSync(join(REPO, "seeds", "photos")).filter((f) => f.endsWith(".jpg"));
 
 function build(env: Record<string, string>, base: string): { text: string; pictures: string[]; missing: string[] } {
   const out = mkdtempSync(join(tmpdir(), "demo-absent-"));

@@ -25,7 +25,7 @@ import WORLD from "../sample/northline-data.json";
 import { demoAdminium, renewDemo, useDemo, type Persona } from "./adminium.ts";
 import { MARCUS_PAID, PACK_CODE, PRIYA, PRIYA_SHIPPED, SHELL, SHELL_PICKS } from "./card.ts";
 import { payInDemo, settle, type Outcome } from "./pay.ts";
-import { photosOn, productPhoto } from "./photos.ts";
+import { photosOn } from "./photos.ts";
 import { dressInOwnerTheme, previewOwnerTheme } from "./skinPreview.ts";
 import { n, same, set as filled } from "./rules.ts";
 
@@ -84,6 +84,13 @@ export async function setPersona(persona: Persona): Promise<void> {
 
 // ── the basket, as a shopper fills it ──────────────────────────────────────
 
+/** A product's first picture in a colour, else its first of no colour: the one its page shows (`picturesFor`). */
+function pictureOf(productId: number, colourId: unknown): string | null {
+  const own = world().all("product_pictures").filter((x) => same(x["product_id"], productId));
+  const row = own.find((x) => filled(colourId) && same(x["colour_id"], colourId)) ?? own.find((x) => !filled(x["colour_id"]));
+  return row === undefined ? null : String(row["picture"]);
+}
+
 /** A basket line for a SKU, as the product page adds it: the variant's own price and the shop's words for it. */
 function lineFor(sku: string, qty = 1): BasketLine | null {
   const w = world();
@@ -101,8 +108,8 @@ function lineFor(sku: string, qty = 1): BasketLine | null {
     label: [v["colour_label"], v["size_label"]].filter((x) => filled(x)).join(" · ") || null,
     sku,
     categoryIcon: (w.get("categories", p["category_id"])?.["icon"] as string | null | undefined) ?? null,
-    // The photo a shopper's Add to basket would have taken, while the demo shows its photos; no field at all otherwise.
-    ...(photosOn(w.settings()["skin"]) ? { picture: productPhoto(String(p["slug"])) } : {}),
+    // The picture a shopper's Add to basket would have taken, while the demo shows its pictures; no field at all otherwise.
+    ...(photosOn() ? { picture: pictureOf(p.id, v["colour_id"]) } : {}),
   };
 }
 

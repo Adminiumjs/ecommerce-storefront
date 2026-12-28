@@ -1,5 +1,5 @@
 /**
- * The demo's own files (its made-up photos, `src/demo/photos/`) ship in the
+ * The pictures the demo shows (the sample's, `seeds/photos/`) ship in the
  * demo build only.
  *
  * Every build reaches `src/demo/` through `main.tsx`'s `import("./demo/boot.tsx")`,
@@ -7,17 +7,17 @@
  * demo's code, but a file a module asked for (`import.meta.glob(…, { query:
  * "?url" })`) was already emitted while the graph was read, and would ship in
  * every build with nothing pointing at it. This drops each emitted picture of
- * `src/demo/` that no chunk, sheet or page of the build names: all of them in a
+ * `seeds/photos/` or `src/demo/` that no chunk, sheet or page of the build names: all of them in a
  * hosted or connected build, none in the demo's, where the demo's chunk names
  * every one.
  */
 import type { OutputBundle } from "rollup";
 
-/** A picture of `src/demo/`, by the file it was emitted from. */
-const DEMO_PICTURE = /(^|\/)src\/demo\/.+\.(jpe?g|png|webp|avif|svg)$/i;
+/** A picture of the sample or of `src/demo/`, by the file it was emitted from. */
+const DEMO_PICTURE = /(^|\/)(src\/demo|seeds\/photos)\/.+\.(jpe?g|png|webp|avif|svg)$/i;
 
 /**
- * The emitted pictures of `src/demo/` that nothing else in the bundle names. Pictures only: a sheet's name is
+ * The emitted pictures of the demo that nothing else in the bundle names. Pictures only: a sheet's name is
  * written into the preload map after this hook runs, so a CSS file would look orphaned when it is not.
  */
 export function orphanDemoAssets(bundle: OutputBundle): string[] {

@@ -44,7 +44,7 @@ export class DemoRefusal extends Error {
 export const DEMO_ADD_ONS = ["inventory", "offers", "invoices", "forms", "shipping-dhl"] as const;
 
 /** Tables the sample adds no rows to, which the screens still read or write. */
-const EMPTY = ["product_pictures", "order_codes", "gift_lines", "payment_refunds", "returns", "return_lines", "messages", "news_signups", "enquiries", "restock_requests", `${STOCK}movements`];
+const EMPTY = ["order_codes", "gift_lines", "payment_refunds", "returns", "return_lines", "messages", "news_signups", "enquiries", "restock_requests", `${STOCK}movements`];
 
 /** Where an order may go from each state, as its table's `states` say. */
 export const ORDER_MOVES: Readonly<Record<string, readonly string[]>> = {
