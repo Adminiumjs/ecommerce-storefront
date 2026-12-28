@@ -16,6 +16,7 @@ import { createRoot } from "react-dom/client";
 
 import "../styles/tokens.css";
 import "../styles/base.css";
+import "./tokens.css";
 import "./desk.css";
 
 import { Catch } from "../Catch.tsx";

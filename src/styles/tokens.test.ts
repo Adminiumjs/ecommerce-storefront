@@ -208,7 +208,7 @@ describe("the shared names", () => {
   });
 
   it("names only served families, Noto Sans Arabic and generic keywords in the app's own faces", () => {
-    const allowed = new Set(['"Manrope"', '"JetBrains Mono"', '"Noto Sans Arabic"', "system-ui", "sans-serif", "serif", "monospace", "ui-sans-serif", "ui-serif", "ui-monospace"]);
+    const allowed = new Set(['"Instrument Sans"', '"Manrope"', '"JetBrains Mono"', '"Noto Sans Arabic"', "system-ui", "sans-serif", "serif", "monospace", "ui-sans-serif", "ui-serif", "ui-monospace"]);
     for (const t of ["--app-font-text", "--app-font-mono"]) {
       const stray = light.get(t)!.split(",").map((f) => f.trim()).filter((f) => !allowed.has(f));
       expect(stray, t).toEqual([]);

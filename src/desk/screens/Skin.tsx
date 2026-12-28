@@ -86,7 +86,7 @@ const SHAPES = ["square", "soft", "round"] as const;
 const SHAPE_NAME: Record<(typeof SHAPES)[number], MessageKey> = { square: "dskin.shape.square", soft: "dskin.shape.soft", round: "dskin.shape.round" };
 /** A corner's radius in the thumbnails and the corner marks, per shape and per skin's own. */
 const RADIUS: Record<string, number> = { square: 1, soft: 5, round: 10 };
-const OWN_RADIUS: Record<SkinId, number> = { northline: 7, soft: 10, editorial: 1, poster: 4, fieldkit: 2 };
+const OWN_RADIUS: Record<SkinId, number> = { northline: 3, soft: 10, editorial: 0, poster: 0, fieldkit: 1 };
 const DEVICE_FACE: Record<string, MessageKey> = { system: "dskin.face.system", serif: "dskin.face.serif", rounded: "dskin.face.rounded" };
 /** The shop's own pages an announcement may link to, in the shop's own words for them. */
 const LINK_PAGES: [string, MessageKey][] = [

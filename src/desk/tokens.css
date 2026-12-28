@@ -1,0 +1,200 @@
+/*
+ * THE DESK KEEPS ADMINIUM'S OWN TOKENS.
+ *
+ * The staff desk is drawn inside the dashboard, so it wears the dashboard's look: `@adminium/tokens` with the indigo
+ * accent, Manrope and JetBrains Mono. The shop's own look (`../styles/tokens.css`, Outfitter) went its own way on
+ * 2026-12-28 and no longer shares these values. They stand only while the desk is on the page (`:has(.dk-app)`), so
+ * the demo, which draws the shop and the desk on one page, gives each its own.
+ */
+:root:has(.dk-app) {
+  color-scheme: light;
+
+    --bg: #f6f6f8;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --surface-3: #f1f1f4;
+  --border: #ececef;
+  --border-strong: #e2e2e8;
+  --fg: #191920;
+  --fg-muted: #4a4a54;
+  --fg-subtle: #5a5a65;
+  --accent-fg: #ffffff;
+
+      --pos: #0b7956;
+  --pos-soft: #e6f5ee;
+  --warn: #a45500;
+  --warn-soft: #fbf0e2;
+  --danger: #c8263a;
+  --danger-soft: #fdecec;
+  --info: #1c59e0;
+  --info-soft: #e7edfd;
+
+    --shadow-color: rgba(20, 20, 35, 0.6);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 6.67%, transparent), 0 1px 3px color-mix(in srgb, var(--shadow-color) 8.33%, transparent);
+  --shadow-md: 0 4px 14px color-mix(in srgb, var(--shadow-color) 15%, transparent);
+  --shadow-lg: 0 12px 34px color-mix(in srgb, var(--shadow-color) 21.67%, transparent);
+  --scrim: rgba(10, 10, 15, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):has(.dk-app) {
+    color-scheme: dark;
+    --bg: #0a0a0d;
+    --surface: #141419;
+    --surface-2: #1a1a20;
+    --surface-3: #24242c;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.13);
+    --fg: #f4f4f6;
+    --fg-muted: #b7b7c3;
+    --fg-subtle: #a1a1ad;
+    --accent-fg: #0f0f14;
+    --pos: #3ecf8e;
+    --pos-soft: rgba(62, 207, 142, 0.14);
+    --warn: #e0a458;
+    --warn-soft: rgba(224, 164, 88, 0.14);
+    --danger: #ff6b6b;
+    --danger-soft: rgba(255, 107, 107, 0.14);
+    --info: #6ea8ff;
+    --info-soft: rgba(110, 168, 255, 0.14);
+    --border-control: #7a7a86;
+    --accent-2: #5eead4;
+    --accent-2-fg: #0f0f14;
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
+    --shadow-md: 0 6px 20px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
+    --shadow-lg: 0 16px 40px var(--shadow-color);
+  }
+}
+
+:root[data-theme="dark"]:has(.dk-app) {
+  color-scheme: dark;
+  --bg: #0a0a0d;
+  --surface: #141419;
+  --surface-2: #1a1a20;
+  --surface-3: #24242c;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.13);
+  --fg: #f4f4f6;
+  --fg-muted: #b7b7c3;
+  --fg-subtle: #a1a1ad;
+  --accent-fg: #0f0f14;
+  --pos: #3ecf8e;
+  --pos-soft: rgba(62, 207, 142, 0.14);
+  --warn: #e0a458;
+  --warn-soft: rgba(224, 164, 88, 0.14);
+  --danger: #ff6b6b;
+  --danger-soft: rgba(255, 107, 107, 0.14);
+  --info: #6ea8ff;
+  --info-soft: rgba(110, 168, 255, 0.14);
+  --border-control: #7a7a86;
+  --accent-2: #5eead4;
+  --accent-2-fg: #0f0f14;
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
+  --shadow-md: 0 6px 20px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
+  --shadow-lg: 0 16px 40px var(--shadow-color);
+}
+
+:root:has(.dk-app) {
+  --accent-light: #4f46e5;
+  --accent-dark: #a5b4fc;
+  --accent: var(--accent-light);
+  --accent-fg: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-hover: color-mix(in srgb, var(--accent) 84%, #000);
+  --accent-border: color-mix(in srgb, var(--accent) 26%, transparent);
+
+    --focus-ring: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):has(.dk-app) {
+    --accent: var(--accent-dark);
+    --accent-fg: #0f0f14;
+    --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
+    --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+  }
+}
+
+:root[data-theme="dark"]:has(.dk-app) {
+  --accent: var(--accent-dark);
+  --accent-fg: #0f0f14;
+  --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+}
+
+:root:has(.dk-app) {
+    --border-control: #80808b;
+    --accent-2: #0f766e;
+  --accent-2-fg: #ffffff;
+    --scrim-photo: rgba(10, 10, 15, 0.6);
+  --scrim-fg: #ffffff;
+
+    --radius-card: 18px;
+  --radius-control: 12px;
+  --radius-chip: 9px;
+  --radius-pill: 999px;
+
+    --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --text-4xl: 50px;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+    --app-font-text: "Manrope", "Noto Sans Arabic", system-ui, sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--app-font-text);
+  --font-heading: var(--app-font-text);
+  --font-text: var(--app-font-text);
+  --font-mono: var(--app-font-mono);
+    --font-sans: var(--font-text);
+
+    --nl-on-danger: #ffffff;
+    --app-contract-bg: var(--accent-light);
+  --app-contract-fg: #ffffff;
+  --app-contract-edge: transparent;
+  --app-contract-ring: var(--accent-light);
+  --app-contract-radius: 12px;
+    --nl-tint: #8b9096;
+  --nl-glyph: #ffffff;
+  --nl-pic-light: rgba(255, 255, 255, 0.6);
+    --nl-hero-from: #7fa7b8;
+  --nl-hero-to: #2f5d50;
+    --nl-any-1: #4b5563;
+  --nl-any-2: #5f7a4a;
+  --nl-any-3: #c2410c;
+  --nl-any-4: #c8b48a;
+  --nl-any-5: #7fa7b8;
+    --scrim-sheet: rgba(10, 10, 15, 0.55);
+  --shadow-lift: 0 2px 4px rgba(16, 16, 24, 0.06), 0 14px 34px rgba(16, 16, 24, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):has(.dk-app) {
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
+        --nl-on-danger: var(--bg);
+    --app-contract-bg: var(--accent-dark);
+    --app-contract-fg: #0f0f14;
+    --app-contract-ring: var(--accent-dark);
+  }
+}
+
+:root[data-theme="dark"]:has(.dk-app) {
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
+    --nl-on-danger: var(--bg);
+  --app-contract-bg: var(--accent-dark);
+  --app-contract-fg: #0f0f14;
+  --app-contract-ring: var(--accent-dark);
+}

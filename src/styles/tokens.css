@@ -1,34 +1,29 @@
 /*
- * Design tokens — a faithful, hand-inlined mirror of @adminium/tokens
- * (packages/tokens/src/{tokens,accents}.css in the product monorepo). Values are
- * canonical.
+ * OUTFITTER'S TOKENS: the shop's own look, and the values every other look starts from.
  *
- * Copied rather than imported because this app is a standalone repo published to
- * the Adminiumjs org and @adminium/tokens is not on npm yet. When it is, replace
- * this file with `import '@adminium/tokens'` so the example apps and the product
- * can never drift. Until then: do NOT fork a hex here — if a value changes in
- * the product, change it here too.
+ * A quiet outdoor shop: white paper, near-black ink, light grey under the photographs, and one burnt orange kept for
+ * what is new or running low. The photographs bring the colour. Until 2026-12-28 this file mirrored Adminium's own
+ * dashboard (indigo, Manrope, soft cards); the staff desk still does (`../desk/tokens.css`).
  *
- * Theme resolution: light by default, dark when the OS prefers dark, with an
- * explicit [data-theme] on <html> overriding the OS in either direction. The
- * dark block is duplicated across the two selectors on purpose — CSS has no way
- * to share a declaration set between a media query and an attribute selector
- * without a preprocessor.
+ * Theme resolution: light by default, dark when the OS prefers dark, with an explicit [data-theme] on <html>
+ * overriding the OS in either direction. The dark block is written twice on purpose: CSS cannot share a declaration
+ * set between a media query and an attribute selector without a preprocessor. `tokens.test.ts` holds the two equal
+ * and measures every pair in both themes.
  */
 
 :root {
   color-scheme: light;
 
   /* Neutral surfaces + text */
-  --bg: #f6f6f8;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #fafafa;
-  --surface-3: #f1f1f4;
-  --border: #ececef;
-  --border-strong: #e2e2e8;
-  --fg: #191920;
-  --fg-muted: #4a4a54;
-  --fg-subtle: #5a5a65;
+  --surface-2: #f5f5f2;
+  --surface-3: #f0f0ec;
+  --border: #e6e6e1;
+  --border-strong: #d2d2cb;
+  --fg: #17191a;
+  --fg-muted: #474b4d;
+  --fg-subtle: #5c6062;
   --accent-fg: #ffffff;
 
   /* Semantic tones */
@@ -65,16 +60,16 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0a0a0d;
-    --surface: #141419;
-    --surface-2: #1a1a20;
-    --surface-3: #24242c;
-    --border: rgba(255, 255, 255, 0.07);
-    --border-strong: rgba(255, 255, 255, 0.13);
-    --fg: #f4f4f6;
-    --fg-muted: #b7b7c3;
-    --fg-subtle: #a1a1ad;
-    --accent-fg: #0f0f14;
+    --bg: #121314;
+    --surface: #191a1c;
+    --surface-2: #202224;
+    --surface-3: #2b2d30;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --fg: #f2f2ee;
+    --fg-muted: #c0c2be;
+    --fg-subtle: #a6a9a5;
+    --accent-fg: #121314;
     --pos: #3ecf8e;
     --pos-soft: rgba(62, 207, 142, 0.14);
     --warn: #e0a458;
@@ -83,9 +78,9 @@
     --danger-soft: rgba(255, 107, 107, 0.14);
     --info: #6ea8ff;
     --info-soft: rgba(110, 168, 255, 0.14);
-    --border-control: #7a7a86;
-    --accent-2: #5eead4;
-    --accent-2-fg: #0f0f14;
+    --border-control: #82857f;
+    --accent-2: #ff9a6b;
+    --accent-2-fg: #121314;
     --shadow-color: rgba(0, 0, 0, 0.6);
     --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
     --shadow-md: 0 6px 20px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
@@ -95,16 +90,16 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0a0d;
-  --surface: #141419;
-  --surface-2: #1a1a20;
-  --surface-3: #24242c;
-  --border: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.13);
-  --fg: #f4f4f6;
-  --fg-muted: #b7b7c3;
-  --fg-subtle: #a1a1ad;
-  --accent-fg: #0f0f14;
+  --bg: #121314;
+  --surface: #191a1c;
+  --surface-2: #202224;
+  --surface-3: #2b2d30;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --fg: #f2f2ee;
+  --fg-muted: #c0c2be;
+  --fg-subtle: #a6a9a5;
+  --accent-fg: #121314;
   --pos: #3ecf8e;
   --pos-soft: rgba(62, 207, 142, 0.14);
   --warn: #e0a458;
@@ -113,9 +108,9 @@
   --danger-soft: rgba(255, 107, 107, 0.14);
   --info: #6ea8ff;
   --info-soft: rgba(110, 168, 255, 0.14);
-  --border-control: #7a7a86;
-  --accent-2: #5eead4;
-  --accent-2-fg: #0f0f14;
+  --border-control: #82857f;
+  --accent-2: #ff9a6b;
+  --accent-2-fg: #121314;
   --shadow-color: rgba(0, 0, 0, 0.6);
   --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
   --shadow-md: 0 6px 20px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
@@ -123,21 +118,16 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Accent override — Northline (indigo).
+ * The accent: ink.
  *
- * Everything above is the canonical token set copied verbatim; the only thing
- * this app changes is the accent pair, so a future `import '@adminium/tokens'`
- * drops in cleanly. Indigo is the look the shop's design keeps from the old
- * storefront it replaces.
- *
- * THE DARK PAIR IS NOT THE LIGHT ONE DIMMED. #4f46e5 on a near-black surface
- * is under AA, so dark lightens it to #a5b4fc and flips --accent-fg to the
- * near-black #0f0f14: 6.3:1 in light (indigo / white), 9.6:1 in dark.
+ * Buttons, marked choices and the focus ring are drawn in the page's own ink, so an outdoor shop's photographs are the
+ * only colour on it. An owner who sets a brand colour sees it in all of these places. Dark turns the pair round:
+ * near-white with near-black words.
  * ------------------------------------------------------------------------- */
 
 :root {
-  --accent-light: #4f46e5;
-  --accent-dark: #a5b4fc;
+  --accent-light: #17191a;
+  --accent-dark: #f2f2ee;
   --accent: var(--accent-light);
   --accent-fg: #ffffff;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
@@ -169,7 +159,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --accent: var(--accent-dark);
-    --accent-fg: #0f0f14;
+    --accent-fg: #121314;
     --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
     --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
   }
@@ -177,7 +167,7 @@
 
 :root[data-theme="dark"] {
   --accent: var(--accent-dark);
-  --accent-fg: #0f0f14;
+  --accent-fg: #121314;
   --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
   --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
 }
@@ -195,46 +185,47 @@
 
 :root {
   /* A control's own border (a field, a select): 3:1 or more on every ground. */
-  --border-control: #80808b;
+  --border-control: #7c7f7c;
   /* A second accent, drawn by nothing in Northline: a skin's. */
-  --accent-2: #0f766e;
+  --accent-2: #a83b0e;
   --accent-2-fg: #ffffff;
   /* Words over a photo: white on this scrim, over a white photo, is 5.2:1. */
   --scrim-photo: rgba(10, 10, 15, 0.6);
   --scrim-fg: #ffffff;
 
   /* Radii: a card or panel, a control (a button, a field), a chip, a pill. */
-  --radius-card: 18px;
-  --radius-control: 12px;
-  --radius-chip: 9px;
+  --radius-card: 4px;
+  --radius-control: 4px;
+  --radius-chip: 3px;
   --radius-pill: 999px;
 
   /* Type sizes, small to large. */
-  --text-2xs: 11px;
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-md: 14px;
-  --text-base: 15px;
-  --text-lg: 17px;
-  --text-xl: 20px;
-  --text-2xl: 24px;
-  --text-3xl: 32px;
-  --text-4xl: 50px;
+  --text-2xs: 12px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 15px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 38px;
+  --text-4xl: 64px;
 
   --weight-normal: 400;
   --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-  --weight-heavy: 800;
+  --weight-semibold: 500;
+  --weight-bold: 600;
+  --weight-heavy: 600;
 
   /*
    * Faces. The app's own two name only the families `base.css` serves (and
    * Noto Sans Arabic, which a device may have), then generic keywords: the
    * figures (prices, totals, order numbers, counts) always draw in
-   * --app-font-mono, whatever a skin sets.
+   * --app-font-mono, whatever a skin sets: the text face with figures of one width (`.nl-mono`), so a column of
+   * prices lines up without looking like code.
    */
-  --app-font-text: "Manrope", "Noto Sans Arabic", system-ui, sans-serif;
-  --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --app-font-text: "Instrument Sans", "Noto Sans Arabic", system-ui, sans-serif;
+  --app-font-mono: "Instrument Sans", "Noto Sans Arabic", system-ui, sans-serif;
   --font-display: var(--app-font-text);
   --font-heading: var(--app-font-text);
   --font-text: var(--app-font-text);
@@ -255,14 +246,9 @@
   --app-contract-fg: #ffffff;
   --app-contract-edge: transparent;
   --app-contract-ring: var(--accent-light);
-  --app-contract-radius: 12px;
-  /* A product picture's stand-in: its fallback tint, the white of its glyph, and its soft light. */
-  --nl-tint: #8b9096;
-  --nl-glyph: #ffffff;
-  --nl-pic-light: rgba(255, 255, 255, 0.6);
-  /* The hero's landscape, shown only while a shop has no logo of its own. */
-  --nl-hero-from: #7fa7b8;
-  --nl-hero-to: #2f5d50;
+  --app-contract-radius: 4px;
+  /* A button's words on white over the hero's photograph, whatever the theme. */
+  --nl-on-photo: #17191a;
   /* The "any colour" swatch: five colours round a wheel. */
   --nl-any-1: #4b5563;
   --nl-any-2: #5f7a4a;
@@ -280,7 +266,7 @@
     /* CD46: words on a danger ground are the page's own ground in dark, never white (2.78:1 on the light coral). */
     --nl-on-danger: var(--bg);
     --app-contract-bg: var(--accent-dark);
-    --app-contract-fg: #0f0f14;
+    --app-contract-fg: #121314;
     --app-contract-ring: var(--accent-dark);
   }
 }
@@ -290,6 +276,6 @@
   /* CD46: words on a danger ground are the page's own ground in dark, never white (2.78:1 on the light coral). */
   --nl-on-danger: var(--bg);
   --app-contract-bg: var(--accent-dark);
-  --app-contract-fg: #0f0f14;
+  --app-contract-fg: #121314;
   --app-contract-ring: var(--accent-dark);
 }
