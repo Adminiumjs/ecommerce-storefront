@@ -37,7 +37,7 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.4.18
+  ADMINIUM_REF: v0.4.22
   ADD_ONS_REF: v1.0.62
   # The add-ons from before Offers & gift cards kept points: a shop is updated beside it.
   OLD_ADD_ONS_REF: v1.0.57

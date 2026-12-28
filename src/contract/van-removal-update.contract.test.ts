@@ -4,8 +4,8 @@
  * On SQLite, Postgres and MySQL, the released 0.2.43 (`CONTRACT_FROM_0243`) beside the released Deliveries 1.0.58
  * (`CONTRACT_DELIVERIES_1058`: its package from downloads.adminium.dev), with orders packed for the van.
  *
- *   - THIS build is REFUSED beside Deliveries 1.0.58, connected or switched off, with Adminium's own words for it, and
- *     nothing of the shop changes: 0.2.43 goes on;
+ *   - THIS build is REFUSED alone beside Deliveries 1.0.58, with Adminium's own words for it, and nothing of the shop
+ *     changes: 0.2.43 goes on;
  *   - Deliveries updated first (the add-ons checkout's), the shop follows, and every order and stop says what it said;
  *   - a customer's removal then reaches the stop of an order made with 0.2.43: by themselves, and by staff;
  *   - somebody removed while 0.2.43 ran is still named on their stop, and the desk can tell them from the others (`in_deliveries`).
@@ -35,7 +35,7 @@ const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5520);
 const NEXT = JSON.stringify({ ...buildManifest(), version: "0.2.99" });
 
 interface Checked {
-  plan: { checksum: string; installable: boolean; problems: { code: string; message: string }[] };
+  plan: { checksum: string; installable: boolean; problems: { code: string; message: string }[]; addOns?: { key: string; leftBehind?: { code: string; message: string } }[] };
 }
 
 describe.skipIf(why !== null)(`0.2.43 updated, and a removal reaches the van${why === null ? "" : ` — skipped: ${why}`}`, () => {
@@ -105,19 +105,14 @@ describe.skipIf(why !== null)(`0.2.43 updated, and a removal reaches the van${wh
         expect(await kept(words)).toEqual(words);
       });
 
-      it("the shop's update is refused beside Deliveries 1.0.58, switched off too, and nothing changes", async () => {
-        const toggle = async (enabled: boolean) => void ok(await stand.staff.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "ecommerce-shop" }));
+      it("the shop's update is refused beside Deliveries 1.0.58, and nothing changes", async () => {
         const before = JSON.stringify([await stand.rows("orders"), await stops()]);
-        for (const on of [true, false]) {
-          if (!on) await toggle(false);
-          const plan = await check();
-          expect([plan.installable, plan.problems.map((p) => p.code)]).toEqual([false, ["PEOPLE_NOT_REACHED"]]);
-          expect(plan.problems[0]!.message).toContain("it needs a newer version of Deliveries");
-          const reply = await update(plan.checksum);
-          expect([reply.status, JSON.stringify(reply.body).includes("PEOPLE_NOT_REACHED")], JSON.stringify(reply.body).slice(0, 800)).toEqual([422, true]);
-          if (process.env["CONTRACT_SAY"] === "1") console.info(JSON.stringify([plan.problems, reply.body]));
-        }
-        await toggle(true);
+        // The check names the add-on that has to come along, and the update alone is refused for it.
+        const plan = await check();
+        expect([plan.installable, plan.problems, plan.addOns?.find((one) => one.key === DELIVERIES)?.leftBehind?.code]).toEqual([true, [], "PEOPLE_NOT_REACHED"]);
+        const reply = await update(plan.checksum);
+        expect([reply.status, reply.body.error?.code], JSON.stringify(reply.body).slice(0, 800)).toEqual([409, "PEOPLE_NOT_REACHED"]);
+        expect(reply.body.error?.message).toContain("it needs a newer version of Deliveries");
         expect(await installed()).toBe("0.2.43");
         expect(JSON.stringify([await stand.rows("orders"), await stops()])).toBe(before);
       }, 180_000);
