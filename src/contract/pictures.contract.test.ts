@@ -162,6 +162,10 @@ describe.skipIf(why !== null)(`a product's pictures from the desk on a built Adm
 
       it("lets the manager add, replace, describe, place and take away a picture", async () => {
         const product = await productOf();
+        const its = async (): Promise<string[]> => (await doors.manager.load()).pictures.filter((p) => String(p["product_id"]) === String(product.id)).map((p) => String(p.id)).sort();
+        // The sample's own photographs, and the owner's picture from the test before.
+        const before = await its();
+        expect(before).toContain(String(ownersPicture.id));
         const up = await doors.manager.uploadProductPicture(PNG(true));
         const made = await doors.manager.createPicture({ product_id: product.id, colour_id: null, picture: up.ref, alt: "Side", position: 2 });
         expect(await bytesAs(callers.manager, made["picture"])).toEqual({ status: 200, bytes: PNG(true).size });
@@ -178,8 +182,7 @@ describe.skipIf(why !== null)(`a product's pictures from the desk on a built Adm
         await doors.manager.savePicture(ownersPicture, { position: 2 });
 
         await doors.manager.removePicture(made);
-        const left = (await doors.manager.load()).pictures.filter((p) => String(p["product_id"]) === String(product.id));
-        expect(left.map((p) => String(p.id))).toEqual([String(ownersPicture.id)]);
+        expect(await its()).toEqual(before);
       });
 
       it("refuses a file the pictures column does not take", async () => {
