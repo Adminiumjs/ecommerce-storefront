@@ -767,5 +767,14 @@
   "points.err.invalid": "此獎勵不能用於這筆訂單",
   "after.delete.points": "您也在累積點數。該計畫是獨立的：如果也想刪除其中的資料，請先退出計畫。",
   "points.err.tooMany": "嘗試次數過多，請一分鐘後再試。",
-  "points.co.checking": "正在核對…"
+  "points.co.checking": "正在核對…",
+  "points.leave.owed": "您還欠 {points}。如果您退出，我們會將您的電子郵件和手機號碼保留一年；您再次加入時將從這個餘額開始。",
+  "points.leave.unused": "未使用的獎勵也會失效。",
+  "points.leave.lose": "您將失去 {points}。已有的獎勵仍歸您。",
+  "points.leave.days": "您退出後，我們會將您的電子郵件和手機號碼保留 60 天，以防您購買的商品被退回。",
+  "points.place.pos": "收銀台",
+  "points.place.ordering": "餐飲訂單",
+  "points.place.bookings": "預約",
+  "points.place.shop": "網路商店",
+  "points.place.other": "我們的其他服務"
 }

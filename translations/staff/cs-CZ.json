@@ -969,5 +969,6 @@
   "desk.address.saved": "Adresa opravena",
   "desk.van.onBoard": "Další {count} už je v dodávce.|Další {count} už jsou v dodávce.|Dalších {count} už je v dodávce.|Dalších {count} už je v dodávce.",
   "desk.order.points": "{count} bod|{count} body|{count} bodu|{count} bodů",
-  "desk.order.reward": "Odměna"
+  "desk.order.reward": "Odměna",
+  "desk.banner.pointsWait": "Body jsou zapnuté, ale objednávky je tu zatím nepřinášejí: stačí, když majitel jednou otevře tento pult."
 }

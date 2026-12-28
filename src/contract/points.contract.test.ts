@@ -1,8 +1,8 @@
 /**
  * POINTS, ON A BUILT ADMINIUM WITH OFFERS & GIFT CARDS.
  *
- * The program is the owner's, set in Offers. The desk carries its rules over
- * for the shop's pages, whoever has it open; a customer joins with a press of
+ * The program is the owner's, set in Offers. The owner's desk carries its
+ * rules over for the shop, nobody else's; a customer joins with a press of
  * their own; an order brings its points once it has shipped, a refund takes
  * back its part and a second one only what it adds, gift cards bring none. On
  * their account the customer swaps, undoes and leaves, with nobody's session
@@ -46,11 +46,15 @@ describe.skipIf(why !== null)(`points on a built Adminium${why === null ? "" : `
       let stand: Stand;
       let shop: Shop;
       let packer: Caller;
+      let robin: Caller;
       let packing: AdminiumDesk;
+      let managing: AdminiumDesk;
       let owning: AdminiumDesk;
       let page: AdminiumShop;
       let eve: AdminiumShop;
       let fiveOff: Row;
+      /** Whether this Offers goes by the rate of an order's own day (1.0.62): the owner's desk says so to the shop. */
+      let rated = false;
       const members = () => stand.rows("offers_points_members");
       const refused = async (who: Caller, method: "PATCH" | "DELETE", ref: string, id: unknown, values: Row) => (await who.send(method, `${stand.data(ref)}/${String(id)}`, method === "DELETE" ? undefined : { values })).status;
 
@@ -59,14 +63,16 @@ describe.skipIf(why !== null)(`points on a built Adminium${why === null ? "" : `
         shop = await takeTransfers(stand);
         packer = await hired(stand, "packer", "Casey");
         packing = await deskOf(stand, packer);
-        owning = await deskOf(stand, await hired(stand, "owner", "Robin"));
+        managing = await deskOf(stand, await hired(stand, "manager", "Jo"));
+        robin = await hired(stand, "owner", "Robin");
+        owning = await deskOf(stand, robin);
       }, 600_000);
       afterAll(async () => {
         await stand?.server.stop();
       });
 
       it("while points are off, nobody hears of them, and an order goes its way", async () => {
-        await packing.carryPoints();
+        await owning.carryPoints();
         expect(await (await tab(stand)).points().program()).toBeNull();
         const early = await signedIn(stand, `early.${engine}@northline-shoppers.dev`);
         const made = await buy(early, basket(shop, `early.${engine}@northline-shoppers.dev`, [[MUG, 1]]));
@@ -74,21 +80,28 @@ describe.skipIf(why !== null)(`points on a built Adminium${why === null ? "" : `
         expect([await stand.rows("offers_points_entries"), await members(), await stand.rows("points_rules")]).toEqual([[], [], []]);
       }, 240_000);
 
-      it("switched on by the owner, whichever desk is open carries the rules over, once", async () => {
+      it("switched on by the owner, their desk alone carries the rules over, once; any other says it waits for it", async () => {
         await program(stand, { points_state: "on", points_by: "money", points_each: "2.00", points_from: "5.00", points_months: 36, points_terms: TERMS, points_terms_version: "1" });
         fiveOff = await stand.create("offers_points_rewards", { name: "$5.00 off", points: 50, worth: "amount", value: "5.00", min_spend: "0" });
         await stand.create("offers_points_rewards", { name: "Coffee at the till", points: 10, worth: "amount", value: "3.00", min_spend: "0", app: "pos" });
-        await Promise.all([packing.carryPoints(), owning.carryPoints()]);
+        for (const desk of [packing, managing]) await desk.carryPoints();
+        expect([await stand.rows("points_rules"), await managing.pointsWait(), await owning.pointsWait()]).toEqual([[], true, false]);
+        await Promise.all([owning.carryPoints(), owning.carryPoints()]);
         await owning.carryPoints();
+        expect(await managing.pointsWait()).toBe(false);
         expect(await stand.rows("points_rules")).toHaveLength(1);
         const read = (await (await tab(stand)).points().program())!;
         expect(read.rules).toEqual({ by: "money", each: 2, from: 5, months: 36, warnDays: 30, terms: TERMS });
         expect(read.rewards.map((one) => [one.name, one.points, one.here])).toEqual([["Coffee at the till", 10, false], ["$5.00 off", 50, true]]);
-        // A changed rule is carried over by the next look, and the packer's own right goes no further than that row.
+        // A changed rate is on the page as it is saved, before any desk looks: the page reads it from Offers itself.
         await program(stand, { points_each: "1.00" });
-        await packing.carryPoints();
         expect((await (await tab(stand)).points().program())!.rules.each).toBe(1);
         expect(await refused(packer, "PATCH", "settings", (await stand.rows("settings"))[0]!["id"], { shop_name: "Mine" })).toBe(403);
+        await owning.carryPoints();
+        const [rules] = await stand.rows("points_rules");
+        expect(num(rules!["points_each"])).toBe(1);
+        rated = num(rules!["points_rated"] ?? 0) === 1;
+        expect(await refused(packer, "PATCH", "points_rules", (await stand.rows("points_rules"))[0]!["id"], { points_each: 100 })).toBe(403);
         expect(await refused(packer, "DELETE", "points_rules", (await stand.rows("points_rules"))[0]!["id"], {})).toBe(403);
       }, 120_000);
 
@@ -124,7 +137,8 @@ describe.skipIf(why !== null)(`points on a built Adminium${why === null ? "" : `
       it("a part refund takes back its part, a second one only what it adds, and all of it all", async () => {
         const [net, total] = [num(first["net"]), num(first["total"])];
         const third = Math.floor((total * 100) / 3) / 100;
-        const left = (back: number) => Math.floor(net - (net * back) / total + 1e-9);
+        // What is given back is for the goods first; an Offers from before it knew takes its share of all that was paid.
+        const left = (back: number) => (rated ? Math.max(0, Math.floor(net - back + 1e-9)) : Math.floor(net - (net * back) / total + 1e-9));
         await giveBack(stand, first["id"], third.toFixed(2));
         expect(await balance(page)).toBe(left(third));
         await giveBack(stand, first["id"], third.toFixed(2));
@@ -132,6 +146,19 @@ describe.skipIf(why !== null)(`points on a built Adminium${why === null ? "" : `
         await giveBack(stand, first["id"], (total - 2 * third).toFixed(2));
         expect(await balance(page)).toBe(0);
       }, 120_000);
+
+      it("an order brings what its page said, though the rate was changed before it was sent", async () => {
+        const had = (await balance(page))!;
+        const made = await buy(page, basket(shop, ama, [[MUG, 1]]));
+        const now = await order(stand, made["id"]);
+        expect([num(now["rate_each"] ?? 0), now["rate_by"] ?? null, now["rate_from"] == null ? null : num(now["rate_from"])]).toEqual(rated ? [1, "money", 5] : [0, null, null]);
+        await program(stand, { points_each: "3.00" });
+        const sent = await send(stand, made["id"]);
+        expect((await balance(page))! - had).toBe(Math.floor(num(sent["net"]) * (rated ? 1 : 3)));
+        await program(stand, { points_each: "1.00" });
+        await giveBack(stand, made["id"], num(sent["total"]).toFixed(2));
+        expect(await balance(page)).toBe(had);
+      }, 240_000);
 
       it("an order for gift cards alone brings nothing", async () => {
         const entries = (await stand.rows("offers_points_entries")).length;
@@ -194,18 +221,18 @@ describe.skipIf(why !== null)(`points on a built Adminium${why === null ? "" : `
         expect([said.refused.status, said.refused.reason, said.refused.child]).toEqual([400, "add-on-off", "order_codes"]);
         expect(await (await tab(stand)).points().program()).toBeNull();
         // The row that says points are on is put right by the next look.
-        const again = await deskOf(stand, packer);
-        await again.carryPoints();
+        await (await deskOf(stand, robin)).carryPoints();
         expect((await stand.rows("points_rules"))[0]!["points_on"] ?? null).toBeNull();
         ok(await stand.staff.patch("/api/v1/add-ons/offers", { attachedTo: "ecommerce-shop", enabled: true, publicAccess: true }));
-        await (await deskOf(stand, packer)).carryPoints();
+        await (await deskOf(stand, robin)).carryPoints();
         expect((await (await tab(stand)).points().program())!.rules.each).toBe(1);
       }, 240_000);
 
       it("leaves with their own press: the points end, and the desk knows nothing of them", async () => {
         await press(page, { kind: "leave" });
         expect([await balance(page), await owning.customerPoints(ama)]).toEqual([null, null]);
-        expect((await members()).filter((one) => one["email"] === ama)).toEqual([]);
+        // From 1.0.62 on the address stays for a while, on a row that is nobody's membership any more.
+        for (const one of (await members()).filter((row) => row["email"] === ama)) expect([rated, one["state"], one["name"] ?? null, num(one["balance"])]).toEqual([true, "left", null, 0]);
         await join(page);
         expect(await balance(page)).toBe(0);
       }, 120_000);

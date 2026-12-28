@@ -767,5 +767,14 @@
   "points.err.invalid": "Diese Prämie geht bei dieser Bestellung nicht",
   "after.delete.points": "Sie sammeln auch Punkte. Das Programm ist davon getrennt: Treten Sie zuerst aus, wenn Ihre Daten auch dort gelöscht werden sollen.",
   "points.err.tooMany": "Gerade waren es zu viele Versuche. Versuchen Sie es in einer Minute noch einmal.",
-  "points.co.checking": "Wird geprüft…"
+  "points.co.checking": "Wird geprüft…",
+  "points.leave.owed": "Noch offen: {points}. Wenn Sie austreten, behalten wir Ihre E-Mail-Adresse und Handynummer ein Jahr lang. Kommen Sie wieder, beginnen Sie mit diesem Stand.",
+  "points.leave.unused": "Prämien, die Sie noch nicht genutzt haben, verfallen.",
+  "points.leave.lose": "Sie verlieren {points}. Prämien, die Sie schon haben, bleiben Ihnen.",
+  "points.leave.days": "Wir behalten Ihre E-Mail-Adresse und Handynummer nach dem Austritt noch 60 Tage, falls etwas Gekauftes zurückkommt.",
+  "points.place.pos": "An der Kasse",
+  "points.place.ordering": "Essensbestellung",
+  "points.place.bookings": "Termin",
+  "points.place.shop": "Onlineshop",
+  "points.place.other": "An anderer Stelle bei uns"
 }

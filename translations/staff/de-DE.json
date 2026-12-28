@@ -969,5 +969,6 @@
   "desk.address.saved": "Adresse berichtigt",
   "desk.van.onBoard": "{count} weitere ist schon im Wagen.|{count} weitere sind schon im Wagen.",
   "desk.order.points": "{count} Punkt|{count} Punkte",
-  "desk.order.reward": "Prämie"
+  "desk.order.reward": "Prämie",
+  "desk.banner.pointsWait": "Punkte sind eingeschaltet, aber Bestellungen bringen hier noch keine: Dafür öffnet die Inhaberin oder der Inhaber dieses Pult einmal."
 }

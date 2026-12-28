@@ -969,5 +969,6 @@
   "desk.address.saved": "地址已更正",
   "desk.van.onBoard": "另有 {count} 个已装车。",
   "desk.order.points": "{count} 积分",
-  "desk.order.reward": "奖励"
+  "desk.order.reward": "奖励",
+  "desk.banner.pointsWait": "积分已开启，但这里的订单还不会带来积分：店主打开一次此工作台即可。"
 }

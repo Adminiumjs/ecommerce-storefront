@@ -19,7 +19,7 @@ cut-off — and the shop ships Monday to Friday.
   - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it
     is packed, and tells shoppers "Only 3 left" and "Sold out". Without it every variant
     sells, and the desk marks one "Sold out" by hand.
-  - **Offers & gift cards** (1.0.58 or later, ticked) — discount codes and gift cards at
+  - **Offers & gift cards** (1.0.58 or later, ticked; best 1.0.62) — discount codes and gift cards at
     checkout, e-gift cards sold online, and customers' points. See "Customers' points" below.
   - **Invoices & Receipts** (ticked) — the customer's receipt, and packing slips for a
     day's orders printed as one job.
@@ -33,6 +33,28 @@ cut-off — and the shop ships Monday to Friday.
     season or a sale.
   - **Deliveries** (1.0.59 or later) — the shop's own vans: rounds for the office, a phone
     for the driver, a page for the customer. See "The shop's own van" below.
+
+## Updating to 0.2.46
+
+Needs Adminium 0.4.17 or later, as 0.2.45 did: update Adminium first, then the shop, and Offers &
+gift cards to **1.0.62** or later where you use it, in either order. The update keeps every row, and works
+out the new columns for the orders and refunds already there.
+
+- **With customers' points on, the owner opens the desk once after Offers is updated.** From then
+  on an order brings points at the rate in force when it was made. Until then, and beside an older
+  Offers, points work as in 0.2.45. Only the owner's desk carries the points program's rules now;
+  where they are missing, the manager's desk says so on Today.
+- **Managers and packers may write less than before** through Adminium's API: what the desk has a
+  button for, and nothing else. The desk itself works as it did. An API key with one of the two
+  roles that wrote more (a price list, a line on an order) needs a role of your own for it.
+- **No more goes back than was paid.** A refund above what is left of its payment is refused,
+  however it was paid. A payment that already has more given back than was paid keeps its refunds
+  and takes no further one.
+- **The update shows what is new to allow:** visitors' pages read one more column of the points
+  program and send the rate they showed with an order.
+- **Updating Offers to 1.0.62 asks you to allow one more read:** a customer sees the reason you type
+  when you give or take points. The update waits for your yes. Reasons typed before it stay with your
+  staff.
 
 ## Updating to 0.2.45
 
@@ -150,23 +172,25 @@ off, nothing of this shows anywhere.
 - **Nobody becomes a member without saying yes.** A customer signs in and presses Join on their
   account, beside the terms you wrote in Offers (without terms there, nobody can join). An
   account or an order alone joins nobody.
-- **An order brings points once it has shipped, or was handed over in the shop**, by the rate set
-  in Offers, for what its goods came to after reductions, without shipping and tax. With the
-  shop's own van that is when the driver sets off for the door. The basket and the checkout tell
-  a member how many. An order for gift cards brings none; nor does one from before the update, or
-  from before points were switched on.
-- **A refund takes back its part**, and a second one only what it adds. A refund the payment
-  service never sent puts them back.
+- **An order brings points once it has shipped, or was handed over in the shop**, at the rate in
+  force when it was made, for what its goods came to after reductions, without shipping and tax.
+  With Offers 1.0.62 or later, changing the rate there changes nothing for orders already made. With the shop's own van
+  that is when the driver sets off for the door. The basket and the checkout tell a member how
+  many. An order for gift cards brings none; nor does one from before the update, or from before
+  points were switched on.
+- **A refund takes back what its goods brought**, and a second one only what it adds. Shipping
+  given back with a return takes none (Offers 1.0.62 or later; an older one takes its share). A refund the payment service never sent puts them back.
 - **The customer's account** shows the balance, what it is good for, when points end, and every
   point there was. A swap makes a reward that is theirs alone: used on an order at checkout, or
   undone until then. A cancelled order gives it back. They can leave at any time; their name and
   e-mail address then go from the program.
 - **The owner and the manager see** a customer's points beside their order, and change none:
   giving or taking points by hand is done in Offers. The packer sees none.
-- **One thing keeps the shop's pages up to date:** the desk. While it is open, it carries the
-  rate, the terms and whether points are on from Offers to the shop's pages, as it opens, when
-  you come back to its window, and every ten minutes. Open the desk once after switching points
-  on, off, or changing the terms.
+- **One thing keeps the shop up to date:** the owner's desk. While it is open, it carries the
+  rate, the terms and whether points are on from Offers to the shop, as it opens, when they come
+  back to its window, and every ten minutes. The owner opens the desk once after switching points
+  on or off, or changing the terms. Nobody else's desk does it; the manager's says on Today
+  when it is due.
 - **With the add-on switched off** (not removed), orders with nothing of Offers are taken, sent
   and refunded as ever; a code, a gift card or a reward is refused, with words that say so.
   Switched on again, everybody has the points they had; orders sent in between bring none.

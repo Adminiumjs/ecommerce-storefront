@@ -5,15 +5,17 @@
  *            prices, the settings, the customers, the e-mails; refunds of
  *            what a customer paid online; recording a bank transfer; the
  *            desk; moderating the shop's reviews (Forms & surveys keeps
- *            them); finding and erasing a customer.
+ *            them); finding and erasing a customer. Their desk carries the
+ *            points program's rules over from Offers & gift cards.
+ *   manager  the owner's desk without the console: what its buttons write,
+ *            and no more (see `MANAGER`).
  *   packer   the desk's screens only, never the console or the Overview:
  *            the orders to pack and ship (who and where, never an e-mail
  *            address and never money), marking them packed and shipped with
  *            a carrier and a tracking number, a return received and whether
  *            each piece goes back in stock; buying a label with its price
  *            hidden, inside the owner's limits. Never a price, a refund, a
- *            customer, a payment, a cancel or "Mark as paid". Their desk
- *            carries the points program's rules over from Offers & gift cards.
+ *            customer, a payment, a cancel or "Mark as paid".
  *
  * The desk shows or hides a button by the role, but the grants and limits
  * below are what refuse the write: a hidden button is not a lock. The
@@ -29,16 +31,19 @@ const view = (page: string) => `page:@${page}:view`;
 /** Seeing a table's personal columns. */
 const pii = (table: string) => `table:@${table}:read_pii`;
 
-/** The columns of a table Adminium decides: no role types them. */
-const decided = (ref: string): Set<string> =>
-  new Set(
-    TABLES.find((t) => t.ref === ref)!
-      .columns.filter((c) => {
+/** The columns of a table Adminium decides, the balances it keeps beside its totals too: no role types them. */
+const decided = (ref: string): Set<string> => {
+  const columns = TABLES.find((t) => t.ref === ref)!.columns;
+  const balances = columns.map((c) => (c.rules?.["rollup"] as { balance?: { column: string } } | undefined)?.balance?.column);
+  return new Set(
+    columns
+      .filter((c) => {
         const rules = c.rules ?? {};
-        return c.ref === "id" || ["rollup", "formula", "copy", "band", "stamp", "sequence", "format", "code", "lookup", "codeLast4"].some((rule) => rules[rule] !== undefined);
+        return c.ref === "id" || balances.includes(c.ref) || ["rollup", "formula", "copy", "band", "stamp", "sequence", "format", "code", "lookup", "codeLast4"].some((rule) => rules[rule] !== undefined);
       })
       .map((c) => c.ref),
   );
+};
 /** Every column a person types on a table, less some. */
 const typed = (ref: string, ...leaveOut: string[]): string[] =>
   TABLES.find((t) => t.ref === ref)!
@@ -59,9 +64,13 @@ export const SHIPPING_DECIDED = ["ship_country", "label_carrier", "label_trackin
 /** What Deliveries says of an order's stop, and the receipt it answers by: Adminium's to write, nobody's to type. */
 export const DELIVERIES_DECIDED = HEARD;
 /** Whether points were on when the order was made: the program's row says it, nobody types it. */
-export const POINTS_DECIDED = ["points_on"];
+export const POINTS_DECIDED = ["points_on", "points_rated", "rate_each", "rate_by", "rate_from"];
 /** How an order's tax worked when it was placed: the shop's settings then, never typed on the order. */
 export const TAX_DECIDED = ["tax_mode", "vat_rate"];
+/** What the shop's settings and its legal texts said when the order was made, kept with it: a record, never typed. */
+export const KEPT_AS_IT_WAS = ["email_optional_shop", "eu_at_order", "transfer_days", "shop_bank_details", "legal_version", "terms_accepted_at", "legal_assumed"];
+/** What an order's codes and offers took off its lines: Offers & gift cards says it. */
+export const TAKEN_OFF = ["discount"];
 
 /** A gift card's whole code is typed and never read back. */
 const PAYMENT_READS = TABLES.find((t) => t.ref === "payments")!.columns.map((c) => c.ref).filter((ref) => ref !== "card_code");
@@ -175,7 +184,8 @@ const OWNER = {
       ...TABLE_REFS.flatMap((table) =>
         // The e-mails are the shop's record of what was sent; a payment and a refund are records of money: nobody deletes them.
         // A cancellation is the customer's declaration (OS-L): read and checked, never made or removed by staff.
-        table === "withdrawals" ? grant(table, "read", "update") : ["messages", "payments", "payment_refunds"].includes(table) ? grant(table, "read", "create", "update") : grant(table, "read", "create", "update", "delete"),
+        // The gift cards and the codes on an order are its customer's: added at the checkout, never by staff.
+        table === "withdrawals" ? grant(table, "read", "update") : ["gift_lines", "order_codes"].includes(table) ? grant(table, "read") : table === "points_rules" ? grant(table, "read", "create", "update") : ["messages", "payments", "payment_refunds"].includes(table) ? grant(table, "read", "create", "update") : grant(table, "read", "create", "update", "delete"),
       ),
       ...PAGE_REFS.flatMap((page) => [view(page), `page:@${page}:edit`]),
       ...["orders", "customers", "enquiries", "messages", "gift_lines", "news_signups", "withdrawals"].map(pii),
@@ -191,9 +201,9 @@ const OWNER = {
     limits: {
       orders: {
         // The review tick is said when the sale is made (the counter's "told them"), never changed after (MOD-6).
-        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED, ...REVIEW_SAID_AT_SALE).concat(["status"]),
+        writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED, ...KEPT_AS_IT_WAS, ...REVIEW_SAID_AT_SALE).concat(["status"]),
         // An order taken at the counter says it was, and that it is paid in cash: the shop's own way to pay, not a door's.
-        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED).concat(["pay_method"]),
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED, ...KEPT_AS_IT_WAS).concat(["pay_method"]),
         creatableValues: { pay_method: ["cash"] },
         writableValues: { cancel_reason: SHOP_CANCEL_REASONS },
       },
@@ -203,25 +213,59 @@ const OWNER = {
       payment_refunds: { creatable: REFUND_WRITTEN, writable: ["reason"] },
       // What the customer typed stays as typed: staff link the order, check it, and note.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
-      order_lines: { writable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES), creatable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES) },
+      order_lines: { writable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES, ...TAKEN_OFF), creatable: typed("order_lines", ...REVIEW_DECIDED_ON_LINES, ...TAKEN_OFF) },
     },
     tables: [...INVENTORY_READS, ...REVIEWS, APPLIED_READ, ...POINTS_READ, ...CARD_BATCHES],
 };
 
+/** An order's address, as its sheet at the desk puts it right. */
+const ADDRESS = ["ship_name", "address_line1", "address_line2", "zip", "city", "phone"];
+/** What a sale at the counter says of itself. */
+const SALE = ["counter", "pay_method", "name", "language", "pickup", "email", "phone", "staff_note", "told_reviews", "customer_id", "ship_name", "address_line1", "address_line2", "zip", "city", "region_id", "offer_id"];
+
+/** What the desk's buttons write, table by table: all a manager may. */
+const DESK_WRITES: Record<string, { create?: string[]; update?: string[]; remove?: true; more?: Record<string, unknown> }> = {
+  orders: {
+    create: SALE,
+    update: ["status", "cancel_reason", "carrier", "tracking", "new_number_at", "words_changed_at", "staff_note", ...ADDRESS],
+    more: { creatableValues: { pay_method: ["cash"] }, writableValues: { cancel_reason: SHOP_CANCEL_REASONS } },
+  },
+  order_lines: { create: ["order_id", "variant_id", "qty", "lettering"], update: ["lettering", "lettering_change_reason"] },
+  payments: { create: ["order_id", "method", "amount", "paid_at", "note", "client_key"], update: ["note"], more: { readable: PAYMENT_READS, creatableValues: { method: ["transfer", "cash"] } } },
+  payment_refunds: { create: REFUND_WRITTEN, update: ["reason"] },
+  returns: { update: ["status", "staff_reason", "staff_note", "shipping_refund"] },
+  return_lines: { update: ["restock", "received", "void_at"] },
+  withdrawals: { update: ["order_id", "checked", "staff_note"] },
+  // An e-mail that did not go out is sent again: never one of their own making.
+  messages: { update: ["status"], more: { writableValues: { status: ["queued"] } } },
+  products: { update: typed("products", "slug", "size_name", "position") },
+  option_values: { create: ["product_id", "kind", "code", "label", "position"] },
+  variants: { create: ["product_id", "colour_id", "size_id", "sku", "active", "weight_g"], update: ["active", "sold_out"] },
+  product_pictures: { create: ["product_id", "colour_id", "picture", "alt", "position"], update: ["colour_id", "picture", "alt", "position"], remove: true },
+  settings: { update: typed("settings", "first_return_number", "max_pieces", "email_optional", "taking_orders") },
+};
+
 /**
- * The manager: the owner's whole desk, and nothing but the desk. The person who
- * runs the shop day to day (and sells at the stall) without the console: the
+ * The manager: the owner's desk, and nothing but the desk. The person who runs
+ * the shop day to day (and sells at the stall) without the console: the
  * screens-only flag sends them to the desk on sign-in and Adminium refuses them
- * the dashboard. What only the dashboard uses stays the owner's: the console's
- * pages, finding and erasing a customer on the privacy page, and the legal
- * texts in Studio.
+ * the dashboard. They read what the owner reads, and write what the desk has a
+ * button for. The price lists, the taxes, a line added to an order or its
+ * e-mail address changed, a customer's row: those have none, so they are the
+ * owner's, as are the console's pages, finding and erasing a customer on the
+ * privacy page, the legal texts in Studio and the points program's rules.
  */
 const MANAGER = {
   key: "manager",
   name: "Manager (desk only)",
   screensOnly: true,
-  permissions: OWNER.permissions.filter((p) => !p.startsWith("page:@") && p !== "privacy:@:people" && p !== "legal:@:edit"),
-  limits: OWNER.limits,
+  permissions: [
+    ...OWNER.permissions.filter((p) => !p.startsWith("page:@") && p !== "privacy:@:people" && p !== "legal:@:edit" && !/^table:@[a-z_]+:(create|update|delete)$/.test(p)),
+    ...Object.entries(DESK_WRITES).flatMap(([table, may]) => grant(table, ...(may.create === undefined ? [] : ["create"]), ...(may.update === undefined ? [] : ["update"]), ...(may.remove === undefined ? [] : ["delete"]))),
+  ],
+  limits: Object.fromEntries(
+    Object.entries(DESK_WRITES).map(([table, may]) => [table, { ...(may.create === undefined ? {} : { creatable: may.create }), ...(may.update === undefined ? {} : { writable: may.update }), ...may.more }]),
+  ),
   tables: OWNER.tables,
 };
 
@@ -234,13 +278,11 @@ export const ROLES = [
     screensOnly: true,
     permissions: [
       "app:@:staff",
-      ...["settings", "categories", "products", "variants", "option_values", "product_pictures", "shipping_services", "zones", "regions", "closures", "orders", "order_lines", "returns", "return_lines", "points_rules"].flatMap((table) => grant(table, "read")),
+      ...["settings", "categories", "products", "variants", "option_values", "product_pictures", "shipping_services", "zones", "regions", "closures", "orders", "order_lines", "returns", "return_lines"].flatMap((table) => grant(table, "read")),
       pii("orders"),
       ...grant("orders", "update"),
       ...grant("returns", "update"),
       ...grant("return_lines", "update"),
-      // The points program's row, kept for the shop's pages by whichever desk is open.
-      ...grant("points_rules", "create", "update"),
       // A label with its price hidden, inside the limits the owner sets. With none set, the owner books.
       "shipping:@:book",
     ],
@@ -258,6 +300,6 @@ export const ROLES = [
       returns: { readable: PACKER_RETURN_READS, writable: ["status", "staff_note"], writableValues: { status: ["received"] }, writableFrom: { status: ["approved"] } },
       return_lines: { readable: PACKER_RETURN_LINE_READS, writable: ["restock", "received"] },
     },
-    tables: [...INVENTORY_READS.map((entry) => (entry.table === "stock_points" ? { ...entry, limit: { readable: ["id", "item_id", "place_id", "on_hand", "available", "reserved", "low", "state"] } } : entry)), POINTS_RULES_READ],
+    tables: [...INVENTORY_READS.map((entry) => (entry.table === "stock_points" ? { ...entry, limit: { readable: ["id", "item_id", "place_id", "on_hand", "available", "reserved", "low", "state"] } } : entry))],
   },
 ];

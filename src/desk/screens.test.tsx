@@ -51,6 +51,16 @@ describe("the owner's desk", () => {
     expect(main()).toContain("No shop e-mail: staff e-mails are not sent.");
   });
 
+  it("says that points wait for the owner's desk, to who may not carry them, and only then", async () => {
+    const door = new FakeDoor("packer");
+    await mount(door);
+    expect(main()).not.toContain("Points are on");
+    await unmount();
+    door.waitsForPoints = true;
+    await mount(door);
+    expect(main()).toContain("Points are on, but orders here bring none yet: the owner opens this desk once, then they do.");
+  });
+
   it("lists the orders with how each was paid, and filters them", async () => {
     await mount(new FakeDoor("owner"), { view: "orders" });
     expect(main()).toContain("9 orders, newest first");

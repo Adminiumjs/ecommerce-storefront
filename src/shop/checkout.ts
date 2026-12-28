@@ -20,7 +20,7 @@ import { hasStates, postcodeOk, tidyPostcode } from "../address.ts";
 import { documentLanguage } from "./door.ts";
 import { last4 } from "./format.ts";
 import { backOf, firstName, forgetHeld, keepHeld, keptHeld, leaveFor, marksOf, movedLines, nothingLeft, readOrder, retryKey, type Back, type Held, type Mark } from "./pay.ts";
-import { readMyPoints } from "./points.ts";
+import { readMyPoints, readPoints } from "./points.ts";
 import { isShopError, type Id, type OrderKind, type PayMethod, type Placed, type Quote, type Region, type Row, type ShippingOffer, type ShopPort, type StockWord } from "./port.ts";
 import { ADD_ON_OFF, cardNoteOf, codeNoteOf, dropCard, dropCode, draftWaiting, emptyBasket, linePicture, onOpen, orderableLines, orderBody, orderHolds, dropReward, refusedReward, rewardNoteOf, orderKind, payMethod, refusedWordsLine, removeLine, setLineQty, unavailable, useDraft, useShop, type RewardNote } from "./store.ts";
 
@@ -135,6 +135,8 @@ export function resetCheckout(): void {
 // Opening the checkout again after an order was placed starts a new one.
 onOpen("checkout", () => {
   if (get().stage !== "form") resetCheckout();
+  // What an order brings is said here: at the rate of now, not of when the shopper signed in.
+  void readPoints();
 });
 
 /**

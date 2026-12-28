@@ -767,5 +767,14 @@
   "points.err.invalid": "This reward can't be used on this order",
   "after.delete.points": "You also collect points. The program is separate: leave it first if your details should go from there too.",
   "points.err.tooMany": "Too many tries just now. Try again in a minute.",
-  "points.co.checking": "Checking…"
+  "points.co.checking": "Checking…",
+  "points.leave.owed": "You still owe {points}. If you leave, we keep your e-mail address and mobile number for one year, and you start again with this if you come back.",
+  "points.leave.unused": "Rewards you have not used go too.",
+  "points.leave.lose": "You lose {points}. Rewards you already have stay yours.",
+  "points.leave.days": "We keep your e-mail address and mobile number for 60 days after you leave, in case something you bought comes back.",
+  "points.place.pos": "At the till",
+  "points.place.ordering": "Food order",
+  "points.place.bookings": "Appointment",
+  "points.place.shop": "Online shop",
+  "points.place.other": "Elsewhere with us"
 }

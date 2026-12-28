@@ -21,6 +21,7 @@ import { Chip, Fig } from "../ui.tsx";
 import { orderStatusWord, serviceWord } from "../words.ts";
 import { text, num, type Row } from "../wire.ts";
 import { useT } from "../../i18n/index.tsx";
+import { PointsWait } from "../points.tsx";
 import { removedLately } from "../van.tsx";
 import { CancellationsCard, LegalWarnings } from "./Legal.tsx";
 
@@ -153,6 +154,7 @@ export function TodayScreen() {
           </button>
         </div>
       )}
+      <PointsWait />
       {removed.length > 0 && (
         <div className="dk-banner dk-banner--warn" role="note">
           <AlertTriangle size={16} aria-hidden="true" />

@@ -24,10 +24,13 @@ import { l } from "./labels.ts";
 import { VAN_FEATURE_ENTRY, VAN_SUGGESTION } from "./van.ts";
 
 export const ADD_ONS_RANGE = "^1.0.33";
-/** Plan 91: Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
+/** Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
 export const FORMS_RANGE = "^1.0.34";
 
-/** Offers & gift cards from the release that keeps points, their rewards and what a customer does with them on the shop's pages. */
+/**
+ * Offers & gift cards from the release that keeps points. The rate of the day an order was made, and what of a refund is
+ * for goods, it takes from 1.0.62: beside an older one the shop works as it did (`points_rated`), and can be updated first.
+ */
 export const OFFERS_RANGE = "^1.0.58";
 
 export const ADD_ONS = {

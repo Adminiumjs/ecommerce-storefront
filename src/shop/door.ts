@@ -26,7 +26,7 @@ import { checkTarget } from "./skin/routes.ts";
 import { LOOK_COLUMNS, PICTURE_COLUMNS, PICTURES } from "./theme.ts";
 import { countryCode } from "../address.ts";
 import { isShippedTag, type ShippedTag } from "../i18n/locales.ts";
-import { levelsOf, myPointsOf, rewardsOf, rulesOf } from "../points.ts";
+import { levelsOf, myPointsOf, promised, rewardsOf, rulesOf, shownRules } from "../points.ts";
 import { taxModeOf } from "../vat.ts";
 import { modeOf, reviewsSource, takenOf, type RvOpen, type RvSource, type RvSent, type RvTaken } from "../reviews-module/index.ts";
 import {
@@ -830,7 +830,8 @@ export class AdminiumShop implements ShopPort {
       // The legal texts the shopper was shown, where this install takes their version (Adminium 0.3.86).
       const legal = await this.legalVersionFor(ref);
       const made = await this.client.createTree<Row>(ref, {
-        values: { ...values, client_key: clientKey, ...(legal === null ? {} : { [legal.column]: legal.value }) },
+        // And how points count, as the page said it: an order without an address is nobody's, and its door takes none.
+        values: { ...values, client_key: clientKey, ...(legal === null ? {} : { [legal.column]: legal.value }), ...(values["email"] === undefined ? {} : this.promise) },
         children: body.children as never,
         expect: { total: expectTotal },
       });
@@ -896,7 +897,10 @@ export class AdminiumShop implements ShopPort {
     });
   }
 
-  /** Offers & gift cards' points for the signed-in customer, beside the rules the desk keeps for the shop. */
+  /** How points count, as it was last read for the page; null where the shop's orders take no such word. */
+  private promise: Record<string, unknown> | null = null;
+
+  /** Offers & gift cards' points for the signed-in customer. */
   points(): PointsDoor {
     const a = ADD_ON_REFS;
     return {
@@ -906,8 +910,15 @@ export class AdminiumShop implements ShopPort {
           // Offers brings its entries to the shop's key while it is in use for the app (those for a signed-in customer
           // alone are not named to a visitor, so the ones anybody may know of are looked for).
           if (![a.pointsRewards, a.pointsLots, this.refs.pointsRules].every((ref) => ref in refs)) return null;
-          const rules = rulesOf((await this.all(this.refs.pointsRules))[0]);
+          this.promise = null;
+          const kept = (await this.all(this.refs.pointsRules))[0];
+          const carried = rulesOf(kept);
+          if (carried === null) return null;
+          // The rate as Offers shows it now, not as a desk last carried it; an Offers from before it showed it has no such entry.
+          const shown = a.pointsSettings in refs ? (await this.all(a.pointsSettings))[0] : null;
+          const rules = shown === null ? carried : shownRules(shown);
           if (rules === null) return null;
+          if (shown != null && Number(kept?.["points_rated"] ?? 0) === 1) this.promise = promised(shown);
           const [levels, rewards] = await Promise.all([this.all(a.pointsLevels), this.all(a.pointsRewards)]);
           return { rules, levels: levelsOf(levels), rewards: rewardsOf(rewards) };
         } catch {

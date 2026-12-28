@@ -24,7 +24,7 @@ import { engineSend } from "../add-ons/connected.ts";
 import type { ShipFromValues, ShippingStatus, LegalNeed } from "./door.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "@adminiumjs/app-kit/staff";
-import { carriedRules, levelsOf, nextOf, pointsAddress, standsFor, toCarry, type CustomerPoints } from "../points.ts";
+import { carriedRules, levelsOf, nextOf, pointsAddress, ratesKept, standsFor, toCarry, type CustomerPoints } from "../points.ts";
 import { momentOf } from "./time.ts";
 import { deleteReview, readHolds, type RvHold, type RvReason } from "../reviews-module/index.ts";
 import type { Action, BatchAsked, CardRows, CounterQuote, CounterSale, DeskData, DeskDoor, DeskFacts, Drawn, PanelPayment, PaymentPanel, Person, ReviewRows, SkinPackage, StaffLandingPages, StaffPayments, StockRows, Table } from "./door.ts";
@@ -233,17 +233,34 @@ export class AdminiumDesk implements DeskDoor {
       const who = this.who();
       if (this.cfg.tables["points_rules"] === undefined || !who.can("points_rules", "read") || !who.can("points_rules", "update")) return;
       await this.t.port.config();
-      const settings = !("offers" in this.cfg.addOns) ? null : ((await this.listAddOn("offers", "settings"))?.[0] ?? null);
+      const wanted = await this.pointsAsOffersHasThem();
       const [kept] = await this.list("points_rules");
-      const change = toCarry(kept, carriedRules(settings));
+      const change = toCarry(kept, wanted);
       if (change === null) return;
-      if (kept !== undefined) await this.change("points_rules", kept.id, change);
-      // Two desks opening at once: the row is one, and the one that comes second finds it there.
-      else {
-        await this.create("points_rules", change).catch(async (error: unknown) => {
-          if ((await this.list("points_rules")).length === 0) throw error;
-        });
+      if (kept !== undefined) {
+        await this.change("points_rules", kept.id, change);
+        return;
       }
+      // Two desks opening at once: the row is one, and the one that comes second finds it there.
+      await this.create("points_rules", change).catch(async (error: unknown) => {
+        if ((await this.list("points_rules")).length === 0) throw error;
+      });
+      const [made] = await this.list("points_rules");
+      const rest = made === undefined ? null : toCarry(made, wanted);
+      if (rest !== null) await this.change("points_rules", made!.id, rest);
+    });
+  }
+
+  private async pointsAsOffersHasThem(): Promise<Record<string, unknown>> {
+    const offers = this.cfg.addOns["offers"];
+    return carriedRules(offers === undefined ? null : ((await this.listAddOn("offers", "settings"))?.[0] ?? null), ratesKept(offers?.tables));
+  }
+
+  pointsWait(): Promise<boolean> {
+    return this.run(async () => {
+      const who = this.who();
+      if (this.cfg.tables["points_rules"] === undefined || !who.can("points_rules", "read") || who.can("points_rules", "update") || !this.readsAddOn("offers", "settings")) return false;
+      return (await this.pointsAsOffersHasThem())["points_on"] === 1 && Number((await this.list("points_rules"))[0]?.["points_on"] ?? 0) !== 1;
     });
   }
 

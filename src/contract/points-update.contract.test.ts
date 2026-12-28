@@ -28,13 +28,11 @@ describe.skipIf(why !== null)(`an Offers & gift cards from before points, and th
       let shop: Shop;
       let before: Row;
       /** Hired before the update, each with one of the shop's roles alone: what the update lets them do is what it asked for. */
-      let packer: Caller;
       let owner: Caller;
 
       beforeAll(async () => {
         stand = await standUp(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, "points_up", { app: earlierBundle(process.env["CONTRACT_FROM_0244"]!), earlier: [addOnBundle("offers", OLD_ADD_ONS_REPO)] });
         shop = await takeTransfers(stand);
-        packer = await hired(stand, "packer", "Casey");
         owner = await hired(stand, "owner", "Robin");
         before = await buy(await signedIn(stand, email), basket(shop, email, [[MUG, 2]]));
       }, 600_000);
@@ -66,7 +64,7 @@ describe.skipIf(why !== null)(`an Offers & gift cards from before points, and th
 
       it("takes, sends and refunds orders, one from before the update too, and speaks of no points", async () => {
         const desk = await deskOf(stand, stand.staff);
-        await (await deskOf(stand, packer)).carryPoints();
+        await (await deskOf(stand, owner)).carryPoints();
         const guest = await tab(stand);
         expect([await guest.points().program(), await desk.customerPoints(email), await stand.rows("points_rules")]).toEqual([null, null, []]);
         await send(stand, before["id"]);
@@ -88,7 +86,7 @@ describe.skipIf(why !== null)(`an Offers & gift cards from before points, and th
         const reply = await stand.staff.post("/api/v1/add-ons/offers/update", { to: offers.version, ...(planned.checksum === undefined ? {} : { planChecksum: planned.checksum }), publicAccess: true, publicWider: true, roleTables: true });
         expect(reply.status, JSON.stringify(reply.body).slice(0, 1500)).toBe(200);
         await program(stand, { points_state: "on", points_by: "money", points_each: "1.00", points_terms: "You can leave at any time.", points_terms_version: "1" });
-        await (await deskOf(stand, packer)).carryPoints();
+        await (await deskOf(stand, owner)).carryPoints();
         const page = await signedIn(stand, email);
         expect((await page.points().program())!.rules.each).toBe(1);
         await join(page);

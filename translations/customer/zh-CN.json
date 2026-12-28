@@ -767,5 +767,14 @@
   "points.err.invalid": "此奖励不能用于这笔订单",
   "after.delete.points": "您还在累积积分。该计划是独立的：如果也想删除其中的信息，请先退出计划。",
   "points.err.tooMany": "尝试次数过多，请一分钟后再试。",
-  "points.co.checking": "正在核对…"
+  "points.co.checking": "正在核对…",
+  "points.leave.owed": "您还欠 {points}。如果您退出，我们会将您的邮箱和手机号保留一年；您再次加入时将从这个余额开始。",
+  "points.leave.unused": "未使用的奖励也会失效。",
+  "points.leave.lose": "您将失去 {points}。已有的奖励仍归您。",
+  "points.leave.days": "您退出后，我们会将您的邮箱和手机号保留 60 天，以防您购买的商品被退回。",
+  "points.place.pos": "收银台",
+  "points.place.ordering": "餐饮订单",
+  "points.place.bookings": "预约",
+  "points.place.shop": "网店",
+  "points.place.other": "我们的其他服务"
 }

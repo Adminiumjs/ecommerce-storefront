@@ -103,7 +103,8 @@ const newer = (a: string, b: string) => {
  */
 export function packedAddOnVersion(key: string): { version: string; rehearsed: boolean } {
   const { floor, checkout } = addOnVersions(key);
-  if (floor !== null && newer(floor, checkout)) return { version: floor, rehearsed: true };
+  // `CONTRACT_ADD_ONS_AS_THEY_ARE=1`: an add-on older than the app asks for, said by its own number (a shop updated first).
+  if (floor !== null && process.env["CONTRACT_ADD_ONS_AS_THEY_ARE"] !== "1" && newer(floor, checkout)) return { version: floor, rehearsed: true };
   return { version: checkout, rehearsed: false };
 }
 

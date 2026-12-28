@@ -631,6 +631,8 @@ function paymentWord(t: ReturnType<typeof useT>, payment: Row): string {
       return t("desk.way.transfer");
     case "gift_card":
       return t("desk.way.giftCard");
+    case "cash":
+      return t("desk.way.cash");
     default: {
       const provider = providerName(payment["provider"]);
       return provider === null ? t("desk.way.online") : t("desk.way.onlineVia", { provider });

@@ -969,5 +969,6 @@
   "desk.address.saved": "Address corrected",
   "desk.van.onBoard": "{count} more is on the van already.|{count} more are on the van already.",
   "desk.order.points": "{count} point|{count} points",
-  "desk.order.reward": "Reward"
+  "desk.order.reward": "Reward",
+  "desk.banner.pointsWait": "Points are on, but orders here bring none yet: the owner opens this desk once, then they do."
 }

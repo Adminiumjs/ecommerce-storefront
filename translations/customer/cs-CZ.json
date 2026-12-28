@@ -767,5 +767,14 @@
   "points.err.invalid": "Tuto odměnu nelze na objednávku použít",
   "after.delete.points": "Sbíráte také body. Program je oddělený: nejdřív z něj odejděte, pokud mají vaše údaje zmizet i odtud.",
   "points.err.tooMany": "Příliš mnoho pokusů najednou. Zkuste to za minutu.",
-  "points.co.checking": "Kontrolujeme…"
+  "points.co.checking": "Kontrolujeme…",
+  "points.leave.owed": "Ještě dlužíte {points}. Když odejdete, ponecháme si váš e-mail a číslo mobilu jeden rok, a pokud se vrátíte, začnete s tímto stavem.",
+  "points.leave.unused": "Nevyužité odměny také skončí.",
+  "points.leave.lose": "Přijdete o {points}. Odměny, které už máte, vám zůstanou.",
+  "points.leave.days": "Váš e-mail a číslo mobilu si po odchodu ponecháme ještě 60 dní pro případ, že se něco z nákupu vrátí.",
+  "points.place.pos": "U pokladny",
+  "points.place.ordering": "Objednávka jídla",
+  "points.place.bookings": "Rezervace",
+  "points.place.shop": "E-shop",
+  "points.place.other": "Jinde u nás"
 }

@@ -54,7 +54,7 @@ export const SHOP_REFS = {
   news: ["news_signups", "_verified"],
   // OS-L: "Cancel a contract", for anyone
   withdrawals: ["withdrawals", ""],
-  // the points program's rules, as the desk keeps them for the shop
+  // the points program's rules, as the owner's desk keeps them for the shop
   pointsRules: ["points_rules", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
@@ -79,9 +79,10 @@ export const ADD_ON_REFS = {
   /** Offers & gift cards: one card's balance, opened by its code. */
   giftCard: "offers_gift_cards_unlocked",
   /**
-   * Offers & gift cards' points: the rewards and levels anyone may see, the signed-in customer's own balance, months,
+   * Offers & gift cards' points: how they count (from 1.0.60), the rewards and levels anyone may see, the signed-in customer's own balance, months,
    * entries and vouchers, and what they do (join, swap, undo, leave).
    */
+  pointsSettings: "offers_settings",
   pointsRewards: "offers_points_rewards",
   pointsLevels: "offers_points_levels",
   pointsMember: "offers_points_members_verified",

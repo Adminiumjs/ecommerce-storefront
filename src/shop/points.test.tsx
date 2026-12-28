@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeDemo, type DemoAdminium } from "../demo/adminium.ts";
 import { I18nProvider } from "../i18n/index.tsx";
-import { brings, carriedRules, myPointsOf, rulesOf, toCarry } from "../points.ts";
+import { brings, carriedRules, myPointsOf, ratesKept, rulesOf, shownRules, toCarry } from "../points.ts";
 import { loadAccount, resetAfter } from "./after.ts";
 import { resetCheckout } from "./checkout.ts";
 import { productOf, variantOf } from "./door.ts";
@@ -114,7 +114,7 @@ describe("the account page", () => {
     expect(one("dialog").textContent).toContain("286 points");
     await press("button", "Leave the program", one("dialog"));
     await until(() => expect(text()).toContain("You have left the program."));
-    expect(usePoints.getState().mine).toEqual({ member: null, months: [], entries: [], held: [] });
+    expect(usePoints.getState().mine).toEqual({ keeps: null, member: null, months: [], entries: [], held: [] });
     expect(one("region", "Collect points").textContent).toContain("By joining you say yes to the terms of the program. Points end after 36 months. You can leave at any time.");
     await press("button", "terms of the program");
     expect(one("dialog", "Terms of the program").textContent).toContain("You can leave at any time on your account page");
@@ -221,6 +221,29 @@ describe("checkout", () => {
   });
 });
 
+describe("every point, and leaving", () => {
+  const row = (id: number, more: Record<string, unknown>) => ({ id: String(id), at: "2026-08-17T10:00:00Z", points: 5, label: null, app: null, said: null, kind: "earn", ...more }) as never;
+  it("names an order of this shop, the place for another app, the reward, and what the owner wrote", async () => {
+    await open(PRIYA);
+    const entries = [row(9, { label: "NL-1", app: "ecommerce-shop" }), row(8, { label: "4711", app: "pos" }), row(7, { label: "12", app: "ordering" }), row(6, { app: "bookings" }), row(5, { label: "7", app: "elsewhere" }), row(4, { kind: "adjust", label: "for staff", app: null, said: "Sorry for the wait" }), row(3, { kind: "swap", label: "Free coffee", app: "pos" }), row(2, { kind: "undo", label: "4712", app: "pos" }), row(1, { kind: "end" })];
+    await act(async () => usePoints.setState({ mine: { ...usePoints.getState().mine!, entries }, open: "entries" }));
+    expect([...one("dialog").querySelectorAll("li small")].map((el) => el.textContent!.replace(/ · [^·]*2026$/, "").replace(/^[^·]*2026$/, "-"))).toEqual(["Order NL-1", "At the till", "Food order", "Appointment", "Elsewhere with us", "Sorry for the wait", "Free coffee", "-", "-"]);
+    expect(one("dialog").textContent).not.toMatch(/4711|4712|for staff/);
+  });
+
+  it("says what is kept, and for how long, before the customer leaves", async () => {
+    await open(PRIYA);
+    const { mine } = usePoints.getState();
+    const says = async (balance: number, keeps: "year" | "days" | null) => {
+      await act(async () => usePoints.setState({ mine: { ...mine!, keeps, member: { ...mine!.member!, balance } }, ask: { kind: "leave" } }));
+      return one("dialog").querySelector("p")!.textContent!;
+    };
+    expect(await says(-3, "year")).toBe("You still owe 3 points. If you leave, we keep your e-mail address and mobile number for one year, and you start again with this if you come back.");
+    expect(await says(40, "days")).toBe("You lose 40 points. Rewards you already have stay yours. We keep your e-mail address and mobile number for 60 days after you leave, in case something you bought comes back.");
+    expect(await says(40, null)).toContain("are taken out of the program");
+  });
+});
+
 describe("under axe", () => {
   /** Two rules are off because jsdom lays nothing out: colours over a layout, and the size of a box. */
   const AXE: axe.RunOptions = { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] }, rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } } };
@@ -280,6 +303,23 @@ describe("the rules and the figures", () => {
     for (const off of [null, { ...settings, points_state: "off" }, { id: 1 }]) expect(rulesOf({ ...kept, ...toCarry(kept, carriedRules(off)) } as Row)).toBeNull();
     // A shop that never had a program writes no row at all.
     expect(toCarry(undefined, carriedRules(null))).toBeNull();
+  });
+
+  it("marks the rules once Offers keeps to an order's own rate, in a shop that has the column", () => {
+    expect([ratesKept({ settings: "offers_settings", points_rate_changes: "offers_points_rate_changes" }), ratesKept({ settings: "offers_settings", points_members: "offers_points_members" }), ratesKept({}), ratesKept(undefined)]).toEqual([true, false, false, false]);
+    const settings = { id: 1, points_state: "on", points_by: "money", points_each: "1.00", points_from: "0", points_months: 36, points_warn_days: 30, points_terms: "T" };
+    const kept = { id: 1, points_on: 1, points_by: "money", points_each: 1, points_from: 0, points_months: 36, points_warn_days: 30, points_terms: "T" };
+    expect(toCarry(kept, carriedRules(settings, true))).toBeNull();
+    expect(toCarry({ ...kept, points_rated: null }, carriedRules(settings, true))).toEqual({ points_rated: 1 });
+    expect(toCarry({ ...kept, points_rated: 1 }, carriedRules(settings, false))).toEqual({ points_rated: null });
+    expect(toCarry(undefined, carriedRules(settings, true))).not.toHaveProperty("points_rated");
+    expect([shownRules(undefined), shownRules({ ...settings, points_state: "ending" }), shownRules(settings)?.each]).toEqual([null, null, 1]);
+  });
+
+  it("knows what is kept of who leaves: a year while points are owed, 60 days once a reward was used, nothing by an older Offers", () => {
+    const mine = (balance: number, kinds: string[], held: number, more: Record<string, unknown> = { said: null }) =>
+      myPointsOf({ members: [{ id: 1, state: "active", balance, ever: 0, level_id: null }], lots: [], entries: kinds.map((kind, id) => ({ id, at: "2026-07-01T00:00:00Z", kind, points: 5, source_label: null, app: null, ...more })), vouchers: Array.from({ length: held }, (_, id) => ({ id, public_name: "A", uses_total: 1, uses_left: 1, expires_on: "2026-08-01", points_spent: 50 })) }, { levels: [], rewards: [] }, "2026-07-28").keeps;
+    expect([mine(-3, ["earn", "return"], 0), mine(5, ["earn", "swap"], 0), mine(5, ["earn", "swap"], 1), mine(5, ["earn", "swap", "undo"], 0), mine(5, ["earn"], 0), mine(-3, ["earn", "swap"], 0, {})]).toEqual(["year", "days", null, null, null, null]);
   });
 
   it("reads a reward as open by its uses, its last day and its price in points", () => {

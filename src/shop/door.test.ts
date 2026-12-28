@@ -228,6 +228,47 @@ describe("the legal texts Adminium keeps (0.3.86)", () => {
   });
 });
 
+describe("how points count, as the page says it", () => {
+  const refs = { ecommerce_shop_points_rules: {}, offers_points_rewards: {}, offers_points_lots_verified: {}, offers_points_levels: {}, offers_settings: {} };
+  const kept = { id: 1, points_on: 1, points_by: "money", points_each: 1, points_from: 0, points_months: 36, points_warn_days: 30, points_terms: "T", points_rated: 1 };
+  const shown = { id: 1, points_state: "on", points_by: "money", points_each: 2, points_from: 5, points_months: 24, points_warn_days: 14, points_terms: "Now" };
+  const body = { values: { email: "ama@example.com", region_id: 48, offer_id: 1 }, children: { order_lines: [{ values: { variant_id: 7, qty: 1 } }] } };
+  const placed = { status: 201, body: { data: { id: 67, number: "NL-1067", total: "217.00" }, children: {}, replayed: false, link: { key: "link", token: "TOKEN0000000002", session: null, expiresAt: null }, payUrl: null, applied: [], told: [], payment: null } };
+  const opened = async (rules: Record<string, unknown> | null, settings: Record<string, unknown> | null, named: Record<string, unknown> = refs) => {
+    const list = (row: Record<string, unknown> | null) => ({ body: { data: row === null ? [] : [row] } });
+    const { shop, sent } = door((one) => (one.method === "POST" ? placed : one.path.endsWith("/ecommerce_shop_points_rules") ? list(rules) : one.path.endsWith("/offers_settings") ? list(settings) : { body: { data: [] } }), {}, { data: { timezone: "UTC", currency: "USD", now: "2026-08-18T18:40:00Z", refs: named } });
+    const program = await shop.points().program();
+    const wrote = async (order: { values: Record<string, unknown> } = body) => {
+      await shop.place("goods", "online", { ...body, ...order }, "retry-key-9", "217.00");
+      return Object.fromEntries(Object.entries((sent.filter((s) => s.method === "POST").at(-1)!.body as { values: Record<string, unknown> }).values).filter(([key]) => key.startsWith("rate_")));
+    };
+    return { program, wrote };
+  };
+
+  it("reads the rate where Offers shows it, and sends it with the order as it was shown", async () => {
+    const { program, wrote } = await opened(kept, shown);
+    expect(program!.rules).toEqual({ by: "money", each: 2, from: 5, months: 24, warnDays: 14, terms: "Now" });
+    expect(await wrote()).toEqual({ rate_each: 2, rate_by: "money", rate_from: 5 });
+    expect(await wrote({ values: { region_id: 48, offer_id: 1 } })).toEqual({});
+  });
+
+  it("goes by the row the owner's desk keeps beside an Offers that shows none, and sends nothing the shop would not take", async () => {
+    const { offers_settings: _none, ...older } = refs;
+    const beside = await opened({ ...kept, points_rated: null }, null, older);
+    expect([beside.program!.rules.each, await beside.wrote()]).toEqual([1, {}]);
+    // Offers shows the rate, and does not go by an order's own day yet.
+    const next = await opened({ ...kept, points_rated: null }, shown);
+    expect([next.program!.rules.each, await next.wrote()]).toEqual([2, {}]);
+  });
+
+  it("says nothing of points while they are off or end, or while the shop's orders do not count", async () => {
+    for (const [rules, settings] of [[kept, null], [kept, { ...shown, points_state: "ending" }], [null, shown], [{ ...kept, points_on: null }, shown]] as const) {
+      const { program, wrote } = await opened(rules, settings);
+      expect([program, await wrote()]).toEqual([null, {}]);
+    }
+  });
+});
+
 describe("the legal texts' refusals", () => {
   it("are read as the client names them: the terms moved, with the newest version", async () => {
     const { shop } = door((one) => (one.method === "POST" ? { status: 409, body: { error: { code: "LEGAL_VERSION_MOVED", message: "moved", params: { latest: 3 } } } } : { body: { data: { version: 2, publishedAt: null, texts: {}, identity: null } } }), { legal: { scope: "install-a", legalVersion: { orders: "legal_version" } } });

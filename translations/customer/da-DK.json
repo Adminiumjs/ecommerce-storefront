@@ -767,5 +767,14 @@
   "points.err.invalid": "Belønningen kan ikke bruges på denne bestilling",
   "after.delete.points": "Du samler også point. Programmet er adskilt: Meld dig ud først, hvis dine oplysninger også skal slettes der.",
   "points.err.tooMany": "For mange forsøg lige nu. Prøv igen om et minut.",
-  "points.co.checking": "Tjekker…"
+  "points.co.checking": "Tjekker…",
+  "points.leave.owed": "Du skylder stadig {points}. Hvis du melder dig ud, gemmer vi din e-mail og dit mobilnummer i et år, og du begynder herfra, hvis du kommer igen.",
+  "points.leave.unused": "Ubrugte belønninger forsvinder også.",
+  "points.leave.lose": "Du mister {points}. Belønninger, du allerede har, beholder du.",
+  "points.leave.days": "Vi gemmer din e-mail og dit mobilnummer i 60 dage, efter du har meldt dig ud, hvis noget, du har købt, kommer retur.",
+  "points.place.pos": "Ved kassen",
+  "points.place.ordering": "Madbestilling",
+  "points.place.bookings": "Aftale",
+  "points.place.shop": "Webshop",
+  "points.place.other": "Et andet sted hos os"
 }

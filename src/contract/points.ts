@@ -9,6 +9,7 @@
 import { randomBytes } from "node:crypto";
 
 import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+import { expect } from "vitest";
 
 import { AdminiumDesk } from "../desk/adminiumDesk.ts";
 import { onStaffDocument } from "../desk/transport/staffConnection.ts";
@@ -20,9 +21,21 @@ import { CLOCK, customer, goodsOrder, inbox, num, retryKey, shopOf, type Row, ty
 
 export const TODAY = new Date(CLOCK).toISOString().slice(0, 10);
 
-/** The program switched on, the way its owner does it in Offers. */
+/**
+ * The program as its owner sets it in Offers: what stands already (1.00 for 1)
+ * is not sent again, and a new rate is a row of its own where Offers keeps the
+ * rates (1.0.62), so that it knows from when it counts.
+ */
 export async function program(stand: Stand, values: Row): Promise<void> {
-  await stand.patch("offers_settings", (await stand.rows("offers_settings"))[0]!["id"], values);
+  const row = (await stand.rows("offers_settings"))[0]!;
+  const stands = (column: string) => (row[column] != null && values[column] !== "" && Number(row[column]) === Number(values[column])) || row[column] === values[column];
+  const news = Object.fromEntries(Object.entries(values).filter(([column]) => !stands(column)));
+  const RATE = ["points_by", "points_each", "points_from"];
+  if ("points_rates" in row && RATE.some((column) => column in news)) {
+    await stand.create("offers_points_rate_changes", { settings_id: row["id"], ...Object.fromEntries(RATE.map((column) => [column, news[column] ?? row[column]])) });
+    for (const column of RATE) delete news[column];
+  }
+  if (Object.keys(news).length > 0) await stand.patch("offers_settings", row["id"], news);
 }
 
 /** The shop takes bank transfers: an order a signed-in customer can place with no payment service. */
@@ -82,7 +95,11 @@ export const order = (stand: Stand, id: unknown): Promise<Row> => stand.row("ord
 export async function send(stand: Stand, id: unknown): Promise<Row> {
   const { due, status } = await order(stand, id);
   if (num(due) > 0) await stand.create("payments", { order_id: id, method: "transfer", amount: due, paid_at: new Date(CLOCK + 60_000).toISOString() });
-  if (status === "awaiting_transfer" && (await order(stand, id))["status"] === "awaiting_transfer") await stand.patch("orders", id, { status: "paid" });
+  if (status === "awaiting_transfer" && (await order(stand, id))["status"] === "awaiting_transfer") {
+    // One a card covers whole goes to paid by itself, maybe in this very moment.
+    const reply = await stand.staff.patch(`${stand.data("orders")}/${String(id)}`, { values: { status: "paid" } });
+    expect(reply.status === 200 || reply.code === "STATE_UNCHANGED", JSON.stringify(reply.body).slice(0, 900)).toBe(true);
+  }
   await stand.patch("orders", id, { status: "packed" });
   return stand.patch("orders", id, { status: "shipped", carrier: "USPS", tracking: "9400100000000000000009" });
 }

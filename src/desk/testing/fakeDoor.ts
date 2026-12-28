@@ -57,6 +57,11 @@ export class FakeDoor implements DeskDoor {
   facts(): DeskFacts {
     return { zone: "America/Los_Angeles", currency: "USD", addOns: this.addOns, addOnVersions: this.addOnVersions, addOnSettings: this.addOnSettings, appSettings: { cutoff: "14:00", ship_days: "mon,tue,wed,thu,fri" }, connectionId: "c1" };
   }
+  /** Points are on in Offers, and the shop waits for the owner's desk. */
+  waitsForPoints = false;
+  async pointsWait(): Promise<boolean> {
+    return this.waitsForPoints;
+  }
   now(): number {
     return NOW;
   }

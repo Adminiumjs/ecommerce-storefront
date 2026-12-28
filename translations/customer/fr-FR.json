@@ -767,5 +767,14 @@
   "points.err.invalid": "Cette récompense n’est pas utilisable pour cette commande",
   "after.delete.points": "Vous collectez aussi des points. Le programme est à part : quittez-le d’abord si vos données doivent aussi en disparaître.",
   "points.err.tooMany": "Trop d’essais à l’instant. Réessayez dans une minute.",
-  "points.co.checking": "Vérification…"
+  "points.co.checking": "Vérification…",
+  "points.leave.owed": "Il vous reste {points} à compenser. Si vous partez, nous gardons votre e-mail et votre numéro de mobile pendant un an, et vous repartirez de ce solde si vous revenez.",
+  "points.leave.unused": "Les récompenses non utilisées partent aussi.",
+  "points.leave.lose": "Vous perdez {points}. Les récompenses déjà obtenues restent à vous.",
+  "points.leave.days": "Nous gardons votre e-mail et votre numéro de mobile 60 jours après votre départ, au cas où un achat serait retourné.",
+  "points.place.pos": "En caisse",
+  "points.place.ordering": "Commande de repas",
+  "points.place.bookings": "Rendez-vous",
+  "points.place.shop": "Boutique en ligne",
+  "points.place.other": "Ailleurs chez nous"
 }

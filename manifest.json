@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "ecommerce-shop",
   "name": "Online Shop",
-  "version": "0.2.45",
+  "version": "0.2.46",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -5852,6 +5852,33 @@
             }
           },
           {
+            "id": "points-rated",
+            "into": {
+              "addOn": "offers",
+              "ledger": "points",
+              "action": "points-earn"
+            },
+            "needs": "points",
+            "post": {
+              "on": {
+                "column": "points_due_rated",
+                "set": true
+              }
+            },
+            "map": {
+              "email": "email",
+              "base": "net",
+              "app": {
+                "value": "ecommerce-shop"
+              },
+              "label": "number",
+              "rated_at": "placed_at",
+              "rate": "rate_each",
+              "rate_by": "rate_by",
+              "rate_from": "rate_from"
+            }
+          },
+          {
             "id": "van",
             "needs": "own-van",
             "into": {
@@ -6174,15 +6201,42 @@
           "children": {
             "order_lines": {
               "via": "order_id",
-              "lock": true
+              "createIn": [
+                "paying",
+                "awaiting_transfer"
+              ],
+              "changeIn": [
+                "paying",
+                "awaiting_transfer",
+                "paid",
+                "packed"
+              ]
             },
             "gift_lines": {
               "via": "order_id",
-              "lock": true
+              "createIn": [
+                "paying",
+                "awaiting_transfer"
+              ],
+              "changeIn": [
+                "paying",
+                "awaiting_transfer",
+                "paid",
+                "packed"
+              ]
             },
             "order_codes": {
               "via": "order_id",
-              "lock": true
+              "createIn": [
+                "paying",
+                "awaiting_transfer"
+              ],
+              "changeIn": [
+                "paying",
+                "awaiting_transfer",
+                "paid",
+                "packed"
+              ]
             },
             "payments": {
               "via": "order_id",
@@ -10615,38 +10669,517 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
+                    "eq": [
+                      "points_rated",
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
                       {
-                        "or": [
+                        "and": [
                           {
-                            "eq": [
-                              "status",
-                              "shipped"
+                            "or": [
+                              {
+                                "eq": [
+                                  "status",
+                                  "shipped"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "status",
+                                  "handed"
+                                ]
+                              }
                             ]
                           },
                           {
                             "eq": [
-                              "status",
-                              "handed"
+                              "points_on",
+                              1
                             ]
                           }
                         ]
                       },
+                      1,
                       {
-                        "eq": [
-                          "points_on",
-                          1
+                        "div": [
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "points_rated",
+            "type": "int",
+            "label": {
+              "en-US": "Points at the rate of its day",
+              "de-DE": "Punkte zum Satz seines Tages",
+              "fr-FR": "Points au taux de son jour",
+              "da-DK": "Point efter dagens sats",
+              "cs-CZ": "Body podle sazby svého dne",
+              "ar-EG": "النقاط بمعدل يومه",
+              "zh-CN": "按当日比率的积分",
+              "zh-TW": "按當日比率的點數"
+            },
+            "nullable": true,
+            "hidden": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "points_rules",
+                  "column": "points_rated"
+                }
+              }
+            }
+          },
+          {
+            "ref": "points_due_rated",
+            "type": "int",
+            "label": {
+              "en-US": "Brings points at the rate of its day",
+              "de-DE": "Bringt Punkte zum Satz seines Tages",
+              "fr-FR": "Rapporte des points au taux de son jour",
+              "da-DK": "Giver point efter dagens sats",
+              "cs-CZ": "Přináší body podle sazby svého dne",
+              "ar-EG": "يجلب نقاطًا بمعدل يومه",
+              "zh-CN": "按当日比率带来积分",
+              "zh-TW": "按當日比率帶來點數"
+            },
+            "nullable": true,
+            "hidden": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "points_rated",
+                      1
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "status",
+                                  "shipped"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "status",
+                                  "handed"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "points_on",
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
                         ]
                       }
                     ]
                   },
-                  1,
                   {
                     "div": [
                       0,
                       0
                     ]
                   }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "rate_each",
+            "type": "decimal",
+            "scale": 2,
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "Points for each, as shown",
+              "de-DE": "Punkte je Einheit, wie gezeigt",
+              "fr-FR": "Points par unité, tel qu’affiché",
+              "da-DK": "Point pr. enhed, som vist",
+              "cs-CZ": "Body za jednotku, jak bylo uvedeno",
+              "ar-EG": "النقاط لكل وحدة، كما عُرضت",
+              "zh-CN": "每单位积分（所示）",
+              "zh-TW": "每單位點數（所示）"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "rate_by",
+            "type": "enum",
+            "enum": [
+              "money",
+              "order"
+            ],
+            "label": {
+              "en-US": "Points counted by, as shown",
+              "de-DE": "Punkte gezählt nach, wie gezeigt",
+              "fr-FR": "Points comptés par, tel qu’affiché",
+              "da-DK": "Point talt efter, som vist",
+              "cs-CZ": "Body počítané podle, jak bylo uvedeno",
+              "ar-EG": "طريقة احتساب النقاط، كما عُرضت",
+              "zh-CN": "积分计算方式（所示）",
+              "zh-TW": "點數計算方式（所示）"
+            },
+            "nullable": true,
+            "hidden": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "money": {
+                    "en-US": "Money spent",
+                    "de-DE": "Ausgegebenes Geld",
+                    "fr-FR": "Montant dépensé",
+                    "da-DK": "Brugte penge",
+                    "cs-CZ": "Utracené částky",
+                    "ar-EG": "المبلغ المدفوع",
+                    "zh-CN": "消费金额",
+                    "zh-TW": "消費金額"
+                  },
+                  "order": {
+                    "en-US": "Order",
+                    "de-DE": "Bestellung",
+                    "fr-FR": "Commande",
+                    "da-DK": "Bestilling",
+                    "cs-CZ": "Objednávka",
+                    "ar-EG": "الطلب",
+                    "zh-CN": "订单",
+                    "zh-TW": "訂單"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "rate_from",
+            "type": "decimal",
+            "scale": "currency",
+            "label": {
+              "en-US": "Points from an order of, as shown",
+              "de-DE": "Punkte ab einer Bestellung von, wie gezeigt",
+              "fr-FR": "Points dès une commande de, tel qu’affiché",
+              "da-DK": "Point fra en ordre på, som vist",
+              "cs-CZ": "Body od objednávky za, jak bylo uvedeno",
+              "ar-EG": "النقاط ابتداءً من طلب بقيمة، كما عُرضت",
+              "zh-CN": "起计积分的订单额（所示）",
+              "zh-TW": "起計點數的訂單額（所示）"
+            },
+            "nullable": true,
+            "hidden": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "goods_paid",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Goods as paid",
+              "de-DE": "Waren wie bezahlt",
+              "fr-FR": "Articles tels que payés",
+              "da-DK": "Varer som betalt",
+              "cs-CZ": "Zboží, jak bylo zaplaceno",
+              "ar-EG": "البضائع كما دُفعت",
+              "zh-CN": "商品实付",
+              "zh-TW": "商品實付"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "add": [
+                  {
+                    "coalesce": [
+                      "net",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "books_net",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "Sales before tax",
+              "de-DE": "Verkäufe vor Steuer",
+              "fr-FR": "Ventes hors taxe",
+              "da-DK": "Salg før moms",
+              "cs-CZ": "Prodej před daní",
+              "ar-EG": "المبيعات قبل الضريبة",
+              "zh-CN": "税前销售额",
+              "zh-TW": "稅前銷售額"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  {
+                    "sub": [
+                      {
+                        "add": [
+                          {
+                            "coalesce": [
+                              "net",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "shipping",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          "vat",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "net",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "books_tax",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "Tax of the sale",
+              "de-DE": "Steuer des Verkaufs",
+              "fr-FR": "Taxe de la vente",
+              "da-DK": "Moms af salget",
+              "cs-CZ": "Daň z prodeje",
+              "ar-EG": "ضريبة البيع",
+              "zh-CN": "销售税额",
+              "zh-TW": "銷售稅額"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "vat",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "books_ship",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "Delivery, untaxed",
+              "de-DE": "Lieferung, ohne Steuer",
+              "fr-FR": "Livraison, hors taxe",
+              "da-DK": "Levering, uden moms",
+              "cs-CZ": "Doprava, bez daně",
+              "ar-EG": "التوصيل، بدون ضريبة",
+              "zh-CN": "配送费（未税）",
+              "zh-TW": "配送費（未稅）"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  0,
+                  {
+                    "coalesce": [
+                      "shipping",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "books_rate",
+            "type": "decimal",
+            "scale": 3,
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "Tax rate of the sale (%)",
+              "de-DE": "Steuersatz des Verkaufs (%)",
+              "fr-FR": "Taux de taxe de la vente (%)",
+              "da-DK": "Momssats for salget (%)",
+              "cs-CZ": "Sazba daně z prodeje (%)",
+              "ar-EG": "نسبة ضريبة البيع (%)",
+              "zh-CN": "销售税率 (%)",
+              "zh-TW": "銷售稅率 (%)"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "vat_rate",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax_rate",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "books_nowhere",
+            "type": "int",
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "No place",
+              "de-DE": "Kein Ort",
+              "fr-FR": "Aucun lieu",
+              "da-DK": "Intet sted",
+              "cs-CZ": "Žádné místo",
+              "ar-EG": "لا مكان",
+              "zh-CN": "无地点",
+              "zh-TW": "無地點"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "div": [
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "books_place",
+            "type": "text",
+            "maxLength": 2,
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "State the tax is owed in",
+              "de-DE": "Bundesstaat der Steuer",
+              "fr-FR": "État où la taxe est due",
+              "da-DK": "Stat, hvor skatten skyldes",
+              "cs-CZ": "Stát, kde se daň odvádí",
+              "ar-EG": "الولاية المستحقة لها الضريبة",
+              "zh-CN": "应缴税的州",
+              "zh-TW": "應繳稅的州"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  {
+                    "join": [
+                      "books_nowhere",
+                      "books_nowhere"
+                    ]
+                  },
+                  "state_code"
                 ]
               }
             }
@@ -12145,8 +12678,29 @@
               "rollup": {
                 "from": "payment_refunds",
                 "via": "payment_id",
-                "sum": "counted"
+                "sum": "counted",
+                "balance": {
+                  "column": "may_return",
+                  "of": "amount"
+                },
+                "cap": true
               }
+            }
+          },
+          {
+            "ref": "may_return",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Can still be given back",
+              "de-DE": "Kann noch erstattet werden",
+              "fr-FR": "Peut encore être remboursé",
+              "da-DK": "Kan stadig refunderes",
+              "cs-CZ": "Lze ještě vrátit",
+              "ar-EG": "ما زال يمكن رده",
+              "zh-CN": "还可退还",
+              "zh-TW": "還可退還"
             }
           },
           {
@@ -12378,7 +12932,7 @@
             "via": "order_id",
             "post": {
               "on": {
-                "column": "points_on",
+                "column": "points_back",
                 "set": true,
                 "own": true
               }
@@ -12400,6 +12954,49 @@
               },
               "order_total": {
                 "parent": "total"
+              },
+              "app": {
+                "value": "ecommerce-shop"
+              }
+            }
+          },
+          {
+            "id": "points-back-goods",
+            "into": {
+              "addOn": "offers",
+              "ledger": "points",
+              "action": "points-return"
+            },
+            "needs": "points",
+            "via": "order_id",
+            "post": {
+              "on": {
+                "column": "points_back_goods",
+                "set": true,
+                "own": true
+              }
+            },
+            "reverse": {
+              "on": {
+                "column": "refund_state",
+                "in": [
+                  "not-sent"
+                ],
+                "own": true
+              }
+            },
+            "map": {
+              "order": "order_id",
+              "amount": "amount",
+              "order_base": {
+                "parent": "net"
+              },
+              "order_total": {
+                "parent": "total"
+              },
+              "goods": "goods",
+              "order_goods": {
+                "parent": "goods_paid"
               },
               "app": {
                 "value": "ecommerce-shop"
@@ -12491,7 +13088,8 @@
             "enum": [
               "online",
               "gift_card",
-              "transfer"
+              "transfer",
+              "cash"
             ],
             "label": {
               "en-US": "Given back",
@@ -12540,6 +13138,16 @@
                     "ar-EG": "بتحويل بنكي",
                     "zh-CN": "通过银行转账",
                     "zh-TW": "透過銀行轉帳"
+                  },
+                  "cash": {
+                    "en-US": "In cash",
+                    "de-DE": "Bar",
+                    "fr-FR": "En espèces",
+                    "da-DK": "Kontant",
+                    "cs-CZ": "Hotově",
+                    "ar-EG": "نقدًا",
+                    "zh-CN": "现金",
+                    "zh-TW": "現金"
                   }
                 }
               }
@@ -12712,6 +13320,33 @@
             }
           },
           {
+            "ref": "refund_done_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Refund done",
+              "de-DE": "Erstattung erledigt",
+              "fr-FR": "Remboursement effectué",
+              "da-DK": "Refusion gennemført",
+              "cs-CZ": "Peníze vráceny",
+              "ar-EG": "تم الاسترداد",
+              "zh-CN": "退款完成",
+              "zh-TW": "退款完成"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "refund_state",
+                  "values": [
+                    "done"
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "provider_ref",
             "type": "text",
             "maxLength": 255,
@@ -12778,6 +13413,236 @@
                 "via": "order_id",
                 "from": "points_on",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "return_goods",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "The return's pieces",
+              "de-DE": "Artikel der Rückgabe",
+              "fr-FR": "Articles du retour",
+              "da-DK": "Returneringens varer",
+              "cs-CZ": "Kusy ve vrácení",
+              "ar-EG": "قطع الإرجاع",
+              "zh-CN": "退货件",
+              "zh-TW": "退貨件"
+            },
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "return_id",
+                "from": "refund_goods",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "return_amount",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "The return's refund",
+              "de-DE": "Erstattung der Rückgabe",
+              "fr-FR": "Remboursement du retour",
+              "da-DK": "Returneringens refusion",
+              "cs-CZ": "Vrácené peníze za vrácení",
+              "ar-EG": "استرداد الإرجاع",
+              "zh-CN": "退货退款",
+              "zh-TW": "退貨退款"
+            },
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "return_id",
+                "from": "refund_amount",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "goods",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "For goods",
+              "de-DE": "Für Waren",
+              "fr-FR": "Pour les articles",
+              "da-DK": "For varer",
+              "cs-CZ": "Za zboží",
+              "ar-EG": "للبضائع",
+              "zh-CN": "商品部分",
+              "zh-TW": "商品部分"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "return_id"
+                  },
+                  "amount",
+                  {
+                    "min": [
+                      "amount",
+                      {
+                        "round": [
+                          {
+                            "div": [
+                              {
+                                "mul": [
+                                  "amount",
+                                  {
+                                    "coalesce": [
+                                      "return_goods",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              "return_amount"
+                            ]
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "points_rated",
+            "type": "int",
+            "label": {
+              "en-US": "Points by what is for goods",
+              "de-DE": "Punkte nach dem Warenanteil",
+              "fr-FR": "Points selon la part des articles",
+              "da-DK": "Point efter varernes del",
+              "cs-CZ": "Body podle části za zboží",
+              "ar-EG": "النقاط بحسب قيمة البضائع",
+              "zh-CN": "按商品部分计积分",
+              "zh-TW": "按商品部分計點數"
+            },
+            "nullable": true,
+            "hidden": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "points_rules",
+                  "column": "points_rated"
+                }
+              }
+            }
+          },
+          {
+            "ref": "points_back",
+            "type": "int",
+            "label": {
+              "en-US": "Takes points back",
+              "de-DE": "Nimmt Punkte zurück",
+              "fr-FR": "Reprend des points",
+              "da-DK": "Tager point tilbage",
+              "cs-CZ": "Bere body zpět",
+              "ar-EG": "يسترجع نقاطًا",
+              "zh-CN": "扣回积分",
+              "zh-TW": "扣回點數"
+            },
+            "nullable": true,
+            "hidden": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "points_rated",
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "points_on",
+                          1
+                        ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "points_back_goods",
+            "type": "int",
+            "label": {
+              "en-US": "Takes points back for the goods",
+              "de-DE": "Nimmt Punkte für die Waren zurück",
+              "fr-FR": "Reprend les points des articles",
+              "da-DK": "Tager point for varerne tilbage",
+              "cs-CZ": "Bere zpět body za zboží",
+              "ar-EG": "يسترجع نقاط البضائع",
+              "zh-CN": "扣回商品积分",
+              "zh-TW": "扣回商品點數"
+            },
+            "nullable": true,
+            "hidden": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "points_rated",
+                      1
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "points_on",
+                          1
+                        ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -14166,6 +15031,30 @@
             }
           },
           {
+            "ref": "return_status",
+            "type": "text",
+            "maxLength": 16,
+            "nullable": true,
+            "label": {
+              "en-US": "Return",
+              "de-DE": "Rücksendung",
+              "fr-FR": "Retour",
+              "da-DK": "Returnering",
+              "cs-CZ": "Vrácení",
+              "ar-EG": "المرتجع",
+              "zh-CN": "退货",
+              "zh-TW": "退貨"
+            },
+            "rules": {
+              "copy": {
+                "via": "return_id",
+                "from": "status",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "received",
             "type": "bool",
             "default": false,
@@ -14178,6 +15067,21 @@
               "ar-EG": "مُستلَم",
               "zh-CN": "已收到",
               "zh-TW": "已收到"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "to": [
+                    true
+                  ],
+                  "while": {
+                    "column": "return_status",
+                    "in": [
+                      "approved"
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -16272,6 +17176,24 @@
               "zh-CN": "积分计划条款",
               "zh-TW": "點數計畫條款"
             },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "points_rated",
+            "type": "int",
+            "label": {
+              "en-US": "Points at the rate of the day",
+              "de-DE": "Punkte zum Satz des Tages",
+              "fr-FR": "Points au taux du jour",
+              "da-DK": "Point efter dagens sats",
+              "cs-CZ": "Body podle sazby dne",
+              "ar-EG": "النقاط بمعدل اليوم",
+              "zh-CN": "当日比率积分",
+              "zh-TW": "當日比率點數"
+            },
+            "nullable": true,
             "rules": {
               "personal": false
             }
@@ -19008,13 +19930,7 @@
         "table:@order_lines:update",
         "table:@order_lines:delete",
         "table:@gift_lines:read",
-        "table:@gift_lines:create",
-        "table:@gift_lines:update",
-        "table:@gift_lines:delete",
         "table:@order_codes:read",
-        "table:@order_codes:create",
-        "table:@order_codes:update",
-        "table:@order_codes:delete",
         "table:@payments:read",
         "table:@payments:create",
         "table:@payments:update",
@@ -19049,7 +19965,6 @@
         "table:@points_rules:read",
         "table:@points_rules:create",
         "table:@points_rules:update",
-        "table:@points_rules:delete",
         "page:@ecommerce-overview:view",
         "page:@ecommerce-overview:edit",
         "page:@ecommerce-orders:view",
@@ -19120,13 +20035,6 @@
             "language",
             "pickup",
             "offer_id",
-            "email_optional_shop",
-            "eu_at_order",
-            "legal_version",
-            "terms_accepted_at",
-            "legal_assumed",
-            "transfer_days",
-            "shop_bank_details",
             "carrier",
             "tracking",
             "new_number_at",
@@ -19151,13 +20059,6 @@
             "language",
             "pickup",
             "offer_id",
-            "email_optional_shop",
-            "eu_at_order",
-            "legal_version",
-            "terms_accepted_at",
-            "legal_assumed",
-            "transfer_days",
-            "shop_bank_details",
             "carrier",
             "tracking",
             "new_number_at",
@@ -19193,6 +20094,7 @@
             "amount",
             "card_balance_after",
             "returned",
+            "may_return",
             "refunded_elsewhere",
             "kept",
             "paid_at",
@@ -19244,18 +20146,14 @@
             "variant_id",
             "qty",
             "lettering",
-            "lettering_change_reason",
-            "discount",
-            "returnable"
+            "lettering_change_reason"
           ],
           "creatable": [
             "order_id",
             "variant_id",
             "qty",
             "lettering",
-            "lettering_change_reason",
-            "discount",
-            "returnable"
+            "lettering_change_reason"
           ]
         }
       },
@@ -19505,112 +20403,33 @@
       "permissions": [
         "app:@:staff",
         "table:@settings:read",
-        "table:@settings:create",
-        "table:@settings:update",
-        "table:@settings:delete",
         "table:@categories:read",
-        "table:@categories:create",
-        "table:@categories:update",
-        "table:@categories:delete",
         "table:@size_guides:read",
-        "table:@size_guides:create",
-        "table:@size_guides:update",
-        "table:@size_guides:delete",
         "table:@products:read",
-        "table:@products:create",
-        "table:@products:update",
-        "table:@products:delete",
         "table:@option_values:read",
-        "table:@option_values:create",
-        "table:@option_values:update",
-        "table:@option_values:delete",
         "table:@product_pictures:read",
-        "table:@product_pictures:create",
-        "table:@product_pictures:update",
-        "table:@product_pictures:delete",
         "table:@variants:read",
-        "table:@variants:create",
-        "table:@variants:update",
-        "table:@variants:delete",
         "table:@zones:read",
-        "table:@zones:create",
-        "table:@zones:update",
-        "table:@zones:delete",
         "table:@regions:read",
-        "table:@regions:create",
-        "table:@regions:update",
-        "table:@regions:delete",
         "table:@shipping_services:read",
-        "table:@shipping_services:create",
-        "table:@shipping_services:update",
-        "table:@shipping_services:delete",
         "table:@shipping_offers:read",
-        "table:@shipping_offers:create",
-        "table:@shipping_offers:update",
-        "table:@shipping_offers:delete",
         "table:@closures:read",
-        "table:@closures:create",
-        "table:@closures:update",
-        "table:@closures:delete",
         "table:@gift_amounts:read",
-        "table:@gift_amounts:create",
-        "table:@gift_amounts:update",
-        "table:@gift_amounts:delete",
         "table:@customers:read",
-        "table:@customers:create",
-        "table:@customers:update",
-        "table:@customers:delete",
         "table:@orders:read",
-        "table:@orders:create",
-        "table:@orders:update",
-        "table:@orders:delete",
         "table:@order_lines:read",
-        "table:@order_lines:create",
-        "table:@order_lines:update",
-        "table:@order_lines:delete",
         "table:@gift_lines:read",
-        "table:@gift_lines:create",
-        "table:@gift_lines:update",
-        "table:@gift_lines:delete",
         "table:@order_codes:read",
-        "table:@order_codes:create",
-        "table:@order_codes:update",
-        "table:@order_codes:delete",
         "table:@payments:read",
-        "table:@payments:create",
-        "table:@payments:update",
         "table:@payment_refunds:read",
-        "table:@payment_refunds:create",
-        "table:@payment_refunds:update",
         "table:@returns:read",
-        "table:@returns:create",
-        "table:@returns:update",
-        "table:@returns:delete",
         "table:@return_lines:read",
-        "table:@return_lines:create",
-        "table:@return_lines:update",
-        "table:@return_lines:delete",
         "table:@restock_requests:read",
-        "table:@restock_requests:create",
-        "table:@restock_requests:update",
-        "table:@restock_requests:delete",
         "table:@enquiries:read",
-        "table:@enquiries:create",
-        "table:@enquiries:update",
-        "table:@enquiries:delete",
         "table:@news_signups:read",
-        "table:@news_signups:create",
-        "table:@news_signups:update",
-        "table:@news_signups:delete",
         "table:@withdrawals:read",
-        "table:@withdrawals:update",
         "table:@messages:read",
-        "table:@messages:create",
-        "table:@messages:update",
         "table:@points_rules:read",
-        "table:@points_rules:create",
-        "table:@points_rules:update",
-        "table:@points_rules:delete",
         "table:@orders:read_pii",
         "table:@customers:read_pii",
         "table:@enquiries:read_pii",
@@ -19620,72 +20439,63 @@
         "table:@withdrawals:read_pii",
         "payments:@:refund",
         "shipping:@:book",
-        "shipping:@:cancel"
+        "shipping:@:cancel",
+        "table:@orders:create",
+        "table:@orders:update",
+        "table:@order_lines:create",
+        "table:@order_lines:update",
+        "table:@payments:create",
+        "table:@payments:update",
+        "table:@payment_refunds:create",
+        "table:@payment_refunds:update",
+        "table:@returns:update",
+        "table:@return_lines:update",
+        "table:@withdrawals:update",
+        "table:@messages:update",
+        "table:@products:update",
+        "table:@option_values:create",
+        "table:@variants:create",
+        "table:@variants:update",
+        "table:@product_pictures:create",
+        "table:@product_pictures:update",
+        "table:@product_pictures:delete",
+        "table:@settings:update"
       ],
       "limits": {
         "orders": {
-          "writable": [
-            "counter",
-            "customer_id",
-            "name",
-            "email",
-            "phone",
-            "ship_name",
-            "address_line1",
-            "address_line2",
-            "city",
-            "zip",
-            "region_id",
-            "language",
-            "pickup",
-            "offer_id",
-            "email_optional_shop",
-            "eu_at_order",
-            "legal_version",
-            "terms_accepted_at",
-            "legal_assumed",
-            "transfer_days",
-            "shop_bank_details",
-            "carrier",
-            "tracking",
-            "new_number_at",
-            "words_changed_at",
-            "cancel_reason",
-            "staff_note",
-            "link_stopped",
-            "status"
-          ],
           "creatable": [
             "counter",
-            "customer_id",
+            "pay_method",
             "name",
+            "language",
+            "pickup",
             "email",
             "phone",
+            "staff_note",
+            "told_reviews",
+            "customer_id",
             "ship_name",
             "address_line1",
             "address_line2",
-            "city",
             "zip",
+            "city",
             "region_id",
-            "language",
-            "pickup",
-            "offer_id",
-            "email_optional_shop",
-            "eu_at_order",
-            "legal_version",
-            "terms_accepted_at",
-            "legal_assumed",
-            "transfer_days",
-            "shop_bank_details",
+            "offer_id"
+          ],
+          "writable": [
+            "status",
+            "cancel_reason",
             "carrier",
             "tracking",
             "new_number_at",
             "words_changed_at",
-            "cancel_reason",
             "staff_note",
-            "link_stopped",
-            "told_reviews",
-            "pay_method"
+            "ship_name",
+            "address_line1",
+            "address_line2",
+            "zip",
+            "city",
+            "phone"
           ],
           "creatableValues": {
             "pay_method": [
@@ -19701,7 +20511,30 @@
             ]
           }
         },
+        "order_lines": {
+          "creatable": [
+            "order_id",
+            "variant_id",
+            "qty",
+            "lettering"
+          ],
+          "writable": [
+            "lettering",
+            "lettering_change_reason"
+          ]
+        },
         "payments": {
+          "creatable": [
+            "order_id",
+            "method",
+            "amount",
+            "paid_at",
+            "note",
+            "client_key"
+          ],
+          "writable": [
+            "note"
+          ],
           "readable": [
             "id",
             "order_id",
@@ -19712,6 +20545,7 @@
             "amount",
             "card_balance_after",
             "returned",
+            "may_return",
             "refunded_elsewhere",
             "kept",
             "paid_at",
@@ -19720,23 +20554,12 @@
             "payment_ref",
             "provider"
           ],
-          "creatable": [
-            "order_id",
-            "method",
-            "amount",
-            "paid_at",
-            "note",
-            "client_key"
-          ],
           "creatableValues": {
             "method": [
               "transfer",
               "cash"
             ]
-          },
-          "writable": [
-            "note"
-          ]
+          }
         },
         "payment_refunds": {
           "creatable": [
@@ -19750,6 +20573,21 @@
             "reason"
           ]
         },
+        "returns": {
+          "writable": [
+            "status",
+            "staff_reason",
+            "staff_note",
+            "shipping_refund"
+          ]
+        },
+        "return_lines": {
+          "writable": [
+            "restock",
+            "received",
+            "void_at"
+          ]
+        },
         "withdrawals": {
           "writable": [
             "order_id",
@@ -19757,24 +20595,143 @@
             "staff_note"
           ]
         },
-        "order_lines": {
+        "messages": {
           "writable": [
-            "order_id",
-            "variant_id",
-            "qty",
-            "lettering",
-            "lettering_change_reason",
-            "discount",
-            "returnable"
+            "status"
           ],
+          "writableValues": {
+            "status": [
+              "queued"
+            ]
+          }
+        },
+        "products": {
+          "writable": [
+            "name",
+            "category_id",
+            "price",
+            "blurb",
+            "description",
+            "specs",
+            "size_guide_id",
+            "takes_lettering",
+            "lettering_limit",
+            "lettering_prompt",
+            "lettering_hint",
+            "featured",
+            "new_until",
+            "status"
+          ]
+        },
+        "option_values": {
           "creatable": [
-            "order_id",
-            "variant_id",
-            "qty",
-            "lettering",
-            "lettering_change_reason",
-            "discount",
-            "returnable"
+            "product_id",
+            "kind",
+            "code",
+            "label",
+            "position"
+          ]
+        },
+        "variants": {
+          "creatable": [
+            "product_id",
+            "colour_id",
+            "size_id",
+            "sku",
+            "active",
+            "weight_g"
+          ],
+          "writable": [
+            "active",
+            "sold_out"
+          ]
+        },
+        "product_pictures": {
+          "creatable": [
+            "product_id",
+            "colour_id",
+            "picture",
+            "alt",
+            "position"
+          ],
+          "writable": [
+            "colour_id",
+            "picture",
+            "alt",
+            "position"
+          ]
+        },
+        "settings": {
+          "writable": [
+            "shop_name",
+            "email",
+            "phone",
+            "address_line1",
+            "address_line2",
+            "city",
+            "state_code",
+            "zip",
+            "home_country",
+            "tax_mode",
+            "vat_rate",
+            "ref_prefix",
+            "first_number",
+            "pay_hold_minutes",
+            "transfer_on",
+            "transfer_name",
+            "transfer_bank",
+            "transfer_routing",
+            "transfer_account",
+            "transfer_iban",
+            "transfer_bic",
+            "transfer_days",
+            "return_days",
+            "refund_shipping_faulty",
+            "promise_1",
+            "promise_2",
+            "promise_3",
+            "about",
+            "logo",
+            "tab_icon",
+            "home_title",
+            "home_sub",
+            "shop_language",
+            "announcement_on",
+            "announcement_text",
+            "announcement_link",
+            "skin",
+            "tagline",
+            "accent",
+            "accent_dark",
+            "accent_2",
+            "accent_2_dark",
+            "page_bg",
+            "page_bg_dark",
+            "surface_bg",
+            "surface_bg_dark",
+            "heading_face",
+            "text_face",
+            "shape",
+            "home_sections",
+            "announcement_link_label",
+            "footer_contact",
+            "footer_links",
+            "hero_picture",
+            "hero_picture_alt",
+            "story_picture",
+            "story_picture_alt",
+            "privacy",
+            "terms",
+            "shipping_text",
+            "returns_text",
+            "review_link",
+            "reviews_on",
+            "reviews_public",
+            "reviews_publish",
+            "reviews_publish_noted",
+            "sells_eu",
+            "legal_notice",
+            "withdrawal_info"
           ]
         }
       },
@@ -20037,13 +20994,10 @@
         "table:@order_lines:read",
         "table:@returns:read",
         "table:@return_lines:read",
-        "table:@points_rules:read",
         "table:@orders:read_pii",
         "table:@orders:update",
         "table:@returns:update",
         "table:@return_lines:update",
-        "table:@points_rules:create",
-        "table:@points_rules:update",
         "shipping:@:book"
       ],
       "limits": {
@@ -20313,24 +21267,6 @@
               "reserved",
               "low",
               "state"
-            ]
-          }
-        },
-        {
-          "addOn": "offers",
-          "table": "settings",
-          "actions": [
-            "read"
-          ],
-          "limit": {
-            "readable": [
-              "points_state",
-              "points_by",
-              "points_each",
-              "points_from",
-              "points_months",
-              "points_warn_days",
-              "points_terms"
             ]
           }
         }
@@ -21270,6 +22206,9 @@
         "client_key",
         "legal_version",
         "no_review_request",
+        "rate_each",
+        "rate_by",
+        "rate_from",
         "ship_name",
         "address_line1",
         "address_line2",
@@ -21534,7 +22473,10 @@
         "language",
         "client_key",
         "legal_version",
-        "no_review_request"
+        "no_review_request",
+        "rate_each",
+        "rate_by",
+        "rate_from"
       ],
       "requires": [
         "name",
@@ -21731,6 +22673,9 @@
         "client_key",
         "legal_version",
         "no_review_request",
+        "rate_each",
+        "rate_by",
+        "rate_from",
         "ship_name",
         "address_line1",
         "address_line2",
@@ -21990,7 +22935,10 @@
         "language",
         "client_key",
         "legal_version",
-        "no_review_request"
+        "no_review_request",
+        "rate_each",
+        "rate_by",
+        "rate_from"
       ],
       "requires": [
         "name",
@@ -22180,6 +23128,9 @@
         "client_key",
         "legal_version",
         "no_review_request",
+        "rate_each",
+        "rate_by",
+        "rate_from",
         "ship_name",
         "region_id",
         "offer_id",
@@ -22438,6 +23389,9 @@
         "client_key",
         "legal_version",
         "no_review_request",
+        "rate_each",
+        "rate_by",
+        "rate_from",
         "ship_name",
         "region_id",
         "offer_id",
@@ -23084,7 +24038,8 @@
         "points_from",
         "points_months",
         "points_warn_days",
-        "points_terms"
+        "points_terms",
+        "points_rated"
       ]
     },
     {

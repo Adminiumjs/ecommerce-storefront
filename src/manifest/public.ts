@@ -223,7 +223,7 @@ const CATALOGUE = [
 ];
 
 /** The points program: whether it is on, what an order brings, how long points are kept, and the terms a customer says yes to. */
-export const POINTS_SELECT = ["id", "points_on", "points_by", "points_each", "points_from", "points_months", "points_warn_days", "points_terms"];
+export const POINTS_SELECT = ["id", "points_on", "points_by", "points_each", "points_from", "points_months", "points_warn_days", "points_terms", "points_rated"];
 
 // ── placing an order ─────────────────────────────────────────────────────────
 
@@ -317,6 +317,9 @@ function placeOrder(kind: Kind, pay: Pay, pickup = false, noEmail = false) {
       "legal_version",
       // The checkout's "no" to a review request: only where the order has an address to be asked at.
       ...(noEmail ? [] : ["no_review_request"]),
+      // How points count, as the page said it to the customer. Offers & gift cards goes by it only where such a rate was
+      // in force as the order was made, so what a browser writes here is worth nothing by itself.
+      ...(noEmail ? [] : ["rate_each", "rate_by", "rate_from"]),
       ...(sent ? ["ship_name", "address_line1", "address_line2", "city", "zip", "region_id", "offer_id", "phone"] : []),
       ...(pickup ? ["ship_name", "region_id", "offer_id", "phone"] : []),
     ],

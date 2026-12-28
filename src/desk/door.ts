@@ -298,6 +298,8 @@ export interface DeskDoor {
    * them. Absent in the demo; nothing for a role that may not write the row.
    */
   carryPoints?(): Promise<void>;
+  /** Points are on in Offers & gift cards, and the shop waits for the owner's desk to carry the rules: said to who may not. */
+  pointsWait?(): Promise<boolean>;
   /** The points of whoever has this address; null for nobody, or while the shop has no program. */
   customerPoints?(email: string): Promise<CustomerPoints | null>;
 

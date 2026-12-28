@@ -29,6 +29,7 @@
  */
 import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
 
+import { BOOKS_COLUMNS } from "./sums.ts";
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { CUTOFF, SHIP_DAYS, VAN_DAYS } from "./settings.ts";
@@ -101,7 +102,19 @@ const REVIEW_ASK = {
 // for an add-on.
 
 /** 1 once the order is on its way or in the buyer's hands and was made while points were on; empty otherwise. */
-const POINTS_DUE = { if: [{ and: [{ or: [{ eq: ["status", "shipped"] }, { eq: ["status", "handed"] }] }, { eq: ["points_on", 1] }] }, 1, { div: [0, 0] }] };
+const NO_POINTS = { div: [0, 0] };
+const POINTS_ARE_DUE = { and: [{ or: [{ eq: ["status", "shipped"] }, { eq: ["status", "handed"] }] }, { eq: ["points_on", 1] }] };
+//
+// Offers takes the moment an order was made, and what of a refund is goods, from 1.0.62. An older one refuses a row that
+// names either, so there are two postings of each: `points_rated` (copied from the program's row, which the desk marks
+// once it sees that Offers) says which of the two a row goes by, and a shop updated before its Offers ships and refunds
+// as it did.
+const POINTS_DUE = { if: [{ eq: ["points_rated", 1] }, NO_POINTS, { if: [POINTS_ARE_DUE, 1, NO_POINTS] }] };
+const POINTS_DUE_RATED = { if: [{ eq: ["points_rated", 1] }, { if: [POINTS_ARE_DUE, 1, NO_POINTS] }, NO_POINTS] };
+const POINTS_BACK = { if: [{ eq: ["points_rated", 1] }, NO_POINTS, { if: [{ eq: ["points_on", 1] }, 1, NO_POINTS] }] };
+const POINTS_BACK_GOODS = { if: [{ eq: ["points_rated", 1] }, { if: [{ eq: ["points_on", 1] }, 1, NO_POINTS] }, NO_POINTS] };
+/** The add-on's answer to the program's row: which of the two postings a new row goes by. */
+const RATED = { personal: false, default: { from: { table: "points_rules", column: "points_rated" } } };
 
 /** The record of a sale and its money, kept for the tax years whoever asks to be forgotten. */
 const KEPT_FOR_TAX = { law: "tax" } as const;
@@ -268,6 +281,10 @@ export const ORDER_STATES: Record<string, string> = {
 
 /** The orders a code's "first order" and the customer's own counts read: every one that was paid. */
 export const COUNTED = ["paid", "packed", "shipped", "sent", "handed"];
+
+/** The states an order takes lines in, and the ones its lines may still change in: past them it is on its way, or ended. */
+const WAITS_FOR_MONEY = ["paying", "awaiting_transfer"];
+const OPEN_ORDER = [...WAITS_FOR_MONEY, "paid", "packed"];
 
 /** Every way an order ends cancelled: the customer, the shop, or the clock when it was never paid. */
 export const CANCEL_REASONS: Record<string, string> = {
@@ -836,6 +853,15 @@ export const TABLES: Table[] = [
         post: { on: { column: "points_due", set: true } },
         map: { email: "email", base: "net", app: { value: "ecommerce-shop" }, label: "number" },
       },
+      // The same, at the rate in force when the order was made: a rate changed while it was open changes nothing of it.
+      // What the page said is looked at only for one that was open while the rate changed.
+      {
+        id: "points-rated",
+        into: { addOn: "offers", ledger: "points", action: "points-earn" },
+        needs: "points",
+        post: { on: { column: "points_due_rated", set: true } },
+        map: { email: "email", base: "net", app: { value: "ecommerce-shop" }, label: "number", rated_at: "placed_at", rate: "rate_each", rate_by: "rate_by", rate_from: "rate_from" },
+      },
     ],
     states: {
       column: "status",
@@ -874,9 +900,10 @@ export const TABLES: Table[] = [
       // guard of its own (`address_open`): one that left with the shop's van may still be put right.
       lock: { when: ["shipped", "sent", "handed", "cancelled"], except: ["link_stopped", "staff_note", "tracking", "carrier", "label_tracking", "label_carrier", "new_number_at", "cancel_reason", ...HEARD, ...VAN_ADDRESS] },
       children: {
-        order_lines: { via: "order_id", lock: true },
-        gift_lines: { via: "order_id", lock: true },
-        order_codes: { via: "order_id", lock: true },
+        // Nothing is put on an order once it is paid: what is added then would go out with nobody paying for it.
+        order_lines: { via: "order_id", createIn: WAITS_FOR_MONEY, changeIn: OPEN_ORDER },
+        gift_lines: { via: "order_id", createIn: WAITS_FOR_MONEY, changeIn: OPEN_ORDER },
+        order_codes: { via: "order_id", createIn: WAITS_FOR_MONEY, changeIn: OPEN_ORDER },
         // A gift card pays while the order waits for its money; a payment online lands then; a transfer is
         // recorded while it waits, or after the cancel when it came late (it is then given back by hand).
         payments: { via: "order_id", createIn: ["paying", "awaiting_transfer", "cancelled"] },
@@ -1150,6 +1177,15 @@ export const TABLES: Table[] = [
       // Whether the shop's points were on when it was made (the program's row, kept with it), and whether it is to bring any.
       int("points_on", "Counts for points", { ...opt, hidden: true, rules: { personal: false, default: { from: { table: "points_rules", column: "points_on" } } } }),
       int("points_due", "Brings points", { ...opt, hidden: true, rules: { personal: false, formula: POINTS_DUE } }),
+      int("points_rated", "Points at the rate of its day", { ...opt, hidden: true, rules: RATED }),
+      int("points_due_rated", "Brings points at the rate of its day", { ...opt, hidden: true, rules: { personal: false, formula: POINTS_DUE_RATED } }),
+      // What the page said an order brings, as the customer read it. Offers takes it only where such a rate was in force.
+      { ref: "rate_each", type: "decimal", scale: 2, nullable: true, hidden: true, label: l("Points for each, as shown"), rules: { personal: false } },
+      choice("rate_by", "Points counted by, as shown", { money: "Money spent", order: "Order" }, { ...opt, hidden: true }),
+      price("rate_from", "Points from an order of, as shown", { ...opt, hidden: true, rules: { personal: false } }),
+      // What the goods of the whole order cost the customer, their tax with them: what a refund's goods are a part of.
+      money("goods_paid", "Goods as paid", { personal: false, formula: { add: [c0("net"), c0("tax")] } }),
+      ...BOOKS_COLUMNS,
     ],
   },
   {
@@ -1343,7 +1379,9 @@ export const TABLES: Table[] = [
       // What it paid: the card's answer, the money taken online, or the transfer the owner recorded.
       amount("amount", "Paid"),
       amount("card_balance_after", "Left on the card"),
-      money("returned", "Given back", { rollup: { from: "payment_refunds", via: "payment_id", sum: "counted" } }),
+      money("returned", "Given back", { rollup: { from: "payment_refunds", via: "payment_id", sum: "counted", balance: { column: "may_return", of: "amount" }, cap: true } }),
+      // What may still be given back of it, held by Adminium: however it was paid, whoever asks, and three at once.
+      amount("may_return", "Can still be given back"),
       amount("refunded_elsewhere", "Given back at the service"),
       money("kept", "Kept", { formula: { sub: [c0("amount"), { add: [c0("returned"), c0("refunded_elsewhere")] }] } }),
       // When it landed: the payment page's moment, the day the owner says a transfer came, or, for a gift card, the
@@ -1383,9 +1421,19 @@ export const TABLES: Table[] = [
         into: { addOn: "offers", ledger: "points", action: "points-return" },
         needs: "points",
         via: "order_id",
-        post: { on: { column: "points_on", set: true, own: true } },
+        post: { on: { column: "points_back", set: true, own: true } },
         reverse: { on: { column: "refund_state", in: ["not-sent"], own: true } },
         map: { order: "order_id", amount: "amount", order_base: { parent: "net" }, order_total: { parent: "total" }, app: { value: "ecommerce-shop" } },
+      },
+      // The same, by what of it is for goods: shipping given back alone takes no points, all the goods take them all.
+      {
+        id: "points-back-goods",
+        into: { addOn: "offers", ledger: "points", action: "points-return" },
+        needs: "points",
+        via: "order_id",
+        post: { on: { column: "points_back_goods", set: true, own: true } },
+        reverse: { on: { column: "refund_state", in: ["not-sent"], own: true } },
+        map: { order: "order_id", amount: "amount", order_base: { parent: "net" }, order_total: { parent: "total" }, goods: "goods", order_goods: { parent: "goods_paid" }, app: { value: "ecommerce-shop" } },
       },
     ],
     columns: [
@@ -1394,17 +1442,27 @@ export const TABLES: Table[] = [
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
       fk("order_id", "orders", "Order", { ...opt, rules: frozen("payment_id", "order_id") }),
       fk("return_id", "returns", "Return", opt),
-      choice("method", "Given back", { online: "Online", gift_card: "To the gift card", transfer: "By bank transfer" }, { rules: frozen("payment_id", "method") }),
+      choice("method", "Given back", { online: "Online", gift_card: "To the gift card", transfer: "By bank transfer", cash: "In cash" }, { rules: frozen("payment_id", "method") }),
       { ref: "amount", type: "decimal", scale: "currency", label: l("Amount"), rules: { validation: { min: 0.01 } } },
       text("reason", 120, "Reason", opt),
       at("made_at", "Made", { ...opt, rules: stamp("now", onCreate) }),
       text("made_by", 80, "Made by", { ...opt, rules: stamp({ byOrigin: { public: "customer", staff: "user-name" } }, onCreate) }),
       bool("automatic", "Refunded automatically", false),
       choice("refund_state", "Refund", { asked: "Asked", pending: "On its way", done: "Refunded", "not-sent": "Not sent" }, opt),
+      // The day a refund that was asked for went through, as a bookkeeper asks for it; empty where the money was given back at once.
+      at("refund_done_at", "Refund done", { ...opt, rules: { personal: false, stamp: { set: "now", on: onState("refund_state", "done") } } }),
       text("provider_ref", 255, "Refund reference", opt),
       money("counted", "Counted", { formula: { if: [{ eq: ["refund_state", "not-sent"] }, 0, "amount"] } }),
       // Whether the order was one points are kept for: only then is Offers told of what went back.
       int("points_on", "Counts for points", { ...opt, hidden: true, rules: { personal: false, ...frozen("order_id", "points_on") } }),
+      // What of it is for goods. A return knows: its pieces, beside the shipping given back with them. A refund without
+      // one counts as goods first (Offers never takes more points than the goods brought).
+      money("return_goods", "The return's pieces", { personal: false, ...frozen("return_id", "refund_goods") }),
+      money("return_amount", "The return's refund", { personal: false, ...frozen("return_id", "refund_amount") }),
+      money("goods", "For goods", { personal: false, formula: { if: [{ isNull: "return_id" }, "amount", { min: ["amount", { round: [{ div: [{ mul: ["amount", c0("return_goods")] }, "return_amount"] }, 2] }] }] } }),
+      int("points_rated", "Points by what is for goods", { ...opt, hidden: true, rules: RATED }),
+      int("points_back", "Takes points back", { ...opt, hidden: true, rules: { personal: false, formula: POINTS_BACK } }),
+      int("points_back_goods", "Takes points back for the goods", { ...opt, hidden: true, rules: { personal: false, formula: POINTS_BACK_GOODS } }),
     ],
   },
   {
@@ -1520,8 +1578,10 @@ export const TABLES: Table[] = [
       }),
       // Put back in stock when it comes in: said at Received, off for a faulty piece.
       bool("restock", "Put back in stock", true),
+      // Where its return is, kept with it: a piece is received once its return is approved, never before.
+      copied("return_status", 16, "Return", follow("return_id", "status")),
       // Marked by the desk's Received, one piece at a time; the moment it was is Adminium's.
-      bool("received", "Received", false),
+      { ref: "received", type: "bool", default: false, label: l("Received"), rules: { changes: [{ to: [true], while: { column: "return_status", in: ["approved"] } }] } },
       at("received_at", "Received at", { ...opt, rules: stamp("now", { column: "received", values: [true] }) }),
       // Set by the desk's Decline, on each piece before the return moves: its pieces are free to come back in another.
       // (A copy that follows the return cannot feed the order line's total; the desk writes it in the same sheet.)
@@ -1622,7 +1682,7 @@ export const TABLES: Table[] = [
   },
   {
     // The points program as Offers & gift cards has it, in one row: Offers keeps its rules off every public page, and a
-    // customer must read the terms before they say yes. The desk writes the row as it opens, and marks it off once
+    // customer must read the terms before they say yes. The owner's desk writes the row as it opens, and marks it off once
     // Offers is gone or its points are (`src/desk/points.tsx`). It is set in Offers, never here.
     ref: "points_rules",
     label: l("Points program"),
@@ -1640,6 +1700,8 @@ export const TABLES: Table[] = [
       int("points_months", "Months points are kept", { ...opt, rules: { personal: false } }),
       int("points_warn_days", "Days a customer is told before points end", { ...opt, rules: { personal: false } }),
       { ref: "points_terms", type: "text", nullable: true, label: l("Terms of the points program"), rules: { personal: false } },
+      // 1 once Offers takes the moment an order was made and what of a refund is goods (1.0.62).
+      int("points_rated", "Points at the rate of the day", { ...opt, rules: { personal: false } }),
     ],
   },
 ];

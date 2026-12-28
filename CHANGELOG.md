@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.46 (December 2026)
+
+Needs Adminium **0.4.17 or later**, as 0.2.45 did. Update the shop and Offers & gift cards in either
+order; what is new about points needs Offers **1.0.62**. It updates an install on 0.2.45 in place and
+keeps every row.
+
+- **An order keeps the points it promised.** It brings points at the rate in force when it was
+  made. A rate changed while a parcel waits changes nothing of it.
+- **A refund takes back the points of the goods, not of the shipping.** Give back everything, and
+  all of the order's points go; give back shipping with a return, and none go for that.
+- **No more goes back than was paid.** Adminium refuses a refund above what is left of its payment,
+  whether it was paid online, by bank transfer, in cash or with a gift card, and also when several
+  people give it back at the same moment.
+- **Cash given back is called cash.** Money for a sale paid in cash goes back "In cash" instead of
+  "By bank transfer".
+- **The roles are narrower.** Managers and packers write what the desk has a button for, and
+  nothing else, through the API too. Nothing is added to an order once it is paid, and a returned
+  piece is received only after its return is approved.
+- **Only the owner's desk carries the points program's rules** to the shop. The manager's
+  desk says on Today when that is due.
+- **The customer's points page says more:** where each point came from when it was not here, and
+  before leaving, what they lose, what they still owe and how long their address is kept.
+
 ## 0.2.45 (December 2026)
 
 Needs Adminium **0.4.17 or later**, as 0.2.44 did: update Adminium first, then the shop, then

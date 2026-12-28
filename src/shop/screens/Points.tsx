@@ -12,7 +12,7 @@ import { Award, Banknote, CheckCircle2, CircleAlert, Gift, Ticket, Undo2, X } fr
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { POINTS_APP, type HeldReward, type PointsReward } from "../../points.ts";
+import { POINTS_APP, type HeldReward, type MyPoints, type PointsEntry, type PointsReward } from "../../points.ts";
 import { count, dayYear, minus, money, shopDay } from "../format.ts";
 import { ShopLink, useDialog } from "../parts.tsx";
 import { answerAsk, askPoints, doPoints, offerFor, openPoints, orderBrings, standing, usePoints } from "../points.ts";
@@ -298,6 +298,23 @@ const KIND: Readonly<Record<string, MessageKey>> = {
   bring: "points.kind.bring",
 };
 
+/** Where points of another of the owner's apps come from: a place, never that app's own number. */
+const PLACE: Readonly<Record<string, MessageKey>> = {
+  pos: "points.place.pos",
+  ordering: "points.place.ordering",
+  bookings: "points.place.bookings",
+  [POINTS_APP]: "points.place.shop",
+};
+
+/** What stands beside a line of points: the order or the place, the reward, or what the owner wrote for the customer. */
+function Beside({ entry }: { entry: PointsEntry }) {
+  const { t } = useSay();
+  if (entry.kind === "swap" || entry.kind === "undo") return entry.label === null || /^\d+$/.test(entry.label) ? null : <><bdi>{entry.label}</bdi> · </>;
+  if (entry.kind === "adjust") return entry.said === null ? null : <><bdi>{entry.said}</bdi> · </>;
+  if (entry.kind === "end" || entry.app === null) return null;
+  return <>{entry.app === POINTS_APP && entry.label !== null ? t("points.at.order", { number: entry.label }) : t(PLACE[entry.app] ?? "points.place.other")} · </>;
+}
+
 /** The questions, every point there was, and the program's terms. */
 function PointsDialogs() {
   const ask = usePoints((s) => s.ask);
@@ -308,6 +325,14 @@ function PointsDialogs() {
       {open !== null && <Sheet which={open} />}
     </>
   );
+}
+
+/** What leaving does, said before it is pressed: what goes, and what is kept for how long. */
+function leaving(say: ReturnType<typeof useSay>, balance: number, keeps: MyPoints["keeps"], holds: boolean): string {
+  const { t } = say;
+  if (keeps === "year") return [t("points.leave.owed", { points: say.points(-balance) }), ...(holds ? [t("points.leave.unused")] : [])].join(" ");
+  if (keeps === "days") return [...(balance > 0 ? [t("points.leave.lose", { points: say.points(balance) })] : []), t("points.leave.days")].join(" ");
+  return balance > 0 ? t("points.leave.body", { points: say.points(balance) }) : balance < 0 ? t("points.leave.open") : t("points.leave.none");
 }
 
 function Ask() {
@@ -328,7 +353,7 @@ function Ask() {
     return <ConfirmSheet {...common} tone="accent" title={t("points.swap.title", { reward: say.own(reward.name) })} text={text} confirm={t("points.swap")} />;
   }
   if (ask.kind === "undo") return <ConfirmSheet {...common} tone="accent" title={t("points.undo.title", { reward: say.own(ask.held.name) })} text={t("points.undo.body", { points: say.points(ask.held.points) })} confirm={t("points.undo")} />;
-  return <ConfirmSheet {...common} title={t("points.leave.title")} text={balance > 0 ? t("points.leave.body", { points: say.points(balance) }) : balance < 0 ? t("points.leave.open") : t("points.leave.none")} confirm={t("points.leave.yes")} />;
+  return <ConfirmSheet {...common} title={t("points.leave.title")} text={leaving(say, balance, mine?.keeps ?? null, (mine?.held.length ?? 0) > 0)} confirm={t("points.leave.yes")} />;
 }
 
 function Sheet({ which }: { which: "entries" | "terms" }) {
@@ -366,15 +391,8 @@ function Sheet({ which }: { which: "entries" | "terms" }) {
                   <span className="nl-min0">
                     <strong>{t(KIND[one.kind] ?? "points.kind.adjust")}</strong>
                     <small>
+                      <Beside entry={one} />
                       {say.day(shopDay(one.at, zone) ?? "")}
-                      {one.app === POINTS_APP && (one.kind === "earn" || one.kind === "return") && one.label !== null ? (
-                        <> · {t("points.at.order", { number: one.label })}</>
-                      ) : (one.kind === "swap" || one.kind === "undo") && one.label !== null ? (
-                        <>
-                          {" "}
-                          · <bdi>{one.label}</bdi>
-                        </>
-                      ) : null}
                     </small>
                   </span>
                   <span className="nl-mono" dir="ltr">
