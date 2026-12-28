@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.47 (unreleased)
+
+Needs Adminium **0.4.17 or later**, as 0.2.46 did. It updates an install on 0.2.46 in place and
+keeps every row, every setting and the look the shop wears.
+
+- **The five looks are redrawn.** Outfitter is white and ink, with the photograph across the whole
+  page. Soft is warm and rounded, with a quiet colour under each product. Editorial is set like a
+  magazine. Poster is one yellow block and very large letters. Field Kit is a technical catalogue
+  in cells and price lists. Each keeps its name, its place in Settings and your own accent, page
+  colour, faces, sections and texts.
+- **A mark and a lettered logo are told apart.** A logo about as wide as it is high gets the shop's
+  name beside it; a wide one carries the name already, so it stands alone. In every look.
+- **The sample has real pictures:** each product in every colour it is sold in, the categories,
+  the home page, the shop's story, a logo and a browser tab icon. Made for this sample: no real
+  person, place or brand is in them.
+- **The order button** has the shop's new 4px corner (skin contract 1.8). A skin made for 1.7 or
+  earlier fits as it is.
+- The staff desk looks as it did.
+
 ## 0.2.46 (December 2026)
 
 Needs Adminium **0.4.17 or later**, as 0.2.45 did. Update the shop and Offers & gift cards in either
