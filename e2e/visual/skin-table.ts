@@ -4,7 +4,7 @@
  * once; Outfitter keeps its full table in `shop.visual.ts`.
  *
  * The demo wears the skin by its address (`?skin=<id>`, the demo only) and
- * shows its made-up product photos (`photos=1`), so a photo-led skin is judged
+ * shows its product photos (`photos=1`), so a photo-led skin is judged
  * as drawn and Outfitter's own shots never move.
  *
  *   group   states                                  looks                                   shots

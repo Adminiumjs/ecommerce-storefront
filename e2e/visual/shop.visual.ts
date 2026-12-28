@@ -320,6 +320,15 @@ const ALLOWED: Allowed[] = [
 
 // ── the run ─────────────────────────────────────────────────────────────────
 
+/** The states shot with the sample's photographs; every other one shows the shop before its owner added a picture, which is lighter to keep. */
+const PICTURED = new Set(["home", "product", "theme-home"]);
+
+/** The address with the demo's pictures turned off, before its hash. */
+function withoutPhotos(path: string): string {
+  const [base = "", hash] = path.split("#");
+  return `${base}${base.includes("?") ? "&" : "?"}photos=0${hash === undefined ? "" : `#${hash}`}`;
+}
+
 for (const state of STATES) {
   test.describe(state.id, () => {
     for (const look of state.looks) {
@@ -327,7 +336,7 @@ for (const state of STATES) {
       test(name, async ({ page }, info) => {
         const outside = watchOutside(page, info);
 
-        await open(page, look, state.path);
+        await open(page, look, PICTURED.has(state.id) ? state.path : withoutPhotos(state.path));
         await state.drive?.(page);
         await expect(page.locator(state.proof).first(), `never reached ${state.proof}`).toBeVisible({ timeout: 15_000 });
         await still(page);

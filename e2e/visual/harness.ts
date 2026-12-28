@@ -58,11 +58,18 @@ export async function open(page: Page, look: Look, path: string): Promise<void> 
   await expect(page.locator("html")).toHaveAttribute("dir", look.lang === "ar-EG" ? "rtl" : "ltr");
 }
 
-/** Everything drawn and still: fonts in, no toast passing, two frames painted. */
+/** Everything drawn and still: fonts and pictures in, no toast passing, two frames painted. */
 export async function still(page: Page): Promise<void> {
   await expect(page.locator(".nl-toast")).toHaveCount(0, { timeout: 8_000 });
   await page.evaluate(async () => {
     await document.fonts.ready;
+    // A picture below the fold is loaded only as it nears: a whole-page shot has them all.
+    await Promise.all(
+      Array.from(document.images).map((img) => {
+        img.loading = "eager";
+        return img.decode().catch(() => undefined);
+      }),
+    );
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
 }

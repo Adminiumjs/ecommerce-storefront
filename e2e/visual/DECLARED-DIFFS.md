@@ -202,3 +202,11 @@ Two states are new and one moved; nothing else moved (the full run matched every
 - **New: `checkout-reward`** (5 looks): that reward on an order, its line in the summary, and what the order brings.
 
 Made by the `visual` workflow itself, in its Playwright image.
+
+## The looks redrawn (0.2.47)
+
+Every baseline was made again: the five looks are new drawings, on new tokens, and the desk's own
+tokens moved to `src/desk/tokens.css` with their old values. The skins' states, and Outfitter's `home`,
+`product` and `theme-home`, are shot with the sample's photographs (`seeds/photos`); Outfitter's
+other states open with `photos=0`, which shows the shop before its owner added a picture and keeps
+the files small. `still()` now waits for every picture on the page.
