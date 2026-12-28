@@ -87,15 +87,21 @@ describe("the shop's skin contract", () => {
     expect(validateSkin(read("skins/fernlight/skin.json"), contract, { files: manifest.addOn.skin.assets }).problems).toEqual([]);
   });
 
-  it("adds the reviews' two rules screens and their route, and changes nothing else (1.7): a 1.6 skin fits as it is", () => {
-    expect(contract.contract).toBe("1.7");
+  it("moves only the contract button's corner (1.8): a 1.7 skin fits as it is", () => {
+    expect(contract.contract).toBe("1.8");
     expect(contract.kit).toBe("1.3");
-    const changes = diffContracts(read("skin-contracts/1.6.json") as SkinContract, contract);
+    const changes = diffContracts(read("skin-contracts/1.7.json") as SkinContract, contract);
+    expect(changes.map((c) => [c.kind, c.path])).toEqual([["additive", "contractRadius"]]);
+    expect(read("skin-contracts/1.8.json")).toEqual(contract);
+  });
+
+  it("adds the reviews' two rules screens and their route, and changes nothing else (1.7): a 1.6 skin fits as it is", () => {
+    const reviews = read("skin-contracts/1.7.json") as SkinContract;
+    const changes = diffContracts(read("skin-contracts/1.6.json") as SkinContract, reviews);
     expect(changes.every((c) => c.kind === "additive"), JSON.stringify(changes)).toBe(true);
     expect(changes.map((c) => c.path).sort()).toEqual(changes.map((c) => c.path).filter((p) => /route|screen|rules/.test(p)).sort());
     expect(SKIN.screenOf("reviews")).toBe("rules");
     expect(SKIN.screenOf("review")).toBe("rules");
-    expect(read("skin-contracts/1.7.json")).toEqual(contract);
     const manifest = read("skins/fernlight/manifest.json") as { addOn: { skin: { assets: string[] } } };
     expect(validateSkin(read("skins/fernlight/skin.json"), contract, { files: manifest.addOn.skin.assets }).problems).toEqual([]);
   });

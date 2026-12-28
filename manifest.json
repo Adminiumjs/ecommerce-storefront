@@ -98,7 +98,7 @@
       },
       "instances": true,
       "skin": {
-        "contract": "1.7"
+        "contract": "1.8"
       }
     }
   ],
@@ -1698,10 +1698,14 @@
               "system",
               "serif",
               "rounded",
+              "instrument",
+              "figtree",
               "nunito",
               "pacifico",
+              "newsreader",
               "fraunces",
               "libre-franklin",
+              "sofia-condensed",
               "bricolage",
               "dm-sans",
               "archivo",
@@ -1761,6 +1765,12 @@
                     "zh-CN": "圆体",
                     "zh-TW": "圓體"
                   },
+                  "instrument": {
+                    "en-US": "Instrument Sans"
+                  },
+                  "figtree": {
+                    "en-US": "Figtree"
+                  },
                   "nunito": {
                     "en-US": "Nunito",
                     "de-DE": "Nunito",
@@ -1781,6 +1791,9 @@
                     "zh-CN": "Pacifico",
                     "zh-TW": "Pacifico"
                   },
+                  "newsreader": {
+                    "en-US": "Newsreader"
+                  },
                   "fraunces": {
                     "en-US": "Fraunces",
                     "de-DE": "Fraunces",
@@ -1800,6 +1813,9 @@
                     "ar-EG": "Libre Franklin",
                     "zh-CN": "Libre Franklin",
                     "zh-TW": "Libre Franklin"
+                  },
+                  "sofia-condensed": {
+                    "en-US": "Sofia Sans Extra Condensed"
                   },
                   "bricolage": {
                     "en-US": "Bricolage Grotesque",
@@ -1853,10 +1869,14 @@
               "system",
               "serif",
               "rounded",
+              "instrument",
+              "figtree",
               "nunito",
               "pacifico",
+              "newsreader",
               "fraunces",
               "libre-franklin",
+              "sofia-condensed",
               "bricolage",
               "dm-sans",
               "archivo",
@@ -1916,6 +1936,12 @@
                     "zh-CN": "圆体",
                     "zh-TW": "圓體"
                   },
+                  "instrument": {
+                    "en-US": "Instrument Sans"
+                  },
+                  "figtree": {
+                    "en-US": "Figtree"
+                  },
                   "nunito": {
                     "en-US": "Nunito",
                     "de-DE": "Nunito",
@@ -1936,6 +1962,9 @@
                     "zh-CN": "Pacifico",
                     "zh-TW": "Pacifico"
                   },
+                  "newsreader": {
+                    "en-US": "Newsreader"
+                  },
                   "fraunces": {
                     "en-US": "Fraunces",
                     "de-DE": "Fraunces",
@@ -1955,6 +1984,9 @@
                     "ar-EG": "Libre Franklin",
                     "zh-CN": "Libre Franklin",
                     "zh-TW": "Libre Franklin"
+                  },
+                  "sofia-condensed": {
+                    "en-US": "Sofia Sans Extra Condensed"
                   },
                   "bricolage": {
                     "en-US": "Bricolage Grotesque",

@@ -9,10 +9,10 @@
  * reads in the pane is what a shopper sees.
  *
  * THE FACES. A skin offers its own faces (the ones its sheet serves while it
- * is worn, so a chosen face is always loaded), then Manrope (the shop's own,
- * always served by `base.css`) and three stacks every device has. A
+ * is worn, so a chosen face is always loaded), then Manrope (always served by
+ * `base.css`) and three stacks every device has. A
  * heading-only face (Soft's Pacifico) is never the text. The first of each
- * list is the skin's own. Outfitter offers Manrope and the device's three.
+ * list is the skin's own. Outfitter's is Instrument Sans.
  */
 import type { FaceCatalogue, HoldLook } from "@adminiumjs/skin-kit";
 
@@ -23,7 +23,7 @@ import { POSTER_FACES, POSTER_LOOK } from "./poster/look.ts";
 import { SOFT_FACES, SOFT_LOOK } from "./soft/look.ts";
 import { SKIN_IDS, type SkinId } from "./ids.ts";
 
-/** The faces every skin offers beside its own: the shop's Manrope and the device's three. */
+/** The faces every skin offers beside its own: Manrope and the device's three. */
 export const SHARED_FACES: Readonly<Record<string, Face>> = {
   manrope: { stack: '"Manrope", "Noto Sans Arabic", system-ui, sans-serif', name: "Manrope" },
   system: { stack: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', name: null },
@@ -32,8 +32,13 @@ export const SHARED_FACES: Readonly<Record<string, Face>> = {
 };
 const SHARED = Object.keys(SHARED_FACES);
 
+/** Outfitter's own face, which `base.css` serves whatever is worn: the app's text face and the contract button's. */
+export const OUTFITTER_FACES: Readonly<Record<string, Face>> = {
+  instrument: { stack: '"Instrument Sans", "Noto Sans Arabic", system-ui, sans-serif', name: "Instrument Sans" },
+};
+
 /** Every face any skin offers, by the id the settings keep (`heading_face`, `text_face`). */
-export const FACES: Readonly<Record<string, Face>> = { ...SHARED_FACES, ...SOFT_FACES, ...EDITORIAL_FACES, ...POSTER_FACES, ...FIELDKIT_FACES };
+export const FACES: Readonly<Record<string, Face>> = { ...SHARED_FACES, ...OUTFITTER_FACES, ...SOFT_FACES, ...EDITORIAL_FACES, ...POSTER_FACES, ...FIELDKIT_FACES };
 export const FACE_IDS: readonly string[] = Object.keys(FACES);
 export const isFaceId = (value: unknown): value is string => typeof value === "string" && Object.hasOwn(FACES, value);
 
@@ -46,12 +51,12 @@ export const FACE_CATALOGUE: FaceCatalogue = Object.fromEntries(FACE_IDS.map((id
  * contract button's too, which the owner's accent never moves); its tint is the accent at 10% light, 20% dark.
  */
 export const NORTHLINE_LOOK: SkinLook = {
-  accent: { light: "#4f46e5", dark: "#a5b4fc" },
+  accent: { light: "#17191a", dark: "#f2f2ee" },
   tokens: {
-    light: { "--bg": "#f6f6f8", "--surface": "#ffffff", "--surface-2": "#fafafa", "--surface-3": "#f1f1f4", "--border-control": "#80808b", "--fg": "#191920", "--fg-muted": "#4a4a54", "--fg-subtle": "#5a5a65", "--accent-fg": "#ffffff", "--accent-2": "#0f766e", "--accent-2-fg": "#ffffff", "--pos": "#0b7956", "--warn": "#a45500", "--danger": "#c8263a", "--info": "#1c59e0" },
-    dark: { "--bg": "#0a0a0d", "--surface": "#141419", "--surface-2": "#1a1a20", "--surface-3": "#24242c", "--border-control": "#7a7a86", "--fg": "#f4f4f6", "--fg-muted": "#b7b7c3", "--fg-subtle": "#a1a1ad", "--accent-fg": "#0f0f14", "--accent-2": "#5eead4", "--accent-2-fg": "#0f0f14", "--pos": "#3ecf8e", "--warn": "#e0a458", "--danger": "#ff6b6b", "--info": "#6ea8ff" },
+    light: { "--bg": "#ffffff", "--surface": "#ffffff", "--surface-2": "#f5f5f2", "--surface-3": "#f0f0ec", "--border-control": "#7c7f7c", "--fg": "#17191a", "--fg-muted": "#474b4d", "--fg-subtle": "#5c6062", "--accent-fg": "#ffffff", "--accent-2": "#a83b0e", "--accent-2-fg": "#ffffff", "--pos": "#0b7956", "--warn": "#a45500", "--danger": "#c8263a", "--info": "#1c59e0" },
+    dark: { "--bg": "#121314", "--surface": "#191a1c", "--surface-2": "#202224", "--surface-3": "#2b2d30", "--border-control": "#82857f", "--fg": "#f2f2ee", "--fg-muted": "#c0c2be", "--fg-subtle": "#a6a9a5", "--accent-fg": "#121314", "--accent-2": "#ff9a6b", "--accent-2-fg": "#121314", "--pos": "#3ecf8e", "--warn": "#e0a458", "--danger": "#ff6b6b", "--info": "#6ea8ff" },
   },
-  faces: { heading: [], text: [] },
+  faces: { heading: ["instrument"], text: ["instrument"] },
   accentSoft: { light: 0.1, dark: 0.2 },
 };
 

@@ -176,19 +176,18 @@ describe("the home page, as the shop gives it", () => {
     expect(hero.querySelector(".fk-hero-logo")).toBeNull();
   });
 
-  it("draws New this season and Featured as gear tags, each through the card slot, each with See all", async () => {
+  it("draws New this season and Featured each through the card slot, each with See all", async () => {
     await mount("/");
     for (const id of ["home.new", "home.featured"]) {
       const row = $(`[data-slot='${id}']`)!;
       expect(row.querySelector("h2")?.id).toMatch(/^h-(new|feat)$/);
-      expect(row.querySelector(".fk-section-head .fk-btn")?.getAttribute("href")).toMatch(/^\/shop(\/new)?$/);
+      expect(row.querySelector(".fk-section-head .fk-more")?.getAttribute("href")).toMatch(/^\/shop(\/new)?$/);
       const cards = [...row.querySelectorAll("[data-slot='product.card'] .fk-card")];
       expect(cards.length).toBeGreaterThan(0);
       for (const card of cards) {
         expect(card.getAttribute("href")).toMatch(/^\/p\//);
         expect(card.querySelector(".fk-card-name")?.textContent).not.toBe("");
         expect(card.querySelector(".fk-card-price.nl-mono")).not.toBeNull();
-        expect(card.querySelector(".fk-card-hole")?.getAttribute("aria-hidden")).toBe("true");
       }
     }
     // "New" only on the new row's tags, never on Featured's.
@@ -259,13 +258,12 @@ describe("a product's page", () => {
     }
   });
 
-  it("draws the specs as a care label: a row each, its name as a row heading, its value in mono, a generic symbol", async () => {
+  it("draws the specs as a table: a row each, its name as a row heading, its value", async () => {
     await mount("/p/basalt-shell");
     const product = port.world.products.find((p) => p.slug === "basalt-shell")!;
     const rows = $$("[data-slot='product.details'] .fk-care-table tr");
     expect(rows.map((r) => [words(r.querySelector("th[scope='row']")), words(r.querySelector("td .nl-mono"))])).toEqual(product.specs.map(([k, v]) => [k, v]));
-    for (const symbol of $$("[data-slot='product.details'] .fk-care-name svg")) expect(symbol.getAttribute("aria-hidden")).toBe("true");
-    expect($("[data-slot='product.details'] a.fk-btn")?.getAttribute("href")).toBe("/help/shipping");
+    expect($("[data-slot='product.details'] a.fk-more")?.getAttribute("href")).toBe("/help/shipping");
   });
 
   it("draws Goes well with as gear tags", async () => {
@@ -336,12 +334,11 @@ describe("slots drawn from the props the shop leaves empty today", () => {
     expect($(".nl-legal-print")).toBeNull();
   });
 
-  it("draws the story's first paragraph under its eyebrow, the picture beside it, and nothing at all without words", async () => {
+  it("draws the story's first paragraph, the picture beside it, and nothing at all without words", async () => {
     await draw("home.story", { text: [{ p: [{ text: "Made in Portland since 1998." }] }, { p: [{ text: "Second." }] }], more: "about", picture: { url: "/story.jpg", alt: "The workshop" } });
     const story = $(".fk-story")!;
     expect(story.getAttribute("aria-label")).toBe("Our story");
     expect(words(story.querySelector(".fk-story-text"))).toBe("Made in Portland since 1998.");
-    expect(story.querySelector(".fk-eyebrow")?.getAttribute("aria-hidden")).toBe("true");
     expect(story.querySelector("img")?.getAttribute("alt")).toBe("The workshop");
     expect(story.querySelector("a")?.getAttribute("href")).toBe("/about");
     await act(async () => root?.unmount());

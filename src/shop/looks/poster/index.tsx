@@ -1,8 +1,8 @@
 /**
- * POSTER: THE SKIN'S OWN DRAWING OF THE SHOP'S SLOTS, AS THE COMP DRAWS IT.
+ * POSTER: THE SKIN'S OWN DRAWING OF THE SHOP'S SLOTS, SLOT BY SLOT.
  *
- * Loud and printed: 2 px ink outlines, hard offset shadows a press pushes
- * into, a tomato second accent on stickers, colour-block tiles. Each drawing
+ * Loud and flat (drawn anew 2026-12-28): one yellow block across the top with the title as wide as the page, every
+ * product on a colour of its own, names in giant condensed letters, the story on a red block. Each drawing
  * is given exactly the slot's props (`../../skin/props.ts`), the same ones
  * Outfitter's is, and places the same hosts where the slot has them: the
  * menu, the categories' nav, the search, the account and the basket in the
@@ -15,32 +15,30 @@
  * Every class starts `po-`. Where a slot keeps the shop's own block (a
  * product's top keeps `nl-product` and `nl-buy`, so the page's layout and
  * its tests hold), Poster adds its class beside the shop's. The words a slot
- * is not given (the hero sticker's "New this season", a text page's "On
- * this page") are the shop's own strings, read as the shop reads them.
+ * is not given (a text page's "On this page") are the shop's own strings.
  */
-import { ArrowRight, PackageCheck } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import { PackageCheck } from "lucide-react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 
 import { useI18n } from "../../../i18n/index.tsx";
 import { CategoryIcon, Picture, StockTag } from "../../parts.tsx";
 import { Mono } from "../../words.tsx";
 import { Host } from "../../skin/hosts.tsx";
-import { BENEFIT_ICONS, RichText, SkinLink } from "../../skin/northline.tsx";
+import { useNameBeside } from "../../skin/logo.ts";
+import { across, BENEFIT_ICONS, RichText, SkinLink } from "../../skin/northline.tsx";
 import type { BenefitItem, CardItem, Rich, SlotId, SlotProps } from "../../skin/props.ts";
 import { Slot } from "../../skin/slot.tsx";
 
-/** An arrow after a link's words, turned round right to left. */
-const Arrow = ({ size = 16 }: { size?: number }) => <ArrowRight size={size} aria-hidden="true" className="nl-flip" />;
-
 function Header({ brand, pages }: SlotProps["header"]) {
+  const nameBeside = useNameBeside(brand.logo);
   return (
     <header className="po-header">
       <div className="po-header-card">
         <Host id="menu" />
         <SkinLink to="home" className="po-brand">
-          {/* The name beside it says whose it is, so the logo is not read out twice. */}
+          {/* The name says whose it is, shown beside a mark and only read beside a wide logo, which carries it already. */}
           {brand.logo !== null && <img src={brand.logo.url} alt="" className="po-brand-logo" />}
-          <span className="po-brand-name">{brand.name}</span>
+          <span className={nameBeside ? "po-brand-name" : "nl-sr"}>{brand.name}</span>
         </SkinLink>
         <Host id="nav" />
         {/* The owner's own pages after the shop's places, as the same chips. */}
@@ -78,24 +76,23 @@ function Announcement({ text, link }: SlotProps["announcement"]) {
   );
 }
 
-function Hero({ title, sub, logo, picture, cta, figure }: SlotProps["home.hero"]) {
-  const { t } = useI18n();
-  const fresh = t("shop.home.new");
+function Hero({ title, sub, logo, picture, cta }: SlotProps["home.hero"]) {
   return (
     <section className="po-hero" aria-labelledby="po-hero-title">
       <div className="po-hero-text">
         <h1 id="po-hero-title" className="po-hero-title" dir="auto">
           {title}
         </h1>
-        {sub !== null && (
-          <p className="po-hero-sub" dir="auto">
-            {sub}
-          </p>
-        )}
-        <SkinLink to={cta.to} className="po-btn po-btn--accent po-btn--big">
-          {cta.label}
-          <Arrow size={19} />
-        </SkinLink>
+        <div className="po-hero-stand">
+          {sub !== null && (
+            <p className="po-hero-sub" dir="auto">
+              {sub}
+            </p>
+          )}
+          <SkinLink to={cta.to} className="po-btn po-btn--big">
+            {cta.label}
+          </SkinLink>
+        </div>
       </div>
       <div className="po-hero-side">
         {picture !== null ? (
@@ -107,18 +104,7 @@ function Hero({ title, sub, logo, picture, cta, figure }: SlotProps["home.hero"]
           <div className="po-hero-pic po-hero-pic--logo" aria-hidden="true">
             <img src={logo.url} alt="" />
           </div>
-        ) : (
-          <div className="po-hero-block" aria-hidden="true">
-            <CategoryIcon name="store" size={96} />
-          </div>
-        )}
-        {/* How many things are new, on a round sticker: one picture with its words. */}
-        {figure !== null && (
-          <span className="po-sticker po-hero-sticker" role="img" aria-label={`${figure} · ${fresh}`}>
-            <Mono className="po-hero-sticker-n">{figure}</Mono>
-            <span className="po-hero-sticker-w">{fresh}</span>
-          </span>
-        )}
+        ) : null}
       </div>
     </section>
   );
@@ -127,13 +113,18 @@ function Hero({ title, sub, logo, picture, cta, figure }: SlotProps["home.hero"]
 /** Each card through the `product.card` slot, so the same card shows in every list. */
 const cardsOf = (items: CardItem[]) => items.map((item) => <Slot key={item.to} id="product.card" props={{ item }} />);
 
+/** Rows that come out even on a wide screen (Outfitter's own count). */
+const acrossOf = (n: number) => ({ "--nl-across": across(n) }) as CSSProperties;
+
 function HomeNew({ items, t }: SlotProps["home.new"]) {
   return (
     <section aria-labelledby="h-new" className="po-section">
       <h2 id="h-new" className="po-h2">
         {t.title}
       </h2>
-      <div className="po-grid po-grid--two">{cardsOf(items)}</div>
+      <div className="po-grid po-grid--two" data-n={items.length} style={acrossOf(items.length)}>
+        {cardsOf(items)}
+      </div>
     </section>
   );
 }
@@ -145,12 +136,13 @@ function HomeFeatured({ items, seeAll, t }: SlotProps["home.featured"]) {
         <h2 id="h-feat" className="po-h2">
           {t.title}
         </h2>
-        <SkinLink to={seeAll} className="po-btn">
+        <SkinLink to={seeAll} className="po-more">
           {t.seeAll}
-          <Arrow />
         </SkinLink>
       </div>
-      <div className="po-grid po-grid--four">{cardsOf(items)}</div>
+      <div className="po-grid po-grid--four" style={acrossOf(items.length)}>
+        {cardsOf(items)}
+      </div>
     </section>
   );
 }
@@ -161,10 +153,10 @@ function HomeCategories({ items, t }: SlotProps["home.categories"]) {
       <h2 id="h-cats" className="po-h2">
         {t.title}
       </h2>
-      <div className="po-grid po-grid--four po-cats">
+      <div className="po-grid po-grid--four po-cats" style={acrossOf(items.length)}>
         {items.map((c, i) => (
-          // Colour blocks in turn, as Poster's block names them: the two warm grounds and the tomato.
-          <SkinLink key={c.to} to={c.to} className={`po-cat po-cat--${String(i % 3)}`}>
+          // Colour blocks in turn.
+          <SkinLink key={c.to} to={c.to} className={`po-cat po-cat--${String(i % 4)}`}>
             {c.picture !== null ? (
               <span className="po-cat-pic" aria-hidden="true">
                 <img src={c.picture.url} alt="" loading="lazy" decoding="async" />
@@ -176,7 +168,7 @@ function HomeCategories({ items, t }: SlotProps["home.categories"]) {
             )}
             <span className="po-cat-text">
               <span className="po-cat-name">{c.name}</span>
-              {/* Its count and its word, in the mono face as the comp prints it, in the shopper's own direction. */}
+              {/* Its count and its word, in the shopper's own direction. */}
               <span className="po-cat-count">{c.countLabel}</span>
             </span>
           </SkinLink>
@@ -190,17 +182,11 @@ function HomeBenefits({ items, t }: SlotProps["home.benefits"]) {
   if (items.length === 0) return null;
   return (
     <section aria-label={t.title} className="po-benefits">
-      {items.map((p, i) => {
-        const Icon = BENEFIT_ICONS[p.icon] ?? PackageCheck;
-        return (
-          <div key={i} className="po-benefit">
-            <span className="po-benefit-icon" aria-hidden="true">
-              <Icon size={18} />
-            </span>
-            <span className="po-benefit-label">{p.label}</span>
-          </div>
-        );
-      })}
+      {items.map((p, i) => (
+        <span key={i} className="po-benefit-label">
+          {p.label}
+        </span>
+      ))}
     </section>
   );
 }
@@ -227,7 +213,6 @@ function HomeStory({ text, more, picture, t }: SlotProps["home.story"]) {
         </p>
         <SkinLink to={more} className="po-btn po-btn--on-accent">
           {t.readMore}
-          <Arrow />
         </SkinLink>
       </div>
     </section>
@@ -241,13 +226,13 @@ function Card({ item, t }: SlotProps["product.card"]) {
         {/* The card's name says what it is: its photo is decoration, so it is not read twice. */}
         <Picture url={item.picture?.url ?? null} icon={item.icon} />
       </span>
-      {item.isNew && <span className="po-sticker po-card-new">{t.new}</span>}
+      {item.isNew && <span className="po-card-new">{t.new}</span>}
       <span className="po-card-body">
         {item.category !== null && <span className="po-card-cat">{item.category}</span>}
         <span className="po-card-name">{item.name}</span>
         <span className="po-card-row">
           <Mono className="po-card-price">{item.price}</Mono>
-          {item.stock !== null && item.stockLabel !== null && <StockTag tone={item.stock} label={item.stockLabel} small />}
+          {item.stock !== null && item.stock !== "in" && item.stockLabel !== null && <StockTag tone={item.stock} label={item.stockLabel} small />}
         </span>
         {item.priceNote !== null && <span className="po-card-note">{item.priceNote}</span>}
       </span>
@@ -357,7 +342,7 @@ function SmallPromises({ items, list }: { items: BenefitItem[]; list: boolean })
   );
 }
 
-/** A product's top: the shop's pictures beside an outlined card of its name, price, words and the shop's own choices. */
+/** A product's top: the shop's pictures beside its name, price, words and the shop's own choices. */
 function ProductInfo({ name, category, price, sku, blurb, promises, priceNote }: SlotProps["product.info"]) {
   return (
     <div className="nl-product po-product">
@@ -396,7 +381,7 @@ function ProductInfo({ name, category, price, sku, blurb, promises, priceNote }:
   );
 }
 
-/** A product's details, its specs and the shipping promises, each in an outlined panel. */
+/** A product's details, its specs and the shipping promises, side by side. */
 function ProductDetails({ text, specs, promises, more, t }: SlotProps["product.details"]) {
   return (
     <div id="details" className="po-details">
@@ -430,7 +415,6 @@ function ProductDetails({ text, specs, promises, more, t }: SlotProps["product.d
         <SmallPromises items={promises} list />
         <SkinLink to={more} className="po-text-link">
           {t.shipping}
-          <Arrow size={15} />
         </SkinLink>
       </section>
     </div>
@@ -445,7 +429,9 @@ function ProductRelated({ items, t }: SlotProps["product.related"]) {
       <h2 id="h-goes" className="po-h2 po-h2--small">
         {t.title}
       </h2>
-      <div className="po-grid po-grid--four">{cardsOf(items)}</div>
+      <div className="po-grid po-grid--four" style={acrossOf(items.length)}>
+        {cardsOf(items)}
+      </div>
     </section>
   );
 }
@@ -459,8 +445,8 @@ function goToPart(id: string): void {
 }
 
 /**
- * A page of text as an outlined sheet: its title, the day it changed and Print over its parts, "On this page" beside
- * it as an outlined card where the page says one fits.
+ * A page of text: its title, the day it changed and Print over its parts, "On this page" beside
+ * it where the page says one fits.
  */
 function PageText({ title, body, changed, sections, toc }: SlotProps["page.text"]) {
   const { t } = useI18n();
@@ -524,7 +510,7 @@ function Prose({ value }: { value: Rich }): ReactNode {
   return <RichText value={value} className="nl-prose po-prose" />;
 }
 
-/** Poster, slot by slot: every one of the fourteen, as the comp draws each. */
+/** Poster, slot by slot: every one of the fourteen. */
 export const POSTER: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
   header: Header,
   announcement: Announcement,

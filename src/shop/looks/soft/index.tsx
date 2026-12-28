@@ -1,13 +1,10 @@
 /**
- * SOFT: THE SKIN'S OWN DRAWING OF EVERY SLOT, as the comp draws it
- * (`designs/plan-84/NorthlineShop.dc.html`, its `lkSoft` blocks).
+ * SOFT: THE SKIN'S OWN DRAWING OF EVERY SLOT.
  *
- * Gentle, rounded and photo-led: the shop's name centred in the header in the
- * script face, the categories as pills on a row of their own, a hero that is
- * a photograph with its words on a scrim (or a soft panel without one), cards
- * with a rounded picture inset, the categories as circles, the promises on
- * the sage second accent, the story beside a rounded picture, a footer on the
- * deepest ground with a rounded top, and a text page on one rounded sheet.
+ * Calm and round (drawn anew 2026-12-28): the categories, the shop's name in the middle and its icons on one line; a
+ * hero that is a whole rounded photograph with its words on the page under it; every product on a pale tint of its
+ * own; the categories as round photographs on pills; the story as the two halves of one block; the promises as three
+ * short lines.
  *
  * Each drawing is given exactly its slot's props (`../../skin/props.ts`) and
  * places the shop's own controls as hosts, never redrawing one: the menu,
@@ -19,23 +16,22 @@
  * search and the categories live behind the menu button (the shop's sheet),
  * the account too, and the theme switch is in the footer, where the contract
  * places it, at every width. A long name wraps under its own width rather than
- * run under a button (P1 BN 19). Pacifico is for the header's name and the
- * home page's heading only.
+ * run under a button (P1 BN 19).
  */
-import { ArrowRight, PackageCheck } from "lucide-react";
-import type { ComponentType } from "react";
+import { PackageCheck } from "lucide-react";
+import type { ComponentType, CSSProperties } from "react";
 
 import { useI18n } from "../../../i18n/index.tsx";
 import { CategoryIcon, Picture, StockTag } from "../../parts.tsx";
 import { Mono } from "../../words.tsx";
 import { Host } from "../../skin/hosts.tsx";
-import { BENEFIT_ICONS, RichText, SkinLink } from "../../skin/northline.tsx";
+import { useNameBeside } from "../../skin/logo.ts";
+import { across, BENEFIT_ICONS, RichText, SkinLink } from "../../skin/northline.tsx";
 import type { BenefitItem, CardItem, Link, SlotId, SlotProps } from "../../skin/props.ts";
 import { Slot } from "../../skin/slot.tsx";
 
-const Arrow = ({ size }: { size: number }) => <ArrowRight size={size} aria-hidden="true" className="nl-flip" />;
-
 function Header({ brand, pages }: SlotProps["header"]) {
+  const nameBeside = useNameBeside(brand.logo);
   return (
     <header className="sf-header">
       <div className="sf-header-row">
@@ -45,14 +41,17 @@ function Header({ brand, pages }: SlotProps["header"]) {
         </div>
         <SkinLink to="home" className="sf-brand">
           {brand.logo !== null && <img className="sf-brand-logo" src={brand.logo.url} alt="" />}
-          <span className="sf-brand-name" dir="auto">
-            {brand.name}
-          </span>
-          {brand.tagline !== null && (
-            <span className="sf-brand-tag" dir="auto">
-              {brand.tagline}
+          <span className="sf-brand-words">
+            {/* A wide logo carries the name already: the name is then read, not shown twice. */}
+            <span className={nameBeside ? "sf-brand-name" : "nl-sr sf-brand-name"} dir="auto">
+              {brand.name}
             </span>
-          )}
+            {brand.tagline !== null && (
+              <span className="sf-brand-tag" dir="auto">
+                {brand.tagline}
+              </span>
+            )}
+          </span>
         </SkinLink>
         <div className="sf-header-end">
           <span className="sf-header-account">
@@ -60,18 +59,18 @@ function Header({ brand, pages }: SlotProps["header"]) {
           </span>
           <Host id="basket" />
         </div>
-      </div>
-      <div className="sf-header-nav">
-        <Host id="nav" />
-        {pages.length > 0 && (
-          <span className="sf-header-pages">
-            {pages.map((p) => (
-              <SkinLink key={p.to} to={p.to} className="nl-nav-item sf-page-link">
-                {p.label}
-              </SkinLink>
-            ))}
-          </span>
-        )}
+        <div className="sf-header-nav">
+          <Host id="nav" />
+          {pages.length > 0 && (
+            <span className="sf-header-pages">
+              {pages.map((p) => (
+                <SkinLink key={p.to} to={p.to} className="nl-nav-item sf-page-link">
+                  {p.label}
+                </SkinLink>
+              ))}
+            </span>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -94,34 +93,30 @@ function Announcement({ text, link }: SlotProps["announcement"]) {
 
 function Hero({ title, sub, picture, cta }: SlotProps["home.hero"]) {
   const words = (
-    <>
+    <div className="sf-hero-words">
       <h1 id="sf-hero-title" className="sf-hero-title" dir="auto">
         {title}
       </h1>
-      {sub !== null && (
-        <p className="sf-hero-sub" dir="auto">
-          {sub}
-        </p>
-      )}
-      <SkinLink to={cta.to} className="sf-pill sf-pill--accent sf-hero-cta">
-        {cta.label}
-        <Arrow size={18} />
-      </SkinLink>
-    </>
-  );
-  if (picture === null) {
-    return (
-      <section className="sf-hero sf-hero--plain" aria-labelledby="sf-hero-title">
-        <div className="sf-hero-panel">{words}</div>
-      </section>
-    );
-  }
-  return (
-    <section className="sf-hero" aria-labelledby="sf-hero-title">
-      <div className="sf-hero-photo">
-        <img className="sf-hero-picture" src={picture.url} alt={picture.alt} />
-        <div className="sf-hero-words">{words}</div>
+      <div className="sf-hero-side">
+        {sub !== null && (
+          <p className="sf-hero-sub" dir="auto">
+            {sub}
+          </p>
+        )}
+        <SkinLink to={cta.to} className="sf-pill sf-pill--accent sf-hero-cta">
+          {cta.label}
+        </SkinLink>
       </div>
+    </div>
+  );
+  return (
+    <section className={picture === null ? "sf-hero sf-hero--plain" : "sf-hero"} aria-labelledby="sf-hero-title">
+      {picture !== null && (
+        <div className="sf-hero-photo">
+          <img className="sf-hero-picture" src={picture.url} alt={picture.alt} fetchPriority="high" />
+        </div>
+      )}
+      {words}
     </section>
   );
 }
@@ -129,13 +124,18 @@ function Hero({ title, sub, picture, cta }: SlotProps["home.hero"]) {
 /** Each card through the `product.card` slot, so the card the shop wears shows in every list. */
 const cardsOf = (items: readonly CardItem[]) => items.map((item) => <Slot key={item.to} id="product.card" props={{ item }} />);
 
+/** Rows that come out even on a wide screen (Outfitter's own count). */
+const acrossOf = (n: number) => ({ "--nl-across": across(n) }) as CSSProperties;
+
 function HomeNew({ items, t }: SlotProps["home.new"]) {
   return (
     <section aria-labelledby="sf-new" className="sf-part">
-      <h2 id="sf-new" className="sf-h2 sf-h2--centre">
+      <h2 id="sf-new" className="sf-h2">
         {t.title}
       </h2>
-      <div className="sf-cards sf-cards--two">{cardsOf(items)}</div>
+      <div className="sf-cards sf-cards--two" data-n={items.length} style={acrossOf(items.length)}>
+        {cardsOf(items)}
+      </div>
     </section>
   );
 }
@@ -149,10 +149,11 @@ function HomeFeatured({ items, seeAll, t }: SlotProps["home.featured"]) {
         </h2>
         <SkinLink to={seeAll} className="sf-more">
           {t.seeAll}
-          <Arrow size={16} />
         </SkinLink>
       </div>
-      <div className="sf-cards sf-cards--four">{cardsOf(items)}</div>
+      <div className="sf-cards sf-cards--four" style={acrossOf(items.length)}>
+        {cardsOf(items)}
+      </div>
     </section>
   );
 }
@@ -173,7 +174,7 @@ function CountWords({ count, label }: { count: string; label: string }) {
 function HomeCategories({ items, t }: SlotProps["home.categories"]) {
   return (
     <section id="home-cats" aria-labelledby="sf-cats" className="sf-part">
-      <h2 id="sf-cats" className="sf-h2 sf-h2--centre">
+      <h2 id="sf-cats" className="sf-h2">
         {t.title}
       </h2>
       <div className="sf-circles">
@@ -181,7 +182,7 @@ function HomeCategories({ items, t }: SlotProps["home.categories"]) {
           <SkinLink key={c.to} to={c.to} className="sf-circle">
             {/* Its photo or its icon is decoration: its name is beside it. */}
             <span className="sf-circle-pic" aria-hidden="true">
-              {c.picture === null ? <CategoryIcon name={c.icon} size={40} /> : <img src={c.picture.url} alt="" loading="lazy" decoding="async" />}
+              {c.picture === null ? <CategoryIcon name={c.icon} size={30} /> : <img src={c.picture.url} alt="" loading="lazy" decoding="async" />}
             </span>
             <span className="sf-circle-name">{c.name}</span>
             <span className="sf-circle-count">
@@ -205,7 +206,7 @@ function HomeBenefits({ items, t }: SlotProps["home.benefits"]) {
         return (
           <div key={i} className="sf-benefit">
             <span className="sf-benefit-icon" aria-hidden="true">
-              <Icon size={22} />
+              <Icon size={22} strokeWidth={1.6} />
             </span>
             <span className="sf-benefit-label">{p.label}</span>
           </div>
@@ -225,17 +226,16 @@ function HomeStory({ text, more, picture, t }: SlotProps["home.story"]) {
         </div>
       )}
       <div className="sf-story-body">
-        <RichText value={text} className="sf-story-text" dir="auto" />
+        <RichText value={text.slice(0, 2)} className="sf-story-text" dir="auto" />
         <SkinLink to={more} className="sf-pill sf-pill--line">
           {t.readMore}
-          <Arrow size={16} />
         </SkinLink>
       </div>
     </section>
   );
 }
 
-/** A product's card: a rounded picture inset in a soft card, its category, name, price and what it holds, its stock. */
+/** A product's card: its picture on a tint, its name, price and what it holds, its category, and its stock when low or out. */
 function Card({ item, t }: SlotProps["product.card"]) {
   return (
     <SkinLink to={item.to} className="sf-card">
@@ -251,7 +251,7 @@ function Card({ item, t }: SlotProps["product.card"]) {
           <Mono className="sf-card-price">{item.price}</Mono>
           {item.priceNote !== null && <span className="sf-card-note">{item.priceNote}</span>}
         </span>
-        {item.stock !== null && item.stockLabel !== null && (
+        {item.stock !== null && item.stock !== "in" && item.stockLabel !== null && (
           <span className="sf-card-chips">
             <StockTag tone={item.stock} label={item.stockLabel} small />
           </span>
@@ -343,7 +343,7 @@ function Footer({ brand, address, email, shop, help, about, tagline, contact, li
   );
 }
 
-/** A product's top: its pictures beside one rounded sheet of its name, price, words and the shop's own choices. */
+/** A product's top: its pictures beside its name, price, words and the shop's own choices. */
 function ProductInfo({ name, category, price, sku, blurb, promises, priceNote }: SlotProps["product.info"]) {
   return (
     <div className="nl-product sf-product">
@@ -436,7 +436,6 @@ function ProductDetails({ text, specs, promises, more, t }: SlotProps["product.d
         )}
         <SkinLink to={more} className="sf-text-link">
           {t.shipping}
-          <Arrow size={15} />
         </SkinLink>
       </section>
     </div>
@@ -451,7 +450,9 @@ function ProductRelated({ items, t }: SlotProps["product.related"]) {
       <h2 id="h-goes" className="sf-h2">
         {t.title}
       </h2>
-      <div className="sf-cards sf-cards--four">{cardsOf(items)}</div>
+      <div className="sf-cards sf-cards--four" style={acrossOf(items.length)}>
+        {cardsOf(items)}
+      </div>
     </section>
   );
 }
@@ -501,7 +502,7 @@ function PageText({ title, body, changed, sections, toc }: SlotProps["page.text"
   );
 }
 
-/** Soft, slot by slot: every slot the comp draws. */
+/** Soft, slot by slot: every slot the look draws. */
 export const SOFT: { [K in SlotId]?: ComponentType<SlotProps[K]> } = {
   header: Header,
   announcement: Announcement,

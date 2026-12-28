@@ -280,22 +280,22 @@ describe("Soft's faces", () => {
   });
 
   it("offers the faces `look.ts` names, with the stacks `tokens.css` writes", () => {
-    expect(SOFT_FACES["nunito"]!.stack).toBe(light.get("--font-text"));
-    expect(SOFT_FACES["nunito"]!.stack).toBe(light.get("--font-heading"));
-    expect(SOFT_FACES["pacifico"]!.stack).toBe(light.get("--font-display"));
+    expect(SOFT_FACES["figtree"]!.stack).toBe(light.get("--font-text"));
+    expect(SOFT_FACES["figtree"]!.stack).toBe(light.get("--font-heading"));
+    expect(SOFT_FACES["figtree"]!.stack).toBe(light.get("--font-display"));
     expect(SOFT_FACES["pacifico"]!.script).toBe(true);
     expect(SOFT_LOOK.faces.text).not.toContain("pacifico");
     for (const id of [...SOFT_LOOK.faces.heading, ...SOFT_LOOK.faces.text]) expect(SOFT_FACES[id], id).toBeDefined();
   });
 
   it("serves each face from its own file, swapped in, with its licence beside it", () => {
-    expect(faces.length).toBe(5);
+    expect(faces.length).toBe(7);
     for (const face of faces) {
       expect(face.url).toMatch(/^\/fonts\/soft\/[a-z0-9-]+\.woff2$/);
       expect(existsSync(join(process.cwd(), "public", face.url)), face.url).toBe(true);
       expect(face.display).toBe("swap");
     }
-    for (const licence of ["OFL-Pacifico.txt", "OFL-Nunito.txt", "OFL-BalooBhaijaan2.txt"]) {
+    for (const licence of ["OFL-Figtree.txt", "OFL-Pacifico.txt", "OFL-Nunito.txt", "OFL-BalooBhaijaan2.txt"]) {
       expect(readFileSync(join(process.cwd(), "public/fonts/soft", licence), "utf8"), licence).toContain("SIL Open Font License, Version 1.1");
     }
   });

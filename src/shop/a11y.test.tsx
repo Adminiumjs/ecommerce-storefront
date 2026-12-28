@@ -89,7 +89,7 @@ const ROWS: Row[] = [
   {
     name: "a product: a size not made, one sold out",
     drive: async () => {
-      port.setLeft("NL-BSH-SLA-XL", 0);
+      port.setLeft("NL-BSH-EMB-XL", 0);
       await run(() => go({ view: "product", slug: "basalt-shell" }));
       const xl = useShop.getState().product.detail!.options.find((o) => o.code === "xl")!;
       await run(() => choose({ sizeId: xl.id }));

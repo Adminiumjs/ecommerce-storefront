@@ -282,8 +282,8 @@ describe("Editorial's faces", () => {
   });
 
   it("offers the faces `look.ts` names, with the stacks `tokens.css` writes", () => {
-    expect(EDITORIAL_FACES["fraunces"]!.stack).toBe(light.get("--font-display"));
-    expect(EDITORIAL_FACES["fraunces"]!.stack).toBe(light.get("--font-heading"));
+    expect(EDITORIAL_FACES["newsreader"]!.stack).toBe(light.get("--font-display"));
+    expect(EDITORIAL_FACES["newsreader"]!.stack).toBe(light.get("--font-heading"));
     expect(EDITORIAL_FACES["libre-franklin"]!.stack).toBe(light.get("--font-text"));
     expect(Object.values(EDITORIAL_FACES).some((f) => f.script === true)).toBe(false);
     for (const id of [...EDITORIAL_LOOK.faces.heading, ...EDITORIAL_LOOK.faces.text]) expect(EDITORIAL_FACES[id], id).toBeDefined();
@@ -296,7 +296,7 @@ describe("Editorial's faces", () => {
       expect(existsSync(join(process.cwd(), "public", face.url)), face.url).toBe(true);
       expect(face.display).toBe("swap");
     }
-    for (const licence of ["OFL-Fraunces.txt", "OFL-LibreFranklin.txt", "OFL-MarkaziText.txt"]) {
+    for (const licence of ["OFL-Newsreader.txt", "OFL-Fraunces.txt", "OFL-LibreFranklin.txt", "OFL-MarkaziText.txt"]) {
       expect(readFileSync(join(process.cwd(), "public/fonts/editorial", licence), "utf8"), licence).toContain("SIL Open Font License, Version 1.1");
     }
   });

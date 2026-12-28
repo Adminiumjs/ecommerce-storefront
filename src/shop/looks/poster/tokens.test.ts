@@ -18,7 +18,7 @@
  *   - each status tone on the kit's 12% chip and on Poster's own --*-soft, 4.5:1;
  *   - white on the photo scrim, over a white photo, 4.5:1, the scrim at .60 or more;
  *   - the accent on its own tint over every ground, 4.5:1;
- *   - the shop's own: words on a danger ground (CD46), a stand-in's glyph on its ground;
+ *   - the shop's own: words on a danger ground (CD46), a stand-in's glyph on the ground under it;
  *   - the contract button keeps the shop's own colours (CD32), its ring on every ground at 3:1;
  *
  * and the owner's accent, held to Poster's grounds, reads on every one of them.
@@ -150,7 +150,7 @@ const STATUSES = ["--pos", "--warn", "--danger", "--info"];
 /** The colours Poster sets itself: each its own, not the shop's left showing through. */
 const OWN = ["--bg", "--surface", "--surface-2", "--surface-3", "--border", "--border-strong", "--border-control", "--fg", "--fg-muted", "--fg-subtle", "--accent", "--accent-fg", "--accent-soft", "--accent-2", "--accent-2-fg", "--pos", "--pos-soft", "--warn", "--warn-soft", "--danger", "--danger-soft", "--info", "--info-soft", "--shadow-color", "--shadow", "--shadow-md", "--shadow-lg", "--scrim-photo", "--scrim-fg", "--radius-card", "--radius-control", "--radius-chip", "--radius-pill", "--radius-block", "--font-display", "--font-heading", "--font-text"];
 /** The shop's own named colours, re-measured for Poster in each theme. */
-const SHOP_OWN = ["--nl-tint", "--nl-glyph", "--nl-pic-light", "--nl-hero-from", "--nl-hero-to", "--nl-any-1", "--nl-any-2", "--nl-any-3", "--nl-any-4", "--nl-any-5", "--nl-on-danger"];
+const SHOP_OWN = ["--nl-on-danger"];
 const DARK_OWN = [...OWN.filter((n) => !/^--(radius|font|scrim)-/.test(n)), ...SHOP_OWN];
 
 /** The contract's own pairs and derived tokens (the shop's `--accent-soft` at 12% over `--surface`). */
@@ -158,7 +158,7 @@ const APP_PAIRS = CONTRACT.aaPairs as AppAaPair[];
 const APP_DERIVED = CONTRACT.derived as unknown as Record<string, Derivation>;
 
 /** The contract button's own colours, the shop's in each theme (`--accent-light`/`--accent-dark`), never a skin's. */
-const CONTRACT_BG = { light: "#4f46e5", dark: "#a5b4fc" } as const;
+const CONTRACT_BG = { light: "#17191a", dark: "#f2f2ee" } as const;
 
 const worst: { theme: string; pair: string; ratio: number }[] = [];
 
@@ -229,13 +229,8 @@ for (const theme of ["light", "dark"] as const) {
       if (theme === "dark") expect(tokens.get("--nl-on-danger")).toBe("var(--bg)");
     });
 
-    it("draws a stand-in picture's glyph on its ground at 3:1, and its tint and swatches on Poster's own colours", () => {
-      expect(held("--nl-glyph on --nl-pic-light", on("--nl-glyph", ground("--nl-pic-light")))).toBeGreaterThanOrEqual(3);
-      const poster = new Set(["--surface-2", "--surface-3", "--accent-2", "--fg-subtle", "--bg"]);
-      for (const n of SHOP_OWN.filter((x) => x !== "--nl-on-danger" || theme === "dark")) {
-        const ref = /^var\((--[\w-]+)\)$/.exec(tokens.get(n)!)?.[1];
-        expect(ref !== undefined && poster.has(ref), `${n}: ${tokens.get(n)!}`).toBe(true);
-      }
+    it("draws a stand-in picture's glyph on every product ground at 4.5:1", () => {
+      for (const n of [1, 2, 3, 4, 5]) expect(held(`--nl-on-photo on --po-tile-${String(n)}`, on("--nl-on-photo", ground(`--po-tile-${String(n)}`)))).toBeGreaterThanOrEqual(4.5);
     });
 
     it("reads every pair the kit holds a skin to, and the contract's own", () => {
@@ -264,8 +259,8 @@ for (const theme of ["light", "dark"] as const) {
     });
 
     it("names its own faces, and never the shop's locked ones", () => {
-      expect(tokens.get("--font-display")).toBe(POSTER_FACES["bricolage"]!.stack);
-      expect(tokens.get("--font-heading")).toBe(POSTER_FACES["bricolage"]!.stack);
+      expect(tokens.get("--font-display")).toBe(POSTER_FACES["sofia-condensed"]!.stack);
+      expect(tokens.get("--font-heading")).toBe(POSTER_FACES["sofia-condensed"]!.stack);
       expect(tokens.get("--font-text")).toBe(POSTER_FACES["dm-sans"]!.stack);
       expect([...SKIN.light, ...SKIN.dark, ...SKIN.media].some((m) => m.has("--app-font-mono") || m.has("--font-mono") || m.has("--app-font-text"))).toBe(false);
     });
@@ -319,13 +314,13 @@ describe("Poster's faces", () => {
   });
 
   it("serves each face from its own file, swapped in, with its licence beside it", () => {
-    expect(faces.length).toBe(5);
+    expect(faces.length).toBe(7);
     for (const face of faces) {
       expect(face.url).toMatch(/^\/fonts\/poster\/[a-z0-9-]+\.woff2$/);
       expect(existsSync(join(process.cwd(), "public", face.url)), face.url).toBe(true);
       expect(face.display, face.url).toBe("swap");
     }
-    for (const licence of ["OFL-BricolageGrotesque.txt", "OFL-DMSans.txt", "OFL-Changa.txt"]) {
+    for (const licence of ["OFL-SofiaSansExtraCondensed.txt", "OFL-BricolageGrotesque.txt", "OFL-DMSans.txt", "OFL-Changa.txt"]) {
       expect(readFileSync(join(process.cwd(), "public/fonts/poster", licence), "utf8"), licence).toContain("SIL Open Font License, Version 1.1");
     }
   });

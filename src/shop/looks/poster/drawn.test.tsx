@@ -235,37 +235,33 @@ describe("the shop, Poster worn", () => {
     expect(slotOf($(".nl-drawer"))).toBeNull();
   });
 
-  it("draws the hero's words, its link to the shop and the sticker with how many things are new", async () => {
+  it("draws the hero's words, its link to the shop and its picture", async () => {
     await mount();
     const hero = $("[data-slot='home.hero']")!;
     expect(words(hero.querySelector("h1"))).toBe("Gear for wet trails and long days");
     expect(words(hero.querySelector(".po-hero-sub"))).toBe("Shells, packs and camp kit, sent from our shop in Portland, Oregon.");
-    const cta = hero.querySelector<HTMLAnchorElement>(".po-btn--accent")!;
+    const cta = hero.querySelector<HTMLAnchorElement>(".po-btn")!;
     expect(cta.getAttribute("href")).toBe("/shop");
-    const fresh = $$("[data-slot='home.new'] .po-card").length;
-    const sticker = hero.querySelector(".po-hero-sticker")!;
-    expect(sticker.getAttribute("role")).toBe("img");
-    expect(sticker.getAttribute("aria-label")).toBe(`${String(fresh)} · New this season`);
-    // The block without a picture is decoration.
-    expect(hero.querySelector(".po-hero-block")!.getAttribute("aria-hidden")).toBe("true");
+    // Without a picture or a logo the words stand alone: no empty frame.
+    expect(hero.querySelector(".po-hero-pic")).toBeNull();
   });
 
-  it("draws New, Featured with See all, the categories as three colour blocks, the story and the promises", async () => {
+  it("draws New, Featured with See all, the categories as colour blocks, the story and the promises", async () => {
     await mount();
     expect(words($("#h-new"))).toBe("New this season");
     // New has no See all in Poster (the comp draws none).
     expect($("[data-slot='home.new'] .po-btn")).toBeNull();
-    expect($("[data-slot='home.featured'] .po-section-head .po-btn")!.getAttribute("href")).toBe("/shop");
+    expect($("[data-slot='home.featured'] .po-section-head .po-more")!.getAttribute("href")).toBe("/shop");
     const tiles = $$<HTMLAnchorElement>("#home-cats .po-cat");
     expect(tiles.length).toBeGreaterThan(3);
-    expect(tiles.map((a) => a.className.match(/po-cat--(\d)/)![1])).toEqual(tiles.map((_, i) => String(i % 3)));
+    expect(tiles.map((a) => a.className.match(/po-cat--(\d)/)![1])).toEqual(tiles.map((_, i) => String(i % 4)));
     expect(tiles[0]!.getAttribute("href")).toMatch(/^\/shop\//);
     expect(words(tiles[0]!.querySelector(".po-cat-count"))).toMatch(/\d+ products?/);
     const story = $("[data-slot='home.story'] .po-story")!;
     expect(story.getAttribute("aria-label")).toBe("Our story");
     expect(words(story.querySelector(".po-story-text"))).toBe("Northline is a small outdoor-gear shop in Portland, Oregon. We sell shells, packs, boots and camp kit that we use ourselves on wet trails.");
     expect(story.querySelector(".po-btn--on-accent")!.getAttribute("href")).toBe("/about");
-    expect($$("[data-slot='home.benefits'] .po-benefit").length).toBe(port.world.base.settings.promises.length);
+    expect($$("[data-slot='home.benefits'] .po-benefit-label").length).toBe(port.world.base.settings.promises.length);
   });
 
   it("draws a card's name, category, price chip and stock words, and New on a sticker", async () => {
@@ -328,7 +324,8 @@ describe("each slot alone, from a skin's props", () => {
   it("the header: a logo is decoration beside the name, and the owner's pages follow the nav", async () => {
     const el = await draw("header", { brand: { name: "Fernlight", logo: { url: "/logo.png", alt: "Fernlight" }, tagline: null }, freeFrom: null, theme: "light", pages: [{ label: "Our story", to: "page:our-story" }] });
     expect(el.querySelector(".po-brand-logo")!.getAttribute("alt")).toBe("");
-    expect(words(el.querySelector(".po-brand-name"))).toBe("Fernlight");
+    // Shown beside a mark; only read beside a wide logo (and until the logo has loaded).
+    expect(words(el.querySelector(".po-brand"))).toBe("Fernlight");
     const page = el.querySelector<HTMLAnchorElement>(".po-page-link")!;
     expect(words(page)).toBe("Our story");
   });

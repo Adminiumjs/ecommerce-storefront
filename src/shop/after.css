@@ -60,7 +60,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface);
-  box-shadow: var(--shadow);
   display: grid;
   grid-template-columns: repeat(var(--nl-steps, 3), minmax(0, 1fr));
   gap: 6px;
@@ -308,7 +307,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface);
-  box-shadow: var(--shadow);
   color: var(--fg) !important;
 }
 .nl-acc-row:hover { border-color: var(--border-strong); }

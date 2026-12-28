@@ -508,7 +508,7 @@ describe("the shop's own face", () => {
   const LOGO = "data:image/png;base64,iVBORw0KGgo=";
 
   it("shows its own name in the header, the footer and the tab, never the demo's", async () => {
-    Object.assign(port.world.base.settings, { name: "Kiln Street", homeTitle: null, homeSub: null, logoUrl: null });
+    Object.assign(port.world.base.settings, { name: "Kiln Street", homeTitle: null, homeSub: null, logoUrl: null, about: "We throw mugs." });
     await mount("/");
     expect(words($(".nl-brand"))).toBe("Kiln Street");
     expect(words($(".nl-footer-brand"))).toBe("Kiln Street");
@@ -517,7 +517,7 @@ describe("the shop's own face", () => {
   });
 
   it("heads the home page with its name alone when Settings has no heading, and no line under it", async () => {
-    Object.assign(port.world.base.settings, { name: "Kiln Street", homeTitle: null, homeSub: null, logoUrl: null });
+    Object.assign(port.world.base.settings, { name: "Kiln Street", homeTitle: null, homeSub: null, logoUrl: null, about: "We throw mugs." });
     await mount("/");
     expect(words($(".nl-hero-title"))).toBe("Kiln Street");
     expect($(".nl-hero-sub")).toBeNull();

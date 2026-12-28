@@ -18,7 +18,7 @@
  *   - each status tone on the kit's 12% chip and on Field Kit's own --*-soft, 4.5:1;
  *   - white on the photo scrim, over a white photo, 4.5:1, the scrim at .60 or more;
  *   - the accent on its own tint over every ground, 4.5:1;
- *   - the shop's own: words on a danger ground (CD46), a stand-in's glyph on its ground;
+ *   - the shop's own: words on a danger ground (CD46), a stand-in's glyph on the ground under it;
  *   - the contract button keeps the shop's own colours (CD32), its ring on every ground at 3:1;
  *
  * and the owner's accent, held to Field Kit's grounds, reads on every one of
@@ -153,7 +153,7 @@ const STATUSES = ["--pos", "--warn", "--danger", "--info"];
 /** The colours Field Kit sets itself: each its own, not the shop's left showing through. */
 const OWN = ["--bg", "--surface", "--surface-2", "--surface-3", "--border", "--border-strong", "--border-control", "--fg", "--fg-muted", "--fg-subtle", "--accent", "--accent-fg", "--accent-soft", "--accent-2", "--accent-2-fg", "--pos", "--pos-soft", "--warn", "--warn-soft", "--danger", "--danger-soft", "--info", "--info-soft", "--shadow-color", "--shadow", "--shadow-md", "--shadow-lg", "--scrim-photo", "--scrim-fg", "--radius-card", "--radius-control", "--radius-chip", "--radius-pill", "--radius-block", "--font-display", "--font-heading", "--font-text"];
 /** The shop's own named colours, re-measured for Field Kit in each theme. */
-const SHOP_OWN = ["--nl-tint", "--nl-glyph", "--nl-pic-light", "--nl-hero-from", "--nl-hero-to", "--nl-any-1", "--nl-any-2", "--nl-any-3", "--nl-any-4", "--nl-any-5", "--nl-on-danger"];
+const SHOP_OWN = ["--nl-on-danger"];
 const DARK_OWN = [...OWN.filter((n) => !/^--(radius|font|scrim)-/.test(n)), ...SHOP_OWN];
 
 /** The contract's own pairs and derived tokens (the shop's `--accent-soft` at 12% over `--surface`). */
@@ -161,7 +161,7 @@ const APP_PAIRS = CONTRACT.aaPairs as AppAaPair[];
 const APP_DERIVED = CONTRACT.derived as unknown as Record<string, Derivation>;
 
 /** The contract button's own colours, the shop's in each theme (`--accent-light`/`--accent-dark`), never a skin's. */
-const CONTRACT_BG = { light: "#4f46e5", dark: "#a5b4fc" } as const;
+const CONTRACT_BG = { light: "#17191a", dark: "#f2f2ee" } as const;
 
 const worst: { theme: string; pair: string; ratio: number }[] = [];
 
@@ -232,13 +232,9 @@ for (const theme of ["light", "dark"] as const) {
       if (theme === "dark") expect(tokens.get("--nl-on-danger")).toBe("var(--bg)");
     });
 
-    it("draws a stand-in picture's glyph on its ground at 3:1, and its tint and swatches on Field Kit's own colours", () => {
-      expect(held("--nl-glyph on --nl-pic-light", on("--nl-glyph", ground("--nl-pic-light")))).toBeGreaterThanOrEqual(3);
-      const fieldkit = new Set(["--surface-2", "--surface-3", "--accent-2", "--fg-subtle", "--bg"]);
-      for (const n of SHOP_OWN.filter((x) => x !== "--nl-on-danger" || theme === "dark")) {
-        const ref = /^var\((--[\w-]+)\)$/.exec(tokens.get(n)!)?.[1];
-        expect(ref !== undefined && fieldkit.has(ref), `${n}: ${tokens.get(n)!}`).toBe(true);
-      }
+    it("reads the band's words on both of its greys at 4.5:1, and a stand-in picture's glyph on its ground", () => {
+      for (const g of ["--fk-band", "--fk-band-2"]) expect(held(`--fk-band-fg on ${g}`, on("--fk-band-fg", ground(g)))).toBeGreaterThanOrEqual(4.5);
+      expect(held("--fg-subtle on --surface-2", on("--fg-subtle", ground("--surface-2")))).toBeGreaterThanOrEqual(4.5);
     });
 
     it("reads every pair the kit holds a skin to, and the contract's own", () => {

@@ -265,8 +265,10 @@ export function ShopScreen() {
 
   // Back from the sheet, focus returns to the Filters button.
   const sheetOpen = useShop((s) => s.filterSheet);
+  const wasOpen = useRef(false);
   useEffect(() => {
-    if (!sheetOpen) filtersButton.current?.focus({ preventScroll: true });
+    if (!sheetOpen && wasOpen.current) filtersButton.current?.focus({ preventScroll: true });
+    wasOpen.current = sheetOpen;
   }, [sheetOpen]);
 
   return (

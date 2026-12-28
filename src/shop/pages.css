@@ -59,7 +59,7 @@
 
 .nl-gift { max-inline-size: 620px; }
 .nl-gift .nl-h1 { margin-block-end: 6px; }
-.nl-gift-sub { margin: 0 0 20px; font-size: var(--text-md); color: var(--fg-muted); line-height: 1.55; }
+.nl-gift-sub { text-wrap: pretty; margin: 0 0 20px; font-size: var(--text-md); color: var(--fg-muted); line-height: 1.55; }
 .nl-amounts { display: flex; flex-wrap: wrap; gap: 9px; }
 .nl-amount {
   min-block-size: 48px;
@@ -118,7 +118,6 @@
   overflow-x: auto;
   border-radius: var(--radius-control);
   background: var(--surface);
-  box-shadow: var(--shadow);
 }
 .nl-table-wrap .nl-table { background: var(--surface); }
 .nl-ship-table { min-inline-size: 460px; font-size: var(--text-md); }

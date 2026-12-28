@@ -1,13 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * FIELD KIT'S TOKENS: the Online Shop's own skin, worn by no other app. An
- * outfitter's kit room: canvas and stone grounds (never pure white), a deep
- * moss olive accent, hi-vis yellow for what matters (always with near-black
- * words on it), 4 px cards, 6 px controls, pill chips, and no blurred shadow
- * anywhere: a 1 px ring at most, the stitched (dashed) inner borders are the
- * drawings' own. The values are the comp's (`Northline Field Kit.dc.html`,
- * its Tokens screen, and `NorthlineFieldKit.dc.html`'s `fieldkit` block),
- * unchanged; there is no Maker source to port. What is the shop's own is
+ * FIELD KIT'S TOKENS: the Online Shop's own skin, a technical catalogue (drawn anew 2026-12-28; the first was canvas,
+ * moss and stitching). A cool grey page with white cells, near-black ink, a deep petrol accent, hi-vis orange (always
+ * with near-black words on it), 2 px corners and no shadow anywhere: a 1 px ring at most. What is the shop's own is
  * listed below.
  *
  * Scoped to the skin (`:root[data-skin="fieldkit"]`), so nothing here applies
@@ -23,13 +18,10 @@
  *     skin moves;
  *   - its tint (`--accent-soft`) and the status chips are the tone at 12% over
  *     `--surface`, as the comp and the contract's `derived` say;
- *   - the shop's own named colours (`--nl-*`), as the comp maps them onto the
- *     skin (a picture's stand-in, the hero's plain block, the "any colour"
- *     swatch); the words on a danger ground are white in light and the page's
- *     own ground in dark (CD46: Field Kit's departure, which the comp check
- *     found right);
+ *   - `--fk-band`, the dark band and its words; the words on a danger ground are white in light and the page's own
+ *     ground in dark (CD46);
  *   - the photo scrim (the comp sets none): the dark ground at .62, white on it;
- *   - `--radius-block`, a box that is not a control (skin kit 0.3.91): the card's 4 px.
+ *   - `--radius-block`, a box that is not a control (skin kit 0.3.91): the card's 2 px.
  *
  * `tokens.test.ts` beside this file measures every pair a skin is held to,
  * in both themes, on these values, and holds `look.ts` to them.
@@ -38,28 +30,28 @@
 :root[data-skin="fieldkit"] {
   color-scheme: light;
 
-  --bg: #ece6d8;
-  --surface: #f6f2e8;
-  --surface-2: #f0eadd;
-  --surface-3: #e2dac8;
-  --border: #d0c6b0;
-  --border-strong: #a89d84;
-  --border-control: #756b57;
-  --fg: #1b1d15;
-  --fg-muted: #43473a;
-  --fg-subtle: #55594a;
+  --bg: #eceff0;
+  --surface: #ffffff;
+  --surface-2: #f3f5f6;
+  --surface-3: #dfe4e6;
+  --border: #d8dee0;
+  --border-strong: #b9c2c6;
+  --border-control: #6b777c;
+  --fg: #0f1719;
+  --fg-muted: #3d494d;
+  --fg-subtle: #4f5b60;
 
-  /* Moss olive, and hi-vis yellow with near-black words on it. */
-  --accent: #435320;
-  --accent-fg: #f8f5ec;
+  /* Deep petrol, and hi-vis orange with near-black words on it. */
+  --accent: #0e4d5e;
+  --accent-fg: #ffffff;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  --accent-2: #e2f032;
-  --accent-2-fg: #16180f;
+  --accent-2: #ff6b1a;
+  --accent-2-fg: #1a0d04;
 
-  --pos: #22622f;
-  --warn: #7f4500;
-  --danger: #a3231b;
-  --info: #1d4f8a;
+  --pos: #0a6349;
+  --warn: #854500;
+  --danger: #a81d2e;
+  --info: #1a4fbd;
   --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
   --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
   --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
@@ -71,11 +63,11 @@
   --shadow-md: 0 0 0 1px var(--border);
   --shadow-lg: 0 0 0 1px var(--border-strong);
 
-  --radius-card: 4px;
-  --radius-control: 6px;
-  --radius-chip: 999px;
-  --radius-pill: 999px;
-  --radius-block: 4px;
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --radius-chip: 2px;
+  --radius-pill: 2px;
+  --radius-block: 2px;
 
   /*
    * Archivo, wide, for the name, the headings and the tags; Barlow for the
@@ -88,42 +80,35 @@
   --font-text: "Barlow", "Mada", system-ui, sans-serif;
 
   /* Words over a photo: white on this scrim, over a white photo, is 5.2:1. */
-  --scrim-photo: rgba(19, 20, 15, 0.62);
+  --scrim-photo: rgba(13, 21, 24, 0.62);
   --scrim-fg: #ffffff;
-
-  /* The shop's own named colours, on Field Kit's (the comp's mapping). */
-  --nl-tint: var(--surface-2);
-  --nl-glyph: var(--fg-subtle);
-  --nl-pic-light: var(--surface-3);
-  --nl-hero-from: var(--surface-2);
-  --nl-hero-to: var(--surface-3);
-  --nl-any-1: var(--surface-2);
-  --nl-any-2: var(--surface-3);
-  --nl-any-3: var(--accent-2);
-  --nl-any-4: var(--surface-2);
-  --nl-any-5: var(--surface-3);
+  /* The dark band of the header and the story, and how a photograph lies on a cell. */
+  --fk-band: #0f1719;
+  --fk-band-2: #263236;
+  --fk-band-fg: #f3f6f6;
+  --fk-blend: multiply;
   --nl-on-danger: #ffffff;
 }
 
 :root[data-skin="fieldkit"][data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #13140f;
-  --surface: #1b1d16;
-  --surface-2: #22251c;
-  --surface-3: #2b2f24;
-  --border: #3a3f31;
-  --border-strong: #565c48;
-  --border-control: #8e947c;
-  --fg: #eeeadc;
-  --fg-muted: #cac6b3;
-  --fg-subtle: #aaa691;
+  --bg: #0c1214;
+  --surface: #141c1f;
+  --surface-2: #1a2427;
+  --surface-3: #243034;
+  --border: #28353a;
+  --border-strong: #3c4c52;
+  --border-control: #7f9097;
+  --fg: #edf2f3;
+  --fg-muted: #becacd;
+  --fg-subtle: #a1afb4;
 
-  --accent: #aec26c;
-  --accent-fg: #13140f;
+  --accent: #8fcfe0;
+  --accent-fg: #0c1214;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  --accent-2: #e2f032;
-  --accent-2-fg: #16180f;
+  --accent-2: #ff7d33;
+  --accent-2-fg: #1a0d04;
 
   --pos: #72cc8a;
   --warn: #e3ad55;
@@ -140,18 +125,11 @@
   --shadow-lg: 0 0 0 1px var(--border-strong);
 
   --scrim-photo: rgba(10, 11, 8, 0.62);
-
-  --nl-tint: var(--surface-2);
-  --nl-glyph: var(--fg-subtle);
-  --nl-pic-light: var(--surface-3);
-  --nl-hero-from: var(--surface-2);
-  --nl-hero-to: var(--surface-3);
-  --nl-any-1: var(--surface-2);
-  --nl-any-2: var(--surface-3);
-  --nl-any-3: var(--accent-2);
-  --nl-any-4: var(--surface-2);
-  --nl-any-5: var(--surface-3);
   /* CD46: words on a danger ground are the page's own ground in dark, never white (the comp's own choice, kept). */
+  --fk-band: #1a2427;
+  --fk-band-2: #2b393e;
+  --fk-band-fg: #edf2f3;
+  --fk-blend: normal;
   --nl-on-danger: var(--bg);
 }
 
@@ -159,22 +137,22 @@
   :root[data-skin="fieldkit"]:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --bg: #13140f;
-    --surface: #1b1d16;
-    --surface-2: #22251c;
-    --surface-3: #2b2f24;
-    --border: #3a3f31;
-    --border-strong: #565c48;
-    --border-control: #8e947c;
-    --fg: #eeeadc;
-    --fg-muted: #cac6b3;
-    --fg-subtle: #aaa691;
+    --bg: #0c1214;
+    --surface: #141c1f;
+    --surface-2: #1a2427;
+    --surface-3: #243034;
+    --border: #28353a;
+    --border-strong: #3c4c52;
+    --border-control: #7f9097;
+    --fg: #edf2f3;
+    --fg-muted: #becacd;
+    --fg-subtle: #a1afb4;
 
-    --accent: #aec26c;
-    --accent-fg: #13140f;
+    --accent: #8fcfe0;
+    --accent-fg: #0c1214;
     --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
-    --accent-2: #e2f032;
-    --accent-2-fg: #16180f;
+    --accent-2: #ff7d33;
+    --accent-2-fg: #1a0d04;
 
     --pos: #72cc8a;
     --warn: #e3ad55;
@@ -191,17 +169,10 @@
     --shadow-lg: 0 0 0 1px var(--border-strong);
 
     --scrim-photo: rgba(10, 11, 8, 0.62);
-
-    --nl-tint: var(--surface-2);
-    --nl-glyph: var(--fg-subtle);
-    --nl-pic-light: var(--surface-3);
-    --nl-hero-from: var(--surface-2);
-    --nl-hero-to: var(--surface-3);
-    --nl-any-1: var(--surface-2);
-    --nl-any-2: var(--surface-3);
-    --nl-any-3: var(--accent-2);
-    --nl-any-4: var(--surface-2);
-    --nl-any-5: var(--surface-3);
+    --fk-band: #1a2427;
+    --fk-band-2: #2b393e;
+    --fk-band-fg: #edf2f3;
+    --fk-blend: normal;
     --nl-on-danger: var(--bg);
   }
 }

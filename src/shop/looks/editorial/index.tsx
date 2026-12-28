@@ -1,40 +1,34 @@
 /**
  * EDITORIAL: A LONG-READ GALLERY OF THE GOODS, SLOT BY SLOT.
  *
- * The skin's own drawing of every slot the comp draws for it
- * (`designs/plan-84/NorthlineShop.dc.html`, its `lkEd` blocks): a masthead
- * between rules, the owner's line as a quiet line on the paper, the home page
- * as a magazine spread (the headline under a rule, two big pictures of what
- * is new, one large piece beside the rest, the categories as a numbered
- * list, the promises between rules, the shop's own words as a pull quote), an
- * edge-to-edge card with its name in the heading face and its price in mono,
- * a product's page with its words under a rule and its specs as a ruled
- * table, a text page as a long read, and a colophon footer with the shop's
- * name set huge.
+ * A magazine of the goods (drawn anew 2026-12-28): the headline beside a tall photograph, one large piece among
+ * smaller ones, the categories as an index in the heading face, the promises as one line of plain words, the shop's
+ * own words under a wide photograph; a product's page with its name set large and its specs as a ruled table, a text
+ * page as a long read, and a footer with the shop's name set huge.
  *
  * Each drawing reads exactly its slot's props (`../../skin/props.ts`), as a
  * skin package would, and places the shop's own controls as hosts
  * (`<Host id="…" />`); it never draws a control of its own, and what a host
  * opens draws outside every slot. The words it adds are the shop's own
- * (`shop.page.contents`). Numbers it derives (01, 02, … beside a category or a
- * part of a page) are decoration in the shop's mono face.
+ * (`shop.page.contents`). The numbers beside a page's parts are decoration.
  *
  * Every class starts `ed-`; the sheet (`editorial.css`) draws them, scoped to
  * the skin, and restyles the hosts inside them. No class here, and no rule
  * there, reaches the contract button (CD32).
  */
-import { ArrowRight, PackageCheck } from "lucide-react";
-import type { ComponentType } from "react";
+import { PackageCheck } from "lucide-react";
+import type { ComponentType, CSSProperties } from "react";
 
 import { useI18n } from "../../../i18n/index.tsx";
 import { CategoryIcon, Picture } from "../../parts.tsx";
 import { Mono } from "../../words.tsx";
 import { Host } from "../../skin/hosts.tsx";
-import { BENEFIT_ICONS, RichText, SkinLink } from "../../skin/northline.tsx";
+import { useNameBeside } from "../../skin/logo.ts";
+import { across, BENEFIT_ICONS, RichText, SkinLink } from "../../skin/northline.tsx";
 import type { BenefitItem, CardItem, Rich, SlotId, SlotProps } from "../../skin/props.ts";
 import { Slot } from "../../skin/slot.tsx";
 
-/** A two-digit place in a list, as the comp numbers its categories and a page's parts: 01, 02, … */
+/** A two-digit place in a list, as a page's parts are numbered: 01, 02, … */
 export const place = (i: number): string => String(i + 1).padStart(2, "0");
 
 /** The first paragraph's words of a rich text, or null with none: the home page's pull quote. */
@@ -47,13 +41,14 @@ export function leadOf(text: Rich): string | null {
 // ── the masthead and the owner's line ───────────────────────────────────────
 
 function Header({ brand }: SlotProps["header"]) {
+  const nameBeside = useNameBeside(brand.logo);
   return (
     <header className="ed-header">
       <div className="ed-header-row">
         <SkinLink to="home" className="ed-brand">
-          {/* The name beside it says who it is, so the logo is not read out again. */}
+          {/* The name says who it is, shown beside a mark and only read beside a wide logo, which carries it already. */}
           {brand.logo !== null && <img className="ed-brand-logo" src={brand.logo.url} alt="" />}
-          <span className="ed-brand-name">{brand.name}</span>
+          <span className={nameBeside ? "ed-brand-name" : "nl-sr"}>{brand.name}</span>
         </SkinLink>
         <Host id="nav" />
         <div className="ed-header-tools">
@@ -108,7 +103,6 @@ function Hero({ title, sub, picture, cta }: SlotProps["home.hero"]) {
           )}
           <SkinLink to={cta.to} className="ed-button ed-button--accent">
             {cta.label}
-            <ArrowRight size={17} aria-hidden="true" className="nl-flip" />
           </SkinLink>
         </div>
       </div>
@@ -116,7 +110,7 @@ function Hero({ title, sub, picture, cta }: SlotProps["home.hero"]) {
   );
 }
 
-/** A section's head: its title over a rule, and a way to the rest where the comp draws one. */
+/** A section's head: its title over a rule, and a way to the rest where the look draws one. */
 function SectionHead({ id, title, more }: { id: string; title: string; more?: { to: SlotProps["home.featured"]["seeAll"]; label: string } }) {
   return (
     <div className="ed-section-head">
@@ -132,10 +126,15 @@ function SectionHead({ id, title, more }: { id: string; title: string; more?: { 
   );
 }
 
+/** Rows with one large piece, two columns by two, that come out even: 6 pieces in threes, 5 or 9 in fours. */
+const LEAD: Record<number, number> = { 3: 3, 5: 4, 6: 3, 9: 4 };
+
 /** Each card through the `product.card` slot, so the skin's card shows in every list. */
-function Cards({ items, className }: { items: CardItem[]; className: string }) {
+function Cards({ items, className, lead = false }: { items: CardItem[]; className: string; lead?: boolean }) {
+  const n = items.length;
+  const led = lead ? LEAD[n] : undefined;
   return (
-    <ul className={`ed-grid ${className}`}>
+    <ul className={`ed-grid ${className}`} data-n={n} data-lead={led === undefined ? undefined : ""} style={{ "--nl-across": led ?? across(n) } as CSSProperties}>
       {items.map((item) => (
         <li key={item.to}>
           <Slot id="product.card" props={{ item }} />
@@ -145,7 +144,7 @@ function Cards({ items, className }: { items: CardItem[]; className: string }) {
   );
 }
 
-/** New this season: two big pictures a row, as the comp lays them; it draws no "See all". */
+/** New this season: two pieces as a wide and a narrow picture; it draws no "See all". */
 function HomeNew({ items, t }: SlotProps["home.new"]) {
   return (
     <section className="ed-section" aria-labelledby="ed-new">
@@ -160,25 +159,22 @@ function HomeFeatured({ items, seeAll, t }: SlotProps["home.featured"]) {
   return (
     <section className="ed-section" aria-labelledby="ed-feat">
       <SectionHead id="ed-feat" title={t.title} more={{ to: seeAll, label: t.seeAll }} />
-      <Cards items={items} className="ed-grid--feat" />
+      <Cards items={items} className="ed-grid--feat" lead />
     </section>
   );
 }
 
-/** The categories as a numbered list between rules: its number, its name and count, its picture or its icon. */
+/** The categories as an index: each its name, its count, and its picture or its icon at the end of the line. */
 function HomeCategories({ items, t }: SlotProps["home.categories"]) {
   return (
     <section id="home-cats" className="ed-section" aria-labelledby="ed-cats">
       <SectionHead id="ed-cats" title={t.title} />
-      <ol className="ed-cats">
-        {items.map((c, i) => (
+      <ul className="ed-cats">
+        {items.map((c) => (
           <li key={c.to}>
             <SkinLink to={c.to} className="ed-cat">
-              <Mono className="ed-cat-n">{place(i)}</Mono>
-              <span className="ed-cat-text">
-                <span className="ed-cat-name">{c.name}</span>
-                <span className="ed-cat-count">{c.countLabel}</span>
-              </span>
+              <span className="ed-cat-name">{c.name}</span>
+              <span className="ed-cat-count">{c.countLabel}</span>
               {/* Its picture where it has one (a decoration: its name is beside it), else its icon. */}
               {c.picture !== null ? (
                 <span className="ed-cat-pic" aria-hidden="true">
@@ -192,7 +188,7 @@ function HomeCategories({ items, t }: SlotProps["home.categories"]) {
             </SkinLink>
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }
@@ -209,9 +205,6 @@ function HomeBenefits({ items, t }: SlotProps["home.benefits"]) {
     <section className="ed-promises" aria-label={t.title}>
       {items.map((p, i) => (
         <div key={i} className="ed-promise">
-          <span className="ed-promise-icon" aria-hidden="true">
-            <PromiseIcon item={p} size={18} />
-          </span>
           {p.label}
         </div>
       ))}
@@ -219,7 +212,7 @@ function HomeBenefits({ items, t }: SlotProps["home.benefits"]) {
   );
 }
 
-/** The shop's own words, their first paragraph set as a pull quote beside its picture, and the way to the rest. */
+/** The shop's own words, their first paragraph set at reading size under its picture, and the way to the rest. */
 function HomeStory({ text, more, picture, t }: SlotProps["home.story"]) {
   const lead = leadOf(text);
   if (lead === null) return null;
@@ -236,7 +229,6 @@ function HomeStory({ text, more, picture, t }: SlotProps["home.story"]) {
         </p>
         <SkinLink to={more} className="ed-button ed-button--rule">
           {t.readMore}
-          <ArrowRight size={16} aria-hidden="true" className="nl-flip" />
         </SkinLink>
       </div>
     </section>
@@ -245,7 +237,7 @@ function HomeStory({ text, more, picture, t }: SlotProps["home.story"]) {
 
 // ── the card ────────────────────────────────────────────────────────────────
 
-/** A product's card, edge to edge: its picture, the New strip, then under a rule its category, name and a line in mono. */
+/** A product's card: its picture, then its name and price on one line, its category, and its stock when low or out. */
 function Card({ item, t }: SlotProps["product.card"]) {
   return (
     <SkinLink to={item.to} className="ed-card">
@@ -260,11 +252,8 @@ function Card({ item, t }: SlotProps["product.card"]) {
         <span className="ed-card-line">
           <Mono className="ed-card-price">{item.price}</Mono>
           {item.priceNote !== null && <span className="ed-card-note">{item.priceNote}</span>}
-          {item.stock !== null && item.stockLabel !== null && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className={`ed-card-stock ed-card-stock--${item.stock}`}>{item.stockLabel}</span>
-            </>
+          {item.stock !== null && item.stock !== "in" && item.stockLabel !== null && (
+            <span className={`ed-card-stock ed-card-stock--${item.stock}`}>{item.stockLabel}</span>
           )}
         </span>
       </span>
@@ -555,7 +544,7 @@ function Footer({ brand, address, email, shop, help, about, tagline, contact, li
   );
 }
 
-/** Editorial, slot by slot: every slot the comp draws for it. */
+/** Editorial, slot by slot: every slot the look draws for it. */
 export const EDITORIAL: { [K in SlotId]?: ComponentType<SlotProps[K]> } = {
   header: Header,
   announcement: Announcement,

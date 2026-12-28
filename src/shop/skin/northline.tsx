@@ -2,13 +2,12 @@
  * NORTHLINE: THE SHOP'S BUILT-IN LOOK, SLOT BY SLOT.
  *
  * Each component draws one slot from exactly the props `props.ts` gives it,
- * in the markup and the `nl-` classes the shop always drew, so the shop looks
- * as it did before the slots were cut. A skin package (plan 83, OS-C3) draws
+ * in the shop's own `nl-` classes. A skin package (plan 83, OS-C3) draws
  * the same slots from the same props; where it draws nothing, Northline
  * draws.
  *
- * `home.story` is a slot Northline leaves empty: the shop never had a story
- * block on its home page, and a skin may draw one from the About text.
+ * `home.story` draws the first of the About page's words beside the owner's
+ * story picture (since the look was drawn anew, 2026-12-28).
  *
  * The product card reads one thing beyond its props, Northline's own and
  * never a skin's: the tint of a product's stand-in picture (`CardTints`). Its
@@ -20,11 +19,12 @@
  * rating link as hosts, exactly where the page always had them.
  */
 import { ArrowRight, PackageCheck, RotateCcw, Truck, type LucideProps } from "lucide-react";
-import { createContext, useContext, type ComponentType, type ReactNode } from "react";
+import { createContext, useContext, type ComponentType, type CSSProperties, type ReactNode } from "react";
 
 import { CategoryIcon, Picture, ShopLink, StockTag } from "../parts.tsx";
 import { Mono } from "../words.tsx";
 import { Host, NavHost } from "./hosts.tsx";
+import { useNameBeside } from "./logo.ts";
 import type { Image, Rich, Run, SlotId, SlotProps, Target } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
@@ -93,19 +93,20 @@ export function BrandMark({ logo, size }: { logo: Image; size: "md" | "xs" }) {
 }
 
 function Header({ brand, pages }: SlotProps["header"]) {
+  const nameBeside = useNameBeside(brand.logo);
   return (
     <header className="nl-header">
       <div className="nl-header-row">
         <Host id="menu" />
         <SkinLink to="home" className="nl-brand">
           <BrandMark logo={brand.logo} size="md" />
-          {/* A logo carries the name already: the name is then read, not shown twice. */}
+          {/* A wide logo carries the name already: the name is then read, not shown twice. */}
           {brand.tagline === null ? (
-            <span className={brand.logo !== null ? "nl-sr" : "nl-brand-name"}>{brand.name}</span>
+            <span className={nameBeside ? "nl-brand-name" : "nl-sr"}>{brand.name}</span>
           ) : (
             // The owner's line under the name (contract 1.4): under it, on a screen wide enough.
             <span className="nl-brand-words">
-              <span className={brand.logo !== null ? "nl-sr" : "nl-brand-name"}>{brand.name}</span>
+              <span className={nameBeside ? "nl-brand-name" : "nl-sr"}>{brand.name}</span>
               <span className="nl-brand-tagline">{brand.tagline}</span>
             </span>
           )}
@@ -139,47 +140,46 @@ function Announcement({ text, link }: SlotProps["announcement"]) {
 }
 
 function Hero({ title, sub, logo, picture, cta }: SlotProps["home.hero"]) {
-  // The owner's hero picture (the theme layer's) where there is one, else the shop's logo.
-  const shown = picture !== null ? "picture" : logo !== null ? "logo" : null;
-  const side = picture ?? logo;
+  // The owner's hero picture (the theme layer's) where there is one, else the shop's logo beside the words.
   return (
-    <section className="nl-hero">
+    <section className={picture === null ? "nl-hero" : "nl-hero nl-hero--photo"}>
+      {picture !== null && (
+        <div className="nl-hero-pic" aria-hidden={picture.alt === "" ? true : undefined}>
+          <img src={picture.url} alt={picture.alt} fetchPriority="high" />
+        </div>
+      )}
       <div className="nl-hero-text">
         <h1 className="nl-hero-title">{title}</h1>
         {sub !== null && <p className="nl-hero-sub">{sub}</p>}
-        <div>
-          <SkinLink to={cta.to} className="nl-btn nl-btn--accent nl-btn--lg">
-            {cta.label}
-            <ArrowRight size={18} aria-hidden="true" className="nl-flip" />
-          </SkinLink>
-        </div>
+        <SkinLink to={cta.to} className="nl-btn nl-btn--accent nl-btn--lg">
+          {cta.label}
+        </SkinLink>
       </div>
-      {side !== null && (
-        <div className={shown === "logo" ? "nl-hero-pic nl-hero-pic--logo" : "nl-hero-pic"} aria-hidden={shown === "logo" || side.alt === "" ? true : undefined}>
-          <img src={side.url} alt={shown === "logo" ? "" : side.alt} />
+      {picture === null && logo !== null && (
+        <div className="nl-hero-pic nl-hero-pic--logo" aria-hidden="true">
+          <img src={logo.url} alt="" />
         </div>
       )}
     </section>
   );
 }
 
-/** A row of cards under a heading, with "See all": New this season and Featured. */
-function CardRow({ id, items, seeAll, t, cards }: SlotProps["home.new"] & { id: string; cards: (items: SlotProps["home.new"]["items"]) => ReactNode }) {
+/** A row's heading with "See all" beside it. */
+function RowHead({ id, seeAll, t }: Pick<SlotProps["home.new"], "seeAll" | "t"> & { id: string }) {
   return (
-    <section aria-labelledby={id} className="nl-section">
-      <div className="nl-section-head">
-        <h2 id={id} className="nl-h2">
-          {t.title}
-        </h2>
-        <SkinLink to={seeAll} className="nl-see-all">
-          {t.seeAll}
-          <ArrowRight size={15} aria-hidden="true" className="nl-flip" />
-        </SkinLink>
-      </div>
-      <div className="nl-grid">{cards(items)}</div>
-    </section>
+    <div className="nl-section-head">
+      <h2 id={id} className="nl-h2">
+        {t.title}
+      </h2>
+      <SkinLink to={seeAll} className="nl-see-all">
+        {t.seeAll}
+      </SkinLink>
+    </div>
   );
 }
+
+/** How many cards stand side by side on a wide screen, so the last row is full: four, or three where that divides. */
+export const across = (n: number): number => (n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : n < 4 ? n : 4);
 
 /**
  * Northline's own channel to its card, never a skin's: each product's stand-in
@@ -191,12 +191,26 @@ export const CardTints = createContext<ReadonlyMap<string, string | null>>(new M
 /** Each card through the `product.card` slot, so a skin's card shows in every list. */
 const cardsOf = (items: SlotProps["home.new"]["items"]) => items.map((item) => <Slot key={item.to} id="product.card" props={{ item }} />);
 
-function HomeNew(props: SlotProps["home.new"]) {
-  return <CardRow {...props} id="h-new" cards={cardsOf} />;
+/** New this season: up to four, the heading beside them where they are fewer. */
+function HomeNew({ items, seeAll, t }: SlotProps["home.new"]) {
+  const shown = items.slice(0, 4);
+  return (
+    <section aria-labelledby="h-new" className="nl-section nl-new" data-n={shown.length}>
+      <RowHead id="h-new" seeAll={seeAll} t={t} />
+      {cardsOf(shown)}
+    </section>
+  );
 }
 
-function HomeFeatured(props: SlotProps["home.featured"]) {
-  return <CardRow {...props} id="h-feat" cards={cardsOf} />;
+function HomeFeatured({ items, seeAll, t }: SlotProps["home.featured"]) {
+  return (
+    <section aria-labelledby="h-feat" className="nl-section">
+      <RowHead id="h-feat" seeAll={seeAll} t={t} />
+      <div className="nl-grid nl-featured" style={{ "--nl-across": across(items.length) } as CSSProperties}>
+        {cardsOf(items)}
+      </div>
+    </section>
+  );
 }
 
 function HomeCategories({ items, t }: SlotProps["home.categories"]) {
@@ -235,7 +249,7 @@ function HomeBenefits({ items, t }: SlotProps["home.benefits"]) {
         return (
           <div key={i} className="nl-promise">
             <span className="nl-promise-icon" aria-hidden="true">
-              <Icon size={20} />
+              <Icon size={18} strokeWidth={1.6} />
             </span>
             <span className="nl-promise-label">{p.label}</span>
           </div>
@@ -245,9 +259,27 @@ function HomeBenefits({ items, t }: SlotProps["home.benefits"]) {
   );
 }
 
-/** Northline has no story block on its home page: the slot is a skin's to fill. */
-function HomeStory(_props: SlotProps["home.story"]) {
-  return null;
+/** The shop's story: the first two paragraphs of About beside the owner's picture, or alone; nothing without words. */
+function HomeStory({ text, more, picture, t }: SlotProps["home.story"]) {
+  if (text.length === 0) return null;
+  return (
+    <section aria-labelledby="h-story" className={picture === null ? "nl-section nl-story" : "nl-section nl-story nl-story--pic"}>
+      {picture !== null && (
+        <div className="nl-story-pic">
+          <img src={picture.url} alt={picture.alt} loading="lazy" decoding="async" />
+        </div>
+      )}
+      <div className="nl-story-text">
+        <h2 id="h-story" className="nl-h2">
+          {t.title}
+        </h2>
+        <RichText value={text.slice(0, 2)} className="nl-prose" dir="auto" />
+        <SkinLink to={more} className="nl-text-link">
+          {t.readMore}
+        </SkinLink>
+      </div>
+    </section>
+  );
 }
 
 /** A product's card: its picture, category, name, price and stock words. */
@@ -265,7 +297,8 @@ export function Card({ item, t, compact = false }: SlotProps["product.card"] & {
         <span className="nl-card-name">{item.name}</span>
         <span className="nl-card-foot">
           <Mono className="nl-card-price">{item.price}</Mono>
-          {item.stock !== null && item.stockLabel !== null && <StockTag tone={item.stock} label={item.stockLabel} small />}
+          {/* In stock is what a shopper expects: only a low or empty shelf speaks up. */}
+          {item.stock !== null && item.stock !== "in" && item.stockLabel !== null && <StockTag tone={item.stock} label={item.stockLabel} small />}
         </span>
       </span>
     </SkinLink>

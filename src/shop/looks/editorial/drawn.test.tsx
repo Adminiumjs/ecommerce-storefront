@@ -326,17 +326,17 @@ describe("Editorial's drawings, each from its slot's props", () => {
     expect($(".ed-card-stock")).toBeNull();
   });
 
-  it("the categories: numbered 01 onward, each a link with its name and count, its picture hidden from a reader", async () => {
+  it("the categories: a list, each a link with its name and count, its picture hidden from a reader", async () => {
     await slot("home.categories", {
       items: [
         { name: "Packs & bags", to: "category:packs", icon: "backpack", count: "5", countLabel: "5 products", picture: null },
         { name: "Clothing", to: "category:clothing", icon: "shirt", count: "6", countLabel: "6 products", picture: { url: "/c.jpg", alt: "Clothing" } },
       ],
     });
-    const rows = $$<HTMLAnchorElement>("ol.ed-cats > li > a.ed-cat");
-    expect(rows.map((a) => [words(a.querySelector(".ed-cat-n")), words(a.querySelector(".ed-cat-name")), words(a.querySelector(".ed-cat-count")), a.getAttribute("href")])).toEqual([
-      ["01", "Packs & bags", "5 products", "/shop/packs"],
-      ["02", "Clothing", "6 products", "/shop/clothing"],
+    const rows = $$<HTMLAnchorElement>("ul.ed-cats > li > a.ed-cat");
+    expect(rows.map((a) => [words(a.querySelector(".ed-cat-name")), words(a.querySelector(".ed-cat-count")), a.getAttribute("href")])).toEqual([
+      ["Packs & bags", "5 products", "/shop/packs"],
+      ["Clothing", "6 products", "/shop/clothing"],
     ]);
     expect(rows[1]!.querySelector(".ed-cat-pic")!.getAttribute("aria-hidden")).toBe("true");
   });
@@ -460,7 +460,7 @@ describe("the shop wearing Editorial", () => {
     expect(document.documentElement.dataset["skin"]).toBe("editorial");
     expect($("[data-slot='header'] .ed-header")).not.toBeNull();
     expect($("[data-slot='home.hero'] .ed-hero")).not.toBeNull();
-    expect($$("[data-slot='home.categories'] .ed-cat-n").map(words)).toEqual(["01", "02", "03", "04"]);
+    expect($$("[data-slot='home.categories'] .ed-cat-name").length).toBe(4);
     expect($("[data-slot='footer'] .ed-footer")).not.toBeNull();
     // The shop's own legal band, after the footer, outside every slot.
     expect($("[data-kit-band]")!.closest("[data-slot]")).toBeNull();

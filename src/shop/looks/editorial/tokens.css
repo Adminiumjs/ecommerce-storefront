@@ -36,26 +36,26 @@
 :root[data-skin="editorial"] {
   color-scheme: light;
 
-  --bg: #f4f0e8;
-  --surface: #fbf9f4;
-  --surface-2: #f7f3ec;
-  --surface-3: #ebe5d9;
-  --border: #ddd5c5;
-  --border-strong: #c9bfac;
-  --border-control: #8c8270;
-  --fg: #17150f;
-  --fg-muted: #47423a;
-  --fg-subtle: #57513f;
+  --bg: #f9fafa;
+  --surface: #ffffff;
+  --surface-2: #eff1f1;
+  --surface-3: #e3e6e6;
+  --border: #dde1e1;
+  --border-strong: #c5cbcb;
+  --border-control: #757c7c;
+  --fg: #101313;
+  --fg-muted: #3f4646;
+  --fg-subtle: #555c5c;
 
-  /* Oxblood; the owner's accent replaces it (the theme layer). */
-  --accent: #8a1d14;
+  /* The ink itself; the owner's accent replaces it (the theme layer). */
+  --accent: #101313;
   --accent-fg: #ffffff;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
   --accent-hover: color-mix(in srgb, var(--accent) 84%, #000);
   --accent-border: color-mix(in srgb, var(--accent) 26%, transparent);
   --focus-ring: var(--accent);
-  /* Navy, with white words on it. */
-  --accent-2: #1f3a5f;
+  /* Deep slate, with white words on it. */
+  --accent-2: #1d3b45;
   --accent-2-fg: #ffffff;
 
   /* Darker than the shop's tones, so each reads on the paper and on its own chip. */
@@ -69,63 +69,52 @@
   --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
 
   /* Rules, not boxes: a hairline under a card, one soft drop under an overlay. */
-  --shadow-color: rgba(23, 21, 15, 0.35);
+  --shadow-color: rgba(16, 19, 19, 0.35);
   --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 30%, transparent);
   --shadow-md: 0 1px 0 color-mix(in srgb, var(--shadow-color) 60%, transparent);
   --shadow-lg: 0 18px 40px -24px var(--shadow-color);
 
   /* Words over a photo: white on the ink at .62, over a white photo, is 5.4:1. */
-  --scrim-photo: rgba(23, 21, 15, 0.62);
+  --scrim-photo: rgba(16, 19, 19, 0.62);
   --scrim-fg: #ffffff;
   /* Behind a dialog or the menu: the ink, not the shop's blue-black. */
-  --scrim: rgba(23, 21, 15, 0.5);
-  --scrim-sheet: rgba(23, 21, 15, 0.55);
+  --scrim: rgba(16, 19, 19, 0.5);
+  --scrim-sheet: rgba(16, 19, 19, 0.55);
 
-  /* Square corners: the comp's 2 px, everywhere a radius is drawn. */
-  --radius-card: 2px;
-  --radius-control: 2px;
-  --radius-chip: 2px;
-  --radius-pill: 2px;
-  --radius-block: 2px;
+  /* Square corners, everywhere a radius is drawn. */
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --radius-chip: 0px;
+  --radius-pill: 0px;
+  --radius-block: 0px;
 
   /* Latin in the skin's own faces; an Arabic letter falls through to Markazi Text, served for Arabic only. */
-  --font-display: "Fraunces", "Markazi Text", Georgia, serif;
-  --font-heading: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-display: "Newsreader", "Markazi Text", Georgia, serif;
+  --font-heading: "Newsreader", "Markazi Text", Georgia, serif;
   --font-text: "Libre Franklin", "Markazi Text", system-ui, sans-serif;
 
-  /* The shop's own named colours, on the skin's grounds (the comp's mapping). */
-  --nl-tint: var(--surface-2);
-  --nl-glyph: var(--fg-subtle);
-  --nl-pic-light: var(--surface-3);
-  --nl-hero-from: var(--surface-2);
-  --nl-hero-to: var(--surface-3);
-  --nl-any-1: var(--surface-2);
-  --nl-any-2: var(--surface-3);
-  --nl-any-3: var(--accent-2);
-  --nl-any-4: var(--surface-2);
-  --nl-any-5: var(--surface-3);
   --nl-on-danger: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-skin="editorial"]:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #12110e;
-    --surface: #1a1915;
-    --surface-2: #211f1a;
-    --surface-3: #2b2822;
-    --border: #35322b;
-    --border-strong: #48443a;
-    --border-control: #8d8676;
-    --fg: #f2eee4;
-    --fg-muted: #c8c1b2;
-    --fg-subtle: #ada596;
-    --accent: #f2a091;
-    --accent-fg: #17150f;
+    --bg: #0f1212;
+    --surface: #171b1b;
+    --surface-2: #1e2323;
+    --surface-3: #293030;
+    --border: #2f3636;
+    --border-strong: #424b4b;
+    --border-control: #838c8c;
+    --fg: #f0f3f3;
+    --fg-muted: #c1c8c8;
+    --fg-subtle: #a5adad;
+    --accent: #f0f3f3;
+    --accent-fg: #101313;
     --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
     --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
-    --accent-2: #a9c2e3;
-    --accent-2-fg: #12110e;
+    --accent-2: #a9c9d3;
+    --accent-2-fg: #0f1212;
     --pos: #3ecf8e;
     --warn: #e0a458;
     --danger: #ff6b6b;
@@ -138,30 +127,30 @@
     --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
     --shadow-md: 0 1px 0 var(--shadow-color);
     --shadow-lg: 0 18px 40px -24px var(--shadow-color);
-    --scrim: rgba(6, 5, 4, 0.6);
-    --scrim-sheet: rgba(6, 5, 4, 0.6);
+    --scrim: rgba(4, 6, 6, 0.6);
+    --scrim-sheet: rgba(4, 6, 6, 0.6);
     --nl-on-danger: var(--bg);
   }
 }
 
 :root[data-skin="editorial"][data-theme="dark"] {
   color-scheme: dark;
-  --bg: #12110e;
-  --surface: #1a1915;
-  --surface-2: #211f1a;
-  --surface-3: #2b2822;
-  --border: #35322b;
-  --border-strong: #48443a;
-  --border-control: #8d8676;
-  --fg: #f2eee4;
-  --fg-muted: #c8c1b2;
-  --fg-subtle: #ada596;
-  --accent: #f2a091;
-  --accent-fg: #17150f;
+  --bg: #0f1212;
+  --surface: #171b1b;
+  --surface-2: #1e2323;
+  --surface-3: #293030;
+  --border: #2f3636;
+  --border-strong: #424b4b;
+  --border-control: #838c8c;
+  --fg: #f0f3f3;
+  --fg-muted: #c1c8c8;
+  --fg-subtle: #a5adad;
+  --accent: #f0f3f3;
+  --accent-fg: #101313;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
   --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
-  --accent-2: #a9c2e3;
-  --accent-2-fg: #12110e;
+  --accent-2: #a9c9d3;
+  --accent-2-fg: #0f1212;
   --pos: #3ecf8e;
   --warn: #e0a458;
   --danger: #ff6b6b;
@@ -174,7 +163,7 @@
   --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
   --shadow-md: 0 1px 0 var(--shadow-color);
   --shadow-lg: 0 18px 40px -24px var(--shadow-color);
-  --scrim: rgba(6, 5, 4, 0.6);
-  --scrim-sheet: rgba(6, 5, 4, 0.6);
+  --scrim: rgba(4, 6, 6, 0.6);
+  --scrim-sheet: rgba(4, 6, 6, 0.6);
   --nl-on-danger: var(--bg);
 }

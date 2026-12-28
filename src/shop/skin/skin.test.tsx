@@ -96,8 +96,7 @@ describe("the slots", () => {
     expect(slotOf(document.querySelector(".nl-promises"))).toBe("home.benefits");
     expect(slotOf(document.querySelector(".nl-footer"))).toBe("footer");
     expect(slotOf(document.querySelector(".nl-grid .nl-card"))).toBe("product.card");
-    // Northline draws nothing for the story: the slot is there, empty.
-    expect(document.querySelector('[data-slot="home.story"]')!.children).toHaveLength(0);
+    expect(slotOf(document.querySelector(".nl-story"))).toBe("home.story");
     // The skip link and the one live region are the shop's own, outside every slot.
     expect(slotOf(document.querySelector(".nl-skip"))).toBeNull();
     expect(slotOf(document.querySelector('[role="status"]'))).toBeNull();

@@ -86,7 +86,7 @@
   overflow: hidden;
 }
 .nl-legal-fact { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 4px 14px; padding-block: 12px; padding-inline: 14px; background: var(--surface-2); }
-.nl-legal-fact dt { font-family: var(--app-font-mono); font-size: var(--text-2xs); font-weight: var(--weight-semibold); letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-subtle); padding-block-start: 2px; }
+.nl-legal-fact dt { font-size: var(--text-sm); color: var(--fg-muted); padding-block-start: 1px; }
 .nl-legal-fact dd { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: 1.5; overflow-wrap: anywhere; }
 .nl-legal-done { display: flex; flex-direction: column; gap: 14px; }
 .nl-legal-done .nl-h1 { margin: 0; }

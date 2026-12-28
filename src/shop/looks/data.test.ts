@@ -2,7 +2,7 @@
  * THE THEME LAYER'S DATA OF EVERY SKIN (`data.ts`): Outfitter's colours as
  * `../../styles/tokens.css` writes them (each built-in skin's own are held to
  * its sheet by its `tokens.test.ts`), and the faces each skin offers: its
- * own first, then the shop's Manrope and the device's three, never a
+ * own first, then Manrope and the device's three, never a
  * heading-only face as text, each one a face the catalogue knows.
  */
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { FACE_CATALOGUE, FACES, LOOKS, NORTHLINE_LOOK, SHARED_FACES } from "./data.ts";
+import { FACE_CATALOGUE, FACES, LOOKS, NORTHLINE_LOOK, OUTFITTER_FACES, SHARED_FACES } from "./data.ts";
 import { SKIN_IDS } from "./ids.ts";
 
 const SOURCE = readFileSync(join(process.cwd(), "src/styles/tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -51,8 +51,8 @@ describe("the faces each skin offers", () => {
       expect(text.slice(-4), id).toEqual(Object.keys(SHARED_FACES));
       for (const face of [...heading, ...text]) expect(FACE_CATALOGUE[face], `${id} ${face}`).toBeDefined();
     }
-    expect(LOOKS.northline.faces.heading[0]).toBe("manrope");
-    expect(LOOKS.soft.faces.heading.slice(0, 2)).toEqual(["nunito", "pacifico"]);
+    expect(LOOKS.northline.faces.heading[0]).toBe("instrument");
+    expect(LOOKS.soft.faces.heading.slice(0, 3)).toEqual(["figtree", "nunito", "pacifico"]);
   });
 
   it("never offers a heading-only face as text", () => {
@@ -60,7 +60,7 @@ describe("the faces each skin offers", () => {
     expect(FACE_CATALOGUE["pacifico"]!.script).toBe(true);
   });
 
-  it("names Manrope as the shop's own sheet serves it", () => {
-    expect(tokens("light").get("--app-font-text")).toBe(SHARED_FACES["manrope"]!.stack);
+  it("names Outfitter's face as the shop's own sheet serves it", () => {
+    expect(tokens("light").get("--app-font-text")).toBe(OUTFITTER_FACES["instrument"]!.stack);
   });
 });
