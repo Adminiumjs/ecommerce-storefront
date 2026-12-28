@@ -207,6 +207,6 @@ Made by the `visual` workflow itself, in its Playwright image.
 
 Every baseline was made again: the five looks are new drawings, on new tokens, and the desk's own
 tokens moved to `src/desk/tokens.css` with their old values. The skins' states, and Outfitter's `home`,
-`product` and `theme-home`, are shot with the sample's photographs (`seeds/photos`); Outfitter's
+`product`, `order`, `order-return` and `theme-home`, are shot with the sample's photographs (`seeds/photos`); Outfitter's
 other states open with `photos=0`, which shows the shop before its owner added a picture and keeps
 the files small. `still()` now waits for every picture on the page.

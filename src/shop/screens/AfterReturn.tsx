@@ -12,6 +12,7 @@ import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { backToOrder, lettered, pickLine, returnErrors, returnsUntil, sendReturn, typeReturn, useAfter } from "../after.ts";
 import type { OrderRead } from "../after-port.ts";
 import { dayShort, money } from "../format.ts";
+import { useLinePictures } from "../linePictures.ts";
 import type { Row } from "../port.ts";
 import { FieldError, Picture, PrintedWords, ShopLink } from "../parts.tsx";
 import { announce, useShop } from "../store.ts";
@@ -73,6 +74,7 @@ function ReturnForm({ read }: { read: OrderRead }) {
   const errors = form.tried ? returnErrors(form) : {};
   const until = returnsUntil(read.order);
   const lines = read.lines.filter((l) => Number(l["returnable"] ?? 0) > 0);
+  const pictures = useLinePictures(lines);
   const number = String(read.order["number"] ?? "");
   const n = (v: number) => new Intl.NumberFormat(locale).format(v);
   const send = async () => {
@@ -124,7 +126,7 @@ function ReturnForm({ read }: { read: OrderRead }) {
                   <div key={id} className="nl-ret-line">
                     <label className="nl-ret-pick">
                       <input id={`nl-ret-line-${i}`} type="checkbox" checked={picked > 0 && !shut} disabled={shut} onChange={(e) => pickLine(id, e.target.checked ? 1 : 0)} aria-describedby={described} />
-                      <Picture icon={null} size="thumb" />
+                      <Picture url={pictures[id] ?? null} icon={null} size="thumb" className="nl-ret-pic" />
                       <span className="nl-min0">
                         <span className="nl-line-name">{name}</span>
                         <span className="nl-line-opt">

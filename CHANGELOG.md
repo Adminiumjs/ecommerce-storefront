@@ -15,6 +15,8 @@ keeps every row, every setting and the look the shop wears.
 - **The sample has real pictures:** each product in every colour it is sold in, the categories,
   the home page, the shop's story, a logo and a browser tab icon. Made for this sample: no real
   person, place or brand is in them.
+- **An order shows what was bought.** Its page and "Send something back" carry each piece's photo, in
+  the colour it was bought in; the boxes on the return page are small again.
 - **The order button** has the shop's new 4px corner (skin contract 1.8). A skin made for 1.7 or
   earlier fits as it is.
 - The staff desk looks as it did.

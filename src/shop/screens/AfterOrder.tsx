@@ -24,6 +24,7 @@ import { PayReturn } from "./Checkout.tsx";
 import { includesVat, vatLabel } from "./Basket.tsx";
 import { nothingLeft } from "../pay.ts";
 import { countryCode, countryName, townLine } from "../../address.ts";
+import { useLinePictures } from "../linePictures.ts";
 import { isVan, stageOf, STAGES } from "../../van.ts";
 import { VanLine } from "./VanLine.tsx";
 import { ConfirmSheet, StatusPill, Steps, useDay, type Step } from "./AfterParts.tsx";
@@ -102,6 +103,7 @@ export function refundWords(read: OrderRead): MessageKey {
 
 function OrderView({ read }: { read: OrderRead }) {
   const { t, locale } = useI18n();
+  const pictures = useLinePictures(read.lines);
   const zone = useShop((s) => s.config.timezone);
   const currency = useShop((s) => s.config.currency);
   const base = useShop((s) => s.base);
@@ -337,7 +339,7 @@ function OrderView({ read }: { read: OrderRead }) {
           </h2>
           {read.lines.map((l) => (
             <div key={String(l["id"])} className="nl-after-line">
-              <Picture icon={null} size="line" className="nl-after-line-pic" />
+              <Picture url={pictures[String(l["id"])] ?? null} icon={null} size="line" className="nl-after-line-pic" />
               <div className="nl-grow nl-min0">
                 <div className="nl-line-name">{String(l["product_name"] ?? "")}</div>
                 <div className="nl-line-opt">

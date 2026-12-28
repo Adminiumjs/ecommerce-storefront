@@ -321,7 +321,7 @@ const ALLOWED: Allowed[] = [
 // ── the run ─────────────────────────────────────────────────────────────────
 
 /** The states shot with the sample's photographs; every other one shows the shop before its owner added a picture, which is lighter to keep. */
-const PICTURED = new Set(["home", "product", "theme-home"]);
+const PICTURED = new Set(["home", "product", "order", "order-return", "theme-home"]);
 
 /** The address with the demo's pictures turned off, before its hash. */
 function withoutPhotos(path: string): string {

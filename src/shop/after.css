@@ -328,6 +328,7 @@
 .nl-ret-legend { padding: 0 6px; font-size: var(--text-base); font-weight: var(--weight-heavy); }
 .nl-ret-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .nl-ret-pick { display: flex; align-items: center; gap: 12px; flex: 1; min-inline-size: 200px; cursor: pointer; }
+.nl-ret-pic { inline-size: 56px; flex-shrink: 0; }
 .nl-ret-pick > span:last-child { display: flex; flex-direction: column; }
 .nl-ret-pick input,
 .nl-ret-reason input { inline-size: 20px; block-size: 20px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
