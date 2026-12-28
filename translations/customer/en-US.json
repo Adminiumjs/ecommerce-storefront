@@ -328,6 +328,8 @@
   "after.act.receipt": "Receipt",
   "after.act.again": "Order again",
   "after.act.cancel": "Cancel the order",
+  "after.receipt.failed": "We couldn’t get the receipt. Try again.",
+  "after.receipt.none": "There is no receipt for this order. Ask the shop for one.",
   "after.again.failed": "We couldn’t put the order back in your basket. Try again.",
   "after.returnUntil": "You can send things back until {date}.",
   "after.items": "Items",

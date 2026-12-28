@@ -121,6 +121,46 @@ describe("an order's own link", () => {
   });
 });
 
+describe("the receipt", () => {
+  const drawn = (served: Partial<ConstructorParameters<typeof AdminiumShop>[0]> = {}) => {
+    const asked: Sent[] = [];
+    const answering: typeof fetch = async (input, init) => {
+      if (!String(input).includes("/public/documents")) return fetchStub(input, init);
+      const headers = new Headers(init?.headers as HeadersInit | undefined);
+      const url = new URL(String(input));
+      asked.push({ method: init?.method ?? "GET", path: `${url.pathname}${url.search}`, query: url.searchParams, key: headers.get("authorization"), session: headers.get("x-adminium-public-session"), body: init?.body == null ? null : JSON.parse(String(init.body)) });
+      if (asked.at(-1)!.path.endsWith("/render")) return respond(201, { data: { id: "doc_1", kind: "receipt" } });
+      return new Response("%PDF-1.7 NL-1065", { headers: { "content-type": "application/pdf", "content-disposition": 'attachment; filename="receipt%20NL-1065.pdf"' } });
+    };
+    return { asked, shop: new AdminiumShop({ baseUrl: BASE, publishableKey: "pk_shop", publicKeys: { link: "pk_link" }, ...served }, { fetch: answering, humanCheck: false }) };
+  };
+
+  it("is drawn and fetched with the link's key and session, and comes with the name Adminium gave it", async () => {
+    const { asked, shop: own } = drawn();
+    on("POST", "/api/v1/public/claim/token", 200, { data: { session: "LINKSESSION", expiresAt: Date.now() + 1_800_000, level: "verified" } });
+    await own.after().openShared("Q7M2K9XW4R8TB3NV");
+    const file = await own.after().receipt("link", 1065, "de-DE");
+    expect(file?.name).toBe("receipt NL-1065.pdf");
+    expect(await file!.blob.text()).toContain("NL-1065");
+    expect(asked.map((r) => [r.method, r.path, r.key, r.session, r.body])).toEqual([
+      ["POST", "/api/v1/public/documents/render", "Bearer pk_link", "LINKSESSION", { kind: "receipt", ref: "ecommerce_shop_orders_claimed", id: 1065, locale: "de-DE" }],
+      ["GET", "/api/v1/public/documents/doc_1/content", "Bearer pk_link", "LINKSESSION", null],
+    ]);
+  });
+
+  it("is none where the shop makes none, and a fault is told apart from that", async () => {
+    // The stub knows no documents: 404.
+    expect(await shop().after().receipt("mine", 1, "en-US")).toBeNull();
+    on("POST", "/api/v1/public/documents/render", 503, { error: { code: "PUBLIC_UPSTREAM_UNAVAILABLE", message: "not drawn" } });
+    await expect(shop().after().receipt("mine", 1, "en-US")).rejects.toThrow();
+  });
+
+  it("is offered while Invoices & Receipts is on for the shop", () => {
+    expect(shop().after().makesReceipts()).toBe(false);
+    expect(drawn({ addOns: { invoices: { present: true } } }).shop.after().makesReceipts()).toBe(true);
+  });
+});
+
 describe("a cancel", () => {
   it("is one PATCH with the customer's own reason, through the link's session", async () => {
     const door = shop().after();

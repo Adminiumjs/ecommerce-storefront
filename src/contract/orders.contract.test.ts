@@ -31,7 +31,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
-import { ADD_ONS, ADMIN, CLOCK, PREFIX, customer, giftOrder, goodsOrder, num, place, retryKey, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
+import { ADD_ONS, ADMIN, CLOCK, PREFIX, customer, giftOrder, goodsOrder, num, place, receiptsOf, retryKey, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 
 const why = missing() ?? ADD_ONS.map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the orders contract must run here, and cannot: ${why}`);
@@ -262,6 +262,50 @@ describe.skipIf(why !== null)(`Northline takes orders on a built Adminium${why =
           expect(cancelled["cancel_reason"]).toBe("unpaid");
         }, 180_000);
       });
+
+      it("gives a receipt to the order's own customer and to nobody else, and holds one of it however often it is asked for", async () => {
+        const render = (as: Shopper, ref: string, id: unknown, locale = "en-US") => as.raw<{ id: string }>("POST", "/api/v1/public/documents/render", { kind: "receipt", ref: `${PREFIX}${ref}`, id, locale });
+        const content = async (as: Shopper, id: string) => (await fetch(`${stand.server.base}/api/v1/public/documents/${id}/content`, { headers: { origin: stand.server.base, authorization: `Bearer ${as.key}`, ...(as.session === null ? {} : { "x-adminium-public-session": as.session }) } })).status;
+        const buy = async (tab: Shopper, who: { name: string; email: string }) => {
+          const made = await place(tab, stand.placeRef("goods", "online"), goodsOrder(shop, who, "OR", "standard", [["NL-MUG-MOS", 1]]));
+          expect(made.status, JSON.stringify(made.body).slice(0, 600)).toBe(201);
+          return { id: made.body.data["id"], payUrl: made.body.payUrl!, link: made.body.link!.session };
+        };
+        const pay = async (one: { id: unknown; payUrl: string }) => {
+          await stand.payDemo(one.payUrl);
+          await until(async () => ((await stand.row("orders", one.id))["status"] === "paid" ? true : undefined), "the order paid", 60_000);
+        };
+        const ada = await signedIn("receiptada", true);
+        const ben = await signedIn("receiptben", true);
+        const hers = await buy(ada.tab, ada.who);
+        const his = await buy(ben.tab, ben.who);
+        await pay(hers);
+        await pay(his);
+        const herLink = stand.shopper("link");
+        herLink.session = hers.link;
+        const hisLink = stand.shopper("link");
+        hisLink.session = his.link;
+
+        const first = await render(ada.tab, "orders_verified", hers.id);
+        expect([200, 201], JSON.stringify(first.body).slice(0, 400)).toContain(first.status);
+        const document = first.body.data.id;
+        expect(await content(ada.tab, document)).toBe(200);
+        // Asked again and again, on the account and by the order's link: the same document, and one of it.
+        for (let time = 0; time < 5; time += 1) {
+          const again = await render(time % 2 === 0 ? ada.tab : herLink, time % 2 === 0 ? "orders_verified" : "orders_claimed", hers.id);
+          expect([again.status, again.body.data.id]).toEqual([200, document]);
+        }
+        expect(await receiptsOf(stand, hers.id)).toHaveLength(1);
+
+        // Another customer, another order's link, and nobody in particular: no drawing of it, and not the one drawn.
+        for (const [as, ref] of [[ben.tab, "orders_verified"], [hisLink, "orders_claimed"], [stand.shopper(), "orders_verified"], [stand.shopper("link"), "orders_claimed"]] as const) {
+          const refused = await render(as, ref, hers.id);
+          expect([401, 403, 404], JSON.stringify(refused.body).slice(0, 300)).toContain(refused.status);
+          expect([401, 403, 404]).toContain(await content(as, document));
+        }
+        expect(await receiptsOf(stand, hers.id)).toHaveLength(1);
+        expect(await receiptsOf(stand, his.id)).toEqual([]);
+      }, 240_000);
 
       it("refuses a seventh unpaid order from one visitor in an hour", async () => {
         // An hour and more on from every order above: this visitor's hour starts empty.

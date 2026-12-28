@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.48 (December 2026)
+
+Needs Adminium **0.4.17 or later**, as 0.2.47 did. It updates an install on 0.2.47 in place and
+keeps every row, every setting and the look the shop wears.
+
+- **A customer gets their receipt.** "Receipt" on a paid order now saves it as a PDF, in the
+  customer's language: right after the order, from the link in the e-mail, and in the account. It is
+  there on every paid order while Invoices & Receipts is on, and it stays one document however often
+  it is opened.
+- **What was broken:** the button showed only once somebody at the shop had drawn the receipt, and
+  its download then failed, for guests and signed-in customers alike. We ran 0.2.46 and 0.2.47 and
+  saw it in both; the code reads the same back to 0.2.0. The receipts the shop's own team opens were
+  not affected.
+- **Still open:** the shop's pages offer a receipt only once an order is paid, but Adminium itself
+  does not check that yet, so a customer could get one for their own unpaid order; it then lacks the
+  lines that confirm money received.
+
 ## 0.2.47 (December 2026)
 
 Needs Adminium **0.4.17 or later**, as 0.2.46 did. It updates an install on 0.2.46 in place and

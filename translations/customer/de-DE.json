@@ -328,6 +328,8 @@
   "after.act.receipt": "Beleg",
   "after.act.again": "Erneut bestellen",
   "after.act.cancel": "Bestellung stornieren",
+  "after.receipt.failed": "Der Beleg ließ sich nicht laden. Versuchen Sie es noch einmal.",
+  "after.receipt.none": "Für diese Bestellung gibt es keinen Beleg. Fragen Sie im Shop danach.",
   "after.again.failed": "Die Bestellung ließ sich nicht wieder in den Warenkorb legen. Versuchen Sie es noch einmal.",
   "after.returnUntil": "Sie können bis {date} zurücksenden.",
   "after.items": "Artikel",

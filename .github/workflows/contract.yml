@@ -155,7 +155,7 @@ jobs:
         run: npm run build:surface
 
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       - name: The contract, on three engines
         env:

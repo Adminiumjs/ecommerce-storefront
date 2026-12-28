@@ -67,10 +67,10 @@ export interface ReturnAsk {
   clientKey: string;
 }
 
-/** A document of the order the customer may download (Invoices' receipt). */
+/** The order's receipt (Invoices' document) as a file: what the page fetched, and the name it is saved under. */
 export interface Receipt {
-  url: string;
-  number: string | null;
+  blob: Blob;
+  name: string;
 }
 
 export interface AfterPort {
@@ -118,7 +118,9 @@ export interface AfterPort {
   /** Sent: when, and what Adminium did with it (on the site now, or waiting; null from an engine that says neither). */
   sendReview(via: Via, lineId: Id, values: ReviewValues): Promise<{ reviewedAt: string | null; state: "published" | "waiting" | null }>;
   /** The order's receipt as Invoices draws it, when the key offers one; null otherwise. */
-  receipt(via: Via, orderId: Id): Promise<Receipt | null>;
+  receipt(via: Via, orderId: Id, language: string): Promise<Receipt | null>;
+  /** Whether the shop makes receipts at all (Invoices & Receipts is on for it). */
+  makesReceipts(): boolean;
   /** Products by id, for Order again's basket lines. */
   productsByIds(ids: readonly Id[]): Promise<Product[]>;
 }

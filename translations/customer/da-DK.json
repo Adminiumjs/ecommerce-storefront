@@ -328,6 +328,8 @@
   "after.act.receipt": "Kvittering",
   "after.act.again": "Bestil igen",
   "after.act.cancel": "Annuller ordren",
+  "after.receipt.failed": "Vi kunne ikke hente kvitteringen. Prøv igen.",
+  "after.receipt.none": "Der er ingen kvittering til denne ordre. Bed butikken om en.",
   "after.again.failed": "Vi kunne ikke lægge ordren i din kurv igen. Prøv igen.",
   "after.returnUntil": "Du kan sende varer retur indtil {date}.",
   "after.items": "Varer",

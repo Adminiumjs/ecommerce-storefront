@@ -328,6 +328,8 @@
   "after.act.receipt": "Reçu",
   "after.act.again": "Commander à nouveau",
   "after.act.cancel": "Annuler la commande",
+  "after.receipt.failed": "Impossible de récupérer le reçu. Réessayez.",
+  "after.receipt.none": "Il n’y a pas de reçu pour cette commande. Demandez-en un à la boutique.",
   "after.again.failed": "Impossible de remettre la commande dans votre panier. Réessayez.",
   "after.returnUntil": "Vous pouvez renvoyer des articles jusqu’au {date}.",
   "after.items": "Articles",

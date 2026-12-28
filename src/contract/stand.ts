@@ -379,6 +379,13 @@ export async function place(shopper: Shopper, ref: string, write: { values: Row;
   }
 }
 
+/** The receipts Adminium's register holds of an order: it files a document under its row's key, `id=1067`. */
+export async function receiptsOf(stand: Stand, id: unknown): Promise<Row[]> {
+  const reply = await stand.staff.get<{ documents: Row[] }>(`/api/v1/documents?limit=200&entityId=${encodeURIComponent(`id=${String(id)}`)}`);
+  if (reply.status !== 200) throw new Error(`the register: ${String(reply.status)} ${JSON.stringify(reply.body).slice(0, 400)}`);
+  return reply.body.documents.filter((d) => d["kind"] === "receipt");
+}
+
 /** A customer of the shop on an address that gets mail (not one kept for examples), made as the desk makes one. */
 export async function customer(stand: Stand, name: string, email: string): Promise<Row> {
   return stand.create("customers", { name, email, language: "en-US" });

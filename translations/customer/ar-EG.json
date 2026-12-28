@@ -328,6 +328,8 @@
   "after.act.receipt": "الإيصال",
   "after.act.again": "اطلب مجددًا",
   "after.act.cancel": "ألغِ الطلب",
+  "after.receipt.failed": "تعذّر تنزيل الإيصال. حاول مرة أخرى.",
+  "after.receipt.none": "لا يوجد إيصال لهذا الطلب. اطلبه من المتجر.",
   "after.again.failed": "تعذّر إعادة الطلب إلى سلتك. حاول مرة أخرى.",
   "after.returnUntil": "يمكنك الإرجاع حتى {date}.",
   "after.items": "المنتجات",

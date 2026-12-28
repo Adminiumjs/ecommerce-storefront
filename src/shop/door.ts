@@ -524,6 +524,24 @@ export class AdminiumShop implements ShopPort {
    * client's own errors.
    */
   async raw<T>(client: PublicClient, key: string, path: string, init: RequestInit = {}): Promise<T> {
+    return (await (await this.sent(client, key, path, init)).json().catch(() => null)) as T;
+  }
+
+  /** A file only the key and the session are given, with the name the server gave it (`name` where it gave none). */
+  async file(client: PublicClient, key: string, path: string, name: string): Promise<{ blob: Blob; name: string }> {
+    const res = await this.sent(client, key, path);
+    const given = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1];
+    let said = name;
+    try {
+      if (given !== undefined) said = decodeURIComponent(given);
+    } catch {
+      said = given!;
+    }
+    return { blob: await res.blob(), name: said };
+  }
+
+  /** The answer to a request with the key and the session on it; a refusal is thrown as the client's own error. */
+  private async sent(client: PublicClient, key: string, path: string, init: RequestInit = {}): Promise<Response> {
     const session = client.session();
     const headers: Record<string, string> = {
       authorization: `Bearer ${key}`,
@@ -537,13 +555,13 @@ export class AdminiumShop implements ShopPort {
     } catch (cause) {
       throw new PublicApiError("PUBLIC_NETWORK_UNAVAILABLE", 0, `could not reach ${this.served.baseUrl}: ${String(cause)}`, undefined, {});
     }
-    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; params?: Row; details?: Row } } | null;
     if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; params?: Row; details?: Row } } | null;
       const err = body?.error ?? {};
       const retry = Number(res.headers.get("retry-after"));
       throw new PublicApiError((err.code ?? "PUBLIC_QUERY_REFUSED") as never, res.status, err.message ?? "refused", Number.isFinite(retry) && retry > 0 ? retry : undefined, err.params ?? err.details ?? {});
     }
-    return body as T;
+    return res;
   }
 
   /** A page as large as the entry allows (its config's `limit`: 60 states, 48 products…), never more. */

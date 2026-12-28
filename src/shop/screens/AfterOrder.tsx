@@ -12,7 +12,7 @@ import { Ban, CircleAlert, CircleCheck, Download, ExternalLink, Lock, RotateCcw,
 import type { ReactNode } from "react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { lettered, canCancel, canReturn, cancelOrder, closeReview, isPaid, makeNewLink, openCancel, openReview, orderAgain, payNow, returnsUntil, reviewable, reviewErrors, sendReview, showReturn, startReturn, trackingUrl, typeReview, useAfter } from "../after.ts";
+import { lettered, canCancel, canReturn, cancelOrder, closeReview, isPaid, makeNewLink, makesReceipts, openCancel, openReview, orderAgain, payNow, returnsUntil, reviewable, reviewErrors, saveReceipt, sendReview, showReturn, startReturn, trackingUrl, typeReview, useAfter } from "../after.ts";
 import type { OrderRead } from "../after-port.ts";
 import { heldCheckout } from "../checkout.ts";
 import { dayRange, dayShort, isZero, money, shopMoment, shopTime } from "../format.ts";
@@ -185,12 +185,12 @@ function OrderView({ read }: { read: OrderRead }) {
         {t("after.act.again")}
       </button>,
     );
-  if (paid && receipt !== null)
+  if (paid && makesReceipts() && receipt !== "none")
     actions.push(
-      <a key="receipt" className="nl-btn nl-btn--quiet" href={receipt.url} download>
-        <Download size={16} aria-hidden="true" />
+      <button key="receipt" type="button" className="nl-btn nl-btn--quiet" onClick={() => void saveReceipt(locale)} aria-busy={receipt === "busy" || undefined}>
+        {receipt === "busy" ? <Spinner /> : <Download size={16} aria-hidden="true" />}
         {t("after.act.receipt")}
-      </a>,
+      </button>,
     );
 
   return (
@@ -314,6 +314,12 @@ function OrderView({ read }: { read: OrderRead }) {
       )}
 
       {actions.length > 0 && <div className="nl-after-actions">{actions}</div>}
+      {(receipt === "failed" || receipt === "none") && (
+        <div role="alert" className="nl-danger-line">
+          <CircleAlert size={14} aria-hidden="true" />
+          {t(receipt === "none" ? "after.receipt.none" : "after.receipt.failed")}
+        </div>
+      )}
       {status === "shipped" && arrived && until !== null && <p className="nl-after-until">{rich(t, "after.returnUntil", { date: <Mono>{dayShort(until, locale)}</Mono> })}</p>}
 
       {read.returns.length > 0 && (

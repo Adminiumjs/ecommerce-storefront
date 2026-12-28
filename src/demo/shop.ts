@@ -957,7 +957,11 @@ export class DemoAfter implements AfterPort {
   }
 
   /** No documents door in the demo: Invoices' receipt is drawn by Adminium, which the page does not hold. */
-  async receipt(_via: Via, _orderId: Id): Promise<Receipt | null> {
+  makesReceipts(): boolean {
+    return false;
+  }
+
+  async receipt(_via: Via, _orderId: Id, _language: string): Promise<Receipt | null> {
     return null;
   }
 

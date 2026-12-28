@@ -328,6 +328,8 @@
   "after.act.receipt": "Doklad",
   "after.act.again": "Objednat znovu",
   "after.act.cancel": "Zrušit objednávku",
+  "after.receipt.failed": "Doklad se nepodařilo stáhnout. Zkuste to znovu.",
+  "after.receipt.none": "K této objednávce není žádný doklad. Požádejte o něj obchod.",
   "after.again.failed": "Objednávku se nepodařilo vrátit do košíku. Zkuste to znovu.",
   "after.returnUntil": "Zboží můžete vrátit do {date}.",
   "after.items": "Zboží",

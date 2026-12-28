@@ -253,17 +253,25 @@ export class AdminiumAfter implements AfterPort {
     });
   }
 
-  receipt(via: Via, orderId: Id): Promise<Receipt | null> {
+  makesReceipts(): boolean {
+    return this.shop.served.addOns?.["invoices"]?.present === true;
+  }
+
+  /**
+   * Adminium draws the receipt when it is asked for (the one already drawn, while the order stands as it was), and gives
+   * the file only to a request with the key and the session: a link to it carries neither, so the page fetches it.
+   */
+  receipt(via: Via, orderId: Id, language: string): Promise<Receipt | null> {
     const ref = via === "mine" ? this.shop.refs.myOrders : this.shop.linkRefs.order;
     return answer(async () => {
+      const client = this.on(via);
       try {
-        const client = this.on(via);
-        const page = await client.documents.list({ ref, id: orderId, limit: 10 });
-        const doc = page.data.find((d) => /receipt/i.test(d.kind) && d.hasContent);
-        return doc === undefined ? null : { url: client.documents.contentUrl(doc.id), number: doc.number };
-      } catch {
-        // No documents on this key: the page offers no receipt.
-        return null;
+        const doc = await client.documents.render({ kind: "receipt", ref, id: orderId, locale: language });
+        return await this.shop.file(client, this.keyOf(via), `/api/v1/public/documents/${encodeURIComponent(doc.id)}/content`, "receipt");
+      } catch (error) {
+        // The shop makes none (the feature is off), or none of this order.
+        if (error instanceof PublicApiError && error.status === 404) return null;
+        throw error;
       }
     });
   }

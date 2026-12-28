@@ -16,7 +16,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
-import { openFromAccount, reread, resetAfter, setLeave, useAfter } from "./after.ts";
+import type { Receipt } from "./after-port.ts";
+import { openFromAccount, reread, resetAfter, saveReceipt, setLeave, setSave, useAfter } from "./after.ts";
 import ShopApp from "./ShopApp.tsx";
 import { openSignIn, resetShop, useShop } from "./store.ts";
 import { fakePort, type FakePort } from "./testing.ts";
@@ -264,7 +265,50 @@ describe("your order", () => {
     await mount();
     await open("NL-1053");
     expect(byText("button", "Review an item")).toBeNull();
+    expect(byText("button, a", "Receipt")).toBeNull();
+  });
+
+  it("fetches the receipt when it is pressed and saves it: no address of it stands on the page", async () => {
+    const saved: Receipt[] = [];
+    setSave((file) => saved.push(file));
+    signedInAsPriya();
+    await mount();
+    await open("NL-1053");
     expect(byText("a", "Receipt")).toBeNull();
+    expect(port.afterFake.calls.some((c) => c.call === "receipt")).toBe(false);
+    await click(byText("button", "Receipt")!);
+    expect(saved.map((f) => f.name)).toEqual(["receipt-NL-1053.pdf"]);
+    expect(port.afterFake.calls.filter((c) => c.call === "receipt").map((c) => [c.args[0], c.args[2]])).toEqual([["mine", "en-US"]]);
+  });
+
+  it("offers and asks for no receipt of an order that is not paid", async () => {
+    const saved: Receipt[] = [];
+    setSave((file) => saved.push(file));
+    signedInAsPriya();
+    await mount();
+    await open("NL-1066");
+    expect(byText("button", "Receipt")).toBeNull();
+    expect(await saveReceipt("en-US")).toBe(false);
+    expect(port.afterFake.calls.some((c) => c.call === "receipt")).toBe(false);
+    expect(saved).toEqual([]);
+  });
+
+  it("says so when the receipt cannot be fetched, and takes the button away where there is none", async () => {
+    const saved: Receipt[] = [];
+    setSave((file) => saved.push(file));
+    signedInAsPriya();
+    await mount();
+    await open("NL-1053");
+    const fetched = port.afterFake.receipt;
+    port.afterFake.receipt = async () => Promise.reject(new Error("gone"));
+    await click(byText("button", "Receipt")!);
+    expect(document.querySelector(".nl-danger-line")?.textContent).toBe("We couldn’t get the receipt. Try again.");
+    port.afterFake.receipt = async () => null;
+    await click(byText("button", "Receipt")!);
+    expect(document.querySelector(".nl-danger-line")?.textContent).toBe("There is no receipt for this order. Ask the shop for one.");
+    expect(byText("button", "Receipt")).toBeNull();
+    port.afterFake.receipt = fetched;
+    expect(saved).toEqual([]);
   });
 });
 

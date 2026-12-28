@@ -94,7 +94,8 @@ export interface AfterState {
   news: { busy: boolean; failed: "stop" | "start" | null; confirm: boolean };
   /** Each line's review state; `off` once the route answered that reviews are off. */
   reviews: { off: boolean; byLine: Record<string, ReviewState> };
-  receipt: Receipt | null;
+  /** The receipt being fetched, or why there is none: it could not be fetched, or the shop has none of this order. */
+  receipt: "idle" | "busy" | "failed" | "none";
   cancelSheet: boolean;
   cancel: "idle" | "busy" | "refused" | "failed";
   deleteSheet: { open: boolean; step: "ask" | "code"; busy: boolean; failed: boolean };
@@ -122,7 +123,7 @@ function initial(): Omit<AfterState, "port"> {
     me: null,
     news: { busy: false, failed: null, confirm: false },
     reviews: { off: false, byLine: {} },
-    receipt: null,
+    receipt: "idle",
     cancelSheet: false,
     cancel: "idle",
     deleteSheet: { open: false, step: "ask", busy: false, failed: false },
@@ -147,6 +148,9 @@ function door(): AfterPort | null {
   if (own !== null) return own;
   return useShop.getState().port?.after() ?? null;
 }
+
+/** Whether an order's page offers its receipt. */
+export const makesReceipts = (): boolean => door()?.makesReceipts() === true;
 
 /** For tests: back to a fresh page, with this door (or the shop's). */
 export function resetAfter(next: AfterPort | null = null): void {
@@ -570,7 +574,7 @@ export async function openOrderLink(token: string): Promise<void> {
 }
 
 /** What an order's page forgets when another order opens. */
-const fresh = (): Partial<AfterState> => ({ reviews: { off: false, byLine: {} }, receipt: null, cancel: "idle", cancelSheet: false, review: NO_REVIEW, newLink: "idle", pay: "idle" });
+const fresh = (): Partial<AfterState> => ({ reviews: { off: false, byLine: {} }, receipt: "idle", cancel: "idle", cancelSheet: false, review: NO_REVIEW, newLink: "idle", pay: "idle" });
 
 export async function readLinked(again = false): Promise<void> {
   const d = door();
@@ -606,12 +610,11 @@ export async function reread(): Promise<void> {
   else await openMine(opened.read.order["id"] as Id, true);
 }
 
-/** Each line's review state, and the receipt, once the order is read. */
+/** Each line's review state, once the order is read. */
 async function loadExtras(read: OrderRead): Promise<void> {
   const d = door();
   if (d === null) return;
   const status = String(read.order["status"] ?? "");
-  const receipt = d.receipt(read.via, read.order["id"] as Id).catch(() => null);
   if (status === "shipped" && read.lines.length > 0) {
     const byLine: Record<string, ReviewState> = {};
     let off = false;
@@ -629,8 +632,6 @@ async function loadExtras(read: OrderRead): Promise<void> {
     }
     if (get().opened?.read?.order["id"] === read.order["id"]) set({ reviews: { off, byLine: off ? {} : byLine } });
   }
-  const doc = await receipt;
-  if (get().opened?.read?.order["id"] === read.order["id"]) set({ receipt: doc });
 }
 
 // ── what an order offers ───────────────────────────────────────────────────
@@ -711,6 +712,42 @@ export async function cancelOrder(): Promise<"done" | "refused" | "failed"> {
   const order = get().opened?.read?.order;
   toast(order !== undefined && (Number(order["paid"] ?? 0) > 0 || Number(order["refunded"] ?? 0) > 0) ? "after.order.cancelledRefund" : "after.order.cancelledNothing");
   return "done";
+}
+
+/** Saves a file under its name, from the browser's own copy: neither its address nor the page's says whose it is. */
+let save = ({ blob, name }: Receipt): void => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.rel = "noopener";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+};
+export function setSave(next: (file: Receipt) => void): void {
+  save = next;
+}
+
+/** "Receipt": fetched as whoever reads the order, and saved. */
+export async function saveReceipt(language: string): Promise<boolean> {
+  const d = door();
+  const read = get().opened?.read;
+  if (d === null || read == null || !isPaid(read.order) || get().receipt === "busy") return false;
+  const here = () => get().opened?.read?.order["id"] === read.order["id"];
+  set({ receipt: "busy" });
+  try {
+    const file = await d.receipt(read.via, read.order["id"] as Id, language);
+    // Another order is open by now: its page is not handed this one's receipt.
+    if (!here()) return false;
+    set({ receipt: file === null ? "none" : "idle" });
+    if (file !== null) save(file);
+    return file !== null;
+  } catch {
+    if (here()) set({ receipt: "failed" });
+    return false;
+  }
 }
 
 /** Where "Pay now" leaves for: the pay page. A seam, so a test stays on the page. */

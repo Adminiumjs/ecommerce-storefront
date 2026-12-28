@@ -46,7 +46,7 @@ export interface FakeAfter extends AfterPort {
   reviewsOn: boolean;
   /** What Adminium answers a review sent: on the site now, or waiting (null: an engine that says neither). */
   reviewTaken?: "published" | "waiting" | null;
-  /** Whether the key offers the order's receipt. */
+  /** Whether the shop makes receipts. */
   receipts: boolean;
   /** "Delete my details" asks for a fresh code first. */
   stepUp: boolean;
@@ -367,11 +367,12 @@ export function fakeAfter(): FakeAfter {
       line["reviewed_at"] = now;
       return { reviewedAt: now, state: fake.reviewTaken ?? null };
     },
-    async receipt(via, orderId): Promise<Receipt | null> {
-      record("receipt", via, orderId);
-      if (!fake.receipts) return null;
+    makesReceipts: () => fake.receipts,
+    async receipt(via, orderId, language): Promise<Receipt | null> {
+      record("receipt", via, orderId, language);
+      refuse();
       const order = reachable(via, orderId);
-      return order === undefined || ["paying", "awaiting_transfer", "cancelled"].includes(String(order["status"])) ? null : { url: `https://northline.example/documents/${String(orderId)}`, number: `R-${String(orderId)}` };
+      return order === undefined || ["paying", "awaiting_transfer", "cancelled"].includes(String(order["status"])) ? null : { blob: new Blob(["%PDF-"], { type: "application/pdf" }), name: `receipt-${String(order["number"])}.pdf` };
     },
     async productsByIds(ids): Promise<Product[]> {
       record("productsByIds", ids);

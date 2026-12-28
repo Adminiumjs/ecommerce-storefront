@@ -328,6 +328,8 @@
   "after.act.receipt": "收據",
   "after.act.again": "再次訂購",
   "after.act.cancel": "取消訂單",
+  "after.receipt.failed": "無法取得收據，請重試。",
+  "after.receipt.none": "此訂單沒有收據，請向商店索取。",
   "after.again.failed": "無法把訂單放回購物籃，請重試。",
   "after.returnUntil": "您可以在 {date} 前退貨。",
   "after.items": "商品",
