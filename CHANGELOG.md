@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.47 (unreleased)
+## 0.2.47 (December 2026)
 
 Needs Adminium **0.4.17 or later**, as 0.2.46 did. It updates an install on 0.2.46 in place and
 keeps every row, every setting and the look the shop wears.
