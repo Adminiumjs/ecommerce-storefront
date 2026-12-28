@@ -530,6 +530,7 @@
 
 /* Arabic letters join and stand taller: nothing is tracked, and the lines are given room. */
 &[lang|="ar"] :is(.nl-h1, .po-hero-title, .po-h2, .po-product-title, .po-text-title, .po-footer-name, .po-brand-name) { letter-spacing: 0; line-height: 1.3; }
+&[lang|="ar"] .nl-app .po-h2 { padding-block-end: 0.18em; }
 @media (prefers-reduced-motion: reduce) {
   :root[data-skin="poster"] :is(.po-card, .po-cat) img { transition: none; }
   :root[data-skin="poster"] .nl-fade { animation: none; }
