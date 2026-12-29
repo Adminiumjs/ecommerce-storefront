@@ -24,7 +24,7 @@ import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 import { withVanPostings } from "./van.ts";
 
-export const VERSION = "0.2.47";
+export const VERSION = "0.2.48";
 
 /**
  * The Adminium release that first reads everything below: shoppers' filters,
