@@ -511,6 +511,7 @@
   "pages.ret.refund": "Vrátíme vám, co jste zaplatili za vrácené kusy. Dopravu vracíme jen u vadného zboží.",
   "pages.ret.refundNoShip": "Vrátíme vám, co jste zaplatili za vrácené kusy. Dopravu nevracíme.",
   "pages.ret.look": "Každé vrácení posoudíme do jednoho pracovního dne.",
+  "pages.ret.eu": "Vaše zákonné právo odstoupit od smlouvy platí vedle toho. Do 14 dnů ode dne, kdy vám zboží dorazí, můžete odstoupit bez udání důvodu: zvolte „{cancel}“. Pokud odstoupíte od celé objednávky, vrátíme vám i cenu běžné dopravy. Více najdete v části „{withdrawal}“.",
   "pages.sizes.none": "Zatím tu nejsou žádné tabulky velikostí.",
   "pages.contact.topic": "Téma",
   "pages.contact.choose": "Vyberte téma",

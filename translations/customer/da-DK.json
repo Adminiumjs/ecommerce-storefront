@@ -511,6 +511,7 @@
   "pages.ret.refund": "Vi refunderer det, du betalte for de dele, du sender retur. Fragt refunderes kun, når en vare er defekt.",
   "pages.ret.refundNoShip": "Vi refunderer det, du betalte for de dele, du sender retur. Fragt refunderes ikke.",
   "pages.ret.look": "Vi ser på hver returnering inden for én hverdag.",
+  "pages.ret.eu": "Din lovbestemte fortrydelsesret gælder ved siden af dette. Inden for 14 dage, efter at du har fået din ordre, kan du fortryde købet uden at give en grund: vælg “{cancel}”. Fortryder du hele ordren, refunderer vi også standardfragten. Læs mere under “{withdrawal}”.",
   "pages.sizes.none": "Der er ingen størrelsesguider endnu.",
   "pages.contact.topic": "Emne",
   "pages.contact.choose": "Vælg et emne",

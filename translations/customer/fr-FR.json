@@ -511,6 +511,7 @@
   "pages.ret.refund": "Nous remboursons ce que vous avez payé pour les pièces renvoyées. La livraison n’est remboursée que si un article est défectueux.",
   "pages.ret.refundNoShip": "Nous remboursons ce que vous avez payé pour les pièces renvoyées. La livraison n’est pas remboursée.",
   "pages.ret.look": "Nous examinons chaque retour sous un jour ouvré.",
+  "pages.ret.eu": "Votre droit légal de rétractation est indépendant de cela. Dans les 14 jours qui suivent la réception de votre commande, vous pouvez vous rétracter sans donner de raison : choisissez « {cancel} ». Si vous vous rétractez pour toute la commande, nous remboursons aussi la livraison standard. En savoir plus : « {withdrawal} ».",
   "pages.sizes.none": "Aucun guide des tailles pour l’instant.",
   "pages.contact.topic": "Sujet",
   "pages.contact.choose": "Choisissez un sujet",

@@ -26,6 +26,7 @@ import { announce, NONE, today, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { AboutSlot } from "../skin/points.tsx";
 import { ContractStepsBlock } from "./CheckoutLegal.tsx";
+import { RightToCancel } from "./RightToCancel.tsx";
 import { ArrowLink, HelpFrame, helpTitle, refusalWords, refusedColumn, useShopAddress, useShopName } from "./PagesParts.tsx";
 
 // ── shipping & returns ────────────────────────────────────────────────────
@@ -194,6 +195,7 @@ export function HelpShippingScreen() {
           <P>{t("pages.ret.look")}</P>
         </>
       )}
+      <RightToCancel className="nl-prose" />
     </HelpFrame>
   );
 }

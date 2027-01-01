@@ -511,6 +511,7 @@
   "pages.ret.refund": "We refund what you paid for the pieces you return. Shipping is refunded only when an item is faulty.",
   "pages.ret.refundNoShip": "We refund what you paid for the pieces you return. Shipping isn’t refunded.",
   "pages.ret.look": "We look at every return within one business day.",
+  "pages.ret.eu": "Your legal right to cancel stands apart from this. Within 14 days of the day your order arrives, you can cancel without giving a reason: choose “{cancel}”. If you cancel the whole order, we refund the standard shipping too. Read more under “{withdrawal}”.",
   "pages.sizes.none": "There are no size guides yet.",
   "pages.contact.topic": "Topic",
   "pages.contact.choose": "Choose a topic",

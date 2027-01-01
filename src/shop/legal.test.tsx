@@ -214,6 +214,30 @@ describe("the legal text pages", () => {
   });
 });
 
+describe("the right to cancel beside the shop's own returns", () => {
+  const line = () => $("[data-legal='right-to-cancel']");
+
+  it("EU off: nothing but the shop's own returns", async () => {
+    await mount("/help/shipping");
+    expect(line()).toBeNull();
+  });
+
+  it("EU on: 14 days from the arrival, the standard shipping of a whole order back too, and the way to both pages", async () => {
+    euOn();
+    await mount("/help/shipping");
+    expect(words(line())).toBe("Your legal right to cancel stands apart from this. Within 14 days of the day your order arrives, you can cancel without giving a reason: choose “Cancel a contract”. If you cancel the whole order, we refund the standard shipping too. Read more under “Withdrawal”.");
+    expect([...line()!.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/withdraw", "/withdrawal"]);
+  });
+
+  it("stands beside the shop's own returns text too, and in German names the button as the law does", async () => {
+    euOn();
+    Object.assign(settings(), { returnsText: "Send it back within 30 days." });
+    await mount("/help/shipping", "de-DE");
+    expect(document.body.textContent).toContain("Send it back within 30 days.");
+    expect(words(line())).toContain("wählen Sie „Vertrag widerrufen“".replace("wählen", "Wählen"));
+  });
+});
+
 // ── "Cancel a contract" (P4 C) ────────────────────────────────────────────
 
 async function stepOne(v: { name?: string; order?: string; email?: string; some?: string } = {}): Promise<void> {

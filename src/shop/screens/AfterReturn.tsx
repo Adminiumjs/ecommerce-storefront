@@ -18,6 +18,7 @@ import { FieldError, Picture, PrintedWords, ShopLink } from "../parts.tsx";
 import { announce, useShop } from "../store.ts";
 import { Mono, rich } from "../words.tsx";
 import { Steps, type Step } from "./AfterParts.tsx";
+import { RightToCancel } from "./RightToCancel.tsx";
 
 /** The reasons the customer picks from: the manifest's own codes (`RETURN_REASONS`), in the shop's words. */
 export const REASONS: [string, MessageKey][] = [
@@ -195,6 +196,7 @@ function ReturnForm({ read }: { read: OrderRead }) {
             <div className="nl-small nl-muted">{t("after.ret.refundTitle")}</div>
             <p className="nl-small nl-subtle nl-after-p">{t(faultyShipping ? "after.ret.refundRule" : "after.ret.refundRuleNoShip")}</p>
             <p className="nl-small nl-subtle nl-after-p">{t("after.ret.refundLater")}</p>
+            <RightToCancel className="nl-small nl-subtle nl-after-p" />
             {form.failed && (
               <div role="alert" className="nl-danger-line">
                 <CircleAlert size={14} aria-hidden="true" />

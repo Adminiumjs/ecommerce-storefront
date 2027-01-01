@@ -511,6 +511,7 @@
   "pages.ret.refund": "Wir erstatten, was Sie für die zurückgeschickten Teile bezahlt haben. Versandkosten erstatten wir nur, wenn ein Artikel fehlerhaft ist.",
   "pages.ret.refundNoShip": "Wir erstatten, was Sie für die zurückgeschickten Teile bezahlt haben. Versandkosten werden nicht erstattet.",
   "pages.ret.look": "Wir prüfen jede Rücksendung innerhalb eines Werktags.",
+  "pages.ret.eu": "Ihr gesetzliches Widerrufsrecht gilt unabhängig davon. Innerhalb von 14 Tagen, nachdem die Ware bei Ihnen angekommen ist, können Sie ohne Angabe von Gründen widerrufen: Wählen Sie „{cancel}“. Widerrufen Sie die ganze Bestellung, erstatten wir auch die Kosten des Standardversands. Mehr dazu unter „{withdrawal}“.",
   "pages.sizes.none": "Noch keine Größentabellen.",
   "pages.contact.topic": "Thema",
   "pages.contact.choose": "Thema wählen",
