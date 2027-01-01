@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+Needs Adminium **0.4.29 or later**, and Inventory **1.0.65** or later where you use it.
+
+- **Points to check.** Adminium lists, in Studio beside your legal texts, 24 matters where the law or
+  the tax office may ask something of a shop: what the shop does, why it can matter, and what we
+  chose. Each says whether to ask a lawyer or a tax adviser, and for which countries it is. In eight
+  languages.
+- **A receipt says the VAT.** In a shop whose prices include VAT, the receipt now shows the VAT, its
+  rate and the amounts before it. Until now it named none.
+- **A receipt only for a paid order.** Adminium itself now refuses a customer a receipt for an order
+  that still waits for its money.
+- **The legal right to cancel stands beside your returns.** While the EU parts are on, the returns
+  help and the return form also name the 14 days from the arrival, and that the standard shipping of
+  a whole order is paid back.
+- **The owner can type in an order that waits for a bank transfer** on Adminium's page Orders. It gets
+  your days to pay and the details to pay to. The two fields say what to choose.
+- **A stock movement names its order**, or the returned piece. With an Inventory older than 1.0.65
+  the shop sells on, and the owner's desk says that nothing is counted until it is updated.
+- The Danish and the Czech e-mail line about pieces made with the buyer's words had changed places.
+
 ## 0.2.48 (December 2026)
 
 Needs Adminium **0.4.17 or later**, as 0.2.47 did. It updates an install on 0.2.47 in place and

@@ -13,10 +13,10 @@ cut-off — and the shop ships Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.4.17** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.29** or later, on SQLite, Postgres or MySQL.
 - Nothing else is required: browsing, ordering, paying, packing and shipping work on
   Adminium alone. Nine add-ons are offered at install, four of them ticked:
-  - **Inventory** (ticked) — counts each size and colour, holds what is ordered until it
+  - **Inventory** (1.0.65 or later, ticked) — counts each size and colour, holds what is ordered until it
     is packed, and tells shoppers "Only 3 left" and "Sold out". Without it every variant
     sells, and the desk marks one "Sold out" by hand.
   - **Offers & gift cards** (1.0.58 or later, ticked; best 1.0.62) — discount codes and gift cards at
@@ -33,6 +33,18 @@ cut-off — and the shop ships Monday to Friday.
     season or a sale.
   - **Deliveries** (1.0.59 or later) — the shop's own vans: rounds for the office, a phone
     for the driver, a page for the customer. See "The shop's own van" below.
+
+## Updating from 0.2.48
+
+Needs Adminium 0.4.29 or later. Update Adminium first, then the shop, then Inventory to **1.0.65** or
+later where you use it. The update keeps every row, and works out the receipt's new figures for the
+orders already there.
+
+- **With an older Inventory the shop sells on, but its stock stands still.** What is sold meanwhile is
+  counted once Inventory is updated. The owner's desk says so on Today until then.
+- **Points to check** are new in Adminium, in Studio beside the legal texts: where the law or the tax
+  office may ask something of a shop like yours, what this one does, and whom to ask. Nothing is
+  blocked while one is open.
 
 ## Updating to 0.2.46
 
