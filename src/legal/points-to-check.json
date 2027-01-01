@@ -490,14 +490,14 @@
         "zh-TW": "歐盟的法定保證告知"
       },
       "does": {
-        "en-US": "Above the order button stands a short box about the legal guarantee, in our own words.",
-        "de-DE": "Über dem Bestellbutton steht ein kurzer Kasten zur Gewährleistung, mit unseren eigenen Worten.",
-        "fr-FR": "Au-dessus du bouton de commande figure un court encadré sur la garantie légale, avec nos propres mots.",
-        "da-DK": "Over bestillingsknappen står en kort boks om reklamationsretten med vores egne ord.",
-        "cs-CZ": "Nad tlačítkem objednávky je krátký rámeček o zákonné záruce, našimi vlastními slovy.",
-        "ar-EG": "فوق زر الطلب مربع قصير عن الضمان القانوني بصياغتنا نحن.",
-        "zh-CN": "下单按钮上方有一个关于法定保证的简短提示框，措辞由我们拟定。",
-        "zh-TW": "下單按鈕上方有一個關於法定保證的簡短提示框，措辭由我們擬定。"
+        "en-US": "With the EU parts on, the EU's own notice opens with one press: from every page, from a product's page and above the order button. The confirmation e-mail has the link to it.",
+        "de-DE": "Mit eingeschalteten EU-Teilen öffnet sich der EU-Hinweis mit einem Klick: von jeder Seite, von der Produktseite und über dem Bestellbutton. Die Bestätigungs-E-Mail enthält den Link dazu.",
+        "fr-FR": "Quand les parties UE sont activées, l’avis de l’UE s’ouvre en un clic : depuis chaque page, depuis la page d’un produit et au-dessus du bouton de commande. L’e-mail de confirmation contient le lien.",
+        "da-DK": "Når EU-delene er slået til, åbner EU's meddelelse med ét klik: fra alle sider, fra et produkts side og over bestillingsknappen. Bekræftelsesmailen har linket til den.",
+        "cs-CZ": "Se zapnutými částmi pro EU se oznámení EU otevře jedním kliknutím: z každé stránky, ze stránky výrobku a nad tlačítkem objednávky. Potvrzovací e-mail obsahuje odkaz na něj.",
+        "ar-EG": "عند تفعيل أجزاء الاتحاد الأوروبي يُفتح إشعار الاتحاد بضغطة واحدة: من كل صفحة، ومن صفحة المنتج، وفوق زر الطلب. وتتضمن رسالة التأكيد رابطه.",
+        "zh-CN": "开启欧盟部分后，一次点击即可打开欧盟官方告知图：每个页面、商品页以及下单按钮上方都可以打开。确认邮件中附有链接。",
+        "zh-TW": "開啟歐盟部分後，點一下即可打開歐盟官方告知圖：每個頁面、商品頁以及下單按鈕上方都可以打開。確認郵件中附有連結。"
       },
       "why": {
         "en-US": "Since 27 September 2026, shops that sell goods to consumers in the EU have to show the EU's own notice, whose words and look are fixed.",
@@ -510,14 +510,14 @@
         "zh-TW": "自 2026 年 9 月 27 日起，向歐盟消費者銷售商品的商店必須展示歐盟統一的告知圖，其文字和樣式都是固定的。"
       },
       "choice": {
-        "en-US": "Our box doesn't replace the official notice, and the shop doesn't bring it yet. Get it from the European Commission's website and show it unchanged and in colour where people see it before they order, for example among a product's pictures. A link alone is probably not enough.",
-        "de-DE": "Unser Kasten ersetzt den offiziellen Hinweis nicht, und der Shop bringt ihn noch nicht mit. Holen Sie ihn von der Website der Europäischen Kommission und zeigen Sie ihn unverändert und in Farbe, wo man ihn vor der Bestellung sieht, zum Beispiel bei den Produktbildern. Ein Link allein genügt wahrscheinlich nicht.",
-        "fr-FR": "Notre encadré ne remplace pas l’avis officiel, que la boutique ne fournit pas encore. Prenez-le sur le site de la Commission européenne et affichez-le tel quel et en couleur, là où on le voit avant de commander, par exemple parmi les photos d’un produit. Un simple lien ne suffit sans doute pas.",
-        "da-DK": "Vores boks erstatter ikke den officielle meddelelse, og butikken har den ikke med endnu. Hent den på Europa-Kommissionens hjemmeside, og vis den uændret og i farver, hvor man ser den før bestillingen, for eksempel blandt et produkts billeder. Et link alene er nok ikke tilstrækkeligt.",
-        "cs-CZ": "Náš rámeček úřední oznámení nenahrazuje a obchod ho zatím neobsahuje. Vezměte si ho z webu Evropské komise a ukažte ho beze změny a barevně tam, kde ho lidé uvidí před objednávkou, třeba mezi obrázky výrobku. Samotný odkaz nejspíš nestačí.",
-        "ar-EG": "مربعنا لا يحل محل الإشعار الرسمي، والمتجر لا يتضمنه بعد. احصل عليه من موقع المفوضية الأوروبية واعرضه بلا تغيير وبالألوان حيث يراه الناس قبل الطلب، مثلًا بين صور المنتج. والأرجح أن الرابط وحده لا يكفي.",
-        "zh-CN": "我们的提示框不能代替官方告知图，商店目前也未附带它。请从欧盟委员会网站获取，并以彩色原样展示在顾客下单前能看到的地方，例如放在商品图片中。仅放一个链接很可能不够。",
-        "zh-TW": "我們的提示框不能代替官方告知圖，商店目前也未附帶它。請從歐盟執委會網站取得，並以彩色原樣展示在顧客下單前看得到的地方，例如放在商品圖片中。只放一個連結很可能不夠。"
+        "en-US": "We open the notice on a press, as the European Commission's guidelines show it. Two German trade bodies say a link alone is not enough, and no court has decided yet: ask whether you should show it open. If you also sell in a shop of your own, print it from the Commission's website and hang it up there.",
+        "de-DE": "Wir öffnen den Hinweis auf Klick, so wie es die Leitlinien der Europäischen Kommission zeigen. Zwei deutsche Verbände halten einen Link allein für zu wenig, entschieden hat das noch kein Gericht: Fragen Sie, ob Sie ihn offen zeigen sollen. Wenn Sie auch in einem eigenen Laden verkaufen, drucken Sie ihn von der Website der Kommission aus und hängen ihn dort auf.",
+        "fr-FR": "Nous ouvrons l’avis au clic, comme le montrent les lignes directrices de la Commission européenne. Deux organisations professionnelles allemandes jugent qu’un simple lien ne suffit pas, et aucun tribunal n’a encore tranché : demandez si vous devez l’afficher ouvert. Si vous vendez aussi dans votre propre magasin, imprimez-le depuis le site de la Commission et affichez-le sur place.",
+        "da-DK": "Vi åbner meddelelsen ved et klik, som Europa-Kommissionens retningslinjer viser det. To tyske brancheorganisationer mener, at et link alene ikke er nok, og ingen domstol har afgjort det endnu: spørg, om du bør vise den åben. Sælger du også i din egen butik, så print den fra Kommissionens hjemmeside, og hæng den op der.",
+        "cs-CZ": "Oznámení otevíráme kliknutím, jak to ukazují pokyny Evropské komise. Dvě německá sdružení říkají, že samotný odkaz nestačí, a žádný soud zatím nerozhodl: zeptejte se, zda ho máte zobrazovat otevřené. Pokud prodáváte i ve vlastní prodejně, vytiskněte ho z webu Komise a vyvěste ho tam.",
+        "ar-EG": "نفتح الإشعار بضغطة كما تبيّن إرشادات المفوضية الأوروبية. ترى هيئتان تجاريتان ألمانيتان أن الرابط وحده لا يكفي، ولم تفصل أي محكمة في ذلك بعد: اسأل إن كان عليك عرضه مفتوحًا. وإن كنت تبيع أيضًا في متجر خاص بك، فاطبعه من موقع المفوضية وعلّقه هناك.",
+        "zh-CN": "我们按欧盟委员会指南中的做法，点击后打开告知图。两家德国行业机构认为仅有链接不够，目前尚无法院作出裁定：请咨询您是否应直接展示它。如果您还有实体店，请从委员会网站打印并张贴在店内。",
+        "zh-TW": "我們依歐盟執委會指南中的做法，點擊後打開告知圖。兩家德國行業機構認為僅有連結不夠，目前尚無法院作出裁定：請諮詢您是否應直接展示它。如果您還有實體店，請從執委會網站列印並張貼在店內。"
       }
     },
     {

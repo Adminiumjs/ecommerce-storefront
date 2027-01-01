@@ -112,7 +112,7 @@ describe("the legal band", () => {
     euOn();
     await mount("/");
     const band = $("[data-kit-band]")!;
-    expect([...band.querySelectorAll(".nl-band-link")].map(words)).toEqual(["Legal notice", "Terms", "Privacy", "Withdrawal", "Shipping & returns"]);
+    expect([...band.querySelectorAll(".nl-band-link")].map(words)).toEqual(["Legal notice", "Terms", "Privacy", "Withdrawal", "Shipping & returns", "Your legal guarantee rights"]);
     const cancel = band.querySelector<HTMLAnchorElement>("[data-band-cancel]")!;
     expect(words(cancel)).toBe("Cancel a contract");
     expect(cancel.getAttribute("href")).toBe("/withdraw");
@@ -488,6 +488,7 @@ describe("the checkout's legal lines", () => {
     expect(words(box.querySelector("h3"))).toBe("Legal guarantee");
     expect(words(box)).toContain("the law gives you at least two years from delivery");
     expect(box.querySelector(".nl-legal-tag")).toBeNull();
+    expect(box.querySelector("[data-legal='guarantee-open'] img")!.getAttribute("src")).toContain("/en");
     expect([...document.querySelectorAll(".nl-co-accept a")].map(words)).toEqual(["Terms of sale", "Privacy", "Withdrawal"]);
     expect(words($(".nl-co-pay"))).toBe("Order and pay");
     // The kit's contract button (CD32): its class and mark, outside every slot, no skin class, never the amount.
@@ -495,6 +496,34 @@ describe("the checkout's legal lines", () => {
     expect(contractButtonProblems(document)).toEqual([]);
     await click($(".nl-co-pay"));
     expect(port.calls.filter((c) => c.call === "place")).toHaveLength(1);
+  });
+
+  it.each([
+    ["en-US", "Your legal guarantee rights", "en", "https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm", false],
+    ["de-DE", "Ihre gesetzlichen Gewährleistungsrechte", "de", "https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm", false],
+    ["zh-TW", "您的法定保固權利", "en", "https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm", true],
+  ])("EU on, in %s: the EU's own notice opens from a product's page and from the band, whole, with its link, and Escape closes it", async (locale, line, file, href, translated) => {
+    euOn();
+    await mount("/p/wool-beanie", locale);
+    const openers = [...document.querySelectorAll<HTMLButtonElement>("[data-legal='guarantee-open']")];
+    expect(openers.map(words)).toEqual([line, line]);
+    for (const opener of openers) {
+      opener.focus();
+      await click(opener);
+      const notice = $("[data-legal='guarantee-notice']")!;
+      expect(notice.closest("[data-slot]")).toBeNull();
+      expect(notice.querySelector("img")!.getAttribute("src")).toContain(`/${file}`);
+      expect(notice.querySelector("img")!.alt.length).toBeGreaterThan(100);
+      expect(notice.querySelector("a")!.getAttribute("href")).toBe(href);
+      expect(notice.querySelector(".nl-eunotice-note") !== null).toBe(translated);
+      await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+      expect($("[data-legal='guarantee-notice']")).toBeNull();
+    }
+  });
+
+  it("EU off: nothing opens the EU's notice", async () => {
+    await mount("/p/wool-beanie");
+    expect($("[data-legal='guarantee-open']")).toBeNull();
   });
 
   it.each([

@@ -13,6 +13,7 @@
  * "Cancel a contract" (EU; § 356a BGB, "Vertrag widerrufen"), which needs no
  * sign-in. Product research, not legal advice. "Visit counting" sits beside
  * the links wherever the server counts something here (Adminium 0.3.98).
+ * "Your legal guarantee rights" opens the EU's own notice (`GuaranteeNotice`).
  *
  * Skin contract 1.2: a skin's footer may place the same links as the `legal`
  * host (`LegalHost`), drawn by the shop and kept whole by the kit like every
@@ -29,6 +30,7 @@ import { FileX } from "lucide-react";
 import "./legal.css";
 
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
+import { GuaranteeNotice } from "./GuaranteeNotice.tsx";
 import { ShopLink } from "./parts.tsx";
 import type { ShopView } from "./route.ts";
 import { useShop } from "./store.ts";
@@ -56,6 +58,7 @@ export function LegalHost() {
           {t(l.label)}
         </ShopLink>
       ))}
+      <GuaranteeNotice className="nl-legal-link nl-legal-notice" />
       {euOn && (
         <ShopLink to={{ view: "withdraw" }} className="nl-legal-link nl-legal-cancel" aria-current={here === "withdraw" ? "page" : undefined}>
           <FileX size={14} aria-hidden="true" />
@@ -85,6 +88,7 @@ export function LegalBand() {
             {t(l.label)}
           </ShopLink>
         ))}
+        <GuaranteeNotice className="nl-band-link nl-legal-notice" />
         {euOn && (
           <ShopLink to={{ view: "withdraw" }} className="nl-band-cancel" data-band-cancel="" aria-current={here === "withdraw" ? "page" : undefined}>
             <FileX size={14} aria-hidden="true" />

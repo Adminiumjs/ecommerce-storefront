@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n/index.tsx";
 import { count, money } from "../format.ts";
 import { cleanWords, countWords, wordsTrouble, type WordsTrouble } from "../lettering.ts";
+import { GuaranteeNotice } from "../GuaranteeNotice.tsx";
 import { FieldError, Picture, ShopLink, Spinner, Stars, StockPill } from "../parts.tsx";
 import type { OptionValue } from "../port.ts";
 import { addToBasket, askRestock, choose, chosenVariant, qtyCap, useShop, variantFor, wordOf } from "../store.ts";
@@ -292,6 +293,7 @@ export function BuyHost() {
         </div>
       )}
 
+      <GuaranteeNotice />
       {out && <Restock />}
     </div>
   );

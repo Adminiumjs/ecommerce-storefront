@@ -24,7 +24,7 @@
  * Product research, not legal advice. Drafts until a native speaker has read
  * them.
  */
-import type { Locale } from "@adminiumjs/legal-kit";
+import { GUARANTEE_NOTICE, noticeLanguageOf, noticeLink, type Locale } from "@adminiumjs/legal-kit";
 import { legalEmailIntro, legalEmailParts, versionSource, type EmailBlock, type IdentityVars } from "@adminiumjs/legal-kit/manifest";
 
 import type { Tag } from "./labels.ts";
@@ -48,7 +48,7 @@ export const OLDER_ORDER: Record<Tag, string> = {
 };
 
 /** The ids of the legal blocks every copy of an order's confirmation keeps, whoever edited it. */
-export const MUST_CARRY = ["keep-it", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "legal-older"];
+export const MUST_CARRY = ["keep-it", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice", "legal-older"];
 
 /** Under the confirmation's heading while the EU parts were on at ordering: keep this e-mail. */
 export function legalIntro(tag: Tag): EmailBlock {
@@ -57,7 +57,8 @@ export function legalIntro(tag: Tag): EmailBlock {
 
 /**
  * Below the order: the terms of the order's version (left out while it has none), and while the EU parts were on
- * at ordering the withdrawal information of that version and the model withdrawal form; for an order with no version,
+ * at ordering the withdrawal information of that version, the model withdrawal form and the EU's notice on the legal
+ * guarantee; for an order with no version,
  * one line instead of the texts.
  */
 export function legalParts(tag: Tag): EmailBlock[] {
@@ -66,6 +67,10 @@ export function legalParts(tag: Tag): EmailBlock[] {
     // Withdrawal information of a version the order has; an order with none prints none (never today's).
     ofTheVersion.has(block.id) ? { ...block, showWhen: { var: "order.legal.version" } } : block,
   );
+  // The Commission's guidelines want the EU's notice on the legal guarantee named in the confirmation too, by its link.
+  const notice = GUARANTEE_NOTICE[tag as Locale];
+  const form = parts.find((block) => block.id === "form")!;
+  const guarantee = { ...form, id: "guarantee-notice", data: { ...form.data, paras: [`${notice.name}: ${noticeLink(noticeLanguageOf(tag))}`] } };
   const older = { block: "email.text", id: "legal-older", data: { paras: [OLDER_ORDER[tag]], onlyWithout: "order.legal.version" }, showWhen: { var: "legal.version" } };
-  return [...parts, older];
+  return [...parts, guarantee, older];
 }

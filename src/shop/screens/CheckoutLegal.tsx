@@ -7,7 +7,7 @@
  *   - Directly above the order button (§ 312j(2)): the order's main points
  *     (what, how many, the delivery, the total), the legal-guarantee box while
  *     the EU parts are on (labelled as a translation where the language is not
- *     an official EU one), and the links to the terms, privacy and withdrawal
+ *     an official EU one) with the EU's own notice in it, and the links to the terms, privacy and withdrawal
  *     pages. No acceptance tick: the button is the acceptance (CD2).
  *   - The button's own words (§ 312j(3)): "zahlungspflichtig bestellen",
  *     "Order and pay" (`legal.orderButton`), whatever the way to pay.
@@ -23,6 +23,7 @@ import "../legal.css";
 import { useI18n } from "../../i18n/index.tsx";
 import { chosenOffer, chosenQuote, serviceName, useCheckout } from "../checkout.ts";
 import { count, money } from "../format.ts";
+import { GuaranteeNotice } from "../GuaranteeNotice.tsx";
 import { PrintedWords } from "../parts.tsx";
 import type { Quote, Region } from "../port.ts";
 import { orderSteps } from "../contract-steps.ts";
@@ -160,6 +161,8 @@ export function GuaranteeBox() {
         {g.paras.map((p, i) => (
           <p key={i}>{p}</p>
         ))}
+        {/* The EU's own notice, which the words above don't replace. */}
+        <GuaranteeNotice picture />
       </div>
     </div>
   );

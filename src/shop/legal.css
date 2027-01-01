@@ -183,3 +183,36 @@
 .nl-made--fold .nl-prose { font-size: var(--text-sm); }
 .nl-made-sum { cursor: pointer; font-weight: var(--weight-bold); color: var(--fg); min-block-size: 24px; display: list-item; }
 .nl-made-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The EU's notice on the legal guarantee: the line that opens it, its small picture, and the notice itself, whole and never recoloured. */
+.nl-legal-notice { padding: 0; border: none; background: transparent; font-family: inherit; text-align: start; cursor: pointer; }
+.nl-eunotice-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  align-self: flex-start;
+  min-block-size: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.nl-eunotice-open:focus-visible, .nl-legal-notice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nl-eunotice-small { inline-size: 84px; block-size: auto; border: 1px solid var(--border); }
+.nl-dialog--notice { inline-size: 680px; }
+.nl-eunotice { display: flex; flex-direction: column; gap: 14px; }
+.nl-eunotice-note { margin: 0; font-size: var(--text-sm); color: var(--fg-muted); }
+.nl-eunotice-img { display: block; inline-size: 100%; block-size: auto; }
+.nl-app .nl-eunotice-more { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-block-size: 24px; font-weight: var(--weight-bold); color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
+/* On a phone the notice takes the whole width, so its words are as large as they can be. */
+@media (max-width: 600px) {
+  .nl-dialog--notice .nl-eunotice { padding-inline: 0; }
+  .nl-eunotice-note, .nl-app .nl-eunotice-more { margin-inline: 22px; }
+}

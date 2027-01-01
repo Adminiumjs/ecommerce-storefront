@@ -127,12 +127,12 @@ describe("the e-mails", () => {
   it.each(["order-paid", "order-transfer"] as const)("%s carries the terms of the version the order was placed under, and while EU was on then its withdrawal information and the model form", (kind) => {
     const b = blocks(kind) as (Block & { showWhen?: { var: string } })[];
     const ids = b.map((x) => x.id);
-    expect(ids.slice(-7)).toEqual(["terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "legal-older"]);
+    expect(ids.slice(-8)).toEqual(["terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice", "legal-older"]);
     const only = (id: string) => b.find((x) => x.id === id)!.data["onlyWith"];
     const when = (id: string) => b.find((x) => x.id === id)!.showWhen?.var;
     expect(only("terms-title")).toBe("order.legal.terms");
     expect(only("terms")).toBe("order.legal.terms");
-    for (const id of ["keep-it", "withdraw-title", "withdraw", "form-title", "form"]) expect(only(id), id).toBe("order.eu_at_order");
+    for (const id of ["keep-it", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice"]) expect(only(id), id).toBe("order.eu_at_order");
     // Never today's texts: the version the order holds, and nothing of the withdrawal information for an order with none.
     expect(JSON.stringify(b)).not.toMatch(/practice\.(terms|withdrawal_info|privacy|legal_notice)/);
     expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{order.legal.terms}}"]);
@@ -152,7 +152,7 @@ describe("the e-mails", () => {
     const templates = buildManifest()["emailTemplates"] as { key: string; mustCarry?: string[]; locales: Record<string, { blocks: Block[] }> }[];
     for (const kind of ["order-paid", "order-transfer"]) {
       const t = templates.find((x) => x.key === `ecommerce-shop-${kind}`)!;
-      expect(t.mustCarry).toEqual(["keep-it", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "legal-older"]);
+      expect(t.mustCarry).toEqual(["keep-it", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice", "legal-older"]);
       for (const [tag, locale] of Object.entries(t.locales)) for (const id of t.mustCarry!) expect(locale.blocks.map((x) => x.id), `${kind} ${tag} ${id}`).toContain(id);
     }
   });

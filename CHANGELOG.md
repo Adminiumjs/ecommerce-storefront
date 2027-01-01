@@ -8,6 +8,10 @@ Needs Adminium **0.4.29 or later**, and Inventory **1.0.65** or later where you 
   the tax office may ask something of a shop: what the shop does, why it can matter, and what we
   chose. Each says whether to ask a lawyer or a tax adviser, and for which countries it is. In eight
   languages.
+- **The EU's own notice on the legal guarantee.** Since 27 September 2026 a shop that sells goods to
+  consumers in the EU has to show it. While the EU parts are on, one press opens it, unchanged and in
+  colour: from every page, from a product's page and above the order button. It is in the shopper's
+  language, or in English where the EU has none, and the confirmation e-mail has the link to it.
 - **A receipt says the VAT.** In a shop whose prices include VAT, the receipt now shows the VAT, its
   rate and the amounts before it. Until now it named none.
 - **A receipt only for a paid order.** Adminium itself now refuses a customer a receipt for an order
