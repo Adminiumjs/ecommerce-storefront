@@ -48,7 +48,7 @@ export const DOCUMENTS = [
       },
       subtotal: { column: "receipt_goods" },
       delivery: { column: "receipt_ship" },
-      taxRate: { column: "books_rate" },
+      taxRate: { column: "receipt_rate" },
       tax: { column: "books_tax" },
       total: { column: "total" },
       payments: {

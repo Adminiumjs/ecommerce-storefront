@@ -446,3 +446,14 @@ export async function addSample(caller: Caller, app = "ecommerce-shop"): Promise
     return undefined;
   }, "the sample's job to finish", 240_000);
 }
+
+/**
+ * An order staff type in with its pieces, in one save, as Adminium's own page writes it: what waits for a bank transfer
+ * tells its customer how to pay as it is saved, and asks nothing while it holds nothing.
+ */
+export async function typedInOrder(staff: Caller, connectionId: string, values: Record<string, unknown>, lines: Record<string, unknown>[]): Promise<Reply<{ data: Record<string, unknown> }>> {
+  const { model } = ok(await staff.get<{ model: { tables: { id: string; name: string }[]; relations: { id: string; from: { tableId: string; columns: string[] } }[] } }>(`/api/v1/connections/${connectionId}/schema`));
+  const table = model.tables.find((one) => one.name === "ecommerce_shop_order_lines")!.id;
+  const relation = model.relations.find((one) => one.from.tableId === table && one.from.columns.join() === "order_id")!.id;
+  return staff.post<{ data: Record<string, unknown> }>(`/api/v1/data/${connectionId}/ecommerce_shop_orders`, { values, children: { [relation]: lines.map((one) => ({ values: one })) } });
+}

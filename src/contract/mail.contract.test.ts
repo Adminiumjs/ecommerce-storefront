@@ -27,7 +27,7 @@ import { join } from "node:path";
 import { createPublicClient, newClientKey, type PublicClient } from "@adminiumjs/public-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, solve, until, type Engine, type Server } from "./harness.ts";
+import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, solve, until, type Engine, type Server, typedInOrder } from "./harness.ts";
 import { plain, sinkMail, type Mail } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
@@ -285,8 +285,7 @@ describe.skipIf(why !== null)(`the shop's e-mails on a built Adminium${why === n
         });
 
         it("tells the customer how to pay, at the address the order holds", async () => {
-          order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Priya Raman", email: "priya.r@northline-shoppers.dev", language: "en-US", ship_name: "Priya Raman", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] });
-          await create("order_lines", { order_id: order["id"], variant_id: ids["variant"]!["id"], qty: 1 });
+          order = ok(await typedInOrder(staff, connectionId, { status: "awaiting_transfer", pay_method: "transfer", name: "Priya Raman", email: "priya.r@northline-shoppers.dev", language: "en-US", ship_name: "Priya Raman", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] }, [{ variant_id: ids["variant"]!["id"], qty: 1 }]), 201).data;
           const message = await sent("order-transfer", "order_id", order["id"]);
           expect(message["to_address"]).toBe("priya.r@northline-shoppers.dev");
           const mail = await inSink("priya.r@northline-shoppers.dev", subject("order-transfer", "en-US", { "order.number": String(order["number"]) }));
@@ -355,6 +354,27 @@ describe.skipIf(why !== null)(`the shop's e-mails on a built Adminium${why === n
         const ours = (await sinkMail(server.sink)).filter((m) => MANIFEST.emailTemplates.some((t) => Object.values(t.locales).some((l) => subjectPattern(l.subject).test(m.subject))));
         expect(ours.length, JSON.stringify((await sinkMail(server.sink)).map((m) => m.subject))).toBe(gone.length);
       });
+
+      it("asks for no money for an order typed in before its pieces, and ends an unpaid cash order with one e-mail", async () => {
+        const typed = (name: string, values: Row): Row => ({ name: `${name} Typed`, email: `${name.toLowerCase()}@northline-shoppers.dev`, language: "en-US", ship_name: `${name} Typed`, address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"], ...values });
+        const pieces = [{ variant_id: ids["variant"]!["id"], qty: 1 }];
+        // Cash never waits for a transfer: its customer would get bank details.
+        expect((await typedInOrder(staff, connectionId, typed("Odd", { status: "awaiting_transfer", pay_method: "cash" }), pieces)).status).toBeGreaterThanOrEqual(400);
+
+        const empty = await create("orders", typed("Empty", { status: "awaiting_transfer", pay_method: "transfer" }));
+        await create("order_lines", { order_id: empty["id"], ...pieces[0] });
+        // One with its pieces, saved after it, is told how to pay: so the outbox has been by, and the first was left out.
+        const whole = ok(await typedInOrder(staff, connectionId, typed("Whole", { status: "awaiting_transfer", pay_method: "transfer" }), pieces), 201).data;
+        await sent("order-transfer", "order_id", whole["id"]);
+        expect((await of("order_id", empty["id"])()).map((one) => one["kind"])).toEqual([]);
+
+        const cash = ok(await typedInOrder(staff, connectionId, typed("Cash", { status: "paying", pay_method: "cash" }), pieces), 201).data;
+        // The clock ends it, as it ends any order nobody paid. (Last in this file: the day moves on.)
+        await server.setClock(CLOCK + 2 * 3_600_000);
+        await sent("order-cancelled-unpaid", "order_id", cash["id"]);
+        const other = await until(async () => (await of("order_id", cash["id"])()).find((one) => one["kind"] === "transfer-cancelled" && one["status"] !== "queued" && one["status"] !== "held"), "the e-mail about a transfer dropped", 120_000);
+        expect(other["status"]).toBe("skipped");
+      }, 300_000);
     });
   });
 });

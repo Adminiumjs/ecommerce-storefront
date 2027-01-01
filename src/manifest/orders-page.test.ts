@@ -27,9 +27,9 @@ describe("an order the owner types in", () => {
     expect(limits("manager").creatable).not.toContain("status");
   });
 
-  it("never stands as being paid when a transfer is to pay it: the clock would end it within minutes", () => {
+  it("never stands as being paid when a transfer is to pay it, as the clock would end it within minutes, nor waits for a transfer when cash does", () => {
     const pay = TABLES.find((one) => one.ref === "orders")!.columns.find((one) => one.ref === "pay_method")!;
-    expect(pay.rules?.["changes"]).toEqual([{ to: ["transfer"], while: { column: "status", in: ["awaiting_transfer", "paid", "packed", "shipped", "sent", "handed", "cancelled"] } }]);
+    expect(pay.rules?.["changes"]).toEqual([{ to: ["transfer"], while: { column: "status", in: ["awaiting_transfer", "paid", "packed", "shipped", "sent", "handed", "cancelled"] } }, { to: ["cash"], while: { column: "status", in: ["paying", "paid", "packed", "shipped", "sent", "handed", "cancelled"] } }]);
   });
 
   it("says at both fields what to choose, in eight languages, naming the choices as the form shows them", () => {

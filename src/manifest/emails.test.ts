@@ -60,8 +60,9 @@ describe("the outbox", () => {
   it("tells a clock's cancel apart by the way the order was to be paid", () => {
     const online = producers.find((p) => p.kind === "order-cancelled-unpaid")!;
     const transfer = producers.find((p) => p.kind === "transfer-cancelled")!;
-    expect(json(online.dropWhen)).toContain('"eq":"transfer"');
-    expect(json(transfer.dropWhen)).toContain('"eq":"online"');
+    // Cash is told as an order paid online is, never that a transfer did not come.
+    expect(online.dropWhen).toEqual([{ column: "pay_method", in: ["transfer"], reason: "no-longer-needed" }]);
+    expect(transfer.dropWhen).toEqual([{ column: "pay_method", in: ["online", "cash"], reason: "no-longer-needed" }]);
   });
 
   it("e-mails a back-in-stock request once, when the rule stamps it", () => {

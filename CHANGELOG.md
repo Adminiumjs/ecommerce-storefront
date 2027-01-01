@@ -19,6 +19,10 @@ Needs Adminium **0.4.29 or later**, and Inventory **1.0.65** or later where you 
   your days to pay and the details to pay to. The two fields say what to choose. An order typed in there
   has to say how it is paid, cash or bank transfer: with nothing chosen it used to stand as paid online,
   with only minutes to pay. An API key with the owner's role has to send it too.
+- **The e-mail with the bank details goes only for an order that holds something.** One saved before its
+  pieces asked the customer for the delivery alone. Add the pieces before you save.
+- **An order paid in cash that nobody paid sends one e-mail when it ends, not two,** and no longer one
+  about a bank transfer.
 - **A stock movement names its order**, or the returned piece. With an Inventory older than 1.0.65
   the shop sells on, and the owner's desk says that nothing is counted until it is updated.
 - The Danish and the Czech e-mail line about pieces made with the buyer's words had changed places.

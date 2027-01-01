@@ -36,12 +36,13 @@ cut-off — and the shop ships Monday to Friday.
 
 ## Updating from 0.2.48
 
-Needs Adminium 0.4.29 or later. Update Adminium first, then the shop, then Inventory to **1.0.65** or
-later where you use it. The update keeps every row, and works out the receipt's new figures for the
-orders already there.
+Needs Adminium 0.4.29 or later. Update Adminium first, then Inventory to **1.0.65** or later where you
+use it, then the shop: 0.2.48 works with the newer Inventory. The update keeps every row, and works out
+the receipt's new figures for the orders already there.
 
-- **With an older Inventory the shop sells on, but its stock stands still.** What is sold meanwhile is
-  counted once Inventory is updated. The owner's desk says so on Today until then.
+- **With an older Inventory the shop sells on, but nothing is held or counted,** so you could sell more
+  than you have. The owner's desk says so on Today until Inventory is updated; what was sold meanwhile is
+  counted then.
 - **Points to check** are new in Adminium, in Studio beside the legal texts: where the law or the tax
   office may ask something of a shop like yours, what this one does, and whom to ask. Nothing is
   blocked while one is open.

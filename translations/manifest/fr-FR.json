@@ -580,7 +580,7 @@
   "The return's pieces": "Articles du retour",
   "The return's refund": "Remboursement du retour",
   "Refund done": "Remboursement effectué",
-  "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.": "Pour un virement, choisissez « En attente du virement ». Le client reçoit vos coordonnées bancaires et paie dans le délai fixé dans vos réglages.",
+  "For a bank transfer, add the pieces before you save and choose “Waiting for a bank transfer”. Saving mails your bank details to the customer, who has the days from your settings to pay.": "Pour un virement, ajoutez les articles avant d’enregistrer et choisissez « En attente du virement ». Le client reçoit alors vos coordonnées bancaires et paie dans le délai de vos réglages.",
   "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.": "« Espèces » pour une vente au comptoir. Pour « Virement bancaire », mettez aussi le statut sur « En attente du virement ». « En ligne » : commandes de votre boutique uniquement.",
   "Delivery before tax": "Livraison hors taxes",
   "Goods before tax": "Articles hors taxes"

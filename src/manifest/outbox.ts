@@ -131,13 +131,13 @@ const onReturn = (to: string) => ({ onChange: { table: "returns", column: "statu
 
 /**
  * The clock cancels an unpaid order the same way however it was to be paid;
- * the e-mail says which. Each waits a few seconds, and the one for the other
+ * the e-mail says which. Each waits a few seconds, and the one for another
  * way to pay is dropped.
  */
-const unpaidBy = (other: "online" | "transfer") => ({
+const unpaidBy = (...others: ("online" | "transfer" | "cash")[]) => ({
   ...onOrder("cancelled", { column: "cancel_reason", eq: "unpaid" }),
   holdSeconds: 5,
-  dropWhen: [{ column: "pay_method", eq: other, reason: "no-longer-needed" }],
+  dropWhen: [{ column: "pay_method", in: others, reason: "no-longer-needed" }],
 });
 
 /**
@@ -226,7 +226,7 @@ export const OUTBOX = {
         { column: "status", eq: "cancelled", reason: "void" },
       ],
     },
-    { kind: "transfer-cancelled", link: "order_id", ...unpaidBy("online") },
+    { kind: "transfer-cancelled", link: "order_id", ...unpaidBy("online", "cash") },
     { kind: "order-cancelled-unpaid", link: "order_id", ...unpaidBy("transfer") },
     // The customer cancelled it on their order's page, or asked the shop to: "you asked us to, and we have".
     { kind: "order-cancelled", link: "order_id", ...onOrder("cancelled", { column: "cancel_reason", in: ["customer", "asked"] }) },

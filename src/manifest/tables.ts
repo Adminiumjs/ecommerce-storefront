@@ -217,6 +217,8 @@ const c0 = (column: string) => ({ coalesce: [column, 0] });
 const LEFT_TO_PAY = { sub: [c0("total"), c0("paid")] };
 /** 1 once an order holds pieces and nothing of it is left to pay. */
 const NOTHING_LEFT = { if: [{ gt: [LEFT_TO_PAY, 0] }, 0, { if: [{ gt: [c0("pieces"), 0] }, 1, 0] }] };
+/** An order that holds pieces or gift cards: one staff write may begin empty. */
+const HOLDS_SOMETHING = { or: [{ gt: [c0("pieces"), 0] }, { gt: [c0("gifts"), 0] }] };
 /** Nothing, in a formula: a division by zero is empty. */
 const NOTHING = { div: [0, 0] };
 const BY_VAN = { eq: ["by_van", true] };
@@ -925,9 +927,15 @@ export const TABLES: Table[] = [
       // Goods to ship, or gift cards alone: the entry that wrote it says which.
       choice("kind", "Kind", { goods: "Goods", gift: "Gift cards only" }, { default: "goods" }),
       // A transfer takes days: an order to be paid by one never stands as "being paid", which the clock ends in minutes.
+      // And one paid in cash never waits for a transfer: its customer would get bank details.
       choice("pay_method", "Paid by", { online: "Online", transfer: "Bank transfer", cash: "Cash" }, {
         default: "online",
-        rules: { changes: [{ to: ["transfer"], while: { column: "status", in: Object.keys(ORDER_STATES).filter((state) => state !== "paying") } }] },
+        rules: {
+          changes: [
+            { to: ["transfer"], while: { column: "status", in: Object.keys(ORDER_STATES).filter((state) => state !== "paying") } },
+            { to: ["cash"], while: { column: "status", in: Object.keys(ORDER_STATES).filter((state) => state !== "awaiting_transfer") } },
+          ],
+        },
       }),
       // Taken by staff at the counter or a stall, the buyer there in person (paid in cash): no checkout, no e-mail needed.
       { ref: "counter", type: "bool", default: false, label: l("Taken at the counter") },
@@ -1075,8 +1083,9 @@ export const TABLES: Table[] = [
       // care of all of it. The rule `nothing-left-to-pay` makes it paid, and nobody is told how to pay. (Counted only
       // once it holds pieces: an order staff write begins empty, at nothing.)
       { ref: "covered", type: "int", nullable: true, label: l("Nothing left to pay"), rules: { personal: false, formula: { if: [{ or: [{ eq: ["status", "paying"] }, { eq: ["status", "awaiting_transfer"] }] }, NOTHING_LEFT, 0] } } },
-      // 1 while it waits for a bank transfer with something left to pay: what the e-mails with the bank details go by.
-      { ref: "asks_transfer", type: "int", nullable: true, label: l("Waits for a transfer"), rules: { personal: false, formula: { if: [{ eq: ["status", "awaiting_transfer"] }, { sub: [1, NOTHING_LEFT] }, 0] } } },
+      // 1 while it waits for a bank transfer with something in it and something left to pay: what the e-mails with the bank
+      // details go by. One saved before its pieces would ask for the delivery alone, so it asks for nothing.
+      { ref: "asks_transfer", type: "int", nullable: true, label: l("Waits for a transfer"), rules: { personal: false, formula: { if: [{ and: [{ eq: ["status", "awaiting_transfer"] }, HOLDS_SOMETHING] }, { sub: [1, NOTHING_LEFT] }, 0] } } },
       // 0 only for a cancel that says "not paid in time" of an order with nothing left to pay: no clock makes that move.
       { ref: "may_end", type: "int", nullable: true, label: l("May be cancelled"), rules: { personal: false, formula: { if: [{ eq: ["cancel_reason", "unpaid"] }, { sub: [1, NOTHING_LEFT] }, 1] } } },
       // 1 while something of it is paid and something is not, else empty: the e-mails' line about what is paid already.

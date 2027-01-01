@@ -32,7 +32,7 @@ import { join } from "node:path";
 import { createPublicClient, newClientKey, PublicApiError, type PublicClient } from "@adminiumjs/public-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, until, type Engine, type Server, typedInOrder } from "./harness.ts";
 import { plain, sinkMail, type Mail } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
@@ -187,8 +187,7 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
         });
 
         it("answers an order number that exists exactly as one that does not: nothing is looked up", async () => {
-          const order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Priya Raman", email: "priya.r@northline-shoppers.dev", language: "en-US", ship_name: "Priya Raman", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] });
-          await create("order_lines", { order_id: order["id"], variant_id: ids["variant"]!["id"], qty: 1 });
+          const order = ok(await typedInOrder(staff, connectionId, { status: "awaiting_transfer", pay_method: "transfer", name: "Priya Raman", email: "priya.r@northline-shoppers.dev", language: "en-US", ship_name: "Priya Raman", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] }, [{ variant_id: ids["variant"]!["id"], qty: 1 }]), 201).data;
           ids["order"] = await row("orders", order["id"]);
           const real = await guest.create<Row>(withdrawRef, { name: "Priya Raman", order_ref: String(ids["order"]!["number"]), scope: "all", email: "priya.r@northline-shoppers.dev", language: "en-US", client_key: newClientKey() });
           const made = await guest.create<Row>(withdrawRef, { name: "Priya Raman", order_ref: "NL-9999", scope: "all", email: "priya.r@northline-shoppers.dev", language: "en-US", client_key: newClientKey() });
@@ -229,8 +228,7 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
         let order: Row;
 
         it("packs a paid order and takes the packing back (packed → paid): the version stays as it was", async () => {
-          const made = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Ines Moved", email: "ines.m@northline-shoppers.dev", language: "en-US", ship_name: "Ines Moved", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] });
-          await create("order_lines", { order_id: made["id"], variant_id: ids["variant"]!["id"], qty: 1 });
+          const made = ok(await typedInOrder(staff, connectionId, { status: "awaiting_transfer", pay_method: "transfer", name: "Ines Moved", email: "ines.m@northline-shoppers.dev", language: "en-US", ship_name: "Ines Moved", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] }, [{ variant_id: ids["variant"]!["id"], qty: 1 }]), 201).data;
           order = await row("orders", made["id"]);
           const version = order["legal_version"];
           expect(version).toBeTruthy();
@@ -274,8 +272,7 @@ describe.skipIf(why !== null)(`the shop's legal duties on a built Adminium${why 
         it("EU off: the terms still; no withdrawal parts", async () => {
           await change("settings", ids["settings"]!["id"], { sells_eu: false });
           expect(isOn((await row("settings", ids["settings"]!["id"]))["eu_on"])).toBe(false);
-          const order = await create("orders", { status: "awaiting_transfer", pay_method: "transfer", name: "Owen Price", email: "owen.p@northline-shoppers.dev", language: "en-US", ship_name: "Owen Price", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] });
-          await create("order_lines", { order_id: order["id"], variant_id: ids["variant"]!["id"], qty: 1 });
+          const order = ok(await typedInOrder(staff, connectionId, { status: "awaiting_transfer", pay_method: "transfer", name: "Owen Price", email: "owen.p@northline-shoppers.dev", language: "en-US", ship_name: "Owen Price", address_line1: "500 Pine St", city: "Seattle", zip: "98101", region_id: ids["region"]!["id"], offer_id: ids["offer"]!["id"] }, [{ variant_id: ids["variant"]!["id"], qty: 1 }]), 201).data;
           await sent("order-transfer", "order_id", order["id"]);
           const mail = await inSink("owen.p@northline-shoppers.dev", "Here's how to pay.");
           const words = plain(mail.html);

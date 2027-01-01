@@ -19,9 +19,9 @@ const mapping = DOCUMENTS.find((one) => one.kind === "receipt")!.mapping as unkn
 /** An order's figures as Adminium works them out, one after another until none changes. */
 function worked(row: Record<string, unknown>): Record<string, number> {
   const all: Record<string, unknown> = { discount: null, gifts: null, free_from: null, ship_price: null, tax_rate: null, vat_rate: null, offer_id: 1, pickup: false, ...row };
-  const figures = ["net", "shipping", "tax", "vat", "total", "books_net", "books_tax", "books_rate", "receipt_ship", "receipt_goods"];
+  const figures = ["net", "shipping", "tax", "vat", "total", "books_net", "books_tax", "books_rate", "receipt_rate", "receipt_ship", "receipt_goods"];
   for (let round = 0; round < figures.length; round += 1) {
-    for (const ref of figures) all[ref] = evaluateFormula(orders.columns.find((one) => one.ref === ref)!.rules!["formula"] as never, all, ref === "books_rate" ? 3 : 2);
+    for (const ref of figures) all[ref] = evaluateFormula(orders.columns.find((one) => one.ref === ref)!.rules!["formula"] as never, all, ref.endsWith("_rate") ? 3 : 2);
   }
   return Object.fromEntries(Object.entries(all).filter(([, value]) => value !== null && !Number.isNaN(Number(value))).map(([ref, value]) => [ref, Number(value)]));
 }
@@ -54,7 +54,7 @@ describe("the receipt's figures", () => {
   });
 
   it("say what the gift cards sold on the order cost, which carry no tax", () => {
-    for (const mode of ["included", "added"]) expect(paper({ tax_mode: mode, vat_rate: "19", goods: null, gifts: "50.00" }), mode).toMatchObject({ goods: 50, tax: 0, total: 50, off: 0 });
+    for (const mode of ["included", "added"]) expect(paper({ tax_mode: mode, vat_rate: "19", goods: null, gifts: "50.00" }), mode).toMatchObject({ goods: 50, rate: 0, tax: 0, total: 50, off: 0 });
   });
 });
 

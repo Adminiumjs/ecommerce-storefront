@@ -580,7 +580,7 @@
   "The return's pieces": "Artikel der Rückgabe",
   "The return's refund": "Erstattung der Rückgabe",
   "Refund done": "Erstattung erledigt",
-  "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.": "Bei einer Überweisung „Wartet auf Überweisung“ wählen. Ihre Bankdaten gehen dann per E-Mail raus, und es gilt die Zahlungsfrist aus Ihren Einstellungen.",
+  "For a bank transfer, add the pieces before you save and choose “Waiting for a bank transfer”. Saving mails your bank details to the customer, who has the days from your settings to pay.": "Bei einer Überweisung erst die Artikel eintragen und „Wartet auf Überweisung“ wählen. Beim Speichern gehen Ihre Bankdaten per E-Mail raus, mit der Zahlungsfrist aus Ihren Einstellungen.",
   "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.": "„Bar“ für einen Verkauf an der Theke. Bei „Banküberweisung“ auch den Status auf „Wartet auf Überweisung“ setzen. „Online“ gilt nur für Bestellungen aus Ihrem Shop.",
   "Delivery before tax": "Versand vor Steuer",
   "Goods before tax": "Ware vor Steuer"

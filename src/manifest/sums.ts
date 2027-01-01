@@ -35,6 +35,8 @@ export const BOOKS_COLUMNS: Column[] = [
  * receipt prints it as one.
  */
 export const RECEIPT_COLUMNS: Column[] = [
+  // No rate where nothing taxed is on the order: gift cards alone carry no tax, and a receipt never says "19 %" of them.
+  { ref: "receipt_rate", type: "decimal", scale: 3, nullable: true, hidden: true, label: l("Tax rate on the receipt (%)"), rules: { personal: false, formula: { if: [{ gt: [{ add: [c0("net"), c0("shipping")] }, 0] }, "books_rate", 0] } } },
   sum("receipt_ship", "Delivery before tax", byMode(withoutVat(c0("shipping")), c0("shipping"))),
   sum(
     "receipt_goods",

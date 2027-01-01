@@ -31,7 +31,7 @@ const form = (...sections: Field[][]) => ({
 });
 
 /** On an order the owner types in: what to choose for one paid by bank transfer, said at both fields it takes. */
-export const STATUS_HELP = "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.";
+export const STATUS_HELP = "For a bank transfer, add the pieces before you save and choose “Waiting for a bank transfer”. Saving mails your bank details to the customer, who has the days from your settings to pay.";
 export const PAY_HELP = "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.";
 
 interface PageSpec {

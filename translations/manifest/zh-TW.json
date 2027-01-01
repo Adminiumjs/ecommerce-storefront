@@ -580,7 +580,7 @@
   "The return's pieces": "退貨件",
   "The return's refund": "退貨退款",
   "Refund done": "退款完成",
-  "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.": "如果用銀行轉帳付款，請選「等待銀行轉帳」。顧客會收到您的銀行帳戶資料，並在設定中規定的天數內付款。",
+  "For a bank transfer, add the pieces before you save and choose “Waiting for a bank transfer”. Saving mails your bank details to the customer, who has the days from your settings to pay.": "如果用銀行轉帳付款，請先加入商品再儲存，並選「等待銀行轉帳」。儲存後，顧客會透過郵件收到您的銀行帳戶資料，並在設定中規定的天數內付款。",
   "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.": "在櫃檯銷售選「現金」。選「銀行轉帳」時，狀態也要設為「等待銀行轉帳」。「線上」只用於來自您網店的訂單。",
   "Delivery before tax": "稅前運費",
   "Goods before tax": "稅前商品金額"

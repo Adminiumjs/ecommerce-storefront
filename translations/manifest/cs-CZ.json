@@ -580,7 +580,7 @@
   "The return's pieces": "Kusy ve vrácení",
   "The return's refund": "Vrácené peníze za vrácení",
   "Refund done": "Peníze vráceny",
-  "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.": "U převodu zvolte „Čeká na bankovní převod“. Zákazník dostane vaše bankovní údaje a na zaplacení má tolik dní, kolik máte v nastavení.",
+  "For a bank transfer, add the pieces before you save and choose “Waiting for a bank transfer”. Saving mails your bank details to the customer, who has the days from your settings to pay.": "U převodu nejdřív přidejte zboží a zvolte „Čeká na bankovní převod“. Po uložení dostane zákazník e-mailem vaše bankovní údaje a na zaplacení má tolik dní, kolik máte v nastavení.",
   "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.": "„Hotově“ pro prodej na pultu. U převodu nastavte i stav „Čeká na bankovní převod“. „Online“ je jen pro objednávky z vašeho obchodu.",
   "Delivery before tax": "Doprava bez daně",
   "Goods before tax": "Zboží bez daně"

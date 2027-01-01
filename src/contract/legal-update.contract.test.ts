@@ -32,7 +32,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AdminiumShop, type ShopServed } from "../shop/door.ts";
 import type { OrderBody } from "../shop/port.ts";
 import { readShop } from "../shop/served.ts";
-import { ADMINIUM_REPO, appBundle, boot, Caller, earlierBundle, earlierMissing, ENGINES, FROM_ADMINIUM, fromAdminiumMissing, missing, ok, releaseOf, solve, until, type Bundle, type Engine, type Server } from "./harness.ts";
+import { ADMINIUM_REPO, appBundle, boot, Caller, earlierBundle, earlierMissing, ENGINES, FROM_ADMINIUM, fromAdminiumMissing, missing, ok, releaseOf, solve, until, type Bundle, type Engine, type Server, typedInOrder } from "./harness.ts";
 import { plain, sinkMail } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
@@ -122,8 +122,7 @@ class ShopOn {
 
   /** An order the desk takes for a customer paying by bank transfer: its confirmation (`order-transfer`) goes at once. */
   async deskOrder(name: string, email: string): Promise<Row> {
-    const order = await this.create("orders", { status: "awaiting_transfer", pay_method: "transfer", name, email, language: "en-US", ship_name: name, address_line1: "Oranienstr. 1", city: "Berlin", zip: "10999", region_id: this.ids["region"]!["id"], offer_id: this.ids["offer"]!["id"] });
-    await this.create("order_lines", { order_id: order["id"], variant_id: this.ids["variant"]!["id"], qty: 1 });
+    const order = ok(await typedInOrder(this.staff, this.connectionId, { status: "awaiting_transfer", pay_method: "transfer", name, email, language: "en-US", ship_name: name, address_line1: "Oranienstr. 1", city: "Berlin", zip: "10999", region_id: this.ids["region"]!["id"], offer_id: this.ids["offer"]!["id"] }, [{ variant_id: this.ids["variant"]!["id"], qty: 1 }]), 201).data;
     return this.row("orders", order["id"]);
   }
 
