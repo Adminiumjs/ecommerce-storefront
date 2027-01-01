@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.49 (January 2027)
 
 Needs Adminium **0.4.29 or later**, and Inventory **1.0.65** or later where you use it.
 
