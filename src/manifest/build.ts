@@ -23,6 +23,7 @@ import { ROLES } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 import { withVanPostings } from "./van.ts";
+import { POINTS_TO_CHECK } from "../legal/points-to-check.ts";
 
 export const VERSION = "0.2.48";
 
@@ -184,6 +185,7 @@ export function buildManifest(): Record<string, unknown> {
     people: PEOPLE,
     payments: PAYMENTS,
     legal: LEGAL,
+    points: POINTS_TO_CHECK,
     automations: AUTOMATIONS,
     documents: DOCUMENTS,
     outbox: OUTBOX,
