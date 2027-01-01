@@ -14,7 +14,8 @@
  *   - A GERMAN ORDER: its country copied from its region, no tax added even
  *     where the region still carries a sales tax rate, the VAT inside the
  *     goods and shipping worked out exactly, its lines giving back no tax on
- *     a return, and the paid e-mail saying "Incl. VAT 19%";
+ *     a return, and the paid e-mail saying "Incl. VAT 19%", its receipt the
+ *     same VAT at its rate;
  *   - an Austrian order ships to Austria; a gift-cards-only order takes the
  *     shop's own country;
  *   - the Washington order placed before the switch keeps its figures.
@@ -24,7 +25,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ENGINES, missing, missingAddOn, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
+import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
 import { plain } from "./mail.ts";
 import { ADD_ONS, ADMIN, giftOrder, goodsOrder, inbox, num, place, shopOf, standUp, type Row, type Shop, type Shopper, type Stand } from "./stand.ts";
 import { vatInside } from "../vat.ts";
@@ -43,6 +44,12 @@ describe.skipIf(why !== null)(`Northline sells from Germany on a built Adminium$
       let paying: Shopper;
       let before: Row;
       const who = (name: string) => ({ name: `${name} Hale`, email: `${name.toLowerCase()}.${engine}@northline-shoppers.dev` });
+
+      /** The words of an order's receipt, as the shop's team draws it: styles and tags left out. */
+      const receipt = async (id: unknown) => {
+        const drawn = ok(await stand.staff.post<{ printUrl: string }>("/api/v1/apps/ecommerce-shop/documents/render", { kind: "receipt", ref: "orders", pk: { id } }), 201);
+        return String((await stand.staff.get(drawn.printUrl)).body).replace(/<(style|script)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      };
 
       beforeAll(async () => {
         stand = await standUp(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, "eu");
@@ -109,6 +116,8 @@ describe.skipIf(why !== null)(`Northline sells from Germany on a built Adminium$
         const words = plain(mail.html);
         expect(words).toMatch(/Incl\. VAT 19\s?%\s*\S*20\.60/);
         expect(words).not.toMatch(/Tax · /);
+        // So does its receipt, with the goods before it: 108.40 and 20.60 are the 129.00 paid.
+        expect(await receipt(order["id"])).toMatch(/Subtotal\s+\S*108\.40\s.*19\s?%\s+\S*20\.60\s.*Total\s+\S*129\.00/);
       }, 180_000);
 
       it("works the VAT out on the shipping too: an order under the free threshold", async () => {
@@ -118,6 +127,11 @@ describe.skipIf(why !== null)(`Northline sells from Germany on a built Adminium$
         expect(cents(order["shipping"])).toBeGreaterThan(0);
         expect(cents(order["total"])).toBe(cents(order["net"]) + cents(order["shipping"]));
         expect(cents(order["vat"])).toBe(vatInside(cents(order["net"]) + cents(order["shipping"]), "19"));
+        // The receipt's rows before tax, its VAT and its total add up, to the cent.
+        const row = await stand.row("orders", order["id"]);
+        expect(cents(row["receipt_goods"]) + cents(row["receipt_ship"]) + cents(row["vat"])).toBe(cents(row["total"]));
+        const paper = await receipt(order["id"]);
+        for (const figure of ["receipt_goods", "receipt_ship", "vat", "total"]) expect(paper, figure).toContain(money(row[figure]));
       });
 
       it("ships an Austrian order to Austria", async () => {
@@ -136,6 +150,7 @@ describe.skipIf(why !== null)(`Northline sells from Germany on a built Adminium$
         const row = await stand.row("orders", before["id"]);
         expect([row["ship_country"], row["tax_mode"], row["vat"]]).toEqual(["US", "added", null]);
         expect([row["tax"], row["total"]].map(money)).toEqual(["8.39", "137.39"]);
+        expect(await receipt(before["id"])).toMatch(/Subtotal\s+\S*129\.00\s.*6\.5\s?%\s+\S*8\.39\s.*Total\s+\S*137\.39/);
       });
     });
   });

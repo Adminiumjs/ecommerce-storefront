@@ -579,5 +579,9 @@
   "Tax rate of the sale (%)": "销售税率 (%)",
   "The return's pieces": "退货件",
   "The return's refund": "退货退款",
-  "Refund done": "退款完成"
+  "Refund done": "退款完成",
+  "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.": "如果用银行转账付款，请选“等待银行转账”。顾客会收到您的银行账户信息，并在设置中规定的天数内付款。",
+  "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.": "在柜台销售选“现金”。选“银行转账”时，状态也要设为“等待银行转账”。“在线”只用于来自您网店的订单。",
+  "Delivery before tax": "税前运费",
+  "Goods before tax": "税前商品金额"
 }

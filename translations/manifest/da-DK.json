@@ -579,5 +579,9 @@
   "Tax rate of the sale (%)": "Momssats for salget (%)",
   "The return's pieces": "Returneringens varer",
   "The return's refund": "Returneringens refusion",
-  "Refund done": "Refusion gennemført"
+  "Refund done": "Refusion gennemført",
+  "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.": "Vælg “Venter på bankoverførsel” ved en overførsel. Kunden får dine bankoplysninger og har de dage, du har valgt i indstillingerne, til at betale.",
+  "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.": "“Kontant” til et salg ved disken. Ved “Bankoverførsel” skal status også være “Venter på bankoverførsel”. “Online” er kun til ordrer fra din butik.",
+  "Delivery before tax": "Levering før moms",
+  "Goods before tax": "Varer før moms"
 }

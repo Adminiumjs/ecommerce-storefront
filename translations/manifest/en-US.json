@@ -579,5 +579,9 @@
   "Tax rate of the sale (%)": "Tax rate of the sale (%)",
   "The return's pieces": "The return's pieces",
   "The return's refund": "The return's refund",
-  "Refund done": "Refund done"
+  "Refund done": "Refund done",
+  "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.": "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.",
+  "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.": "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.",
+  "Delivery before tax": "Delivery before tax",
+  "Goods before tax": "Goods before tax"
 }

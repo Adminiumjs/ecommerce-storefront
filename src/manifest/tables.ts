@@ -29,7 +29,7 @@
  */
 import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
 
-import { BOOKS_COLUMNS } from "./sums.ts";
+import { BOOKS_COLUMNS, RECEIPT_COLUMNS } from "./sums.ts";
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { CUTOFF, SHIP_DAYS, VAN_DAYS } from "./settings.ts";
@@ -1186,6 +1186,7 @@ export const TABLES: Table[] = [
       // What the goods of the whole order cost the customer, their tax with them: what a refund's goods are a part of.
       money("goods_paid", "Goods as paid", { personal: false, formula: { add: [c0("net"), c0("tax")] } }),
       ...BOOKS_COLUMNS,
+      ...RECEIPT_COLUMNS,
     ],
   },
   {

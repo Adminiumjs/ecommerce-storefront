@@ -11215,6 +11215,191 @@
                 ]
               }
             }
+          },
+          {
+            "ref": "receipt_ship",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "Delivery before tax",
+              "de-DE": "Versand vor Steuer",
+              "fr-FR": "Livraison hors taxes",
+              "da-DK": "Levering før moms",
+              "cs-CZ": "Doprava bez daně",
+              "ar-EG": "التوصيل قبل الضريبة",
+              "zh-CN": "税前运费",
+              "zh-TW": "稅前運費"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  {
+                    "round": [
+                      {
+                        "div": [
+                          {
+                            "mul": [
+                              {
+                                "coalesce": [
+                                  "shipping",
+                                  0
+                                ]
+                              },
+                              100
+                            ]
+                          },
+                          {
+                            "add": [
+                              100,
+                              {
+                                "coalesce": [
+                                  "vat_rate",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      2
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "shipping",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "receipt_goods",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "hidden": true,
+            "label": {
+              "en-US": "Goods before tax",
+              "de-DE": "Ware vor Steuer",
+              "fr-FR": "Articles hors taxes",
+              "da-DK": "Varer før moms",
+              "cs-CZ": "Zboží bez daně",
+              "ar-EG": "البضائع قبل الضريبة",
+              "zh-CN": "税前商品金额",
+              "zh-TW": "稅前商品金額"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "tax_mode",
+                      "included"
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "discount",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "add": [
+                          {
+                            "round": [
+                              {
+                                "div": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "coalesce": [
+                                          "goods",
+                                          0
+                                        ]
+                                      },
+                                      100
+                                    ]
+                                  },
+                                  {
+                                    "add": [
+                                      100,
+                                      {
+                                        "coalesce": [
+                                          "vat_rate",
+                                          0
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              2
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "gifts",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "sub": [
+                          "total",
+                          {
+                            "add": [
+                              {
+                                "coalesce": [
+                                  "vat",
+                                  0
+                                ]
+                              },
+                              "receipt_ship"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      {
+                        "coalesce": [
+                          "goods",
+                          0
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          "gifts",
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
           }
         ]
       },
@@ -25560,16 +25745,16 @@
           }
         },
         "subtotal": {
-          "column": "goods"
+          "column": "receipt_goods"
         },
         "delivery": {
-          "column": "shipping"
+          "column": "receipt_ship"
         },
         "taxRate": {
-          "column": "tax_rate"
+          "column": "books_rate"
         },
         "tax": {
-          "column": "tax"
+          "column": "books_tax"
         },
         "total": {
           "column": "total"

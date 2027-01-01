@@ -5,8 +5,10 @@
  *                 sold, its name, the colour and size under it, how many, the
  *                 price of one and the line; the goods, the delivery on a row of
  *                 its own (nothing from "free from" up prints no row), the
- *                 state's sales tax at its rate, and the total — a total below
- *                 them prints the codes' reductions as the difference; under it
+ *                 state's sales tax at its rate, or the VAT the prices
+ *                 included with both rows above it before tax (`sums.ts`), and
+ *                 the total — a total below them prints the codes' reductions
+ *                 as the difference; under it
  *                 each payment that paid it (online, a gift card, a transfer).
  *   packing-slip  for an order (the feature `packing-slips`): what goes in the
  *                 parcel, for whoever packs it. No money: the slip's outline
@@ -44,10 +46,10 @@ export const DOCUMENTS = [
           columns: { desc: "product_name", options: "variant_label", qty: "qty", rate: "each", amount: "line" },
         },
       },
-      subtotal: { column: "goods" },
-      delivery: { column: "shipping" },
-      taxRate: { column: "tax_rate" },
-      tax: { column: "tax" },
+      subtotal: { column: "receipt_goods" },
+      delivery: { column: "receipt_ship" },
+      taxRate: { column: "books_rate" },
+      tax: { column: "books_tax" },
       total: { column: "total" },
       payments: {
         collection: {
