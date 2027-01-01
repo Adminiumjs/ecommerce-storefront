@@ -305,14 +305,14 @@
         "zh-TW": "向您購買的企業可以要求完整發票，向其他歐盟國家個人買家的某些銷售也需要發票。在德國，250 歐元以內用簡易發票即可。"
       },
       "choice": {
-        "en-US": "The shop is made for private buyers. Write a full invoice yourself when one is needed.",
-        "de-DE": "Der Shop ist für private Kundschaft gemacht. Schreiben Sie eine vollständige Rechnung selbst, wenn eine nötig ist.",
-        "fr-FR": "La boutique est faite pour les particuliers. Rédigez vous-même une facture complète quand il en faut une.",
-        "da-DK": "Butikken er lavet til private købere. Skriv selv en fuld faktura, når der er brug for en.",
-        "cs-CZ": "Obchod je určený pro soukromé kupující. Když je potřeba úplná faktura, vystavte ji sami.",
-        "ar-EG": "المتجر مخصص للمشترين الأفراد. اكتب الفاتورة الكاملة بنفسك عند الحاجة إليها.",
-        "zh-CN": "本商店面向个人买家。需要完整发票时，请您自行开具。",
-        "zh-TW": "本商店面向個人買家。需要完整發票時，請您自行開立。"
+        "en-US": "The shop is made for private buyers. Write a full invoice yourself when one is needed. If you charge no VAT because your business is small, a German invoice has to say so, and this receipt doesn't.",
+        "de-DE": "Der Shop ist für private Kundschaft gemacht. Schreiben Sie eine vollständige Rechnung selbst, wenn eine nötig ist. Berechnen Sie als Kleinunternehmer keine Umsatzsteuer, muss das auf einer deutschen Rechnung stehen. Auf dieser Quittung steht es nicht.",
+        "fr-FR": "La boutique est faite pour les particuliers. Rédigez vous-même une facture complète quand il en faut une. Si vous ne facturez pas de TVA parce que votre entreprise est petite, une facture allemande doit le dire, et ce reçu ne le dit pas.",
+        "da-DK": "Butikken er lavet til private købere. Skriv selv en fuld faktura, når der er brug for en. Opkræver du ikke moms, fordi din virksomhed er lille, skal det stå på en tysk faktura, og det gør det ikke på denne kvittering.",
+        "cs-CZ": "Obchod je určený pro soukromé kupující. Když je potřeba úplná faktura, vystavte ji sami. Pokud jako malá firma DPH neúčtujete, musí to na německé faktuře stát, a na této účtence to není.",
+        "ar-EG": "المتجر مخصص للمشترين الأفراد. اكتب الفاتورة الكاملة بنفسك عند الحاجة إليها. وإذا كنت لا تحصّل الضريبة لأن منشأتك صغيرة، فيجب أن تذكر الفاتورة الألمانية ذلك، وهذا الإيصال لا يذكره.",
+        "zh-CN": "本商店面向个人买家。需要完整发票时，请您自行开具。如果您因企业规模小而不收增值税，德国的发票必须写明这一点，而这张收据没有写。",
+        "zh-TW": "本商店面向個人買家。需要完整發票時，請您自行開立。如果您因企業規模小而不收增值稅，德國的發票必須寫明這一點，而這張收據沒有寫。"
       }
     },
     {
@@ -477,7 +477,7 @@
         "EU"
       ],
       "where": [
-        "legal:terms"
+        "setting:settings.sells_eu"
       ],
       "title": {
         "en-US": "The EU's notice about the legal guarantee",
@@ -510,14 +510,14 @@
         "zh-TW": "自 2026 年 9 月 27 日起，向歐盟消費者銷售商品的商店必須展示歐盟統一的告知圖，其文字和樣式都是固定的。"
       },
       "choice": {
-        "en-US": "Our box doesn't replace the official notice, and the shop doesn't bring it yet. Get it from the European Commission's website and link to it in your terms, and ask whether that is enough for you.",
-        "de-DE": "Unser Kasten ersetzt den offiziellen Hinweis nicht, und der Shop bringt ihn noch nicht mit. Holen Sie ihn von der Website der Europäischen Kommission, verlinken Sie ihn in Ihren AGB und fragen Sie, ob das bei Ihnen genügt.",
-        "fr-FR": "Notre encadré ne remplace pas l’avis officiel, que la boutique ne fournit pas encore. Prenez-le sur le site de la Commission européenne, ajoutez un lien dans vos conditions et demandez si cela suffit pour vous.",
-        "da-DK": "Vores boks erstatter ikke den officielle meddelelse, og butikken har den ikke med endnu. Hent den på Europa-Kommissionens hjemmeside, link til den i dine betingelser, og spørg, om det er nok for dig.",
-        "cs-CZ": "Náš rámeček úřední oznámení nenahrazuje a obchod ho zatím neobsahuje. Vezměte si ho z webu Evropské komise, odkažte na něj v obchodních podmínkách a zeptejte se, zda vám to stačí.",
-        "ar-EG": "مربعنا لا يحل محل الإشعار الرسمي، والمتجر لا يتضمنه بعد. احصل عليه من موقع المفوضية الأوروبية وضع رابطًا إليه في شروطك، واسأل هل يكفي ذلك في حالتك.",
-        "zh-CN": "我们的提示框不能代替官方告知图，商店目前也未附带它。请从欧盟委员会网站获取，在您的条款中加上链接，并咨询这样做是否足够。",
-        "zh-TW": "我們的提示框不能代替官方告知圖，商店目前也未附帶它。請從歐盟執委會網站取得，在您的條款中加上連結，並諮詢這樣做是否足夠。"
+        "en-US": "Our box doesn't replace the official notice, and the shop doesn't bring it yet. Get it from the European Commission's website and show it unchanged and in colour where people see it before they order, for example among a product's pictures. A link alone is probably not enough.",
+        "de-DE": "Unser Kasten ersetzt den offiziellen Hinweis nicht, und der Shop bringt ihn noch nicht mit. Holen Sie ihn von der Website der Europäischen Kommission und zeigen Sie ihn unverändert und in Farbe, wo man ihn vor der Bestellung sieht, zum Beispiel bei den Produktbildern. Ein Link allein genügt wahrscheinlich nicht.",
+        "fr-FR": "Notre encadré ne remplace pas l’avis officiel, que la boutique ne fournit pas encore. Prenez-le sur le site de la Commission européenne et affichez-le tel quel et en couleur, là où on le voit avant de commander, par exemple parmi les photos d’un produit. Un simple lien ne suffit sans doute pas.",
+        "da-DK": "Vores boks erstatter ikke den officielle meddelelse, og butikken har den ikke med endnu. Hent den på Europa-Kommissionens hjemmeside, og vis den uændret og i farver, hvor man ser den før bestillingen, for eksempel blandt et produkts billeder. Et link alene er nok ikke tilstrækkeligt.",
+        "cs-CZ": "Náš rámeček úřední oznámení nenahrazuje a obchod ho zatím neobsahuje. Vezměte si ho z webu Evropské komise a ukažte ho beze změny a barevně tam, kde ho lidé uvidí před objednávkou, třeba mezi obrázky výrobku. Samotný odkaz nejspíš nestačí.",
+        "ar-EG": "مربعنا لا يحل محل الإشعار الرسمي، والمتجر لا يتضمنه بعد. احصل عليه من موقع المفوضية الأوروبية واعرضه بلا تغيير وبالألوان حيث يراه الناس قبل الطلب، مثلًا بين صور المنتج. والأرجح أن الرابط وحده لا يكفي.",
+        "zh-CN": "我们的提示框不能代替官方告知图，商店目前也未附带它。请从欧盟委员会网站获取，并以彩色原样展示在顾客下单前能看到的地方，例如放在商品图片中。仅放一个链接很可能不够。",
+        "zh-TW": "我們的提示框不能代替官方告知圖，商店目前也未附帶它。請從歐盟執委會網站取得，並以彩色原樣展示在顧客下單前看得到的地方，例如放在商品圖片中。只放一個連結很可能不夠。"
       }
     },
     {
@@ -849,14 +849,14 @@
         "zh-TW": "結帳頁面會註明出貨日期。如果過了這一天，商店不會就延誤向買家寄送郵件。"
       },
       "why": {
-        "en-US": "A federal rule asks you to ship by the day you named, or within 30 days if you named none. If you can't, you have to ask the buyer whether they want to wait, and pay them back if they don't.",
-        "de-DE": "Eine Bundesregel der USA verlangt den Versand bis zum genannten Tag, ohne Angabe binnen 30 Tagen. Klappt das nicht, müssen Sie fragen, ob die Person warten will, und sonst das Geld zurückzahlen.",
-        "fr-FR": "Une règle fédérale demande d’expédier au jour annoncé, ou sous 30 jours si aucun n’est annoncé. Sinon, vous devez demander à l’acheteur s’il veut attendre et le rembourser s’il refuse.",
-        "da-DK": "En føderal regel kræver, at du sender senest den dag, du nævnte, eller inden 30 dage, hvis du ikke nævnte nogen. Kan du ikke, skal du spørge, om køberen vil vente, og ellers betale pengene tilbage.",
-        "cs-CZ": "Federální pravidlo žádá odeslat do uvedeného dne, nebo do 30 dnů, pokud jste den neuvedli. Když to nejde, musíte se kupujícího zeptat, zda chce čekat, a jinak mu peníze vrátit.",
-        "ar-EG": "تطلب قاعدة فيدرالية الشحن في اليوم الذي ذكرته، أو خلال 30 يومًا إن لم تذكر يومًا. وإن تعذر ذلك، فعليك أن تسأل المشتري هل يريد الانتظار، وأن تعيد إليه المال إن لم يرد.",
-        "zh-CN": "联邦规定要求您在注明的日期前发货，未注明的则在 30 天内发货。如果做不到，您必须询问买家是否愿意等待，不愿意则须退款。",
-        "zh-TW": "聯邦規定要求您在註明的日期前出貨，未註明的則在 30 天內出貨。如果做不到，您必須詢問買家是否願意等待，不願意則須退款。"
+        "en-US": "A federal rule asks you to ship by the day you named, or within 30 days if you named none. If you can't, you have to ask the buyer whether they want to wait, and pay them back if they don't. If they don't answer and the delay is longer than 30 days, you have to cancel and pay them back.",
+        "de-DE": "Eine Bundesregel der USA verlangt den Versand bis zum genannten Tag, ohne Angabe binnen 30 Tagen. Klappt das nicht, müssen Sie fragen, ob die Person warten will, und sonst das Geld zurückzahlen. Kommt keine Antwort und dauert es mehr als 30 Tage länger, müssen Sie stornieren und das Geld zurückzahlen.",
+        "fr-FR": "Une règle fédérale demande d’expédier au jour annoncé, ou sous 30 jours si aucun n’est annoncé. Sinon, vous devez demander à l’acheteur s’il veut attendre et le rembourser s’il refuse. S’il ne répond pas et que le retard dépasse 30 jours, vous devez annuler et rembourser.",
+        "da-DK": "En føderal regel kræver, at du sender senest den dag, du nævnte, eller inden 30 dage, hvis du ikke nævnte nogen. Kan du ikke, skal du spørge, om køberen vil vente, og ellers betale pengene tilbage. Svarer køberen ikke, og er forsinkelsen på mere end 30 dage, skal du annullere og betale pengene tilbage.",
+        "cs-CZ": "Federální pravidlo žádá odeslat do uvedeného dne, nebo do 30 dnů, pokud jste den neuvedli. Když to nejde, musíte se kupujícího zeptat, zda chce čekat, a jinak mu peníze vrátit. Když neodpoví a zpoždění je delší než 30 dnů, musíte objednávku zrušit a peníze vrátit.",
+        "ar-EG": "تطلب قاعدة فيدرالية الشحن في اليوم الذي ذكرته، أو خلال 30 يومًا إن لم تذكر يومًا. وإن تعذر ذلك، فعليك أن تسأل المشتري هل يريد الانتظار، وأن تعيد إليه المال إن لم يرد. وإن لم يرد عليك وزاد التأخير على 30 يومًا، فعليك إلغاء الطلب وإعادة المال.",
+        "zh-CN": "联邦规定要求您在注明的日期前发货，未注明的则在 30 天内发货。如果做不到，您必须询问买家是否愿意等待，不愿意则须退款。如果买家没有答复，而延误超过 30 天，您必须取消订单并退款。",
+        "zh-TW": "聯邦規定要求您在註明的日期前出貨，未註明的則在 30 天內出貨。如果做不到，您必須詢問買家是否願意等待，不願意則須退款。如果買家沒有答覆，而延誤超過 30 天，您必須取消訂單並退款。"
       },
       "choice": {
         "en-US": "The decision to wait is the buyer's, so we left the message to you. Write to them before the day passes.",
