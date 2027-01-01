@@ -71,7 +71,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["Zde je objednávka {{order.number}} s textem, který vytiskneme. Pokud něco nesedí, odpovězte na tento e-mail dřív, než ji zabalíme."],
     },
     madeWithWords: "Kusy s vaším textem nelze vrátit, pokud nejsou vadné.",
-    noWithdrawal: NO_WITHDRAWAL["da-DK"].madeToDesign,
+    noWithdrawal: NO_WITHDRAWAL["cs-CZ"].madeToDesign,
   },
   "da-DK": {
     "order-words-changed": {
@@ -82,7 +82,7 @@ export const LETTERING_EMAIL_WORDS: Record<Tag, LetteringEmailWords> = {
       paras: ["Her er ordre {{order.number}} med den tekst, vi trykker. Hvis noget er forkert, så svar på denne e-mail, før vi pakker den."],
     },
     madeWithWords: "Varer med din tekst kan ikke sendes retur, medmindre de er fejlbehæftede.",
-    noWithdrawal: NO_WITHDRAWAL["cs-CZ"].madeToDesign,
+    noWithdrawal: NO_WITHDRAWAL["da-DK"].madeToDesign,
   },
   "ar-EG": {
     "order-words-changed": {

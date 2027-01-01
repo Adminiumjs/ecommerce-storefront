@@ -27503,7 +27503,7 @@
               "id": "words-eu",
               "data": {
                 "paras": [
-                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit"
+                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare"
                 ],
                 "onlyWith": "order.words_note_eu"
               }
@@ -27817,7 +27817,7 @@
               "id": "words-eu",
               "data": {
                 "paras": [
-                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare"
+                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit"
                 ],
                 "onlyWith": "order.words_note_eu"
               }
@@ -30311,7 +30311,7 @@
               "id": "words-eu",
               "data": {
                 "paras": [
-                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit"
+                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare"
                 ],
                 "onlyWith": "order.words_note_eu"
               }
@@ -30686,7 +30686,7 @@
               "id": "words-eu",
               "data": {
                 "paras": [
-                  "Lavet efter dine specifikationer: ingen fortrydelsesret for denne vare"
+                  "Vyrobeno podle vašich požadavků: u tohoto zboží nelze od smlouvy odstoupit"
                 ],
                 "onlyWith": "order.words_note_eu"
               }
