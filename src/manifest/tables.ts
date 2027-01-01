@@ -924,7 +924,11 @@ export const TABLES: Table[] = [
       }),
       // Goods to ship, or gift cards alone: the entry that wrote it says which.
       choice("kind", "Kind", { goods: "Goods", gift: "Gift cards only" }, { default: "goods" }),
-      choice("pay_method", "Paid by", { online: "Online", transfer: "Bank transfer", cash: "Cash" }, { default: "online" }),
+      // A transfer takes days: an order to be paid by one never stands as "being paid", which the clock ends in minutes.
+      choice("pay_method", "Paid by", { online: "Online", transfer: "Bank transfer", cash: "Cash" }, {
+        default: "online",
+        rules: { changes: [{ to: ["transfer"], while: { column: "status", in: Object.keys(ORDER_STATES).filter((state) => state !== "paying") } }] },
+      }),
       // Taken by staff at the counter or a stall, the buyer there in person (paid in cash): no checkout, no e-mail needed.
       { ref: "counter", type: "bool", default: false, label: l("Taken at the counter") },
       fk("customer_id", "customers", "Customer", { ...opt, index: true }),

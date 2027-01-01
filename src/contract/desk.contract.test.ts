@@ -14,6 +14,9 @@
  *     desk's door or round it (the Payment panel's record-payment route);
  *   - the packer packs an order, and ships it with a carrier and a tracking number;
  *   - the owner packs and ships an order;
+ *   - the owner types in an order to be paid by bank transfer (Adminium's own
+ *     page Orders): it waits for the transfer, with the days from the
+ *     settings; one paid online, or a transfer "being paid", is refused;
  *   - the owner records a bank transfer ("Mark as paid"): a `payments` row of
  *     method `transfer`, and the order is paid;
  *   - the owner cancels a paid order (its stock let go) and gives the money
@@ -210,12 +213,26 @@ describe.skipIf(why !== null)(`the desk on a built Adminium${why === null ? "" :
         const variant = data.variants.find((v) => v["sku"] === "NL-BEA-SLA")!;
         const region = data.regions.find((r) => r["code"] === "OR")!;
         const offer = data.offers.find((o) => String(o["zone_id"]) === String(region["zone_id"]) && o["service_label"] === "Standard")!;
+        const asked = (values: Record<string, unknown>) => ({ name: "Priya Raman", email: "priya.r@example.com", ship_name: "Priya Raman", address_line1: "22 SE Ash St", city: "Portland", zip: "97214", region_id: region.id, offer_id: offer.id, language: "en-US", ...values });
+        const write = (values: Record<string, unknown>) => callers.owner.post<{ error?: { details?: unknown } }>(`/api/v1/data/${connectionId}/ecommerce_shop_orders`, { values: asked(values) });
+        // Online is the shop's own doors', and is what an order says that names no way to pay; a transfer never "being paid";
+        // and no order starts as paid. Each is refused, and none is left behind.
+        const orders = data.orders.length;
+        for (const values of [{}, { pay_method: "online" }, { pay_method: "transfer" }, { status: "paying", pay_method: "transfer" }, { status: "paid", pay_method: "transfer" }]) {
+          const refused = await write(values);
+          expect([400, 403, 409, 422], `${JSON.stringify(values)}: ${JSON.stringify(refused.body).slice(0, 500)}`).toContain(refused.status);
+        }
+        expect((await doors.owner.load()).orders).toHaveLength(orders);
         const made = ok(
           await callers.owner.post<{ data: Row }>(`/api/v1/data/${connectionId}/ecommerce_shop_orders`, {
-            values: { name: "Priya Raman", email: "priya.r@example.com", ship_name: "Priya Raman", address_line1: "22 SE Ash St", city: "Portland", zip: "97214", region_id: region.id, offer_id: offer.id, language: "en-US" },
+            values: asked({ status: "awaiting_transfer", pay_method: "transfer" }),
           }),
           201,
         ).data;
+        // It waits for the shop's own days to pay, not the minutes an order at the checkout has, and knows where to pay.
+        expect([made["status"], made["pay_method"]]).toEqual(["awaiting_transfer", "transfer"]);
+        expect(String(made["transfer_by"]).slice(0, 10) > "2026-08-20", String(made["transfer_by"])).toBe(true);
+        expect(String(made["transfer_note"] ?? "")).not.toBe("");
         ok(await callers.owner.post(`/api/v1/data/${connectionId}/ecommerce_shop_order_lines`, { values: { order_id: made.id, variant_id: variant.id, qty: 1 } }), 201);
         let order = orderOf(await doors.owner.load(), String(made["number"]));
         expect(Number(order["due"])).toBeGreaterThan(0);

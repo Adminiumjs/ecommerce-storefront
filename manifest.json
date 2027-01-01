@@ -6546,6 +6546,25 @@
             },
             "default": "online",
             "rules": {
+              "changes": [
+                {
+                  "to": [
+                    "transfer"
+                  ],
+                  "while": {
+                    "column": "status",
+                    "in": [
+                      "awaiting_transfer",
+                      "paid",
+                      "packed",
+                      "shipped",
+                      "sent",
+                      "handed",
+                      "cancelled"
+                    ]
+                  }
+                }
+              ],
               "enumLabels": {
                 "labels": {
                   "online": {
@@ -18244,7 +18263,17 @@
                 },
                 {
                   "column": "status",
-                  "control": "segmented"
+                  "control": "segmented",
+                  "help": {
+                    "en-US": "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.",
+                    "de-DE": "Bei einer Überweisung „Wartet auf Überweisung“ wählen. Ihre Bankdaten gehen dann per E-Mail raus, und es gilt die Zahlungsfrist aus Ihren Einstellungen.",
+                    "fr-FR": "Pour un virement, choisissez « En attente du virement ». Le client reçoit vos coordonnées bancaires et paie dans le délai fixé dans vos réglages.",
+                    "da-DK": "Vælg “Venter på bankoverførsel” ved en overførsel. Kunden får dine bankoplysninger og har de dage, du har valgt i indstillingerne, til at betale.",
+                    "cs-CZ": "U převodu zvolte „Čeká na bankovní převod“. Zákazník dostane vaše bankovní údaje a na zaplacení má tolik dní, kolik máte v nastavení.",
+                    "ar-EG": "للتحويل البنكي اختر «بانتظار التحويل البنكي». تصل بيانات حسابك إلى العميل، ويدفع خلال عدد الأيام المحدد في إعداداتك.",
+                    "zh-CN": "如果用银行转账付款，请选“等待银行转账”。顾客会收到您的银行账户信息，并在设置中规定的天数内付款。",
+                    "zh-TW": "如果用銀行轉帳付款，請選「等待銀行轉帳」。顧客會收到您的銀行帳戶資料，並在設定中規定的天數內付款。"
+                  }
                 },
                 {
                   "column": "kind",
@@ -18252,7 +18281,17 @@
                 },
                 {
                   "column": "pay_method",
-                  "control": "segmented"
+                  "control": "segmented",
+                  "help": {
+                    "en-US": "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.",
+                    "de-DE": "„Bar“ für einen Verkauf an der Theke. Bei „Banküberweisung“ auch den Status auf „Wartet auf Überweisung“ setzen. „Online“ gilt nur für Bestellungen aus Ihrem Shop.",
+                    "fr-FR": "« Espèces » pour une vente au comptoir. Pour « Virement bancaire », mettez aussi le statut sur « En attente du virement ». « En ligne » : commandes de votre boutique uniquement.",
+                    "da-DK": "“Kontant” til et salg ved disken. Ved “Bankoverførsel” skal status også være “Venter på bankoverførsel”. “Online” er kun til ordrer fra din butik.",
+                    "cs-CZ": "„Hotově“ pro prodej na pultu. U převodu nastavte i stav „Čeká na bankovní převod“. „Online“ je jen pro objednávky z vašeho obchodu.",
+                    "ar-EG": "«نقدًا» للبيع عند المنضدة. ومع «تحويل بنكي» اجعل الحالة أيضًا «بانتظار التحويل البنكي». أما «عبر الإنترنت» فهو لطلبات متجرك فقط.",
+                    "zh-CN": "在柜台销售选“现金”。选“银行转账”时，状态也要设为“等待银行转账”。“在线”只用于来自您网店的订单。",
+                    "zh-TW": "在櫃檯銷售選「現金」。選「銀行轉帳」時，狀態也要設為「等待銀行轉帳」。「線上」只用於來自您網店的訂單。"
+                  }
                 }
               ]
             },
@@ -20284,11 +20323,17 @@
             "staff_note",
             "link_stopped",
             "told_reviews",
+            "status",
             "pay_method"
           ],
           "creatableValues": {
+            "status": [
+              "paying",
+              "awaiting_transfer"
+            ],
             "pay_method": [
-              "cash"
+              "cash",
+              "transfer"
             ]
           },
           "writableValues": {

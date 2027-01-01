@@ -202,9 +202,10 @@ const OWNER = {
       orders: {
         // The review tick is said when the sale is made (the counter's "told them"), never changed after (MOD-6).
         writable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED, ...KEPT_AS_IT_WAS, ...REVIEW_SAID_AT_SALE).concat(["status"]),
-        // An order taken at the counter says it was, and that it is paid in cash: the shop's own way to pay, not a door's.
-        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED, ...KEPT_AS_IT_WAS).concat(["pay_method"]),
-        creatableValues: { pay_method: ["cash"] },
+        // An order typed in by the owner says how it is paid: in cash at the counter, or by a bank transfer it waits for
+        // (the form's help says which status goes with it). Online is the shop's own doors'.
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...SHIPPING_DECIDED, ...TAX_DECIDED, ...DELIVERIES_DECIDED, ...POINTS_DECIDED, ...KEPT_AS_IT_WAS).concat(["status", "pay_method"]),
+        creatableValues: { status: ["paying", "awaiting_transfer"], pay_method: ["cash", "transfer"] },
         writableValues: { cancel_reason: SHOP_CANCEL_REASONS },
       },
       // "Mark as paid": a bank transfer the owner records, with its amount, day and note. Money online is Adminium's.

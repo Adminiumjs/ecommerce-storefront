@@ -30,6 +30,10 @@ const form = (...sections: Field[][]) => ({
   form: { v: 2, sections: sections.map((fields, i) => ({ id: `s${String(i + 1)}`, fields })) },
 });
 
+/** On an order the owner types in: what to choose for one paid by bank transfer, said at both fields it takes. */
+export const STATUS_HELP = "For a bank transfer, choose “Waiting for a bank transfer”. The customer gets your bank details and has the days from your settings to pay.";
+export const PAY_HELP = "“Cash” for a sale at the counter. For “Bank transfer”, also set the status to “Waiting for a bank transfer”. “Online” is only for orders from your shop.";
+
 interface PageSpec {
   ref: string;
   template: string;
@@ -69,7 +73,7 @@ const SPECS: PageSpec[] = [
       // and what is left to pay say it).
       columns: ["number", "placed_at", "name", "email", "phone", "status", "total", "due"],
       ...form(
-        [title("number"), f("status", { control: "segmented" }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented" })],
+        [title("number"), f("status", { control: "segmented", help: l(STATUS_HELP) }), f("kind", { control: "segmented" }), f("pay_method", { control: "segmented", help: l(PAY_HELP) })],
         [f("name"), f("email", { control: "email" }), f("phone", { control: "phone" }), ref("customer_id"), f("language")],
         [f("ship_name"), f("address_line1"), f("address_line2"), f("city"), ref("region_id"), f("zip"), f("ship_country"), ref("offer_id"), toggle("pickup"), f("pickup_note")],
         [
