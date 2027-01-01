@@ -16,7 +16,9 @@ Needs Adminium **0.4.29 or later**, and Inventory **1.0.65** or later where you 
   help and the return form also name the 14 days from the arrival, and that the standard shipping of
   a whole order is paid back.
 - **The owner can type in an order that waits for a bank transfer** on Adminium's page Orders. It gets
-  your days to pay and the details to pay to. The two fields say what to choose.
+  your days to pay and the details to pay to. The two fields say what to choose. An order typed in there
+  has to say how it is paid, cash or bank transfer: with nothing chosen it used to stand as paid online,
+  with only minutes to pay. An API key with the owner's role has to send it too.
 - **A stock movement names its order**, or the returned piece. With an Inventory older than 1.0.65
   the shop sells on, and the owner's desk says that nothing is counted until it is updated.
 - The Danish and the Czech e-mail line about pieces made with the buyer's words had changed places.

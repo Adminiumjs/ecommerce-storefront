@@ -189,12 +189,12 @@ describe.skipIf(why !== null)(`who may do what at Northline's desk${why === null
         });
 
         it("records a bank transfer on an order waiting for one, and gives money back", async () => {
-          // An order the desk writes itself (how it is paid is the customer's door's to say), then paid by a transfer.
+          // An order the owner types in, to be paid by a transfer, then paid by one.
           const region = (await stand.rows("regions")).find((r) => r["code"] === "OR")!;
           const offer = (await stand.rows("shipping_offers"))[0]!;
           const variant = (await stand.rows("variants")).find((v) => v["sku"] === "NL-MUG-MOS")!;
           const made = ok(
-            await owner.post<{ data: Row }>(orders(), { values: { name: "Ada Hale", email: "ada.hale@northline-shoppers.dev", ship_name: "Ada Hale", address_line1: "1 Elm St", city: "Bend", zip: "97701", region_id: region["id"], offer_id: offer["id"] } }),
+            await owner.post<{ data: Row }>(orders(), { values: { name: "Ada Hale", email: "ada.hale@northline-shoppers.dev", ship_name: "Ada Hale", address_line1: "1 Elm St", city: "Bend", zip: "97701", region_id: region["id"], offer_id: offer["id"], status: "awaiting_transfer", pay_method: "transfer" } }),
             201,
           ).data;
           ok(await owner.post(stand.data("order_lines"), { values: { order_id: made["id"], variant_id: variant["id"], qty: 1 } }), 201);
