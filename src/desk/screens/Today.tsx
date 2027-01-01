@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { AlertTriangle, ArrowRight, ChevronRight, Clock, PackageCheck, Package, Star, Truck, Undo2, Wallet, Banknote, Boxes } from "lucide-react";
 
 import { useData, useEnv } from "../env.tsx";
-import { DHL, holdEndingSoon, INVENTORY, isOwner, owed, packed, returnsIn, reviewsIn, shipsByOf, status, stockLists, toPack, vanToDecide, waitingForPayment } from "../facts.ts";
+import { DHL, holdEndingSoon, INVENTORY, INVENTORY_FROM, isOwner, owed, packed, returnsIn, reviewsIn, shipsByOf, status, stockLists, toPack, vanToDecide, waitingForPayment } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { go, NO_FILTER } from "../store.ts";
 import { Chip, Fig } from "../ui.tsx";
@@ -23,6 +23,7 @@ import { text, num, type Row } from "../wire.ts";
 import { useT } from "../../i18n/index.tsx";
 import { PointsWait } from "../points.tsx";
 import { removedLately } from "../van.tsx";
+import { atLeast } from "../../van.ts";
 import { CancellationsCard, LegalWarnings } from "./Legal.tsx";
 
 interface Tile {
@@ -127,6 +128,8 @@ export function TodayScreen() {
   }
 
   const inventoryQuiet = facts.addOns.includes(INVENTORY) && data.stock === null;
+  // Said as the staff config read last says it: updated in Adminium, the word goes with the next load.
+  const oldInventory = facts.addOns.includes(INVENTORY) && !atLeast(facts.addOnVersions?.[INVENTORY], INVENTORY_FROM) ? facts.addOnVersions![INVENTORY]! : null;
   const noShopEmail = owner && data.settings !== null && text(data.settings["email"]) === null;
 
   return (
@@ -143,6 +146,12 @@ export function TodayScreen() {
         <div className="dk-banner dk-banner--warn" role="note">
           <AlertTriangle size={16} aria-hidden="true" />
           <span>{t("desk.banner.inventoryQuiet")}</span>
+        </div>
+      )}
+      {oldInventory !== null && (
+        <div className="dk-banner dk-banner--warn" role="note">
+          <AlertTriangle size={16} aria-hidden="true" />
+          <span>{t("desk.banner.oldInventory", { version: oldInventory, from: INVENTORY_FROM })}</span>
         </div>
       )}
       {noShopEmail && (

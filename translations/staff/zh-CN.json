@@ -93,6 +93,7 @@
   "desk.tile.owedBank": "{count} 笔需通过银行退回",
   "desk.tile.none": "无",
   "desk.banner.inventoryQuiet": "Inventory 没有响应，因此不显示库存数据。打包功能仍可使用。",
+  "desk.banner.oldInventory": "新订单目前不会预留库存：Inventory {version} 版本过旧，不适用于此网店。请在 Adminium 中将其更新到 {from} 或更高版本。",
   "desk.banner.noShopEmail": "尚未设置店铺邮箱：不会发送员工邮件。",
   "desk.banner.openSettings": "前往设置添加",
   "desk.orders.title": "订单",

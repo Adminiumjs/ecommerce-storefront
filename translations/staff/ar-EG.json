@@ -93,6 +93,7 @@
   "desk.tile.owedBank": "لا شيء للإرجاع عبر البنك|واحد للإرجاع عبر البنك|اثنان للإرجاع عبر البنك|{count} للإرجاع عبر البنك|{count} للإرجاع عبر البنك|{count} للإرجاع عبر البنك",
   "desk.tile.none": "لا شيء",
   "desk.banner.inventoryQuiet": "Inventory لا يستجيب، لذلك لا تظهر أرقام المخزون. التغليف لا يزال يعمل.",
+  "desk.banner.oldInventory": "لا تحجز الطلبات الجديدة أي مخزون حاليًا: إصدار Inventory {version} أقدم مما يحتاجه هذا المتجر. حدّثه في Adminium إلى {from} أو أحدث.",
   "desk.banner.noShopEmail": "لا يوجد بريد إلكتروني للمتجر: لا تُرسل رسائل الموظفين.",
   "desk.banner.openSettings": "أضفه من الإعدادات",
   "desk.orders.title": "الطلبات",

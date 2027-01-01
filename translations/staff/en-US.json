@@ -93,6 +93,7 @@
   "desk.tile.owedBank": "{count} to send back by bank|{count} to send back by bank",
   "desk.tile.none": "None",
   "desk.banner.inventoryQuiet": "Inventory isn’t answering, so stock figures aren’t shown. Packing still works.",
+  "desk.banner.oldInventory": "New orders hold no stock at the moment: Inventory {version} is too old for this shop. Update it to {from} or later in Adminium.",
   "desk.banner.noShopEmail": "No shop e-mail: staff e-mails are not sent.",
   "desk.banner.openSettings": "Add it in Settings",
   "desk.orders.title": "Orders",

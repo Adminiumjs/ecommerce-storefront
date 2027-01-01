@@ -9,9 +9,12 @@ export type VanRow = Record<string, unknown>;
 export const REMOVAL_REACHES_FROM = "1.0.59";
 
 /** Whether a customer's removal in the shop reaches the stops of a Deliveries of this version; one that is not told is taken as new enough. */
-export function removalReaches(version: string | undefined): boolean {
+export const removalReaches = (version: string | undefined): boolean => atLeast(version, REMOVAL_REACHES_FROM);
+
+/** Whether an add-on's version is this one or later; one that is not told is taken as new enough. */
+export function atLeast(version: string | undefined, from: string): boolean {
   if (version === undefined) return true;
-  const [has, needs] = [version, REMOVAL_REACHES_FROM].map((v) => v.split("-")[0]!.split(".").map(Number)) as [number[], number[]];
+  const [has, needs] = [version, from].map((v) => v.split("-")[0]!.split(".").map(Number)) as [number[], number[]];
   for (let i = 0; i < 3; i += 1) if ((has[i] ?? 0) !== needs[i]) return (has[i] ?? 0) > needs[i]!;
   return true;
 }

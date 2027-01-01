@@ -93,6 +93,7 @@
   "desk.tile.owedBank": "{count} per Überweisung zurückzuzahlen|{count} per Überweisung zurückzuzahlen",
   "desk.tile.none": "Keine",
   "desk.banner.inventoryQuiet": "Inventory antwortet nicht, daher werden keine Bestandszahlen angezeigt. Packen funktioniert weiterhin.",
+  "desk.banner.oldInventory": "Neue Bestellungen reservieren gerade keinen Bestand: Inventory {version} ist zu alt für diesen Shop. Bitte in Adminium auf {from} oder neuer aktualisieren.",
   "desk.banner.noShopEmail": "Keine Shop-E-Mail: E-Mails an das Team werden nicht gesendet.",
   "desk.banner.openSettings": "In den Einstellungen hinzufügen",
   "desk.orders.title": "Bestellungen",

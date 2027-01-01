@@ -24,6 +24,11 @@ import { l } from "./labels.ts";
 import { VAN_FEATURE_ENTRY, VAN_SUGGESTION } from "./van.ts";
 
 export const ADD_ONS_RANGE = "^1.0.33";
+/**
+ * Inventory from the release whose movements name the order they were for. An older one refuses a posting that says so
+ * (`paper`), and the order with it: the update names it, and Inventory goes first.
+ */
+export const INVENTORY_RANGE = "^1.0.65";
 /** Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
 export const FORMS_RANGE = "^1.0.34";
 
@@ -35,7 +40,7 @@ export const OFFERS_RANGE = "^1.0.58";
 
 export const ADD_ONS = {
   suggests: [
-    { key: "inventory", range: ADD_ONS_RANGE, checked: true, reason: l("Count each size and colour, hold what is ordered, and show shoppers \"Only 3 left\".") },
+    { key: "inventory", range: INVENTORY_RANGE, checked: true, reason: l("Count each size and colour, hold what is ordered, and show shoppers \"Only 3 left\".") },
     { key: "offers", range: OFFERS_RANGE, checked: true, reason: l("Take discount codes and gift cards at checkout, sell e-gift cards, and let customers collect points.") },
     { key: "invoices", range: ADD_ONS_RANGE, checked: true, reason: l("Give customers a receipt, and print packing slips for a day's orders.") },
     { key: "forms", range: FORMS_RANGE, checked: true, reason: l("Take reviews from customers who bought.") },

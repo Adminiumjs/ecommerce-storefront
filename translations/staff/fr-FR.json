@@ -93,6 +93,7 @@
   "desk.tile.owedBank": "{count} à rendre par virement|{count} à rendre par virement|{count} à rendre par virement",
   "desk.tile.none": "Aucun",
   "desk.banner.inventoryQuiet": "Inventory ne répond pas, les chiffres de stock ne sont donc pas affichés. La préparation fonctionne toujours.",
+  "desk.banner.oldInventory": "Les nouvelles commandes ne réservent pas de stock pour le moment : Inventory {version} est trop ancien pour cette boutique. Mettez-le à jour dans Adminium vers {from} ou plus récent.",
   "desk.banner.noShopEmail": "Pas d’e-mail de boutique : les e-mails au personnel ne sont pas envoyés.",
   "desk.banner.openSettings": "Ajoutez-le dans les Réglages",
   "desk.orders.title": "Commandes",

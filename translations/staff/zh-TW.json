@@ -93,6 +93,7 @@
   "desk.tile.owedBank": "{count} 筆待以銀行轉帳退回",
   "desk.tile.none": "無",
   "desk.banner.inventoryQuiet": "Inventory 沒有回應，因此不顯示庫存數字。仍可進行包裝。",
+  "desk.banner.oldInventory": "新訂單目前不會預留庫存：Inventory {version} 版本過舊，不適用於此網店。請在 Adminium 中將其更新到 {from} 或更新版本。",
   "desk.banner.noShopEmail": "尚未設定商店電子郵件：不會寄出員工通知信。",
   "desk.banner.openSettings": "前往設定新增",
   "desk.orders.title": "訂單",

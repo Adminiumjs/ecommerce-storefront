@@ -93,6 +93,7 @@
   "desk.tile.owedBank": "{count} skal sendes tilbage via bank|{count} skal sendes tilbage via bank",
   "desk.tile.none": "Ingen",
   "desk.banner.inventoryQuiet": "Inventory svarer ikke, så lagertal vises ikke. Pakning virker stadig.",
+  "desk.banner.oldInventory": "Nye ordrer reserverer ikke varer på lager lige nu: Inventory {version} er for gammel til denne butik. Opdater den til {from} eller nyere i Adminium.",
   "desk.banner.noShopEmail": "Ingen butiks-e-mail: e-mails til personalet sendes ikke.",
   "desk.banner.openSettings": "Tilføj den i Indstillinger",
   "desk.orders.title": "Ordrer",

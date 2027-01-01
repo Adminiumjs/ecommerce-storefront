@@ -84,15 +84,22 @@ describe.skipIf(why !== null)(`Northline's stock on a built Adminium${why === nu
         await stand?.server.stop();
       });
 
+      let first: Row;
       it("holds an order's stock when it is placed, and takes it when it is packed", async () => {
         const before = await stockOf("NL-RDG28-SLA");
         const placed = await placeOne("ada", "NL-RDG28-SLA", 2);
+        first = placed;
         expect(await stockOf("NL-RDG28-SLA")).toEqual([before[0], before[1] + 2, before[2] - 2]);
         await paid(placed);
         expect(await stockOf("NL-RDG28-SLA")).toEqual([before[0], before[1] + 2, before[2] - 2]);
         await stand.patch("orders", placed["id"], { status: "packed" });
         expect(await stockOf("NL-RDG28-SLA")).toEqual([before[0] - 2, before[1], before[2] - 2]);
       }, 120_000);
+
+      it("a movement names the order it was for, so a batch called back leads to who had it", async () => {
+        const moves = (await stand.rows("inventory_movements")).filter((one) => one["by_app"] === "ecommerce-shop");
+        expect(moves.map((one) => [one["source_table"], String(one["source_row"]), num(one["qty"])])).toEqual([["ecommerce-shop:orders", String(first["id"]), -2]]);
+      }, 60_000);
 
       it("lets it go when the desk cancels a paid order before it is packed", async () => {
         const before = await stockOf("NL-RDG28-SLA");
@@ -170,6 +177,9 @@ describe.skipIf(why !== null)(`Northline's stock on a built Adminium${why === nu
         await stand.patch("return_lines", piece["id"], { received: true });
         await stand.patch("returns", asked["id"], { status: "received" });
         expect(await stockOf("NL-RDG28-SLA")).toEqual([before[0] + 1, before[1], before[2] + 1]);
+        // What came back names the returned piece it was.
+        const back = (await stand.rows("inventory_movements")).filter((one) => one["source_table"] === "ecommerce-shop:return_lines");
+        expect(back.map((one) => [one["by_app"], String(one["source_row"]), num(one["qty"])])).toEqual([["ecommerce-shop", String(piece["id"]), 1]]);
       }, 120_000);
 
       it("sells a variant linked to no stock item, and holds nothing for it", async () => {

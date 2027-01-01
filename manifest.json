@@ -147,7 +147,7 @@
     "suggests": [
       {
         "key": "inventory",
-        "range": "^1.0.33",
+        "range": "^1.0.65",
         "checked": true,
         "reason": {
           "en-US": "Count each size and colour, hold what is ordered, and show shoppers \"Only 3 left\".",
@@ -11492,7 +11492,10 @@
             },
             "map": {
               "what": "variant_id",
-              "quantity": "qty"
+              "quantity": "qty",
+              "paper": {
+                "value": true
+              }
             }
           },
           {
@@ -14804,7 +14807,10 @@
             },
             "map": {
               "what": "variant_id",
-              "quantity": "qty"
+              "quantity": "qty",
+              "paper": {
+                "value": true
+              }
             }
           }
         ],

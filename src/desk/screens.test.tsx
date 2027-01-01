@@ -14,6 +14,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { FakeDoor } from "./testing/fakeDoor.ts";
 import { $, $$, all, button, clickEl, confirm, key, main, mount, press, type, unmount } from "./testing/mount.tsx";
 import { ownerData } from "./testing/fixture.ts";
+import { INVENTORY_FROM } from "./facts.ts";
+import { INVENTORY_RANGE } from "../manifest/add-ons.ts";
 
 afterEach(unmount);
 
@@ -267,6 +269,17 @@ describe("the owner's desk", () => {
     expect(xl.textContent).toContain("Sold out");
     await press("Make Ember / XS");
     expect(door.ops("createVariant")).toEqual([[{ product_id: 1, colour_id: 12, size_id: 20, sku: "NL-BSH-EMB-XS", active: false, weight_g: 380 }]]);
+  });
+
+  it("says on Today that an Inventory too old for the shop holds no stock, and nothing beside a new one or one that tells no version", async () => {
+    for (const [version, said] of [["1.0.64", true], [INVENTORY_FROM, false], ["1.0.100", false], [undefined, false]] as const) {
+      const door = new FakeDoor("owner");
+      if (version !== undefined) door.addOnVersions = { inventory: version };
+      await mount(door, { view: "today" });
+      expect(main().includes("New orders hold no stock at the moment: Inventory 1.0.64 is too old for this shop. Update it to 1.0.65 or later in Adminium."), String(version)).toBe(said);
+      await unmount();
+    }
+    expect(INVENTORY_RANGE).toBe(`^${INVENTORY_FROM}`);
   });
 
   it("shows a Sold out switch per variant when Inventory is off, and a variant nothing counts", async () => {

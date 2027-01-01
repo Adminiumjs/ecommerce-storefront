@@ -1217,7 +1217,8 @@ export const TABLES: Table[] = [
         // (From packed too: the owner's cancel of a packed order puts what was taken back.)
         reverse: { on: { to: ["cancelled"], from: ["paying", "awaiting_transfer", "paid", "packed"] } },
         heldUntil: { parent: "stock_until" },
-        map: { what: "variant_id", quantity: "qty" },
+        // `paper`: a movement names the order it was for, so a batch called back leads to who had it.
+        map: { what: "variant_id", quantity: "qty", paper: { value: true } },
       },
     ],
     // A shipped line may be reviewed once, by its customer: kept by Forms & surveys.
@@ -1545,7 +1546,7 @@ export const TABLES: Table[] = [
         needs: "stock",
         post: { on: { column: "received_at", set: true } },
         only: { column: "restock", eq: true },
-        map: { what: "variant_id", quantity: "qty" },
+        map: { what: "variant_id", quantity: "qty", paper: { value: true } },
       },
     ],
     columns: [

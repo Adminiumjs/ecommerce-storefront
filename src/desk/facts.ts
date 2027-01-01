@@ -14,6 +14,8 @@ import { num, same, text, type Id, type Row } from "./wire.ts";
 
 export const DHL = "shipping-dhl";
 export const INVENTORY = "inventory";
+/** Inventory from the release whose movements name the order they were for: an older one is asked nothing by the shop. */
+export const INVENTORY_FROM = "1.0.65";
 export const FORMS = "forms";
 export const INVOICES = "invoices";
 export const DELIVERIES = "deliveries";

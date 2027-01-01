@@ -93,6 +93,7 @@
   "desk.tile.owedBank": "{count} k vrácení bankou|{count} k vrácení bankou|{count} k vrácení bankou|{count} k vrácení bankou",
   "desk.tile.none": "Žádné",
   "desk.banner.inventoryQuiet": "Inventory neodpovídá, proto se stavy zásob nezobrazují. Balení funguje dál.",
+  "desk.banner.oldInventory": "Nové objednávky teď nerezervují zásoby: Inventory {version} je pro tento obchod příliš staré. Aktualizujte ho v Adminiu na {from} nebo novější.",
   "desk.banner.noShopEmail": "Chybí e-mail obchodu: e-maily pro personál se neodesílají.",
   "desk.banner.openSettings": "Doplňte ho v Nastavení",
   "desk.orders.title": "Objednávky",
