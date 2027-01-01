@@ -30152,7 +30152,7 @@
               "id": "guarantee-notice",
               "data": {
                 "paras": [
-                  "欧盟法定质保告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "order.eu_at_order"
               }
@@ -30476,7 +30476,7 @@
               "id": "guarantee-notice",
               "data": {
                 "paras": [
-                  "歐盟法定保固告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "order.eu_at_order"
               }
@@ -33233,7 +33233,7 @@
               "id": "guarantee-notice",
               "data": {
                 "paras": [
-                  "欧盟法定质保告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "order.eu_at_order"
               }
@@ -33618,7 +33618,7 @@
               "id": "guarantee-notice",
               "data": {
                 "paras": [
-                  "歐盟法定保固告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "order.eu_at_order"
               }

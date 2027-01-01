@@ -38,7 +38,7 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.4.33
+  ADMINIUM_REF: v0.4.34
   ADD_ONS_REF: v1.0.70
   # The add-ons from before Offers & gift cards kept points, and before Inventory kept an order's name on a movement:
   # a shop is updated beside each.
