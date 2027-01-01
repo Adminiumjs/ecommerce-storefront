@@ -22,7 +22,7 @@ describe("counted entries", () => {
   });
 
   it("ask for a floor that reads the words (0.3.98 counts, 0.4.0-rc.5 publishes reviews) and pass its validator; an older floor refuses them", () => {
-    expect(MIN_ADMINIUM).toBe("0.4.17");
+    expect(MIN_ADMINIUM).toBe("0.4.29");
     expect(shipped.compatibility["minAdminiumVersion"]).toBe(MIN_ADMINIUM);
     const now = validateManifest(shipped);
     expect(now.ok ? [] : now.issues).toEqual([]);
@@ -31,8 +31,11 @@ describe("counted entries", () => {
     // An rc before the review word's `publish` reads it not.
     const rc4 = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.4.0-rc.4" } });
     expect(rc4.ok ? [] : rc4.issues.map((i) => JSON.stringify(i.path))).toContainEqual(expect.stringContaining("review.publish"));
+    // 0.4.28 opens a receipt whatever state its order is in: it knows no `when`.
+    const always = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.4.28" } });
+    expect(always.ok ? [] : always.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("documents"), expect.stringContaining("documents")]);
     // 0.4.16 takes eight suggested add-ons (Deliveries is the ninth), and does not know a posting as a copy of a person.
     const eight = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.4.16" } });
-    expect(eight.ok ? [] : eight.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringMatching(/^"people\.0\.copies\.\d+\.posting"$/), expect.stringContaining("addOns.suggests")]);
+    expect(eight.ok ? [] : eight.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringMatching(/^"people\.0\.copies\.\d+\.posting"$/), expect.stringContaining("documents"), expect.stringContaining("documents"), expect.stringContaining("addOns.suggests")]);
   });
 });

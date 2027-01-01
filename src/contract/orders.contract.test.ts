@@ -279,6 +279,14 @@ describe.skipIf(why !== null)(`Northline takes orders on a built Adminium${why =
         const ben = await signedIn("receiptben", true);
         const hers = await buy(ada.tab, ada.who);
         const his = await buy(ben.tab, ben.who);
+        // Still waiting for its money: no receipt says it came, on the account or by the order's link, and none is drawn.
+        const unpaid = stand.shopper("link");
+        unpaid.session = hers.link;
+        for (const [as, ref] of [[ada.tab, "orders_verified"], [unpaid, "orders_claimed"]] as const) {
+          const early = await render(as, ref, hers.id);
+          expect([403, 404], JSON.stringify(early.body).slice(0, 400)).toContain(early.status);
+        }
+        expect(await receiptsOf(stand, hers.id)).toEqual([]);
         await pay(hers);
         await pay(his);
         const herLink = stand.shopper("link");
@@ -305,6 +313,14 @@ describe.skipIf(why !== null)(`Northline takes orders on a built Adminium${why =
         }
         expect(await receiptsOf(stand, hers.id)).toHaveLength(1);
         expect(await receiptsOf(stand, his.id)).toEqual([]);
+
+        // Cancelled, and its money on the way back: the receipt they had stays theirs, and no other is drawn of it.
+        await stand.patch("orders", hers.id, { status: "cancelled", cancel_reason: "asked" });
+        expect(await content(ada.tab, document)).toBe(200);
+        const late = await render(ada.tab, "orders_verified", hers.id);
+        if (late.status === 200) expect(late.body.data.id).toBe(document);
+        else expect([403, 404], JSON.stringify(late.body).slice(0, 400)).toContain(late.status);
+        expect(await receiptsOf(stand, hers.id)).toHaveLength(1);
       }, 240_000);
 
       it("refuses a seventh unpaid order from one visitor in an hour", async () => {

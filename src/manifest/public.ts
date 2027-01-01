@@ -28,7 +28,7 @@
  */
 import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 import { NEWS_TICK } from "./people.ts";
-import { LETTERING_MOST, setting, THEME_SETTINGS } from "./tables.ts";
+import { COUNTED, LETTERING_MOST, setting, THEME_SETTINGS } from "./tables.ts";
 
 export const LINK_KEY = "link";
 export const PUBLIC_KEYS = { [LINK_KEY]: {} };
@@ -116,6 +116,12 @@ export const PAYMENT_SELECT = ["id", "order_id", "method", "amount", "returned",
 export const REFUND_SELECT = ["id", "payment_id", "order_id", "return_id", "method", "amount", "refund_state", "made_at"];
 export const RETURN_SELECT = ["id", "number", "order_id", "order_number", "status", "reason", "note", "tracking", "staff_reason", "refund_goods", "shipping_refund", "refund_amount", "refunded_total", "asked_at", "approved_at", "declined_at", "received_at", "refunded_at"];
 export const RETURN_LINE_SELECT = ["id", "return_id", "line_id", "qty", "sku", "product_name", "variant_label", "refund", "line_label"];
+
+/**
+ * A customer's receipt, for an order that was paid: it says the money was received, so Adminium draws none before. Asked
+ * for while the order waits for its money, it is not there; one they had stays theirs, also after a cancel or a refund.
+ */
+const RECEIPT = [{ kind: "receipt", when: { status: COUNTED } }];
 
 /**
  * The customer's own moves: a cancel while the order is not packed, with their own reason; and "paid" once a gift
@@ -420,7 +426,7 @@ export const PUBLIC_ACCESS = [
     // them, a newsletter sign-up and their stops in Deliveries, and `in_deliveries` says so.
     forget: { columns: ["email", "name", "news", "in_deliveries"], stamp: "forgotten_at", links: true, copies: true },
   },
-  { table: "orders", methods: ["GET", "PATCH"], level: "verified", claimedBy: { table: "customers", column: "customer_id" }, select: ORDER_SELECT, documents: ["receipt"], ...OWN_MOVES },
+  { table: "orders", methods: ["GET", "PATCH"], level: "verified", claimedBy: { table: "customers", column: "customer_id" }, select: ORDER_SELECT, documents: RECEIPT, ...OWN_MOVES },
   ...underOrder(),
   askReturn(),
   // "Tell me when it's back": a signed-in customer's own requests, one a variant.
@@ -494,7 +500,7 @@ export const PUBLIC_ACCESS = [
     methods: ["GET", "PATCH"],
     select: ORDER_SELECT,
     claim: { by: "token", column: "link_token", expires: "link_expires", stopped: "link_stopped", own: true, address: "email" },
-    documents: ["receipt"],
+    documents: RECEIPT,
     ...OWN_MOVES,
   },
   ...underOrder(LINK_KEY),

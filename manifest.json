@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.17",
+    "minAdminiumVersion": "0.4.29",
     "engines": [
       "sqlite",
       "postgres",
@@ -21443,7 +21443,18 @@
         "again_on"
       ],
       "documents": [
-        "receipt"
+        {
+          "kind": "receipt",
+          "when": {
+            "status": [
+              "paid",
+              "packed",
+              "shipped",
+              "sent",
+              "handed"
+            ]
+          }
+        }
       ],
       "writable": [
         "status",
@@ -24306,7 +24317,18 @@
         "address": "email"
       },
       "documents": [
-        "receipt"
+        {
+          "kind": "receipt",
+          "when": {
+            "status": [
+              "paid",
+              "packed",
+              "shipped",
+              "sent",
+              "handed"
+            ]
+          }
+        }
       ],
       "writable": [
         "status",

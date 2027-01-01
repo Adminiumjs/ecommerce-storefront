@@ -66,9 +66,11 @@ export const VERSION = "0.2.48";
  * answer the row that asked it (`hears` on a posting): how an order learns
  * from Deliveries that the shop's own van brought it. 0.4.17 takes a ninth
  * suggested add-on, and saves a corrected address while Deliveries is switched
- * off, wherever Deliveries has no stop of the order.
+ * off, wherever Deliveries has no stop of the order. 0.4.29 lets an app say in
+ * which states of an order its customer may open the receipt (`documents[].when`),
+ * and asks for a choice where a role may not give a column's default.
  */
-export const MIN_ADMINIUM = "0.4.17";
+export const MIN_ADMINIUM = "0.4.29";
 
 /**
  * The shop's legal texts, kept by Adminium for each install from 0.3.86 (Studio › Legal texts), numbered as

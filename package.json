@@ -25,18 +25,18 @@
     "sample": "vite-node scripts/write-sample.ts"
   },
   "dependencies": {
-    "@adminiumjs/legal-kit": "^0.4.4",
-    "@adminiumjs/public-client": "0.4.4",
-    "@adminiumjs/skin-kit": "^0.4.4",
+    "@adminiumjs/legal-kit": "^0.4.33",
+    "@adminiumjs/public-client": "0.4.33",
+    "@adminiumjs/skin-kit": "^0.4.33",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
-    "@adminium/i18n": "npm:@adminiumjs/i18n@^0.4.4",
-    "@adminiumjs/app-kit": "0.4.4",
-    "@adminiumjs/manifest": "0.4.17",
+    "@adminium/i18n": "npm:@adminiumjs/i18n@^0.4.33",
+    "@adminiumjs/app-kit": "0.4.33",
+    "@adminiumjs/manifest": "0.4.29",
     "@axe-core/playwright": "4.13.0",
     "@playwright/test": "1.62.1",
     "@types/node": "^26.1.2",
